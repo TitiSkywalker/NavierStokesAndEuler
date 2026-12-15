@@ -1,4 +1,9 @@
-import Euler.MeanBoundaryOperator
+module
+public import Euler.MeanBoundaryOperator
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The curl of a differentiable field has support inside the support of that
 field. This elementary locality fact does not assume spatial norm bounds. -/

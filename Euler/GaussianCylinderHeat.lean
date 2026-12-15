@@ -1,5 +1,10 @@
-import Euler.EulerProof
-import Mathlib.Probability.Distributions.Gaussian.Real
+module
+public import Euler.EulerProof
+public import Mathlib.Probability.Distributions.Gaussian.Real
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Gaussian heat averaging in the genuine cylinder L² translation representation. -/
 

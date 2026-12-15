@@ -1,4 +1,9 @@
-import Euler.PacketCylinderParity
+module
+public import Euler.PacketCylinderParity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine within-time derivatives inherit the raw field's joint parity, including at the endpoints. -/
 

@@ -1,6 +1,11 @@
-import Euler.CylinderPathBilinear
-import Euler.CylinderPathProductBounds
-import Euler.ParameterSobolevFiniteSum
+module
+public import Euler.CylinderPathBilinear
+public import Euler.CylinderPathProductBounds
+public import Euler.ParameterSobolevFiniteSum
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Fixed bounded vector operations preserve the genuine nonlinear H6 word estimates. -/
 

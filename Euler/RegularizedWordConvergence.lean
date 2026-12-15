@@ -1,4 +1,9 @@
-import Euler.RegularizedWordEquation
+module
+public import Euler.RegularizedWordEquation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual energy-order regularized words converge uniformly in time and preserve pressure closedness. -/
 

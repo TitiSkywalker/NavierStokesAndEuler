@@ -1,5 +1,10 @@
-import Euler.ParentStateGeometry
-import Euler.PacketChildFieldMatch
+module
+public import Euler.ParentStateGeometry
+public import Euler.PacketChildFieldMatch
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The physical increment between the actual packet states has exactly
 the normalized packet's gradient. At the fixed center this is the same

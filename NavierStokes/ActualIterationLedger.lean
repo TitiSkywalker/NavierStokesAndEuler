@@ -1,5 +1,10 @@
-import NavierStokes.ExponentLedger
-import NavierStokes.PhysicalStageBounds
+module
+public import NavierStokes.ExponentLedger
+public import NavierStokes.PhysicalStageBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The arithmetic ledger for actual correction stages

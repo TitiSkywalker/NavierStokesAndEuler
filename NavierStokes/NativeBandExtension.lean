@@ -1,5 +1,10 @@
-import NavierStokes.WaveEdgeExtension
-import NavierStokes.ActualSignedGeometry
+module
+public import NavierStokes.WaveEdgeExtension
+public import NavierStokes.ActualSignedGeometry
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Smooth attachment at the native dyadic band boundaries

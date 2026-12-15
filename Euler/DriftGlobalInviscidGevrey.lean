@@ -1,6 +1,11 @@
-import Euler.DriftGevreyInviscidEnergyCompactness
-import Euler.CorrectionLimitEquation
-import Euler.InviscidSobolevEvolution
+module
+public import Euler.DriftGevreyInviscidEnergyCompactness
+public import Euler.CorrectionLimitEquation
+public import Euler.InviscidSobolevEvolution
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Drift-aware version: Whole-interval inviscid correction retaining quantitative Gevrey bounds and its actual finite-Sobolev pressure equation. -/
 

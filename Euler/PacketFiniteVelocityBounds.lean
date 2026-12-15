@@ -1,6 +1,10 @@
-import Euler.PacketKnownPieceBounds
-import Euler.PacketProfileCoarseBounds
-import Euler.PacketCylinderBoundTransfer
+module
+public import Euler.PacketKnownPieceBounds
+public import Euler.PacketProfileCoarseBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniform bounds on the actual finite velocity jets, including the terminal corrector. -/
 

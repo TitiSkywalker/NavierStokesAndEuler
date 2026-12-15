@@ -1,5 +1,10 @@
-import Euler.PacketCoordinateResidual
-import Euler.CylinderGradientEmbedding
+module
+public import Euler.PacketCoordinateResidual
+public import Euler.CylinderGradientEmbedding
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine compact scalar cylinder path supplies the actual lifted
 pressure-gradient Field and belongs to the closed lifted gradient space. -/

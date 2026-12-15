@@ -1,6 +1,11 @@
-import Euler.PacketCylinderSpatialJet
-import Euler.PacketCylinderFieldAdvection
-import Euler.PacketCylinderCoefficientData
+module
+public import Euler.PacketCylinderSpatialJet
+public import Euler.PacketCylinderFieldAdvection
+public import Euler.PacketCylinderCoefficientData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal linear, pressure and nonlinear jet expressions have actual cylinder-path witnesses. -/
 

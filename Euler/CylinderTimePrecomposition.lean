@@ -1,5 +1,9 @@
-import Euler.CylinderScalarTime
-import Euler.ParameterSobolevLinear
+module
+public import Euler.CylinderScalarTime
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Time restriction and changes of time variable commute with actual smooth cylinder representatives. -/
 

@@ -1,5 +1,9 @@
-import Euler.MeanGradientTestSpace
-import Mathlib.MeasureTheory.Integral.Bochner.Set
+module
+public import Euler.MeanGradientTestSpace
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Construction of the actual mean boundary operator by homogeneous-gradient
 completion and the Hilbert adjoint. No bounded inverse Laplacian on L² is assumed. -/

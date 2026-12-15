@@ -1,4 +1,9 @@
-import Euler.MixedH5Product
+module
+public import Euler.MixedH5Product
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual outer derivatives of mixed products, with a fixed total derivative budget. -/
 

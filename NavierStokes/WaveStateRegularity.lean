@@ -1,5 +1,9 @@
-import NavierStokes.GaugeDebtIncrement
-import NavierStokes.ParametricFlatFactor
+module
+public import NavierStokes.GaugeDebtIncrement
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Regularity of covariances of the actual harmonic state

@@ -1,5 +1,10 @@
-import Euler.CylinderCoverDescent
-import Euler.BoundedFlowPeriodicity
+module
+public import Euler.CylinderCoverDescent
+public import Euler.BoundedFlowPeriodicity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual flow of a periodic cover velocity descends to a genuine
 continuous cylinder flow with two-sided inverse. -/

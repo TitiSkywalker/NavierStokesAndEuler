@@ -1,4 +1,9 @@
-import Euler.PacketMomentumExpansion
+module
+public import Euler.PacketMomentumExpansion
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Bounds for the surviving grades of the actual finite packet residual. -/
 

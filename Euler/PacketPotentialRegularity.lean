@@ -1,6 +1,11 @@
-import Euler.PacketPotentialMultiplier
-import Euler.PacketPiolaPair
-import Euler.AnglePrimitiveSpatialRegularity
+module
+public import Euler.PacketPotentialMultiplier
+public import Euler.PacketPiolaPair
+public import Euler.AnglePrimitiveSpatialRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Spatial smoothness of the source vector potential, derived from its literal integral. -/
 

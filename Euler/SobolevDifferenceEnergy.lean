@@ -1,6 +1,11 @@
-import Euler.CorrectionDifference
-import Euler.CorrectionStabilityConstants
-import Euler.SquaredMetricStability
+module
+public import Euler.CorrectionDifference
+public import Euler.CorrectionStabilityConstants
+public import Euler.SquaredMetricStability
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual pointwise squared metric energy for the difference of viscous corrections. -/
 

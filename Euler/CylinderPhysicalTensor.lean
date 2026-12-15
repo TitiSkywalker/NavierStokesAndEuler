@@ -1,5 +1,10 @@
-import Euler.CylinderGraphRealization
-import Euler.GraphPressurePotential
+module
+public import Euler.CylinderGraphRealization
+public import Euler.GraphPressurePotential
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual physical graph field is smooth. Its ordinary spatial
 derivative tensors are bounded by cylinder derivative words, with an

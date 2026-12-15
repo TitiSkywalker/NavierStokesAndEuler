@@ -1,4 +1,9 @@
-import Euler.ParameterSobolevBlocks
+module
+public import Euler.ParameterSobolevBlocks
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Fixed bounded maps preserve the actual fixed-Sobolev external word sums. -/
 

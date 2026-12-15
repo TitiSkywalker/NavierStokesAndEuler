@@ -1,6 +1,10 @@
-import NavierStokes.OffplaneCorrectionExtensions
-import NavierStokes.AnnularEndpoint
-import NavierStokes.LocalPhysicalCopyBounds
+module
+public import NavierStokes.OffplaneCorrectionExtensions
+public import NavierStokes.LocalPhysicalCopyBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Endpoint extensions for locally constructed diagonal stages

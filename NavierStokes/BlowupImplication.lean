@@ -1,7 +1,9 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.Topology.Order.LeftRightNhds
-import Mathlib.Tactic.Linarith
+module
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Conditional blow-up and obstruction to continuous extension

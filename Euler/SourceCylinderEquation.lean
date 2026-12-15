@@ -1,7 +1,11 @@
-import Euler.SourceCylinderForward
-import Euler.SourceCylinderForcing
-import Euler.LpCylinderCoefficientTime
-import Euler.TransverseNormalResidual
+module
+public import Euler.SourceCylinderForward
+public import Euler.SourceCylinderForcing
+public import Euler.LpCylinderCoefficientTime
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual source forward equation on cylinder L²

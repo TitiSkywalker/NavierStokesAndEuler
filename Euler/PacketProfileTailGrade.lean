@@ -1,5 +1,10 @@
-import Euler.PacketTailGradeBounds
-import Euler.PacketResidualTailActual
+module
+public import Euler.PacketTailGradeBounds
+public import Euler.PacketResidualTailActual
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniform profile budgets bound each literal residual grade of the finite packet. -/
 

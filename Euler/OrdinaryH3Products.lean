@@ -1,5 +1,10 @@
-import Euler.OrdinaryWordBounds
-import Euler.OrdinaryFieldAlgebra
+module
+public import Euler.OrdinaryWordBounds
+public import Euler.OrdinaryFieldAlgebra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The middle H³ product uses genuine H¹×H¹→L². All other
 distributions use H² point evaluation. The constant is independent of

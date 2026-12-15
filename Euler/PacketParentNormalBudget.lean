@@ -1,5 +1,10 @@
-import Euler.PacketParentCoefficientBounds
-import Euler.TransversePacketNormalBudget
+module
+public import Euler.PacketParentCoefficientBounds
+public import Euler.TransversePacketNormalBudget
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The normal/pressure/corrector budget follows from the actual deformation
 and its first time derivative. Its radius is an explicit polynomial in their

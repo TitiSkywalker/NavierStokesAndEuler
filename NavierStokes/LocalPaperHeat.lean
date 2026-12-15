@@ -1,6 +1,10 @@
-import NavierStokes.LocalPaperTheorem
-import NavierStokes.LocalHeatFormula
-import NavierStokes.LocalHeatPressure
+module
+public import NavierStokes.LocalPaperTheorem
+public import NavierStokes.LocalHeatFormula
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The local theorem's literal radial heat formulas

@@ -1,10 +1,14 @@
-import Euler.ComparatorEvolutionIdentification
-import Euler.ComparatorLocalCompactVorticity
-import Euler.ComparatorTruncationFamily
-import Euler.ComparatorUniformSpatialJets
-import Euler.DivCurlTensorRecovery
-import Euler.CompactVorticityTimeUpgrade
-import Euler.CompactProjectedEulerLaw
+module
+public import Euler.ComparatorEvolutionIdentification
+public import Euler.ComparatorLocalCompactVorticity
+public import Euler.ComparatorUniformSpatialJets
+public import Euler.DivCurlTensorRecovery
+public import Euler.CompactVorticityTimeUpgrade
+public import Euler.CompactProjectedEulerLaw
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The concrete local Comparator-to-development conversion

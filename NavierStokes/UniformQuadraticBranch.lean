@@ -1,5 +1,10 @@
-import NavierStokes.SmoothQuadraticBranch
-import NavierStokes.QuadraticLinearization
+module
+public import NavierStokes.SmoothQuadraticBranch
+public import NavierStokes.QuadraticLinearization
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniform dependence of the small quadratic correction on every parameter.
 The estimate applies to any selected solution in the common correction ball. -/

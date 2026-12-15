@@ -1,4 +1,9 @@
-import NavierStokes.ActualSignedExterior
+module
+public import NavierStokes.ActualSignedExterior
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual signed carrier profiles on their Prepared regions

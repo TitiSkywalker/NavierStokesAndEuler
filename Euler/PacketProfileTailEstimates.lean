@@ -1,7 +1,12 @@
-import Euler.PacketProfileTailGrade
-import Euler.PacketTailBase
-import Euler.PacketTailSumBounds
-import Euler.PacketTailNormalization
+module
+public import Euler.PacketProfileTailGrade
+public import Euler.PacketTailBase
+public import Euler.PacketTailSumBounds
+public import Euler.PacketTailNormalization
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual residual tail estimates after the single final factorial split. -/
 

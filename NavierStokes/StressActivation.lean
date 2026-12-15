@@ -1,10 +1,12 @@
-import NavierStokes.ProfileHistories
-import NavierStokes.OutgoingSchedule
-import NavierStokes.ParametricFlatFactor
-import NavierStokes.ReferencePath
-import Mathlib.Analysis.Calculus.BumpFunction.Basic
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+module
+public import NavierStokes.ProfileHistories
+public import NavierStokes.OutgoingSchedule
+public import NavierStokes.ReferencePath
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual initial stress activation

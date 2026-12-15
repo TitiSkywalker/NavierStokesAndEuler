@@ -1,8 +1,11 @@
-import NavierStokes.OutgoingPulseBounds
-import NavierStokes.PulseAmplitude
-import NavierStokes.CorrectedPulseAmplitude
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+module
+public import NavierStokes.OutgoingPulseBounds
+public import NavierStokes.PulseAmplitude
+public import NavierStokes.CorrectedPulseAmplitude
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual outgoing pulse lag

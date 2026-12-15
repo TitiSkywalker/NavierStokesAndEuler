@@ -1,6 +1,11 @@
-import Euler.TransversePacketLocalHistory
-import Euler.TransversePacketHistoryPressure
-import Euler.TransversePacketProvider
+module
+public import Euler.TransversePacketLocalHistory
+public import Euler.TransversePacketHistoryPressure
+public import Euler.TransversePacketProvider
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The history trace matches the actual forward transverse solve

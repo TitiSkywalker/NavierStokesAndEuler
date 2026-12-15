@@ -1,4 +1,9 @@
-import Euler.ParameterSobolevProductGevrey
+module
+public import Euler.ParameterSobolevProductGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Same-radius operations on literal fixed-base ordered derivative blocks. -/
 

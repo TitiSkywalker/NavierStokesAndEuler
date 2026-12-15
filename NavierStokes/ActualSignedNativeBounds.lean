@@ -1,7 +1,12 @@
-import NavierStokes.ActualSignedExterior
-import NavierStokes.ActualSignedOutputBounds
-import NavierStokes.ActualSignedUnmaskedBounds
-import NavierStokes.InitialPhysicalData
+module
+public import NavierStokes.ActualSignedExterior
+public import NavierStokes.ActualSignedOutputBounds
+public import NavierStokes.ActualSignedUnmaskedBounds
+public import NavierStokes.InitialPhysicalData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Joint native bounds for the actual signed physical sources

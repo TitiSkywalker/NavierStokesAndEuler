@@ -1,5 +1,10 @@
-import Euler.TransversePacketBudget
-import Euler.TransversePacketJoinedPaths
+module
+public import Euler.TransversePacketBudget
+public import Euler.TransversePacketJoinedPaths
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Unit-amplitude bounds for the complete actual transverse inverse

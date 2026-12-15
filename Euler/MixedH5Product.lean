@@ -1,5 +1,10 @@
-import Euler.H5RealCylinderAlgebra
-import Euler.H6NonlinearProduct
+module
+public import Euler.H5RealCylinderAlgebra
+public import Euler.H6NonlinearProduct
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Mixed derivative product estimates with only five total derivatives, for the base transport commutator. -/
 

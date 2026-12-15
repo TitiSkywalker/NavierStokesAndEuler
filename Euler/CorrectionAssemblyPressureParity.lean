@@ -1,5 +1,10 @@
-import Euler.CorrectionAssemblyParity
-import Euler.CorrectionAssemblyReconstruction
+module
+public import Euler.CorrectionAssemblyParity
+public import Euler.CorrectionAssemblyReconstruction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Pointwise parity and canonical normalization of the assembled actual pressure. -/
 

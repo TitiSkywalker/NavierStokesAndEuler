@@ -1,5 +1,9 @@
-import Euler.MeanCutoffTaylor
-import Mathlib.Analysis.Calculus.Deriv.Slope
+module
+public import Euler.MeanCutoffTaylor
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine directional derivatives of the localized Newtonian operator family in operator norm. -/
 

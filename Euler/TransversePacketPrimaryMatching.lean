@@ -1,7 +1,12 @@
-import Euler.TransversePacketEndpoint
-import Euler.TransversePacketTraceMatching
-import Euler.TransversePacketInitial
-import Euler.TransversePacketCylinderFields
+module
+public import Euler.TransversePacketEndpoint
+public import Euler.TransversePacketTraceMatching
+public import Euler.TransversePacketInitial
+public import Euler.TransversePacketCylinderFields
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The primary history has prescribed terminal displacement. Its actual

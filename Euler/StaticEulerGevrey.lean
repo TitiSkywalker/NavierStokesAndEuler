@@ -1,7 +1,12 @@
-import Euler.StaticEulerRegularity
-import Euler.StaticEulerWeightedBounds
-import Euler.FieldTowerGraphGevrey
-import Euler.SmoothTimeAmplitudeBounds
+module
+public import Euler.StaticEulerRegularity
+public import Euler.StaticEulerWeightedBounds
+public import Euler.FieldTowerGraphGevrey
+public import Euler.SmoothTimeAmplitudeBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniform source-only Gevrey bounds for the actual local Euler solution
 and its genuine time derivative. The same spatial radius works for sup

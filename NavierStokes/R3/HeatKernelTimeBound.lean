@@ -1,5 +1,10 @@
-import NavierStokes.R3.HeatKernel
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+module
+public import NavierStokes.R3.HeatKernel
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Integration in time for the heat-kernel Hessian

@@ -1,5 +1,10 @@
-import NavierStokes.ParticularWaveBounds
-import NavierStokes.NormalScaling
+module
+public import NavierStokes.ParticularWaveBounds
+public import NavierStokes.NormalScaling
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Normal and clock transport of the actual tangent inverse

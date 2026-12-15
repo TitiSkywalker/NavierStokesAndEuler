@@ -1,5 +1,9 @@
-import Euler.EnergyWordCoordinates
-import Euler.SobolevMaximalRegularity
+module
+public import Euler.EnergyWordCoordinates
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine Sobolev derivative words and time fields are independent of harmless order reindexing. -/
 

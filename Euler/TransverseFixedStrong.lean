@@ -1,5 +1,9 @@
-import Euler.TransverseFixedSpaceInverse
-import Euler.TransverseStrongEquation
+module
+public import Euler.TransverseFixedSpaceInverse
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual fixed-coordinate Dirichlet inverse satisfies the strong equation

@@ -1,5 +1,10 @@
-import Euler.CorrectionEnergyBound
-import Euler.GevreyGrowthCoefficient
+module
+public import Euler.CorrectionEnergyBound
+public import Euler.GevreyGrowthCoefficient
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! One explicit cutoff-independent scalar constant absorbs the actual metric growth and nonlinear forcing coefficients. -/
 

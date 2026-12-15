@@ -1,7 +1,11 @@
-import NavierStokes.PartitionedCovariance
-import NavierStokes.UniformCone
-import NavierStokes.SimilarityHomogeneity
-import Mathlib.Topology.UniformSpace.HeineCantor
+module
+public import NavierStokes.PartitionedCovariance
+public import NavierStokes.UniformCone
+public import NavierStokes.SimilarityHomogeneity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual grid representatives and uniform primary reference parameters

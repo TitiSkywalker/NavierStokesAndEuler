@@ -1,5 +1,10 @@
-import Euler.CorrectionMildEnergy
-import Euler.IntegralEnergyBootstrap
+module
+public import Euler.CorrectionMildEnergy
+public import Euler.IntegralEnergyBootstrap
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual correction energy right-hand side has the scalar shrinking-radius form, including its exact zero initial trace. -/
 

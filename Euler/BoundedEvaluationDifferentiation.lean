@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Calculus.FDeriv.Prod
-import Mathlib.Analysis.Calculus.Deriv.Basic
-import Mathlib.Analysis.Asymptotics.Lemmas
+module
+public import Mathlib.Analysis.Calculus.FDeriv.Prod
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Joint differentiation through uniformly bounded evaluation operators.
 Strong continuity on the derivative vector suffices; operator-norm continuity

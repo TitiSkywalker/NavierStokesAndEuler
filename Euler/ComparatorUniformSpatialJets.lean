@@ -1,5 +1,10 @@
-import Euler.CompactSpatialJets
-import Euler.ScalarEulerVorticity
+module
+public import Euler.CompactSpatialJets
+public import Euler.ScalarEulerVorticity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniform spatial derivative energies for a Comparator solution whose
 vorticity stays in one compact set on a finite time interval. Ordinary joint

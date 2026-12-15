@@ -1,5 +1,10 @@
-import Euler.PacketKnownPieceScales
-import Euler.PacketCylinderHighPartBounds
+module
+public import Euler.PacketKnownPieceScales
+public import Euler.PacketCylinderHighPartBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Quantitative bounds on the actual masked fields used in the known forcing. -/
 

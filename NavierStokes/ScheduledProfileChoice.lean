@@ -1,5 +1,10 @@
-import NavierStokes.ExtendedHeatedOutgoing
-import NavierStokes.TerminalCone
+module
+public import NavierStokes.ExtendedHeatedOutgoing
+public import NavierStokes.TerminalCone
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A common scheduled profile below caller-supplied parameter bounds

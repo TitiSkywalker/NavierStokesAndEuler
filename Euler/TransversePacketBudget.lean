@@ -1,5 +1,10 @@
-import Euler.TransversePacketForwardBounds
-import Euler.TransversePacketLocalHistory
+module
+public import Euler.TransversePacketForwardBounds
+public import Euler.TransversePacketLocalHistory
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A fixed source budget for the joined transverse inverse

@@ -1,5 +1,10 @@
-import NavierStokes.MatchingDebtBounds
-import NavierStokes.HeatSwitchCone
+module
+public import NavierStokes.MatchingDebtBounds
+public import NavierStokes.HeatSwitchCone
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual restore and five-row repair interval

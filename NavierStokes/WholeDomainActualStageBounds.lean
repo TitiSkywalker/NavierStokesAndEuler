@@ -1,5 +1,10 @@
-import NavierStokes.WholeDomainStageBounds
-import NavierStokes.ActualCandidateAssembly
+module
+public import NavierStokes.WholeDomainStageBounds
+public import NavierStokes.ActualCandidateAssembly
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 

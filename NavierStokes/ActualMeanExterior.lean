@@ -1,5 +1,10 @@
-import NavierStokes.ActualMeanStageData
-import NavierStokes.ActualPolarCoverage
+module
+public import NavierStokes.ActualMeanStageData
+public import NavierStokes.ActualPolarCoverage
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Exact exterior vanishing of the actual mean fields

@@ -1,5 +1,10 @@
-import Euler.MeanDisplacementRegularity
-import Euler.TransverseMomentumRegularity
+module
+public import Euler.MeanDisplacementRegularity
+public import Euler.TransverseMomentumRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Genuine mean momentum regularity from the variational solve

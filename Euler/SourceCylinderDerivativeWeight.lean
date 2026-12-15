@@ -1,5 +1,10 @@
-import Euler.SourceCylinderTimeBounds
-import Euler.SourceCylinderWeight
+module
+public import Euler.SourceCylinderTimeBounds
+public import Euler.SourceCylinderWeight
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The bounded time-right-side estimate applies to the actual PDE time derivative divided by g. -/
 

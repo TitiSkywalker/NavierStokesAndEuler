@@ -1,6 +1,10 @@
-import NavierStokes.SmoothCutoffs
-import NavierStokes.ResidualCalculus
-import NavierStokes.ProblemStatement
+module
+public import NavierStokes.SmoothCutoffs
+public import NavierStokes.ResidualCalculus
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Time localization of the actual presingular fields

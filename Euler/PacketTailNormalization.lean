@@ -1,5 +1,10 @@
-import Euler.PacketCylinderLinearTermBudget
-import Euler.PacketExponentialTail
+module
+public import Euler.PacketCylinderLinearTermBudget
+public import Euler.PacketExponentialTail
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual inverse-frame normalization preserves the exponentially small residual estimate. -/
 

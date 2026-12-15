@@ -1,6 +1,11 @@
-import Euler.SmoothTimeFieldRestriction
-import Euler.SmoothTimeFieldLinear
-import Euler.EulerTimeRescaling
+module
+public import Euler.SmoothTimeFieldRestriction
+public import Euler.SmoothTimeFieldLinear
+public import Euler.EulerTimeRescaling
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual smooth coefficient paths and their true time derivatives under
 the Euler amplitude/time scaling. The time interval is shortened by the

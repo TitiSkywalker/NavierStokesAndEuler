@@ -1,5 +1,10 @@
-import Euler.LinearDuhamelOperator
-import Euler.ContinuousTimeWeight
+module
+public import Euler.LinearDuhamelOperator
+public import Euler.ContinuousTimeWeight
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Duhamel operators in the source's time profile

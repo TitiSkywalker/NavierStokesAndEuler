@@ -1,5 +1,10 @@
-import Euler.AllOrderDriftCorrection
-import Euler.AllOrderDriftPressure
+module
+public import Euler.AllOrderDriftCorrection
+public import Euler.AllOrderDriftPressure
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Continuous all-order realizations of the actual nonlinear source and time derivative. -/
 

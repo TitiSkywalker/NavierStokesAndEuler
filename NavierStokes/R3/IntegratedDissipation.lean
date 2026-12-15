@@ -1,8 +1,12 @@
-import NavierStokes.R3.ViscousEnergyBalance
-import NavierStokes.R3.SpatialCauchySchwarz
-import NavierStokes.R3.SharpEnergyBound
-import NavierStokes.R3.ForceL2Norm
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+module
+public import NavierStokes.R3.ViscousEnergyBalance
+public import NavierStokes.R3.SpatialCauchySchwarz
+public import NavierStokes.R3.SharpEnergyBound
+public import NavierStokes.R3.ForceL2Norm
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Finite integrated dissipation up to the singular time

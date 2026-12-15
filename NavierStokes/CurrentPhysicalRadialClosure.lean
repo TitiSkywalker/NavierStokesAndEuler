@@ -1,4 +1,9 @@
-import NavierStokes.ActualCurrentParticularBounds
+module
+public import NavierStokes.ActualCurrentParticularBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Bounds on the open profile annulus extend to its closed edges while
 the physical similarity scale and the dyadic band remain fixed. -/

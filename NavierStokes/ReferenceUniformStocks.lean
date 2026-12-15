@@ -1,5 +1,10 @@
-import NavierStokes.ReferenceUniformJets
-import NavierStokes.ClosedIntervalJetAlgebra
+module
+public import NavierStokes.ReferenceUniformJets
+public import NavierStokes.ClosedIntervalJetAlgebra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Reference history and stock bounds chosen before amplitude and width -/
 

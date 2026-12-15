@@ -1,5 +1,10 @@
-import Euler.PacketPrimaryGlobalShear
-import Euler.PacketExactShearError
+module
+public import Euler.PacketPrimaryGlobalShear
+public import Euler.PacketExactShearError
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual finite and exact packets have the source shear at every
 physical point. The slow primary derivative and finite tail contribute

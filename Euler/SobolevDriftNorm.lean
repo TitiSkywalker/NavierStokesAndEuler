@@ -1,5 +1,10 @@
-import Euler.SobolevWordLevel
-import Euler.FunctionalVelocity
+module
+public import Euler.SobolevWordLevel
+public import Euler.FunctionalVelocity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine finite-Sobolev norms of the small four-component transport drift. -/
 

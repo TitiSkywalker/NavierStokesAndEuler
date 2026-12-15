@@ -1,8 +1,13 @@
-import NavierStokes.NaturalProfile
-import NavierStokes.SimilarityCoordinates
-import NavierStokes.AxisymmetricFields
-import NavierStokes.SmoothParameterIntegral
-import NavierStokes.BlowupImplication
+module
+public import NavierStokes.NaturalProfile
+public import NavierStokes.SimilarityCoordinates
+public import NavierStokes.AxisymmetricFields
+public import NavierStokes.SmoothParameterIntegral
+public import NavierStokes.BlowupImplication
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The physical natural core

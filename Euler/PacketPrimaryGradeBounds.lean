@@ -1,8 +1,13 @@
-import Euler.TransversePacketPrimaryFullBounds
-import Euler.PacketPrimarySourceRegularity
-import Euler.PacketJoinedGradeBounds
-import Euler.PacketProfileBudget
-import Euler.PacketTerminalEnvelope
+module
+public import Euler.TransversePacketPrimaryFullBounds
+public import Euler.PacketPrimarySourceRegularity
+public import Euler.PacketJoinedGradeBounds
+public import Euler.PacketProfileBudget
+public import Euler.PacketTerminalEnvelope
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual primary closes the first packet grade.  Its terminal scalar
 amplitude is canceled against the actual time profile, and only fixed source

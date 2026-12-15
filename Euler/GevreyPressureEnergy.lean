@@ -1,7 +1,12 @@
-import Euler.GevreyPressureShifted
-import Euler.GevreyLowNorms
-import Euler.BasePressureCommutator
-import Euler.PressureCommutatorWeights
+module
+public import Euler.GevreyPressureShifted
+public import Euler.GevreyLowNorms
+public import Euler.BasePressureCommutator
+public import Euler.PressureCommutatorWeights
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual pressure commutators occurring in the Gevrey energy estimate. -/
 

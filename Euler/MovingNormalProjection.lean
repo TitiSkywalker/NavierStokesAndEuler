@@ -1,5 +1,9 @@
-import Euler.TransverseEndpointEnergy
-import Mathlib.Analysis.InnerProductSpace.Calculus
+module
+public import Euler.TransverseEndpointEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The actual orthogonal projection onto a moving ray's perpendicular plane.

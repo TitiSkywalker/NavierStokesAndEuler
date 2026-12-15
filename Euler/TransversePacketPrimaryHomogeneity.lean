@@ -1,5 +1,10 @@
-import Euler.TransversePacketPrimaryPaths
-import Euler.TransversePacketHomogeneity
+module
+public import Euler.TransversePacketPrimaryPaths
+public import Euler.TransversePacketHomogeneity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact scalar homogeneity of the actual compact terminal-data primary. -/
 

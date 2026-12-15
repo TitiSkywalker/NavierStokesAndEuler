@@ -1,5 +1,10 @@
-import Euler.PacketLiftedSmallness
-import Euler.PacketGraphFlowFrequency
+module
+public import Euler.PacketLiftedSmallness
+public import Euler.PacketGraphFlowFrequency
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Parent-independent frequency margins. Once every source cost is below
 the same tiny power, these margins yield both small physical errors and

@@ -1,5 +1,10 @@
-import NavierStokes.ActualParticularBackground
-import NavierStokes.ActualCarrierGeometry
+module
+public import NavierStokes.ActualParticularBackground
+public import NavierStokes.ActualCarrierGeometry
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual particular background on the full retained carrier

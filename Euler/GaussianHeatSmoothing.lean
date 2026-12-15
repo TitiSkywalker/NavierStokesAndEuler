@@ -1,4 +1,9 @@
-import Euler.GaussianHeatDerivative
+module
+public import Euler.GaussianHeatDerivative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Gaussian averaging genuinely gains one strong derivative for every cylinder L² datum. -/
 

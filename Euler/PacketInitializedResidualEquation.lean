@@ -1,8 +1,12 @@
-import Euler.PacketJoinedPressureAssembly
-import Euler.PacketInitializedCorrectionData
-import Euler.PacketCoordinateSobolev
-import Euler.PacketFiniteProfileFields
-import Euler.AllOrderDriftEquation
+module
+public import Euler.PacketJoinedPressureAssembly
+public import Euler.PacketInitializedCorrectionData
+public import Euler.PacketCoordinateSobolev
+public import Euler.AllOrderDriftEquation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal initialized packet supplies the all-order approximation
 residual identity, including its actual pressure gradient.  Its velocity,

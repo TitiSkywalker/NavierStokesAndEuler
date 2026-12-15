@@ -1,6 +1,75 @@
-import NavierStokes.ParticularWaveBounds
-import NavierStokes.HarmonicResidual
-import NavierStokes.LiftedMeanResidual
+module
+public import NavierStokes.ParticularWaveBounds
+public import NavierStokes.HarmonicResidual
+public import NavierStokes.LiftedMeanResidual
+import all Aesop.Builder.NormSimp
+import all Aesop.Search.Expansion.Norm
+import all Aesop.Tree.Data
+import all Batteries.Data.UnionFind.Lemmas
+import all Mathlib.Algebra.Divisibility.Basic
+import all Mathlib.Algebra.GroupWithZero.Associated
+import all Mathlib.Algebra.Polynomial.Degree.Defs
+import all Mathlib.Algebra.Polynomial.Degree.TrailingDegree
+import all Mathlib.Algebra.Polynomial.Eval.Defs
+import all Mathlib.Analysis.AbsoluteValue.Equivalence
+import all Mathlib.Analysis.Asymptotics.Defs
+import all Mathlib.Analysis.Asymptotics.TVS
+import all Mathlib.Analysis.Convex.Extreme
+import all Mathlib.Analysis.Convex.Visible
+import all Mathlib.Analysis.Normed.Group.Defs
+import all Mathlib.Analysis.Normed.Module.Basic
+import all Mathlib.CategoryTheory.Generator.Basic
+import all Mathlib.CategoryTheory.Subterminal
+import all Mathlib.Combinatorics.Additive.CovBySMul
+import all Mathlib.Combinatorics.Graph.Basic
+import all Mathlib.Combinatorics.Graph.Subgraph
+import all Mathlib.Combinatorics.Quiver.Path
+import all Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+import all Mathlib.Combinatorics.SimpleGraph.Connectivity.EdgeConnectivity
+import all Mathlib.Combinatorics.SimpleGraph.Copy
+import all Mathlib.Computability.TuringDegree
+import all Mathlib.Data.Finset.Defs
+import all Mathlib.Data.Finsupp.Defs
+import all Mathlib.Data.Int.ModEq
+import all Mathlib.Data.Nat.ModEq
+import all Mathlib.Data.Rel
+import all Mathlib.Data.Rel.Cover
+import all Mathlib.Data.Set.Basic
+import all Mathlib.FieldTheory.Differential.Liouville
+import all Mathlib.FieldTheory.RatFunc.Valuation
+import all Mathlib.Geometry.Convex.Cone.Face.Basic
+import all Mathlib.GroupTheory.Perm.Cycle.Basic
+import all Mathlib.LinearAlgebra.Ray
+import all Mathlib.LinearAlgebra.SModEq.Basic
+import all Mathlib.Logic.Function.Basic
+import all Mathlib.Logic.Relation
+import all Mathlib.MeasureTheory.Measure.AbsolutelyContinuous
+import all Mathlib.MeasureTheory.Measure.Regular
+import all Mathlib.Order.Antisymmetrization
+import all Mathlib.Order.Bounds.Basic
+import all Mathlib.Order.Comparable
+import all Mathlib.Order.Cover
+import all Mathlib.Order.Filter.Basic
+import all Mathlib.Probability.Kernel.Invariance
+import all Mathlib.RingTheory.Multiplicity
+import all Mathlib.SetTheory.ZFC.PSet
+import all Mathlib.Tactic.Simps.Basic
+import all Mathlib.Topology.Inseparable
+import all Mathlib.Topology.MetricSpace.Cover
+import all Mathlib.Topology.Sober
+import all Mathlib.Util.Qq
+import all Aesop.BaseM
+import all Aesop.ElabM
+import all Aesop.Forward.State
+import all Aesop.RuleTac.Forward
+import all Aesop.Saturate
+import all Aesop.Script.StructureDynamic
+import all Aesop.Script.StructureStatic
+import all Aesop.Search.ExpandSafePrefix
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Isometric reindexing of the actual correction state

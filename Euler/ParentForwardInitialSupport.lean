@@ -1,5 +1,10 @@
-import Euler.PacketChildFieldMatch
-import Euler.PacketForwardInitialSupport
+module
+public import Euler.PacketChildFieldMatch
+public import Euler.PacketForwardInitialSupport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The same forward correction used by the actual child has the
 literal compact initial support when the mean boundary parameter is zero. -/

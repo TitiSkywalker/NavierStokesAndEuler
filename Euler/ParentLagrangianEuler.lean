@@ -1,5 +1,10 @@
-import Euler.ParentPacketPhysicalCoefficients
-import Euler.PacketPhysicalEulerTransform
+module
+public import Euler.ParentPacketPhysicalCoefficients
+public import Euler.PacketPhysicalEulerTransform
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A true particle velocity law and the actual Euler equation determine
 the particle acceleration. Continuity extends the identity to both

@@ -1,5 +1,9 @@
-import Euler.TimeLpMap
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+module
+public import Euler.TimeLpMap
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine strong operator approximation on Bochner L² time spaces. -/
 

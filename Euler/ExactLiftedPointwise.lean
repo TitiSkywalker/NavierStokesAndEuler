@@ -1,7 +1,10 @@
-import Euler.PacketInitializedExactLifted
-import Euler.FieldTowerRepresentative
-import Euler.SobolevPointMultiplication
-import Euler.LiftedTransportComponents
+module
+public import Euler.PacketInitializedExactLifted
+public import Euler.FieldTowerRepresentative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The exact Sobolev equation is the literal pointwise normalized equation
 for the canonical smooth representatives. No pointwise PDE is assumed. -/

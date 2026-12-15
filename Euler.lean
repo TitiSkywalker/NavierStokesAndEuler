@@ -1,1 +1,3 @@
-import Euler.EulerSingularity
+module
+
+public import Euler.EulerSingularity

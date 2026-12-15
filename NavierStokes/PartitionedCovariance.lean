@@ -1,8 +1,13 @@
-import NavierStokes.SquaredPartition
-import NavierStokes.TorusAverages
-import NavierStokes.PhaseCalculus
-import NavierStokes.ParametricODE
-import NavierStokes.PhaseEstimates
+module
+public import NavierStokes.SquaredPartition
+public import NavierStokes.TorusAverages
+public import NavierStokes.PhaseCalculus
+public import NavierStokes.ParametricODE
+public import NavierStokes.PhaseEstimates
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Leading covariance of actual partitioned, separated slot fields

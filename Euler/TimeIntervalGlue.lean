@@ -1,5 +1,9 @@
-import Euler.TimeH1ContinuousDerivative
-import Mathlib.Topology.Piecewise
+module
+public import Euler.TimeH1ContinuousDerivative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine first-order evolution paths glue through a matching interior trace. -/
 

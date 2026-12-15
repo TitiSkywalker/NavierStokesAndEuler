@@ -1,7 +1,10 @@
-import NavierStokes.ParticularCopyBounds
-import NavierStokes.ParticularWaveAssembly
-import NavierStokes.WaveEnvelopeTransport
-import NavierStokes.ScaledTangentTransport
+module
+public import NavierStokes.ParticularCopyBounds
+public import NavierStokes.ScaledTangentTransport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Modal inputs for the actual residual inverse

@@ -1,5 +1,10 @@
-import Euler.PacketActualFrameEstimates
-import Euler.PacketIdealSize
+module
+public import Euler.PacketActualFrameEstimates
+public import Euler.PacketIdealSize
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniform comparison between actual and ideal physical primary sizes. -/
 

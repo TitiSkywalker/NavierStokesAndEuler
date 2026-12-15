@@ -1,4 +1,9 @@
-import Euler.PacketActivationData
+module
+public import Euler.PacketActivationData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Source activation in the actual physical tangent plane.  Ambient
 strain error and compression bounds imply the compressed terminal-matrix

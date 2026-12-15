@@ -1,8 +1,11 @@
-import NavierStokes.CorrectionState
-import NavierStokes.IntegratedMeanBalances
-import NavierStokes.MeanMomentBounds
-import NavierStokes.DefectIncrementBounds
-import NavierStokes.SignedStressPrimitive
+module
+public import NavierStokes.CorrectionState
+public import NavierStokes.DefectIncrementBounds
+public import NavierStokes.SignedStressPrimitive
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual state moment balances

@@ -1,4 +1,9 @@
-import Euler.PacketKnownTermScales
+module
+public import Euler.PacketKnownTermScales
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The time-profile inequalities for every surviving term of the mean and high forces. -/
 

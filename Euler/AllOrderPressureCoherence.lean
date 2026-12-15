@@ -1,5 +1,9 @@
-import Euler.AllOrderLiftedCorrection
-import Euler.CorrectionSourceRestriction
+module
+public import Euler.AllOrderLiftedCorrection
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual nonlinear source and signed coercive pressure agree across the constructed Sobolev solutions. -/
 

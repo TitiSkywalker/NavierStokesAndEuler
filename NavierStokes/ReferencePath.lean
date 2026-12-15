@@ -1,8 +1,10 @@
-import NavierStokes.ProfileHistories
-import NavierStokes.NaturalProfile
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
-import Mathlib.Topology.UniformSpace.HeineCantor
-import Mathlib.Topology.UniformSpace.UniformConvergence
+module
+public import NavierStokes.ProfileHistories
+public import NavierStokes.NaturalProfile
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The same-radius reference continuation

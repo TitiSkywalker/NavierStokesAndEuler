@@ -1,5 +1,10 @@
-import Euler.CylinderReflection
-import Euler.SobolevCoefficientPressure
+module
+public import Euler.CylinderReflection
+public import Euler.SobolevCoefficientPressure
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Reflection invariance of the concrete lifted-gradient space and pressure solve. -/
 

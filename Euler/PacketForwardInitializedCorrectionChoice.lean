@@ -1,6 +1,11 @@
-import Euler.PacketForwardInitializedAllOrderBudget
-import Euler.PacketForwardCommonRadius
-import Euler.PacketForwardCoefficientBudgets
+module
+public import Euler.PacketForwardInitializedAllOrderBudget
+public import Euler.PacketForwardCommonRadius
+public import Euler.PacketForwardCoefficientBudgets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The zero-history source data construct actual correction budgets for all
 sufficiently large frequencies. All primary, coefficient, radius and frequency

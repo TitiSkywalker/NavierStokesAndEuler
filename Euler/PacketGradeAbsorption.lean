@@ -1,5 +1,10 @@
-import Euler.PacketCylinderFieldBounds
-import Euler.PacketShiftArithmetic
+module
+public import Euler.PacketCylinderFieldBounds
+public import Euler.PacketShiftArithmetic
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! One spare factorial shift pays all finite grade sums without changing the external radius. -/
 

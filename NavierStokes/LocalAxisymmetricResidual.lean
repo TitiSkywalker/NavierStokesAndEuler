@@ -1,4 +1,9 @@
-import NavierStokes.AxisymmetricResidual
+module
+public import NavierStokes.AxisymmetricResidual
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Local Cartesian residual formulas for axisymmetric profiles

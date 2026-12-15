@@ -1,5 +1,10 @@
-import Euler.PacketPotentialMultiplier
-import Euler.TransverseGramInverse
+module
+public import Euler.PacketPotentialMultiplier
+public import Euler.TransverseGramInverse
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The vector-potential multiplier is a fixed linear contraction of the normal functional. -/
 

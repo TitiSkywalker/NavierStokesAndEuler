@@ -1,5 +1,10 @@
-import Euler.PacketTailNormalization
-import Euler.PacketFiniteFrequencyBounds
+module
+public import Euler.PacketTailNormalization
+public import Euler.PacketFiniteFrequencyBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Inverse-frame normalized approximation bounds are independent of truncation length. -/
 

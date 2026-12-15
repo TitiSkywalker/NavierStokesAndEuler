@@ -1,6 +1,11 @@
-import Euler.PacketFiniteFieldAlgebra
-import Euler.PacketProfileRegularity
-import Euler.PacketRecursiveCancellation
+module
+public import Euler.PacketFiniteFieldAlgebra
+public import Euler.PacketProfileRegularity
+public import Euler.PacketRecursiveCancellation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal finite packet and its genuine time derivative are actual cylinder fields. -/
 

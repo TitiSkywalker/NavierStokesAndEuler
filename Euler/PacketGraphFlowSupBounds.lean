@@ -1,5 +1,10 @@
-import Euler.PhysicalGraphFlowSupBounds
-import Euler.PacketGraphFlowFrequency
+module
+public import Euler.PhysicalGraphFlowSupBounds
+public import Euler.PacketGraphFlowFrequency
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual physical graph displacement and velocity obey the same
 arbitrarily small exponent losses as the cylinder-to-graph L² bounds. -/

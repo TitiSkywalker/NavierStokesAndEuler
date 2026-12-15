@@ -1,5 +1,10 @@
-import Euler.PacketInitializedUniformCosts
-import Euler.PacketProfileEnvelope
+module
+public import Euler.PacketInitializedUniformCosts
+public import Euler.PacketProfileEnvelope
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! An actual canonical all-order correction from one polynomial frequency
 guard. This constructor does not appeal to an eventual threshold depending

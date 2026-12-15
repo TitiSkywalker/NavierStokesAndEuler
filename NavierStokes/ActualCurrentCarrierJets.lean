@@ -1,7 +1,12 @@
-import NavierStokes.ActualPhaseJetBounds
-import NavierStokes.ParticularPaddedBackground
-import NavierStokes.LocalPhysicalCopyBounds
-import NavierStokes.ActualParticularStageControls
+module
+public import NavierStokes.ActualPhaseJetBounds
+public import NavierStokes.ParticularPaddedBackground
+public import NavierStokes.LocalPhysicalCopyBounds
+public import NavierStokes.ActualParticularStageControls
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform phase jets for the actual current-chart copies

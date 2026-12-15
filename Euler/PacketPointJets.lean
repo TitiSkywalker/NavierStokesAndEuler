@@ -1,5 +1,10 @@
-import Euler.EulerProof
-import Euler.PacketResidualGrades
+module
+public import Euler.EulerProof
+public import Euler.PacketResidualGrades
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The linear and bilinear packet operators on actual space-time value/derivative jets. -/
 

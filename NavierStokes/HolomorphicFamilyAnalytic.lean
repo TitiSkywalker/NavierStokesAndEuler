@@ -1,6 +1,10 @@
-import NavierStokes.HolomorphicFamily
-import Mathlib.Analysis.Analytic.Constructions
-import Mathlib.Topology.ContinuousMap.Units
+module
+public import NavierStokes.HolomorphicFamily
+public import Mathlib.Topology.ContinuousMap.Units
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Joint analyticity from analytic disk-valued families
 

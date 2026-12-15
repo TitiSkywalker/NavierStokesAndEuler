@@ -1,4 +1,9 @@
-import Euler.ParameterSobolevTensorInverse
+module
+public import Euler.ParameterSobolevTensorInverse
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Monotonicity of the explicit finite-order inverse polynomials. These
 lemmas replace actual operator constants by source-scale upper bounds. -/

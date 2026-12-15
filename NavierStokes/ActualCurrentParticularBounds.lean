@@ -1,13 +1,18 @@
-import NavierStokes.ValidDyadicBandCover
-import NavierStokes.CartesianCopySource
-import NavierStokes.ParticularPaddedBackground
-import NavierStokes.ActualParticularStageControls
-import NavierStokes.ActualCurrentCarrierJets
-import NavierStokes.ActualCurrentParticularPhysical
-import NavierStokes.CurrentPhysicalChartJets
-import NavierStokes.CurrentPhysicalModeGerms
-import NavierStokes.CurrentParticularLabelBounds
-import NavierStokes.CurrentModeGeometry
+module
+public import NavierStokes.ValidDyadicBandCover
+public import NavierStokes.CartesianCopySource
+public import NavierStokes.ParticularPaddedBackground
+public import NavierStokes.ActualParticularStageControls
+public import NavierStokes.ActualCurrentCarrierJets
+public import NavierStokes.ActualCurrentParticularPhysical
+public import NavierStokes.CurrentPhysicalChartJets
+public import NavierStokes.CurrentPhysicalModeGerms
+public import NavierStokes.CurrentParticularLabelBounds
+public import NavierStokes.CurrentModeGeometry
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Quantitative bounds for actual current-band particular fields

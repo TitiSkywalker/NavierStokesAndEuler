@@ -1,5 +1,10 @@
-import Euler.CylinderAngleAverage
-import Euler.CylinderAngleRepresentative
+module
+public import Euler.CylinderAngleAverage
+public import Euler.CylinderAngleRepresentative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual L² angular average equals the literal mean of every continuous H³ representative. -/
 

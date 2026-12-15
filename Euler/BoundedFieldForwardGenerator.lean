@@ -1,6 +1,11 @@
-import Euler.BoundedFieldGramGevrey
-import Euler.TransverseForwardCoefficientGevrey
-import Euler.MeanCoefficientPathJets
+module
+public import Euler.BoundedFieldGramGevrey
+public import Euler.TransverseForwardCoefficientGevrey
+public import Euler.MeanCoefficientPathJets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual source forward generator in uniform space-time coefficient norm

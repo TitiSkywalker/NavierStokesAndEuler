@@ -1,4 +1,9 @@
-import Euler.TransverseGramInverse
+module
+public import Euler.TransverseGramInverse
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Compatible spatial maps commute with the genuine positive Gram inverse. -/
 

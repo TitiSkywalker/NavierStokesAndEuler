@@ -1,8 +1,10 @@
-import NavierStokes.LocalAxisymmetricResidual
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.LinearCombination
+module
+public import NavierStokes.LocalAxisymmetricResidual
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual Cartesian differential operators in cylindrical coordinates

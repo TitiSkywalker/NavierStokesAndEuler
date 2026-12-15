@@ -1,5 +1,10 @@
-import Euler.SobolevWordBlocks
-import Euler.DivergenceFreeHeat
+module
+public import Euler.SobolevWordBlocks
+public import Euler.DivergenceFreeHeat
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual lifted gradient and divergence constraints persist under every available strong derivative word. -/
 

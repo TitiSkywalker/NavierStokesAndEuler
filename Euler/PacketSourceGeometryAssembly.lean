@@ -1,5 +1,10 @@
-import Euler.PacketSourceGeometryData
-import Euler.PacketActivationNeighbor
+module
+public import Euler.PacketSourceGeometryData
+public import Euler.PacketActivationNeighbor
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual source ray and selected primary satisfy every analytic
 field of `PhysicalGeometryData`.  Neighbor errors follow from the source

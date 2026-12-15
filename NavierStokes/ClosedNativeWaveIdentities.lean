@@ -1,5 +1,9 @@
-import NavierStokes.LocalizedCurlRealization
-import NavierStokes.CopyAngularInvariance
+module
+public import NavierStokes.LocalizedCurlRealization
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual wave identities at closed native-cell points

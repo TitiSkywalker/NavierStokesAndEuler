@@ -1,7 +1,12 @@
-import NavierStokes.LinearWaveResidual
-import NavierStokes.PhysicalGraphBounds
-import NavierStokes.LiftedMeanResidual
-import NavierStokes.MeanChartCompatibility
+module
+public import NavierStokes.LinearWaveResidual
+public import NavierStokes.PhysicalGraphBounds
+public import NavierStokes.LiftedMeanResidual
+public import NavierStokes.MeanChartCompatibility
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The physical residual of a scaled graph pullback

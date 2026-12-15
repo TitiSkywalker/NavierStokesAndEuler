@@ -1,11 +1,16 @@
-import NavierStokes.AssembledSlowBase
-import NavierStokes.GlobalStressSupport
-import NavierStokes.BasePrefixIdentity
-import NavierStokes.PreparedOutgoing
-import NavierStokes.BaseExterior
-import NavierStokes.TerminalHistoryBridge
-import NavierStokes.ModulatedProfileAssembly
-import NavierStokes.FirstOrderBaseEdge
+module
+public import NavierStokes.AssembledSlowBase
+public import NavierStokes.GlobalStressSupport
+public import NavierStokes.BasePrefixIdentity
+public import NavierStokes.PreparedOutgoing
+public import NavierStokes.BaseExterior
+public import NavierStokes.TerminalHistoryBridge
+public import NavierStokes.ModulatedProfileAssembly
+public import NavierStokes.FirstOrderBaseEdge
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual constructed slow base

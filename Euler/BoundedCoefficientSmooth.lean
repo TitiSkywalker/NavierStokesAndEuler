@@ -1,4 +1,9 @@
-import Euler.MeanCoefficientSpatial
+module
+public import Euler.MeanCoefficientSpatial
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! All-order parameter regularity of actual bounded smooth coefficient translations. -/
 

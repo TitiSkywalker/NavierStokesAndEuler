@@ -1,4 +1,9 @@
-import Euler.SmoothTimeFieldChain
+module
+public import Euler.SmoothTimeFieldChain
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal child map X(t,Y(t,a)), its actual velocity, and its
 actual acceleration, as continuous smooth coefficient paths. -/

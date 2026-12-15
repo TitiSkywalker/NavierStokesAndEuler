@@ -1,4 +1,9 @@
-import Euler.SourceCylinderPressureMean
+module
+public import Euler.SourceCylinderPressureMean
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual normalized pressure in the transverse forward equation

@@ -1,6 +1,9 @@
-import NavierStokes.NilpotentVolterra
-import Mathlib.Topology.Piecewise
-import Mathlib.Topology.Order.OrderClosed
+module
+public import NavierStokes.NilpotentVolterra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Symmetric extension and parity for the actual Volterra solution

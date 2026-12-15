@@ -1,5 +1,10 @@
-import Euler.LinearDuhamelNaturality
-import Euler.LinearDuhamelWeighted
+module
+public import Euler.LinearDuhamelNaturality
+public import Euler.LinearDuhamelWeighted
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine scalar-profile normalization commutes with bounded linear intertwiners. -/
 

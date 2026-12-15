@@ -1,6 +1,11 @@
-import Euler.LinearDuhamelParameter
-import Euler.LinearDuhamelWeighted
-import Euler.FrozenEvolutionGevrey
+module
+public import Euler.LinearDuhamelParameter
+public import Euler.LinearDuhamelWeighted
+public import Euler.FrozenEvolutionGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual all-order profile estimates for the forward initial value problem

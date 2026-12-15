@@ -1,6 +1,11 @@
-import Euler.ShortTimeLinearGrowth
-import Euler.PacketSourcePropagator
-import Euler.PacketParentForwardBudget
+module
+public import Euler.ShortTimeLinearGrowth
+public import Euler.PacketSourcePropagator
+public import Euler.PacketParentForwardBudget
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The first-packet homogeneous estimate follows from the actual constructed
 coordinate evolution. Its coefficient is bounded by the source deformation

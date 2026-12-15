@@ -1,4 +1,9 @@
-import Euler.GaussianHeatGenerator
+module
+public import Euler.GaussianHeatGenerator
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Differentiation of jointly continuous operator families without operator-norm differentiability. -/
 

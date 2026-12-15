@@ -1,4 +1,9 @@
-import Euler.OrdinaryEulerSobolevClass
+module
+public import Euler.OrdinaryEulerSobolevClass
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The reverse bridge from ordinary scalar-pressure Euler to the
 projected equation. The only regularity inputs are the velocity and its

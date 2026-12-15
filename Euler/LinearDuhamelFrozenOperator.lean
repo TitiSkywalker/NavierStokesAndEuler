@@ -1,4 +1,9 @@
-import Euler.LinearDuhamelGevrey
+module
+public import Euler.LinearDuhamelGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A frozen bounded-operator equation for the actual forward solve

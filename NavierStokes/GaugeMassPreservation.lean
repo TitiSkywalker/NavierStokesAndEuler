@@ -1,4 +1,9 @@
-import NavierStokes.GaugeAliasDecay
+module
+public import NavierStokes.GaugeAliasDecay
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Local mass preservation for the actual moving-gauge temporal update

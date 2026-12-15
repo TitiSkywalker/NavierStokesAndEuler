@@ -1,9 +1,14 @@
-import Euler.CylinderDirichletRegularity
-import Euler.CylinderActionWords
-import Euler.LpCylinderPathBounds
-import Euler.TransverseFixedSobolev
-import Euler.FixedEvolutionSobolev
-import Euler.CylinderDirichletSobolev
+module
+public import Euler.CylinderDirichletRegularity
+public import Euler.CylinderActionWords
+public import Euler.LpCylinderPathBounds
+public import Euler.TransverseFixedSobolev
+public import Euler.FixedEvolutionSobolev
+public import Euler.CylinderDirichletSobolev
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Genuine fixed-Sobolev bounds for the cylinder history inverse

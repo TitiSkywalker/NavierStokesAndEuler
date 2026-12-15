@@ -1,11 +1,15 @@
-import Euler.CylinderDirichletRegularity
-import Euler.CylinderActionWords
-import Euler.LpCylinderPathBounds
-import Euler.TransverseFixedSobolev
-import Euler.FixedEvolutionSobolev
-import Euler.CylinderDirichletSobolev
-import Euler.CylinderDirichletTimeBounds
-import Euler.LpCylinderRectangularRegularity
+module
+public import Euler.CylinderDirichletRegularity
+public import Euler.CylinderActionWords
+public import Euler.LpCylinderPathBounds
+public import Euler.TransverseFixedSobolev
+public import Euler.FixedEvolutionSobolev
+public import Euler.CylinderDirichletSobolev
+public import Euler.CylinderDirichletTimeBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual physical history fields at the same external radius

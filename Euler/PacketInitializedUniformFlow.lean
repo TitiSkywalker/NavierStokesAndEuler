@@ -1,6 +1,11 @@
-import Euler.PacketInitializedOutputCosts
-import Euler.PacketGraphFlowExplicitBounds
-import Euler.PacketInitializedFlowAndShear
+module
+public import Euler.PacketInitializedOutputCosts
+public import Euler.PacketGraphFlowExplicitBounds
+public import Euler.PacketInitializedFlowAndShear
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A single polynomial comparison gives the actual canonical correction,
 the physical shear and pressure errors, and the three flow fields. Only

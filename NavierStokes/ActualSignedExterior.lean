@@ -1,7 +1,11 @@
-import NavierStokes.ActualSignedPhysicalBinding
-import NavierStokes.ActualCycleParameters
-import NavierStokes.DependentSignedPhysicalFamily
-import NavierStokes.ActualPolarCoverage
+module
+public import NavierStokes.ActualSignedPhysicalBinding
+public import NavierStokes.DependentSignedPhysicalFamily
+public import NavierStokes.ActualPolarCoverage
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Exact exterior support of the actual signed physical fields

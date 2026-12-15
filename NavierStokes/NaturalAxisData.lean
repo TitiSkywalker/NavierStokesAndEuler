@@ -1,12 +1,9 @@
-import NavierStokes.PressureDatum
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Topology.Order.Compact
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+public import NavierStokes.PressureDatum
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The fixed real natural-axis data

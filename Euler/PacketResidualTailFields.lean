@@ -1,5 +1,10 @@
-import Euler.PacketResidualTailDecomposition
-import Euler.PacketProfileRegularity
+module
+public import Euler.PacketResidualTailDecomposition
+public import Euler.PacketProfileRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual continuous cylinder L² fields for every tail grade and for the finite tail sum. -/
 

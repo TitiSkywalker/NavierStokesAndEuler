@@ -1,6 +1,11 @@
-import Euler.PacketCylinderTermBudget
-import Euler.PacketTimeProfiles
-import Euler.PacketCylinderBoundTransfer
+module
+public import Euler.PacketCylinderTermBudget
+public import Euler.PacketTimeProfiles
+public import Euler.PacketCylinderBoundTransfer
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The old-corrector time term and old pressure term use the same fixed coefficient budget. -/
 

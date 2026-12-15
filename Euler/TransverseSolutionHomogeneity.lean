@@ -1,6 +1,10 @@
-import Euler.CylinderDirichletData
-import Euler.SourceCylinderEquation
-import Euler.LinearDuhamelOperator
+module
+public import Euler.CylinderDirichletData
+public import Euler.SourceCylinderEquation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact scalar homogeneity of the constructed history and forward paths. -/
 

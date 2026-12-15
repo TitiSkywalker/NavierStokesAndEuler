@@ -1,5 +1,10 @@
-import Euler.GevreyStabilityBudget
-import Euler.CorrectionFamilyCompactness
+module
+public import Euler.GevreyStabilityBudget
+public import Euler.CorrectionFamilyCompactness
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Applying the concrete Gevrey budgets to a genuinely bounded viscous correction family. -/
 

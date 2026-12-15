@@ -1,6 +1,11 @@
-import Euler.PacketCylinderPiolaCorrector
-import Euler.PacketCylinderCoefficientData
-import Euler.PacketCylinderFieldSupport
+module
+public import Euler.PacketCylinderPiolaCorrector
+public import Euler.PacketCylinderCoefficientData
+public import Euler.PacketCylinderFieldSupport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Every actual compact high/corrector pair is a member of the closed lifted solenoidal space. -/
 

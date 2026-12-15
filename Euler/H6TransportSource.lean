@@ -1,4 +1,9 @@
-import Euler.H6NonlinearProduct
+module
+public import Euler.H6NonlinearProduct
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual transport forcing has the shifted Gevrey H⁶ estimate without a cutoff-plus-one loss. -/
 

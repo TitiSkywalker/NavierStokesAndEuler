@@ -1,6 +1,11 @@
-import Euler.PacketInitializedPressureBudgets
-import Euler.PacketPressureCovector
-import Euler.PacketRemainderBounds
+module
+public import Euler.PacketInitializedPressureBudgets
+public import Euler.PacketPressureCovector
+public import Euler.PacketRemainderBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The finite pressure covector differs from the leading angular
 primary by an actual O(k⁻²) cylinder field, uniformly in the truncation

@@ -1,6 +1,10 @@
-import Euler.PacketTerminalDatum
-import Euler.CylinderCompactBounds
-import Euler.OperatorGevreyCalculus
+module
+public import Euler.PacketTerminalDatum
+public import Euler.CylinderCompactBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Actual mixed L² and fixed-Hq bounds for χ₁(y) fδ(θ) ξT.  All constants

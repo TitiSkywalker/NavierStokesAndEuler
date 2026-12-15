@@ -1,4 +1,9 @@
-import Euler.ClassicalDivergence
+module
+public import Euler.ClassicalDivergence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Classical lifted divergence zero implies membership in the actual closed L² constraint space. -/
 

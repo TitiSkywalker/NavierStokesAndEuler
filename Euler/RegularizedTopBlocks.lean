@@ -1,6 +1,11 @@
-import Euler.MildTopWord
-import Euler.RegularizedMildEquation
-import Euler.SobolevTopBlocks
+module
+public import Euler.MildTopWord
+public import Euler.RegularizedMildEquation
+public import Euler.SobolevTopBlocks
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact compatibility of the actual heat regularizations with highest derivative blocks. -/
 

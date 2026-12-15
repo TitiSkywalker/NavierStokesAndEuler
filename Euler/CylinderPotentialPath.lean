@@ -1,7 +1,12 @@
-import Euler.CylinderAngleEvolution
-import Euler.LpCylinderRectangularRegularity
-import Euler.PacketPeriodicPotential
-import Euler.AnglePrimitiveMap
+module
+public import Euler.CylinderAngleEvolution
+public import Euler.LpCylinderRectangularRegularity
+public import Euler.PacketPeriodicPotential
+public import Euler.AnglePrimitiveMap
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal periodic vector potential as an actual continuous cylinder L² path. -/
 

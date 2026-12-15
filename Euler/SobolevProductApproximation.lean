@@ -1,5 +1,10 @@
-import Euler.SobolevSmoothProduct
-import Euler.SobolevSmoothApproximation
+module
+public import Euler.SobolevSmoothProduct
+public import Euler.SobolevSmoothApproximation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Cauchy convergence of actual smooth cylinder products in the complete Sobolev space. -/
 

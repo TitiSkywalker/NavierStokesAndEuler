@@ -1,11 +1,13 @@
-import NavierStokes.FiveRowRank
-import NavierStokes.FiveProfileMoments
-import NavierStokes.PressureStream
-import NavierStokes.WeightedClasses
-import NavierStokes.PhysicalCoordinateBounds
-import NavierStokes.ParametricFlatFactor
-import NavierStokes.ReservedPatches
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+module
+public import NavierStokes.FiveRowRank
+public import NavierStokes.FiveProfileMoments
+public import NavierStokes.PressureStream
+public import NavierStokes.PhysicalCoordinateBounds
+public import NavierStokes.ReservedPatches
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The physical five-row mean update

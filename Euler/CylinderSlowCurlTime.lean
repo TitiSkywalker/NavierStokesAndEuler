@@ -1,5 +1,10 @@
-import Euler.CylinderSlowCurlBounds
-import Euler.LpCylinderFullTime
+module
+public import Euler.CylinderSlowCurlBounds
+public import Euler.LpCylinderFullTime
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual within-time differentiation and bounds for the constructed slow-curl path. -/
 

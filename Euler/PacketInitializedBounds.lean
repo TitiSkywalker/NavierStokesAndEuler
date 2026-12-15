@@ -1,6 +1,11 @@
-import Euler.PacketInitializedProfiles
-import Euler.PacketJoinedResidualBounds
-import Euler.PacketJoinedApproximationBounds
+module
+public import Euler.PacketInitializedProfiles
+public import Euler.PacketJoinedResidualBounds
+public import Euler.PacketJoinedApproximationBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal terminal wave yields the actual finite packet, its small normal
 drift, and its exponentially small residual.  Primary bounds and the primary

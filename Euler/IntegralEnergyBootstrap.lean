@@ -1,5 +1,9 @@
-import Euler.EulerProof
-import Mathlib.Topology.Order.ProjIcc
+module
+public import Euler.EulerProof
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Shrinking-radius Gevrey bootstrap from actual integral energy inequalities, including zero norms. -/
 

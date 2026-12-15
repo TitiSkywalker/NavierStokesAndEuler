@@ -1,4 +1,9 @@
-import Euler.MeanBoundaryTranslation
+module
+public import Euler.MeanBoundaryTranslation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact spatial difference-quotient commutators with the actual mixed boundary operator. -/
 

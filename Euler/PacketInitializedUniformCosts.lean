@@ -1,6 +1,11 @@
-import Euler.PacketInitializedRadiusPolynomial
-import Euler.PacketSourcePrimitiveBounds
-import Euler.PacketFiveCostGuards
+module
+public import Euler.PacketInitializedRadiusPolynomial
+public import Euler.PacketSourcePrimitiveBounds
+public import Euler.PacketFiveCostGuards
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A fixed polynomial bounds all five costs for the literal canonical
 initialized packet radius. No arbitrary radius witness is used. -/

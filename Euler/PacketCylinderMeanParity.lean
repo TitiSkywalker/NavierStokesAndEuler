@@ -1,5 +1,10 @@
-import Euler.PacketCylinderJetParity
-import Euler.PacketCylinderAngularRegularity
+module
+public import Euler.PacketCylinderJetParity
+public import Euler.PacketCylinderAngularRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Literal angular averaging preserves the joint odd parity of a genuine periodic field. -/
 

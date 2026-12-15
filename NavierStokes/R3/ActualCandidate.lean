@@ -1,6 +1,11 @@
-import NavierStokes.R3ActualCandidate
-import NavierStokes.R3.CompactEnergy
-import NavierStokes.R3.PositiveTimeForce
+module
+public import NavierStokes.R3ActualCandidate
+public import NavierStokes.R3.CompactEnergy
+public import NavierStokes.R3.PositiveTimeForce
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The full whole-space candidate from the selected construction

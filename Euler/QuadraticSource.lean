@@ -1,5 +1,10 @@
-import Euler.SobolevHeatVolterra
-import Euler.VolterraUniqueness
+module
+public import Euler.SobolevHeatVolterra
+public import Euler.VolterraUniqueness
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Quantitative bounds for the actual projected linear-plus-quadratic source of the correction equation. -/
 

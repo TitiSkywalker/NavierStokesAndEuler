@@ -1,4 +1,9 @@
-import Euler.OrdinaryEulerConcatenation
+module
+public import Euler.OrdinaryEulerConcatenation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Characterization of the ordinary smooth Euler class by its actual
 velocity alone. Pressure regularity follows from the projected equation.

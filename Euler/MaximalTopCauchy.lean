@@ -1,6 +1,11 @@
-import Euler.HeatMaximalRegularity
-import Euler.RegularizedTopBlocks
-import Euler.TopBlockCauchy
+module
+public import Euler.HeatMaximalRegularity
+public import Euler.RegularizedTopBlocks
+public import Euler.TopBlockCauchy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual maximal regularity at arbitrary finite Sobolev order via finitely many top derivative equations. -/
 

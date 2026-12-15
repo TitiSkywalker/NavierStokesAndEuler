@@ -1,5 +1,10 @@
-import Euler.PacketCylinderMeanParity
-import Euler.PacketCylinderKnownForce
+module
+public import Euler.PacketCylinderMeanParity
+public import Euler.PacketCylinderKnownForce
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal recursive force preserves joint odd parity from its actual prefix data. -/
 

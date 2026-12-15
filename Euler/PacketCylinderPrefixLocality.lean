@@ -1,5 +1,10 @@
-import Euler.PacketCylinderSpatialInvariance
-import Euler.PacketCylinderCoefficientData
+module
+public import Euler.PacketCylinderSpatialInvariance
+public import Euler.PacketCylinderCoefficientData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Compact high profiles and angle-independent means make the exterior nonlinear forcing constant in angle. -/
 

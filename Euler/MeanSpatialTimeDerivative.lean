@@ -1,4 +1,9 @@
-import Euler.MeanSpatialEvaluation
+module
+public import Euler.MeanSpatialEvaluation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine time derivatives pass through the reconstructed ordinary spatial representatives. -/
 

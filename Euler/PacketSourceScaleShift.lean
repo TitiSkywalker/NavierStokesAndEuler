@@ -1,4 +1,9 @@
-import Euler.PacketSourceParameterScales
+module
+public import Euler.PacketSourceParameterScales
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact reindexing of the prescribed scale sequence after finitely many
 exceptional initial stages. No new choice of asymptotic scales is made. -/

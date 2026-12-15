@@ -1,8 +1,11 @@
-import NavierStokes.R3.ComparisonSetup
-import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
-import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+module
+public import NavierStokes.R3.ComparisonSetup
+public import Mathlib.MeasureTheory.Group.Integral
+public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # An integrable majorant for the paired commutator kernel
@@ -31,7 +34,7 @@ private theorem measurePreserving_reflect_translate (x : Space) :
   simpa only [Function.comp_def, sub_eq_add_neg] using
     (measurePreserving_add_left volume x).comp hneg
 
-private instance fourThirds_four_holder :
+instance fourThirds_four_holder :
     ENNReal.HolderTriple (4 / 3 : ℝ≥0∞) 4 1 where
   inv_add_inv_eq_inv := by
     rw [ENNReal.inv_div (Or.inl (by norm_num)) (Or.inl (by norm_num))]

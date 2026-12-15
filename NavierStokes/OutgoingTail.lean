@@ -1,5 +1,9 @@
-import NavierStokes.OutgoingSchedule
-import Mathlib.Analysis.Normed.Group.Bounded
+module
+public import NavierStokes.OutgoingSchedule
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Constructed flattening, release, and terminal power tail

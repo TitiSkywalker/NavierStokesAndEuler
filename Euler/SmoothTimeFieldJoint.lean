@@ -1,5 +1,10 @@
-import Euler.SmoothTimeSuperposition
-import Mathlib.Analysis.Calculus.FDeriv.Partial
+module
+public import Euler.SmoothTimeSuperposition
+public import Mathlib.Analysis.Calculus.FDeriv.Partial
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual time derivatives and the genuine spatial jets give joint C¹
 regularity on the interior of the time interval. -/

@@ -1,4 +1,9 @@
-import Euler.OrdinaryWordBounds
+module
+public import Euler.OrdinaryWordBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Explicit finite-dimensional norm comparisons for the actual H³ energy. -/
 

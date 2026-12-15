@@ -1,5 +1,10 @@
-import Euler.OrdinaryL2Integration
-import Euler.OrdinaryFieldAlgebra
+module
+public import Euler.OrdinaryL2Integration
+public import Euler.OrdinaryFieldAlgebra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The sharp middle-derivative interpolation needed by H³ Euler
 energy.  Everything is an actual smooth L² field.  Cubic testing and

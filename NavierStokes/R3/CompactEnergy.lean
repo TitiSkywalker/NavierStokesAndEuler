@@ -1,8 +1,13 @@
-import NavierStokes.PeriodicUniqueness
-import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
-import NavierStokes.R3.CompactTimeIntegral
-import NavierStokes.R3.ScalarEnergyBound
-import NavierStokes.R3.CompactForceBound
+module
+public import NavierStokes.PeriodicUniqueness
+public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
+public import NavierStokes.R3.CompactTimeIntegral
+public import NavierStokes.R3.ScalarEnergyBound
+public import NavierStokes.R3.CompactForceBound
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Energy of compactly supported fields on Euclidean three-space

@@ -1,7 +1,11 @@
-import NavierStokes.PrimaryCopyBounds
-import NavierStokes.PhysicalClassBounds
-import NavierStokes.FlatZeroExtension
-import NavierStokes.VariableGaugeMean
+module
+public import NavierStokes.PrimaryCopyBounds
+public import NavierStokes.PhysicalClassBounds
+public import NavierStokes.VariableGaugeMean
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Smooth zero extension across both moving radial edges

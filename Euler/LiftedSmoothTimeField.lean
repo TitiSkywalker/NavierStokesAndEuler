@@ -1,6 +1,11 @@
-import Euler.SmoothTimeFieldLinear
-import Euler.LiftedTransportTrace
-import Euler.PacketNormalDriftBounds
+module
+public import Euler.SmoothTimeFieldLinear
+public import Euler.LiftedTransportTrace
+public import Euler.PacketNormalDriftBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual lifted velocity retains the small normal component in its
 coefficient estimates. No division by the packet amplitude is used. -/

@@ -1,5 +1,10 @@
-import Euler.ParentPacketExactPressure
-import Euler.ParentPacketExactDivergence
+module
+public import Euler.ParentPacketExactPressure
+public import Euler.ParentPacketExactDivergence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The new parent is the particle map of the actual corrected Euler
 velocity, and its acceleration is minus the actual constructed pressure

@@ -1,4 +1,9 @@
-import Euler.PacketScaledVelocity
+module
+public import Euler.PacketScaledVelocity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The actual scaled velocity supplies the first two equations and the scalar

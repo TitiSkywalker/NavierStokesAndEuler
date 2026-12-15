@@ -1,4 +1,9 @@
-import NavierStokes.NilpotentVolterra
+module
+public import NavierStokes.NilpotentVolterra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 

@@ -1,6 +1,11 @@
-import Euler.CoefficientCostMonotone
-import Euler.PacketInitializedCanonicalRadius
-import Euler.PacketParentTransverseCosts
+module
+public import Euler.CoefficientCostMonotone
+public import Euler.PacketInitializedCanonicalRadius
+public import Euler.PacketParentTransverseCosts
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Polynomial formulas for the fixed-order inverse and for a common
 source-radius envelope. No target radius, forcing amplitude or grade

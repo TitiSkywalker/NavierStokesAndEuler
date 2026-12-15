@@ -1,5 +1,9 @@
-import Euler.MeanBoundaryFrechet
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
+module
+public import Euler.MeanBoundaryFrechet
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine all-order derivatives of the cutoff operators, with a fixed support-volume factor. -/
 

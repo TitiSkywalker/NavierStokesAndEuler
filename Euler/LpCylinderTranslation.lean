@@ -1,5 +1,9 @@
-import Euler.LpSupportedTranslation
-import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
+module
+public import Euler.LpSupportedTranslation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual mixed spatial/angular translations on the cylinder

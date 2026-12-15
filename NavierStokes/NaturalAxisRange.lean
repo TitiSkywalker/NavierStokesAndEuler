@@ -1,4 +1,9 @@
-import NavierStokes.NaturalAxisData
+module
+public import NavierStokes.NaturalAxisData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # The full numerical axis parameter range in the current manuscript -/
 

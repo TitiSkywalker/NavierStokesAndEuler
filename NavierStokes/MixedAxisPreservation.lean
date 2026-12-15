@@ -1,7 +1,11 @@
-import NavierStokes.LocalPhysicalCopyBounds
-import NavierStokes.DirectAngularDiagonal
-import NavierStokes.AxisPreservation
-import NavierStokes.TailGaugePotential
+module
+public import NavierStokes.LocalPhysicalCopyBounds
+public import NavierStokes.DirectAngularDiagonal
+public import NavierStokes.AxisPreservation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Axis preservation for the mixed physical diagonal

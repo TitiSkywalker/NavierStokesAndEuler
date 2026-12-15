@@ -1,5 +1,10 @@
-import Euler.TransversePacketParity
-import Euler.CylinderScalarParity
+module
+public import Euler.TransversePacketParity
+public import Euler.CylinderScalarParity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Even parity of the actual normalized transverse pressure from the odd solved velocity. -/
 

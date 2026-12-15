@@ -1,4 +1,9 @@
-import Euler.H6TransportSource
+module
+public import Euler.H6TransportSource
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Source18 for the actual coercively constructed pressure of the nonlinear transport source. -/
 

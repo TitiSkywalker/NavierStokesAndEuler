@@ -1,9 +1,14 @@
-import NavierStokes.ActualCycleAssembly
-import NavierStokes.ActualParticularMeanGain
-import NavierStokes.ActualCycleCoherence
-import NavierStokes.ActualCyclePeriodicity
-import NavierStokes.ActualParticularDynamics
-import NavierStokes.ActualParticularGaussian
+module
+public import NavierStokes.ActualCycleAssembly
+public import NavierStokes.ActualParticularMeanGain
+public import NavierStokes.ActualCycleCoherence
+public import NavierStokes.ActualCyclePeriodicity
+public import NavierStokes.ActualParticularDynamics
+public import NavierStokes.ActualParticularGaussian
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Particular-wave data for the actual correction cycle

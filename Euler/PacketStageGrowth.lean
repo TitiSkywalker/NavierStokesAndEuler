@@ -1,4 +1,9 @@
-import Euler.PacketInductionStage
+module
+public import Euler.PacketInductionStage
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual physical gradient at a stage's activation diverges with
 the stage index. This uses the invariant's true frame decomposition. -/

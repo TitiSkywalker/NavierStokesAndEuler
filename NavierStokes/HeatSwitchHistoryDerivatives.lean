@@ -1,4 +1,9 @@
-import NavierStokes.HeatSwitchCone
+module
+public import NavierStokes.HeatSwitchCone
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Derivatives of the actual compensated heat histories

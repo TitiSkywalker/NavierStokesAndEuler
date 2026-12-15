@@ -1,6 +1,11 @@
-import Euler.PacketCylinderKnownJets
-import Euler.PacketCylinderJetOperations
-import Euler.PacketCylinderTimeParity
+module
+public import Euler.PacketCylinderKnownJets
+public import Euler.PacketCylinderJetOperations
+public import Euler.PacketCylinderTimeParity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual spatial derivatives and nonlinear jet terms preserve joint odd velocity parity. -/
 

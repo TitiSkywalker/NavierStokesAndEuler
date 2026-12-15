@@ -1,6 +1,11 @@
-import NavierStokes.EntranceAlignedBase
-import NavierStokes.ModulatedExterior
-import NavierStokes.AlignedProfileSpectralCone
+module
+public import NavierStokes.EntranceAlignedBase
+public import NavierStokes.ModulatedExterior
+public import NavierStokes.AlignedProfileSpectralCone
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The slow base on the actual entrance-to-terminal annulus

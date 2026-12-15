@@ -1,5 +1,10 @@
-import Euler.PhysicalChildFields
-import Euler.ChildParticleSourceBound
+module
+public import Euler.PhysicalChildFields
+public import Euler.ChildParticleSourceBound
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Source (21) for the actual physical graph change of labels. The
 arbitrary small frequency losses are absorbed before the child estimate,

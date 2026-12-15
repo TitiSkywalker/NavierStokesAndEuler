@@ -1,6 +1,11 @@
-import Euler.AllOrderDriftGraph
-import Euler.AllOrderDriftPressureBounds
-import Euler.FieldTowerPointwiseGevrey
+module
+public import Euler.AllOrderDriftGraph
+public import Euler.AllOrderDriftPressureBounds
+public import Euler.FieldTowerPointwiseGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Pointwise mixed-word Gevrey estimates for the actual common
 correction, its signed pressure gradient, and its actual time derivative. -/

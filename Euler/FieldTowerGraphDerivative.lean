@@ -1,5 +1,10 @@
-import Euler.FieldTowerGraph
-import Euler.CylinderGraphDerivative
+module
+public import Euler.FieldTowerGraph
+public import Euler.CylinderGraphDerivative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine Sobolev time derivatives of coherent towers pass to actual
 spatial L² derivatives after restriction to any fixed phase graph. -/

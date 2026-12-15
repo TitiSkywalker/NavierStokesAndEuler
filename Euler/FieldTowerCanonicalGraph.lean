@@ -1,5 +1,10 @@
-import Euler.FieldTowerGraphDerivative
-import Euler.FieldTowerTimeRestriction
+module
+public import Euler.FieldTowerGraphDerivative
+public import Euler.FieldTowerTimeRestriction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Canonical graph restrictions need no additional representative or
 regularity assumptions beyond the actual all-order tower. -/

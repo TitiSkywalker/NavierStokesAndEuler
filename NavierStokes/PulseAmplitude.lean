@@ -1,12 +1,13 @@
-import NavierStokes.OutgoingSchedule
-import NavierStokes.OutgoingTail
-import NavierStokes.TailEnergyBounds
-import NavierStokes.OutgoingPulseBounds
-import NavierStokes.RadialSchedule
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.MeasureTheory.Function.Jacobian
+module
+public import NavierStokes.OutgoingSchedule
+public import NavierStokes.OutgoingTail
+public import NavierStokes.TailEnergyBounds
+public import NavierStokes.OutgoingPulseBounds
+public import NavierStokes.RadialSchedule
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual pulse energy and its scalar amplitude

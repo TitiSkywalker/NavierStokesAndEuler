@@ -1,5 +1,10 @@
-import Euler.OrdinaryGradientProducts
-import Euler.OrdinaryTameEnergy
+module
+public import Euler.OrdinaryGradientProducts
+public import Euler.OrdinaryTameEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Sharp H³ transport energy with the actual L-infinity norm of the
 velocity gradient.  The pressure and undifferentiated transport cancel

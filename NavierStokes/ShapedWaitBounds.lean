@@ -1,4 +1,9 @@
-import NavierStokes.OutgoingEntranceCone
+module
+public import NavierStokes.OutgoingEntranceCone
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual shaped-hold errors with constants uniform in the small slope

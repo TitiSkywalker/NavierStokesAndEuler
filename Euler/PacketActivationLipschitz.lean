@@ -1,6 +1,11 @@
-import Euler.PacketPrimaryUncut
-import Euler.PacketNeighborInitial
-import Euler.PacketCoefficientLipschitz
+module
+public import Euler.PacketPrimaryUncut
+public import Euler.PacketNeighborInitial
+public import Euler.PacketCoefficientLipschitz
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine label sensitivity of the stationary source history.  All
 constants below are computed from the supplied smooth coefficient paths;

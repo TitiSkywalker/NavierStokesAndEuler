@@ -1,5 +1,9 @@
-import Euler.CylinderSmoothOrbit
-import Euler.LpCylinderPaths
+module
+public import Euler.CylinderSmoothOrbit
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual smooth representative retains the proved compact spatial support of its L² class. -/
 

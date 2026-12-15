@@ -1,5 +1,10 @@
-import NavierStokes.ActualPhysicalStageBounds
-import NavierStokes.SharpMeanJetBounds
+module
+public import NavierStokes.ActualPhysicalStageBounds
+public import NavierStokes.SharpMeanJetBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 namespace NavierStokes.ActualPhysicalStageBounds.MeanInput

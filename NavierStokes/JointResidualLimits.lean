@@ -1,5 +1,9 @@
-import NavierStokes.SpacetimeEndpoint
-import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
+module
+public import NavierStokes.SpacetimeEndpoint
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Endpoint limits from actual joint jets and local one-sided extensions

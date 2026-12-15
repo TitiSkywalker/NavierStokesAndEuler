@@ -1,4 +1,9 @@
-import NavierStokes.ComparatorBridge
+module
+public import NavierStokes.ComparatorBridge
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Space-time decay from compact spatial and future time support

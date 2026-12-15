@@ -1,5 +1,10 @@
-import Euler.PacketPhysicalGevrey
-import Euler.FieldTowerPhysicalL2
+module
+public import Euler.PacketPhysicalGevrey
+public import Euler.FieldTowerPhysicalL2
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A fixed polynomial frequency loss for every actual physical spatial
 derivative of a reconstructed lifted field. -/

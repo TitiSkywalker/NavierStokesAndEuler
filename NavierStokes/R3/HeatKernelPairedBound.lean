@@ -1,7 +1,12 @@
-import NavierStokes.R3.HeatKernelCancellation
-import NavierStokes.R3.HeatKernelTimeBound
-import NavierStokes.R3.RadialKernelBounds
-import NavierStokes.R3.PairedKernelBound
+module
+public import NavierStokes.R3.HeatKernelCancellation
+public import NavierStokes.R3.HeatKernelTimeBound
+public import NavierStokes.R3.RadialKernelBounds
+public import NavierStokes.R3.PairedKernelBound
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The paired estimate for the heat commutator kernel

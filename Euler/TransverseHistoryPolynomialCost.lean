@@ -1,5 +1,10 @@
-import Euler.TransverseHistoryLipschitz
-import Euler.PacketParentMeanCoercivity
+module
+public import Euler.TransverseHistoryLipschitz
+public import Euler.PacketParentMeanCoercivity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A fixed polynomial upper bound for the history's computed sensitivity.
 The time reciprocal and inverse Gram bound are independent scalar inputs;

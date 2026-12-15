@@ -1,6 +1,11 @@
-import Euler.PacketCylinderPiolaPair
-import Euler.PacketSourceMeanZero
-import Euler.PacketCylinderFieldUnique
+module
+public import Euler.PacketCylinderPiolaPair
+public import Euler.PacketSourceMeanZero
+public import Euler.PacketCylinderFieldUnique
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The genuine Piola constraint for every generated source high/corrector pair. -/
 

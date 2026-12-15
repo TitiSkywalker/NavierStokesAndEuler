@@ -1,6 +1,11 @@
-import NavierStokes.PrimaryTargetBounds
-import NavierStokes.UniformPrimaryWeights
-import NavierStokes.PeriodizedWaveBounds
+module
+public import NavierStokes.PrimaryTargetBounds
+public import NavierStokes.UniformPrimaryWeights
+public import NavierStokes.PeriodizedWaveBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Weighted native estimates for the constructed primary copies

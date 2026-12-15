@@ -1,5 +1,10 @@
-import NavierStokes.R3.H3BoxIntegral
-import Mathlib.MeasureTheory.Group.Integral
+module
+public import NavierStokes.R3.H3BoxIntegral
+public import Mathlib.MeasureTheory.Group.Integral
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # The whole-space H³ supremum estimate
 

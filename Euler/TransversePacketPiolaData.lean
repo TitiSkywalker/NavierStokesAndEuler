@@ -1,5 +1,10 @@
-import Euler.TransversePacketCorrectorOperator
-import Euler.PacketConstructedPiola
+module
+public import Euler.TransversePacketCorrectorOperator
+public import Euler.PacketConstructedPiola
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The given inverse deformation defines the exact equivalences used by the Piola packet construction. -/
 

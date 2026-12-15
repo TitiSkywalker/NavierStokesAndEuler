@@ -1,5 +1,10 @@
-import Euler.BoundedMildContinuation
-import Euler.CorrectionTimeRestriction
+module
+public import Euler.BoundedMildContinuation
+public import Euler.CorrectionTimeRestriction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual divergence-free continuation of the concrete viscous correction equation. -/
 

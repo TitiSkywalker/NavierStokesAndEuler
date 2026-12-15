@@ -1,9 +1,14 @@
-import NavierStokes.TransportPrimitive
-import NavierStokes.FourierAlias
-import NavierStokes.RadialPullback
-import Mathlib.Analysis.Calculus.BumpFunction.Normed
-import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+module
+public import NavierStokes.TransportPrimitive
+public import NavierStokes.FourierAlias
+public import NavierStokes.RadialPullback
+public import Mathlib.Analysis.Calculus.BumpFunction.Normed
+public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Pressure and divergence reconstruction with the exact compactification error

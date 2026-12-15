@@ -1,6 +1,11 @@
-import NavierStokes.ModulatedExterior
-import NavierStokes.JointResidualLimits
-import NavierStokes.SlowBaseEndpoint
+module
+public import NavierStokes.ModulatedExterior
+public import NavierStokes.JointResidualLimits
+public import NavierStokes.SlowBaseEndpoint
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A radial gauge for the actual slow-base potential

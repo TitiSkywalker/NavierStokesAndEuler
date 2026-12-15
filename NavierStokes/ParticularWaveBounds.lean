@@ -1,11 +1,14 @@
-import NavierStokes.PrimaryPulseBounds
-import NavierStokes.CommonCoverSolve
-import NavierStokes.CommonCoverClass
-import NavierStokes.CopySolveCompatibility
-import NavierStokes.CopyAngularInvariance
-import NavierStokes.PrimaryODE
-import NavierStokes.PrimaryCopyBridge
-import NavierStokes.LinearWaveBounds
+module
+public import NavierStokes.PrimaryPulseBounds
+public import NavierStokes.CommonCoverSolve
+public import NavierStokes.CommonCoverClass
+public import NavierStokes.CopySolveCompatibility
+public import NavierStokes.CopyAngularInvariance
+public import NavierStokes.PrimaryCopyBridge
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Particular waves from the actual forced copy-path solve

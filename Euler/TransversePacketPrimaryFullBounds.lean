@@ -1,10 +1,15 @@
-import Euler.TransversePacketPrimaryCorrector
-import Euler.TransversePacketPrimaryBounds
-import Euler.TransversePacketNormalBudget
-import Euler.SourceCylinderPressureWeight
-import Euler.PacketCylinderScalarGradientWeight
-import Euler.CylinderSlowCurlWeight
-import Euler.CylinderPotentialTimeWeight
+module
+public import Euler.TransversePacketPrimaryCorrector
+public import Euler.TransversePacketPrimaryBounds
+public import Euler.TransversePacketNormalBudget
+public import Euler.SourceCylinderPressureWeight
+public import Euler.PacketCylinderScalarGradientWeight
+public import Euler.CylinderSlowCurlWeight
+public import Euler.CylinderPotentialTimeWeight
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Same-radius estimates for the actual corrector, divided by the prescribed time profile. -/
 

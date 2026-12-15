@@ -1,5 +1,10 @@
-import Euler.PacketScaledVelocityAlgebra
-import Mathlib.LinearAlgebra.CrossProduct
+module
+public import Euler.PacketScaledVelocityAlgebra
+public import Mathlib.LinearAlgebra.CrossProduct
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact scaled cross and pressure algebra used by physical frame renewal. -/
 

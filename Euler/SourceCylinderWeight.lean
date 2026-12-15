@@ -1,6 +1,11 @@
-import Euler.SourceCylinderEquation
-import Euler.SourceCylinderForwardSobolev
-import Euler.LpCylinderTimeWeight
+module
+public import Euler.SourceCylinderEquation
+public import Euler.SourceCylinderForwardSobolev
+public import Euler.LpCylinderTimeWeight
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The profile estimate belongs to the actual unnormalized PDE solution

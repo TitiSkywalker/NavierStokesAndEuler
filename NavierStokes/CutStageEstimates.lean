@@ -1,6 +1,11 @@
-import NavierStokes.DiagonalJetBounds
-import NavierStokes.PhysicalCoordinateBounds
-import NavierStokes.PhysicalWaveSum
+module
+public import NavierStokes.DiagonalJetBounds
+public import NavierStokes.PhysicalCoordinateBounds
+public import NavierStokes.PhysicalWaveSum
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Physical jet estimates for the actual diagonal cutoff stages

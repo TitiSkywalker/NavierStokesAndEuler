@@ -1,5 +1,10 @@
-import Euler.GlobalGevreyCorrection
-import Euler.ViscosityDefect
+module
+public import Euler.GlobalGevreyCorrection
+public import Euler.ViscosityDefect
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine uniformly bounded viscous approximation family with a uniformly vanishing PDE viscosity term. -/
 

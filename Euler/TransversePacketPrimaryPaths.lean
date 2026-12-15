@@ -1,6 +1,10 @@
-import Euler.TransversePacketPrimaryMatching
-import Euler.TransversePacketJoinedSupport
-import Euler.SourceNormalResidualBounds
+module
+public import Euler.TransversePacketPrimaryMatching
+public import Euler.TransversePacketJoinedSupport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The actual primary field on the full history-plus-forward interval.

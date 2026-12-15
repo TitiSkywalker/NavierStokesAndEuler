@@ -1,49 +1,20 @@
-import NavierStokes.LabelSupportPreservation
-import NavierStokes.HarmonicStructurePreservation
-import NavierStokes.LocalResidualGrouping
-import NavierStokes.AxisymmetricResidualGrouping
-import NavierStokes.MeanBoundsReindex
-import NavierStokes.MeanStageRegularity
-import NavierStokes.WaveStateRegularity
-import NavierStokes.MeanStateRegularity
-import NavierStokes.BandReindexedSignedMeanGain
-import NavierStokes.PhysicalResidualNaturality
-import NavierStokes.UniformBlockBounds
-import NavierStokes.UniformHarmonicInteraction
-import NavierStokes.LocalizedCurlRealization
-import NavierStokes.LocalizedMeanInteraction
-import NavierStokes.HarmonicSourceSupport
-import NavierStokes.NativePrincipalEquations
-import NavierStokes.ParticularCopyBounds
-import NavierStokes.SignedCopyBounds
-import NavierStokes.LocalizedWaveBounds
-import NavierStokes.MovingMomentBounds
-import NavierStokes.GaugeDebtIncrement
-import NavierStokes.GaugeMassPreservation
-import NavierStokes.RankStateBounds
-import NavierStokes.SignedMeanGain
-import NavierStokes.PeriodizedWaveBounds
-import NavierStokes.MeanIncrementBounds
-import NavierStokes.HarmonicFields
-import NavierStokes.ExponentLedger
-import NavierStokes.CorrectionState
-import NavierStokes.LinearWaveResidual
-import NavierStokes.DefectIncrementBounds
-import NavierStokes.HarmonicResidual
-import NavierStokes.LiftedMeanResidual
-import NavierStokes.MeanChartCompatibility
-import NavierStokes.HarmonicCovariance
-import NavierStokes.HarmonicMeanInteraction
-import NavierStokes.PhysicalMeanDomain
-import NavierStokes.SignedWaveUpdate
-import NavierStokes.VariableGaugeMean
-import NavierStokes.PhysicalResidualBridge
-import NavierStokes.LabelSumBounds
-import NavierStokes.HarmonicWaveInteraction
-import NavierStokes.LocalSignedRequest
-import NavierStokes.ParticularWaveAssembly
-import NavierStokes.LocalRankDefect
-import NavierStokes.StateReindex
+module
+public import NavierStokes.LabelSupportPreservation
+public import NavierStokes.HarmonicStructurePreservation
+public import NavierStokes.LocalResidualGrouping
+public import NavierStokes.MeanBoundsReindex
+public import NavierStokes.MeanStageRegularity
+public import NavierStokes.WaveStateRegularity
+public import NavierStokes.BandReindexedSignedMeanGain
+public import NavierStokes.LocalizedCurlRealization
+public import NavierStokes.NativePrincipalEquations
+public import NavierStokes.GaugeMassPreservation
+public import NavierStokes.RankStateBounds
+public import NavierStokes.ExponentLedger
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Exact field bookkeeping for one correction cycle

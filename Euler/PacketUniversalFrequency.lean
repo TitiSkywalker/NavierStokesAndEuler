@@ -1,6 +1,11 @@
-import Euler.PacketUniformFrequencyMargin
-import Euler.PhysicalChildSourceBound
-import Euler.PacketTerminalDatum
+module
+public import Euler.PacketUniformFrequencyMargin
+public import Euler.PhysicalChildSourceBound
+public import Euler.PacketTerminalDatum
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The only eventual frequency conditions left after the uniform source
 cost comparison form one fixed, parent-independent numerical record. -/

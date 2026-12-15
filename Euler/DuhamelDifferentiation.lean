@@ -1,6 +1,10 @@
-import Euler.SobolevHeatGenerator
-import Euler.VolterraConvolution
-import Mathlib.Analysis.Calculus.ParametricIntegral
+module
+public import Euler.SobolevHeatGenerator
+public import Euler.VolterraConvolution
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Differentiation of the actual heat Duhamel integral in L² from finite Sobolev forcing. -/
 

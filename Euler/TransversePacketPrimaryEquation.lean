@@ -1,4 +1,9 @@
-import Euler.TransversePacketPrimaryPaths
+module
+public import Euler.TransversePacketPrimaryPaths
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The actual joined primary solves the homogeneous transverse equation.

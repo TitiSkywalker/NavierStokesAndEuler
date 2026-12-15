@@ -1,5 +1,10 @@
-import Euler.PacketPhysicalSize
-import Euler.PacketFrameCoefficients
+module
+public import Euler.PacketPhysicalSize
+public import Euler.PacketFrameCoefficients
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The source target-compression estimate for the actual next ray. -/
 

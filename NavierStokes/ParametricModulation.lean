@@ -1,7 +1,11 @@
-import NavierStokes.RadialModulation
-import NavierStokes.TrueConeLoop
-import NavierStokes.ParametricRephase
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+module
+public import NavierStokes.RadialModulation
+public import NavierStokes.TrueConeLoop
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Joint periodic primitives and realization of the constructed true-cone loops

@@ -1,4 +1,9 @@
-import Euler.LpDominatedConvergence
+module
+public import Euler.LpDominatedConvergence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Bounded pointwise operator fields act on actual L² classes. Joint
 continuity of the coefficients, with a uniform bound, gives strong

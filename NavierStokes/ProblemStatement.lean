@@ -1,5 +1,10 @@
-import Mathlib.Analysis.Calculus.ContDiff.Comp
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+public import Mathlib.Analysis.Calculus.ContDiff.Comp
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # OPEN target: the candidate forced Navier--Stokes construction

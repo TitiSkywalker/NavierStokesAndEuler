@@ -1,5 +1,10 @@
-import NavierStokes.R3.ComparisonCutoffs
-import NavierStokes.R3.WeightedSobolev
+module
+public import NavierStokes.R3.ComparisonCutoffs
+public import NavierStokes.R3.WeightedSobolev
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The compact test function in the pressure flux

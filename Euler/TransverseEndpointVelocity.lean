@@ -1,5 +1,10 @@
-import Euler.TransverseEndpointGreen
-import Euler.TransverseStrongAlgebra
+module
+public import Euler.TransverseEndpointGreen
+public import Euler.TransverseStrongAlgebra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Classical first-time regularity of the actual endpoint solution.  The genuine

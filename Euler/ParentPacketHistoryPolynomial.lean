@@ -1,5 +1,10 @@
-import Euler.ParentPacketHistoryNeighbor
-import Euler.ParentHistoryCostPolynomial
+module
+public import Euler.ParentPacketHistoryNeighbor
+public import Euler.ParentHistoryCostPolynomial
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual restricted history sensitivity has a single fixed
 polynomial dependence on the parent label constant and reciprocal

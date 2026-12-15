@@ -1,5 +1,10 @@
-import NavierStokes.GluedStageEstimates
-import NavierStokes.SharpPhysicalLogBounds
+module
+public import NavierStokes.GluedStageEstimates
+public import NavierStokes.SharpPhysicalLogBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 

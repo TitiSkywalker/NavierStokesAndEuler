@@ -1,4 +1,9 @@
-import NavierStokes.PowerMomentMatrix
+module
+public import NavierStokes.PowerMomentMatrix
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Exponential moments on separated intervals

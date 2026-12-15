@@ -1,5 +1,10 @@
-import Euler.PacketBaseGuardScales
-import Euler.PacketSourceScaleGuards
+module
+public import Euler.PacketBaseGuardScales
+public import Euler.PacketSourceScaleGuards
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal activation times and nested horizons in (38). The same
 positive initial time interval is available to every finite packet state. -/

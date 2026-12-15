@@ -1,6 +1,10 @@
-import Euler.SobolevMetricTransport
-import Euler.SobolevHeatGenerator
-import Euler.SobolevRestriction
+module
+public import Euler.SobolevMetricTransport
+public import Euler.SobolevHeatGenerator
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The genuine commuting coordinate derivatives and bounded Laplacian on the complete Sobolev scale. -/
 

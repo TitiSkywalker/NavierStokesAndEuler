@@ -1,6 +1,11 @@
-import Euler.CylinderPotentialPath
-import Euler.CylinderPathWords
-import Euler.LpCylinderTimeWeight
+module
+public import Euler.CylinderPotentialPath
+public import Euler.CylinderPathWords
+public import Euler.LpCylinderTimeWeight
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact profile normalization of spatial derivative paths and the vector potential. -/
 

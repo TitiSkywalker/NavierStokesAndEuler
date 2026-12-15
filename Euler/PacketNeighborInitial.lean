@@ -1,5 +1,10 @@
-import Euler.PacketInitialGeometry
-import Euler.TransverseHistoryLipschitz
+module
+public import Euler.PacketInitialGeometry
+public import Euler.TransverseHistoryLipschitz
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The actual fixed-terminal history estimate controls the scaled neighbor

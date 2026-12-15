@@ -1,7 +1,12 @@
-import NavierStokes.BaseChartJets
-import NavierStokes.FinalSlowBase
-import NavierStokes.MeanRankUpdate
-import NavierStokes.VariableGaugeMean
+module
+public import NavierStokes.BaseChartJets
+public import NavierStokes.FinalSlowBase
+public import NavierStokes.MeanRankUpdate
+public import NavierStokes.VariableGaugeMean
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The reserved mean-rank patch of the actual summed base

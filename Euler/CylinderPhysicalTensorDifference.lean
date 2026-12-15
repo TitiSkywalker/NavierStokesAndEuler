@@ -1,4 +1,9 @@
-import Euler.CylinderPhysicalTensorLp
+module
+public import Euler.CylinderPhysicalTensorLp
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The physical tensor estimate controls differences of actual L²
 representatives, which supplies time continuity without a domination premise. -/

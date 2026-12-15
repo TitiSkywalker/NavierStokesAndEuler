@@ -1,6 +1,10 @@
-import Euler.PacketForwardPressureRemainder
-import Euler.PacketPressureFastBounds
-import Euler.PacketForwardPrimaryShear
+module
+public import Euler.PacketForwardPressureRemainder
+public import Euler.PacketPressureFastBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual finite pressure Hessian is its primary normal tensor plus
 a uniform inverse-frequency error. No derivative or remainder estimate

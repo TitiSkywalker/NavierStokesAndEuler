@@ -1,5 +1,10 @@
-import Euler.PacketInitialBounds
-import Euler.PacketFieldPhysicalSobolev
+module
+public import Euler.PacketInitialBounds
+public import Euler.PacketFieldPhysicalSobolev
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The high initial increment retains its small amplitude, while the
 mean initial increment is O(k⁻²) without any oscillatory-graph loss. -/

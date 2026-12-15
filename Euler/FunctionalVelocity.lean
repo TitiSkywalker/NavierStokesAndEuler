@@ -1,5 +1,10 @@
-import Euler.ExternalTransportCommutator
-import Euler.LiftedTransportComponents
+module
+public import Euler.ExternalTransportCommutator
+public import Euler.LiftedTransportComponents
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual four-dimensional velocity fields assembled from bounded vector functionals. -/
 

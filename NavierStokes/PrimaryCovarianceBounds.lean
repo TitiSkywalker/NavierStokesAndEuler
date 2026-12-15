@@ -1,5 +1,9 @@
-import NavierStokes.PrimaryPulseBounds
-import NavierStokes.ChartScales
+module
+public import NavierStokes.PrimaryPulseBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Zeroth-order bounds for the actual primary covariance

@@ -1,5 +1,10 @@
-import Euler.TransversePacketPrimaryUnitBounds
-import Euler.PacketInitialAmplitude
+module
+public import Euler.TransversePacketPrimaryUnitBounds
+public import Euler.PacketInitialAmplitude
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The actual primary A/g and A_t/g retain one fixed mixed Sobolev radius.

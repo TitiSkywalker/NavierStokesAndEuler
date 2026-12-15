@@ -1,9 +1,14 @@
-import Euler.PacketGeometryGuards
-import Euler.PacketPhysicalSign
-import Euler.PacketPhysicalCompression
-import Euler.PacketEarlyPhysical
-import Euler.PacketPhysicalPropagator
-import Euler.PacketPropagationTime
+module
+public import Euler.PacketGeometryGuards
+public import Euler.PacketPhysicalSign
+public import Euler.PacketPhysicalCompression
+public import Euler.PacketEarlyPhysical
+public import Euler.PacketPhysicalPropagator
+public import Euler.PacketPropagationTime
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 One geometric stage: actual neighboring physical fields, the constructed

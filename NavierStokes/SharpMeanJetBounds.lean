@@ -1,5 +1,10 @@
-import NavierStokes.LocalMeanPhysicalBounds
-import NavierStokes.SharpPhysicalLoss
+module
+public import NavierStokes.LocalMeanPhysicalBounds
+public import NavierStokes.SharpPhysicalLoss
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 namespace NavierStokes.SharpMeanJetBounds

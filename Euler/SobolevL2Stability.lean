@@ -1,5 +1,10 @@
-import Euler.SobolevTransportCompatibility
-import Euler.CorrectionOperators
+module
+public import Euler.SobolevTransportCompatibility
+public import Euler.CorrectionOperators
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual L² bounds for the lower-order difference terms in nonlinear transport. -/
 

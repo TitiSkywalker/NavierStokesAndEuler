@@ -1,6 +1,11 @@
-import Euler.MeanBoundaryMixed
-import Euler.MeanSolenoidalReflection
-import Euler.MeanScaledCutoff
+module
+public import Euler.MeanBoundaryMixed
+public import Euler.MeanSolenoidalReflection
+public import Euler.MeanScaledCutoff
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Reflection covariance of the actual cutoff-curl/Riesz boundary operator.

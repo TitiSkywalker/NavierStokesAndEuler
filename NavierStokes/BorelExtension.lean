@@ -1,7 +1,11 @@
-import NavierStokes.SmoothCutoffs
-import NavierStokes.DiagonalScale
-import Mathlib.Analysis.Calculus.SmoothSeries
-import Mathlib.Analysis.Calculus.Deriv.Pow
+module
+public import NavierStokes.SmoothCutoffs
+public import NavierStokes.DiagonalScale
+public import Mathlib.Analysis.Calculus.SmoothSeries
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A constructed compactly supported Taylor–Borel extension

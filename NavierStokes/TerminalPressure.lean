@@ -1,7 +1,11 @@
-import NavierStokes.TerminalStress
-import NavierStokes.ParametricHeatTail
-import NavierStokes.SmoothParameterIntegral
-import NavierStokes.TailCone
+module
+public import NavierStokes.TerminalStress
+public import NavierStokes.ParametricHeatTail
+public import NavierStokes.TailCone
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Canonical pressure of the physical terminal heat tail

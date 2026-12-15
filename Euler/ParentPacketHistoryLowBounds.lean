@@ -1,6 +1,11 @@
-import Euler.ParentPacketHessianSymmetry
-import Euler.ParentPacketJoinedInput
-import Euler.CylinderEndpointLabels
+module
+public import Euler.ParentPacketHessianSymmetry
+public import Euler.ParentPacketJoinedInput
+public import Euler.CylinderEndpointLabels
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Sharp physical low bounds give the actual center-history bounds used
 in activation. These use the physical gradient and pressure Hessian;

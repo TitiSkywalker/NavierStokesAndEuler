@@ -1,5 +1,9 @@
-import Euler.GevreyCompositionLp
-import Euler.OperatorGevreyCalculus
+module
+public import Euler.GevreyCompositionLp
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine L² Gevrey product estimate, with the coefficient tensors
 bounded uniformly and the field tensors measured in L². It applies on

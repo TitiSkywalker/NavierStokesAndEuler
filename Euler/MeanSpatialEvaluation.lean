@@ -1,4 +1,9 @@
-import Euler.MeanOrbitSobolev
+module
+public import Euler.MeanOrbitSobolev
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Bounded point evaluation and joint continuity of reconstructed ordinary-space fields. -/
 

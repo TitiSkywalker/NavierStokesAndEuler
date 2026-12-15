@@ -1,7 +1,12 @@
-import Euler.BaseFirstPacketScales
-import Euler.NormalPacketFrequencyGuards
-import Euler.ParentRenewalPrefix
-import Euler.ParentRenewalScaleCosts
+module
+public import Euler.BaseFirstPacketScales
+public import Euler.NormalPacketFrequencyGuards
+public import Euler.ParentRenewalPrefix
+public import Euler.ParentRenewalScaleCosts
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A single scale choice for the first packet and every normal stage.
 The record contains only numerical inequalities and convergent series;

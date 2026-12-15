@@ -1,7 +1,12 @@
-import Euler.ParentPacketFrames
-import Euler.PhysicalChildStructure
-import Euler.PacketVolumeDivergence
-import Euler.ChildParticleFieldTime
+module
+public import Euler.ParentPacketFrames
+public import Euler.PhysicalChildStructure
+public import Euler.PacketVolumeDivergence
+public import Euler.ChildParticleFieldTime
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual composed child coefficients form the next parent data.
 The next spatial scale can be chosen independently of the current scale. -/

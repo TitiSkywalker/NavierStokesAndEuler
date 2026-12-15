@@ -1,10 +1,14 @@
-import NavierStokes.TerminalStress
-import NavierStokes.TransportPrimitive
-import NavierStokes.HeatProfileExtension
-import NavierStokes.EdgeWeightJets
-import NavierStokes.PhysicalHeatCoordinates
-import NavierStokes.TerminalPressure
-import NavierStokes.UniformCone
+module
+public import NavierStokes.TerminalStress
+public import NavierStokes.TransportPrimitive
+public import NavierStokes.HeatProfileExtension
+public import NavierStokes.EdgeWeightJets
+public import NavierStokes.PhysicalHeatCoordinates
+public import NavierStokes.TerminalPressure
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual terminal stress factors at the outer edge

@@ -1,4 +1,9 @@
-import Euler.GevreyMetricEstimate
+module
+public import Euler.GevreyMetricEstimate
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual complete Euler forcing estimate in metric-energy variables. -/
 

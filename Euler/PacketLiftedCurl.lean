@@ -1,4 +1,9 @@
-import Euler.PacketPiola
+module
+public import Euler.PacketPiola
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Curl in the constant lifted directions `(κ eᵢ, m₀ᵢ)` on the actual periodic

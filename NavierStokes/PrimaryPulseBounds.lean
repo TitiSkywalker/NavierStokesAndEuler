@@ -1,11 +1,15 @@
-import NavierStokes.PhaseJetBounds
-import NavierStokes.WeightedClasses
-import NavierStokes.WeightedQuotients
-import NavierStokes.PartitionedCovariance
-import NavierStokes.JointODE
-import NavierStokes.CurlClassBounds
-import NavierStokes.SignedCovariance
-import NavierStokes.GaussianTailFlat
+module
+public import NavierStokes.PhaseJetBounds
+public import NavierStokes.WeightedClasses
+public import NavierStokes.WeightedQuotients
+public import NavierStokes.PartitionedCovariance
+public import NavierStokes.CurlClassBounds
+public import NavierStokes.SignedCovariance
+public import NavierStokes.GaussianTailFlat
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Weighted bounds for the actual primary pulses

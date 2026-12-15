@@ -1,5 +1,10 @@
-import Euler.OrdinaryTameProduct
-import Euler.OrdinaryH3Energy
+module
+public import Euler.OrdinaryTameProduct
+public import Euler.OrdinaryH3Energy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Integer-order Euler transport energy with a genuine H³ coefficient.
 The pressure and top transport term cancel. All remaining products

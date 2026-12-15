@@ -1,4 +1,9 @@
-import Euler.TimeLpMultiplier
+module
+public import Euler.TimeLpMultiplier
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual representatives of linear source, transport, and pressure combinations in Bochner time spaces. -/
 

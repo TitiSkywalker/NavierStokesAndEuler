@@ -1,4 +1,9 @@
-import Euler.LinearFundamentalExistence
+module
+public import Euler.LinearFundamentalExistence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A short-interval estimate for actual differentiable trajectories.
 The proof uses the supremum norm and the mean value inequality, so the

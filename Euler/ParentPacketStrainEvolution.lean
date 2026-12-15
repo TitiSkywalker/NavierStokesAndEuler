@@ -1,5 +1,10 @@
-import Euler.ParentPacketPhysicalCoefficients
-import Euler.SmoothTimeFieldChain
+module
+public import Euler.ParentPacketPhysicalCoefficients
+public import Euler.SmoothTimeFieldChain
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual parent strain obeys the matrix Riccati equation. Its
 inverse derivative is derived from the polynomial cofactor construction

@@ -1,6 +1,10 @@
-import Euler.CylinderEndpointRegularity
-import Euler.ParameterSobolevScaling
-import Euler.ParameterSobolevLinear
+module
+public import Euler.CylinderEndpointRegularity
+public import Euler.ParameterSobolevScaling
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Scalar amplitudes for actual terminal L² data. A unit-input estimate for a

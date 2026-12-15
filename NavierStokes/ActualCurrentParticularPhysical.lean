@@ -1,9 +1,14 @@
-import NavierStokes.ActualWaveRegularityData
-import NavierStokes.ActualParticularDynamics
-import NavierStokes.ActualParticularCoherence
-import NavierStokes.ActualSignedPhysicalData
-import NavierStokes.ActualMeanPotentialRealization
-import NavierStokes.ActualParticularCycleData
+module
+public import NavierStokes.ActualWaveRegularityData
+public import NavierStokes.ActualParticularDynamics
+public import NavierStokes.ActualParticularCoherence
+public import NavierStokes.ActualSignedPhysicalData
+public import NavierStokes.ActualMeanPotentialRealization
+public import NavierStokes.ActualParticularCycleData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Physical fields of the actual current-band particular solve

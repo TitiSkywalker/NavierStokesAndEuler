@@ -1,6 +1,10 @@
-import NavierStokes.CorrectionInitialization
-import NavierStokes.PhysicalCurlCovariance
-import NavierStokes.TemporalStateCoherence
+module
+public import NavierStokes.CorrectionInitialization
+public import NavierStokes.TemporalStateCoherence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Coherence of the constructed primary waves

@@ -1,11 +1,11 @@
-import NavierStokes.SmoothFourierData
-import NavierStokes.SmoothLoop
-import NavierStokes.PulseCovariance
-import Mathlib.MeasureTheory.Measure.Haar.Unique
-import Mathlib.Dynamics.Ergodic.MeasurePreserving
-import Mathlib.MeasureTheory.Group.FundamentalDomain
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.MeasureTheory.Function.LocallyIntegrable
+module
+public import NavierStokes.SmoothFourierData
+public import NavierStokes.SmoothLoop
+public import NavierStokes.PulseCovariance
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual torus and native-coordinate averages

@@ -1,6 +1,11 @@
-import Euler.PhysicalChildVelocity
-import Euler.PacketLiftedCoefficient
-import Euler.ExactLiftedJointDifferentiability
+module
+public import Euler.PhysicalChildVelocity
+public import Euler.PacketLiftedCoefficient
+public import Euler.ExactLiftedJointDifferentiability
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The child particle velocity matches the physical reconstruction of
 the actual common correction, including the source spatial scaling. -/

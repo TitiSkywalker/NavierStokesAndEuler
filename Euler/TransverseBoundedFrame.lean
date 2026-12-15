@@ -1,5 +1,10 @@
-import Euler.SmoothCoefficientPathMap
-import Euler.TransverseSourceCoefficientPath
+module
+public import Euler.SmoothCoefficientPathMap
+public import Euler.TransverseSourceCoefficientPath
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The literal source frame as a uniformly smooth bounded coefficient path

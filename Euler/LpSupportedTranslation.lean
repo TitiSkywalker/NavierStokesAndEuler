@@ -1,7 +1,11 @@
-import Euler.LpSupportedMultiplier
-import Euler.LpTranslation
-import Euler.MeanCoefficientPath
-import Mathlib.Topology.MetricSpace.Thickening
+module
+public import Euler.LpSupportedMultiplier
+public import Euler.LpTranslation
+public import Euler.MeanCoefficientPath
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual spatial translations between supported L² spaces

@@ -1,4 +1,9 @@
-import Euler.PacketSourceScaleActual
+module
+public import Euler.PacketSourceScaleActual
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Numerical guard consequences for the literal scale sequences. -/
 

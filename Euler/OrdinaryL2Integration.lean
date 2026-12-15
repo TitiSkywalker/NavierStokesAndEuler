@@ -1,6 +1,11 @@
-import Euler.LpSmoothFieldAlgebra
-import Euler.MeanVectorIdentities
-import Euler.OrdinarySobolevL4
+module
+public import Euler.LpSmoothFieldAlgebra
+public import Euler.MeanVectorIdentities
+public import Euler.OrdinarySobolevL4
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Ordinary integration by parts for genuine smooth L² fields. The
 identity needs no compact-support premise because all three pairings

@@ -1,6 +1,11 @@
-import Euler.TransversePacketData
-import Euler.SourceCylinderPressureRegularity
-import Euler.PacketProfileRecursion
+module
+public import Euler.TransversePacketData
+public import Euler.SourceCylinderPressureRegularity
+public import Euler.PacketProfileRecursion
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual forcing and initial data for the transverse forward provider

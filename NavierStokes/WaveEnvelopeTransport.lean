@@ -1,5 +1,10 @@
-import NavierStokes.GaussianTailFlat
-import NavierStokes.CommonCoverClass
+module
+public import NavierStokes.GaussianTailFlat
+public import NavierStokes.CommonCoverClass
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Source envelopes along an entire common-cover slot path

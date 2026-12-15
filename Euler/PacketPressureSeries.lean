@@ -1,4 +1,9 @@
-import Euler.PacketGeometryPressureCosts
+module
+public import Euler.PacketGeometryPressureCosts
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The pressure and initial-gradient costs allow one common scale choice
 with any finite collection of the other source costs. Their finite partial

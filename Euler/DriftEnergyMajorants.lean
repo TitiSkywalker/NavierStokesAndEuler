@@ -1,6 +1,11 @@
-import Euler.CorrectionEnergyScalar
-import Euler.DriftCorrectionBudget
-import Euler.DriftEnergyConstants
+module
+public import Euler.CorrectionEnergyScalar
+public import Euler.DriftCorrectionBudget
+public import Euler.DriftEnergyConstants
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Continuous energy majorants that retain the actual small transport drift. -/
 

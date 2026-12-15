@@ -1,5 +1,10 @@
-import Euler.PacketForwardChildLowBounds
-import Euler.PacketFirstLowBounds
+module
+public import Euler.PacketForwardChildLowBounds
+public import Euler.PacketFirstLowBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact low-order propagation for the first homogeneous packet, whose
 amplitude is delta times the desired initial shear. -/

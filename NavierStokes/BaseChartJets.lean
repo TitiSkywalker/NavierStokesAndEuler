@@ -1,8 +1,12 @@
-import NavierStokes.BasePhaseGeometry
-import NavierStokes.SlowBorelBase
-import NavierStokes.SimilarityHomogeneity
-import NavierStokes.ConstructedSlowBase
-import NavierStokes.PositiveRepresentatives
+module
+public import NavierStokes.BasePhaseGeometry
+public import NavierStokes.SlowBorelBase
+public import NavierStokes.ConstructedSlowBase
+public import NavierStokes.PositiveRepresentatives
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual summed base fields in normalized band charts

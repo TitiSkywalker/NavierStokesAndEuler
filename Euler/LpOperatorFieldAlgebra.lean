@@ -1,5 +1,10 @@
-import Euler.LpOperatorFieldPath
-import Euler.BoundedFieldCalculus
+module
+public import Euler.LpOperatorFieldPath
+public import Euler.BoundedFieldCalculus
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Algebra and coercivity of actual full-space L² multipliers

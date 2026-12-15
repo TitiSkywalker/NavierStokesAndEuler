@@ -1,8 +1,13 @@
-import Euler.PacketBudgetTimeChange
-import Euler.PacketForcingBounds
-import Euler.PacketForwardForcedBounds
-import Euler.PacketMeanGradeBounds
-import Euler.TransverseHighSolveFields
+module
+public import Euler.PacketBudgetTimeChange
+public import Euler.PacketForcingBounds
+public import Euler.PacketForwardForcedBounds
+public import Euler.PacketMeanGradeBounds
+public import Euler.TransverseHighSolveFields
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! One complete quantitative recursion step, using the actual mean and zero-initial direct-forward transverse solvers. -/
 

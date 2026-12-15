@@ -1,4 +1,9 @@
-import NavierStokes.SpatialCurl
+module
+public import NavierStokes.SpatialCurl
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A representative on the union of valid open charts

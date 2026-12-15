@@ -1,7 +1,12 @@
-import NavierStokes.R3FiniteEnergyComparison
-import NavierStokes.R3ActualCandidate
-import NavierStokes.R3.Theorem
-import NavierStokes.R3.ComparatorBridge
+module
+public import NavierStokes.R3FiniteEnergyComparison
+public import NavierStokes.R3ActualCandidate
+public import NavierStokes.R3.Theorem
+public import NavierStokes.R3.ComparatorBridge
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The full whole-space theorem implies option (C)

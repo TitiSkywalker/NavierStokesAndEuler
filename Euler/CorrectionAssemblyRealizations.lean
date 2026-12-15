@@ -1,4 +1,9 @@
-import Euler.CorrectionAssemblyPressure
+module
+public import Euler.CorrectionAssemblyPressure
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine continuous Sobolev realizations of the assembled correction and its actual pressure at every order. -/
 

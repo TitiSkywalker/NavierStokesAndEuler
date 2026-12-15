@@ -1,4 +1,9 @@
-import Euler.OrdinaryEulerLifespan
+module
+public import Euler.OrdinaryEulerLifespan
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! One actual Euler field on the half-open maximal interval. Values are
 chosen on intermediate horizons, and genuine Euler uniqueness removes

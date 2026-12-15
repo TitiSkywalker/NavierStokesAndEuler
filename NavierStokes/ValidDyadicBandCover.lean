@@ -1,7 +1,12 @@
-import NavierStokes.PhysicalMeanJetBounds
-import NavierStokes.CutStageEstimates
-import NavierStokes.MixedDiagonalExtensions
-import NavierStokes.ValidBandGluing
+module
+public import NavierStokes.PhysicalMeanJetBounds
+public import NavierStokes.CutStageEstimates
+public import NavierStokes.MixedDiagonalExtensions
+public import NavierStokes.ValidBandGluing
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Gluing on the actual open dyadic validity regions

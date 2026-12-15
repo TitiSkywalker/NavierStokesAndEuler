@@ -1,6 +1,10 @@
-import Euler.OrdinaryRegularizer
-import Euler.OrdinaryRegularizedFlow
-import Euler.OrdinaryH3Commutator
+module
+public import Euler.OrdinaryRegularizer
+public import Euler.OrdinaryRegularizedFlow
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual regularized Euler right-hand side converges to the
 projected Euler right-hand side, uniformly on bounded H⁴ sets. -/

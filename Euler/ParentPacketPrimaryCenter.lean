@@ -1,4 +1,9 @@
-import Euler.ParentPacketPhysicalFrame
+module
+public import Euler.ParentPacketPhysicalFrame
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal primary terms in source (20) initialize the next geometric
 parent frame. The forward coordinate is prescribed; the joined coordinate

@@ -1,4 +1,9 @@
-import Euler.FiniteMetricEnergy
+module
+public import Euler.FiniteMetricEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact identification of the source's base-Sobolev word sum and root metric energy. -/
 

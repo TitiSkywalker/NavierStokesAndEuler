@@ -1,4 +1,9 @@
-import Euler.PacketExponentialTail
+module
+public import Euler.PacketExponentialTail
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Frequency guards turn the finite geometric remainder into fixed polynomial bounds. -/
 

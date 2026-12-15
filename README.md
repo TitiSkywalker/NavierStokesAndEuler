@@ -1,10 +1,10 @@
-# Stage 3 — speedup_trials
+# Stage 4 — modularize
 
-This branch is stage 3 of Treant's performance run on this project: drops `simp` arguments that do not change the goal, `simpa` → term, `nlinarith` → `linarith`, kept only if the file gets measurably cheaper. It is built on `02-dead_theorems`; the whole run is [the default branch's README](https://github.com/TitiSkywalker/NavierStokesAndEuler/blob/main/README.md).
+This branch is stage 4 of Treant's performance run on this project: turns `NavierStokes` and `Euler` into `module` files, each listing the imports it uses. It is built on `03-speedup_trials`; the whole run is [the default branch's README](https://github.com/TitiSkywalker/NavierStokesAndEuler/blob/main/README.md).
 
 ## What changed
 
-2,202 edits in 752 files.
+2,581 files, 5 repair edits; 2,581 stripped, 1 added back.
 
 ## Effect
 
@@ -12,10 +12,10 @@ Whole tree, one thread per module, `perf stat -e instructions:u`.
 
 | tree | instructions | vs previous stage | cumulative |
 |---|---|---|---|
-| `02-dead_theorems` | 55.31T | — | — |
-| stage 3 (`treant/03-speedup_trials`) | 53.60T | **−3.09%** | **−20.13%** |
+| `03-speedup_trials` | 53.60T | — | — |
+| stage 4 (`treant/04-modularize`) | 50.67T | **−5.45%** | **−24.49%** |
 
-Peak RSS mean / p99 / max: 3.70 / 6.86 / 6.91 GiB. Build disk: 9.28 GB.
+Peak RSS mean / p99 / max: 2.07 / 3.82 / 6.50 GiB. Build disk: 7.52 GB.
 
 ## Verification
 
@@ -23,7 +23,7 @@ The build gate is green. The statement guard of the four kept theorems is byte-i
 
 ## Where this sits
 
-Previous stage: `02-dead_theorems`. Next stage: `04-modularize`. Whole run: [the default branch's README](https://github.com/TitiSkywalker/NavierStokesAndEuler/blob/main/README.md).
+Previous stage: `03-speedup_trials`. Next stage: `05-privatize`. Whole run: [the default branch's README](https://github.com/TitiSkywalker/NavierStokesAndEuler/blob/main/README.md).
 
 ## The project's README
 

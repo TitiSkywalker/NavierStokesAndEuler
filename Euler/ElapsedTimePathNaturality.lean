@@ -1,5 +1,10 @@
-import Euler.ElapsedTimePathGluing
-import Euler.LpCylinderPaths
+module
+public import Euler.ElapsedTimePathGluing
+public import Euler.LpCylinderPaths
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Bounded spatial maps and mixed derivative words commute with the actual elapsed-time join. -/
 

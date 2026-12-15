@@ -1,4 +1,9 @@
-import Euler.PacketPhysicalEulerTransform
+module
+public import Euler.PacketPhysicalEulerTransform
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Euler's spatial/amplitude rescaling, proved for the actual first
 derivatives and scalar pressure. Time is unchanged. -/

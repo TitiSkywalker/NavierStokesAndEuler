@@ -1,8 +1,13 @@
-import NavierStokes.ActualPeriodizedSignedRealization
-import NavierStokes.ActualSignedGeometry
-import NavierStokes.PhysicalStageBounds
-import NavierStokes.MixedAxisPreservation
-import NavierStokes.CartesianCopySource
+module
+public import NavierStokes.ActualPeriodizedSignedRealization
+public import NavierStokes.ActualSignedGeometry
+public import NavierStokes.PhysicalStageBounds
+public import NavierStokes.MixedAxisPreservation
+public import NavierStokes.CartesianCopySource
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Physical data of the actual native signed copies

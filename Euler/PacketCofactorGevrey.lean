@@ -1,4 +1,9 @@
-import Euler.PacketCofactorOperator
+module
+public import Euler.PacketCofactorOperator
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Polynomial Gevrey bounds for the actual inverse, strain and curvature
 recovered from a determinant-one deformation and its first two time jets. -/

@@ -1,5 +1,10 @@
-import Euler.OrdinaryEulerLocalExistence
-import Euler.OrdinaryEulerConcatenation
+module
+public import Euler.OrdinaryEulerLocalExistence
+public import Euler.OrdinaryEulerConcatenation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine continuation of every closed smooth Euler evolution, and
 the resulting gradient blowup criterion at a finite maximal horizon. -/

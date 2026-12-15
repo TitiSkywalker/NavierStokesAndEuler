@@ -1,5 +1,10 @@
-import Euler.PacketFiniteFieldAlgebra
-import Euler.PacketProfileCoarseBounds
+module
+public import Euler.PacketFiniteFieldAlgebra
+public import Euler.PacketProfileCoarseBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniform estimates for finite coefficient assembly, including zero and terminal grades. -/
 

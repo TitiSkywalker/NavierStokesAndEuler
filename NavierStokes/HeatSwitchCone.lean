@@ -1,7 +1,10 @@
-import NavierStokes.HeatedOutgoing
-import NavierStokes.OutgoingCone
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Topology.MetricSpace.Thickening
+module
+public import NavierStokes.HeatedOutgoing
+public import NavierStokes.OutgoingCone
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The compensated heat switch preserves the outgoing cone

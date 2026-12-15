@@ -1,6 +1,10 @@
-import Euler.TimeLpStrongContinuity
-import Euler.MeanSolenoidalTranslation
-import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
+module
+public import Euler.TimeLpStrongContinuity
+public import Euler.MeanSolenoidalTranslation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual spatial translations of the fixed mean time space

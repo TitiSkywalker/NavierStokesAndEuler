@@ -1,5 +1,10 @@
-import Euler.PacketJoinedSourceProfiles
-import Euler.PacketSourceEquations
+module
+public import Euler.PacketJoinedSourceProfiles
+public import Euler.PacketSourceEquations
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual equations, tangency and pressure regularity at every solved joined grade. -/
 

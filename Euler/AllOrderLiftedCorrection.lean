@@ -1,5 +1,10 @@
-import Euler.AllOrderCorrectionFamily
-import Euler.ClassicalDivergence
+module
+public import Euler.AllOrderCorrectionFamily
+public import Euler.ClassicalDivergence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A common actual lifted inviscid correction with genuine jets of every order and smooth spatial representatives. -/
 

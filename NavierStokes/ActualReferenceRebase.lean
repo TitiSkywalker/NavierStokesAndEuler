@@ -1,7 +1,10 @@
-import NavierStokes.ActualParticularStageControls
-import NavierStokes.PhysicalResidualNaturality
-import NavierStokes.ActualInitialCoherence
-import NavierStokes.SubcoverPeriodicity
+module
+public import NavierStokes.ActualParticularStageControls
+public import NavierStokes.SubcoverPeriodicity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Native reference data from the actual common-cover state

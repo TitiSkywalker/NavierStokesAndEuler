@@ -1,5 +1,9 @@
-import Euler.GevreyCorrectionForcing
-import Euler.H6PressureConstants
+module
+public import Euler.GevreyCorrectionForcing
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Explicit cutoff-independent coefficient and inverse constants in the nonlinear correction estimate. -/
 

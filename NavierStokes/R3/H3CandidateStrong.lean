@@ -1,6 +1,11 @@
-import NavierStokes.R3.L2TimeDerivative
-import NavierStokes.R3.H3CompactCurve
-import NavierStokes.R3.H3StrongSolution
+module
+public import NavierStokes.R3.L2TimeDerivative
+public import NavierStokes.R3.H3CompactCurve
+public import NavierStokes.R3.H3StrongSolution
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 

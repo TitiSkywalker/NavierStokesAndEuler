@@ -1,5 +1,10 @@
-import Euler.CylinderAngleAverageEvolution
-import Euler.SourceCylinderEquation
+module
+public import Euler.CylinderAngleAverageEvolution
+public import Euler.SourceCylinderEquation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual source transverse solve preserves the angular zero mode constraint. -/
 

@@ -1,11 +1,13 @@
-import NavierStokes.CorrectionInitialization
-import NavierStokes.CorrectionStep
-import NavierStokes.ActualSignedControl
-import NavierStokes.ActualSignedGeometry
-import NavierStokes.ActualPhaseDefect
-import NavierStokes.ActualPrimaryDynamics
-import NavierStokes.ActualPrimaryBounds
-import NavierStokes.ActualSignedDynamics
+module
+public import NavierStokes.CorrectionInitialization
+public import NavierStokes.ActualPhaseDefect
+public import NavierStokes.ActualPrimaryDynamics
+public import NavierStokes.ActualPrimaryBounds
+public import NavierStokes.ActualSignedDynamics
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Native controls for the actual signed correction

@@ -1,7 +1,12 @@
-import Euler.TransversePacketJoinedBounds
-import Euler.TransversePacketJoinedPressure
-import Euler.TransversePacketJoinedCorrectorBounds
-import Euler.TransversePacketNormalBudget
+module
+public import Euler.TransversePacketJoinedBounds
+public import Euler.TransversePacketJoinedPressure
+public import Euler.TransversePacketJoinedCorrectorBounds
+public import Euler.TransversePacketNormalBudget
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The complete quantitative forced transverse provider

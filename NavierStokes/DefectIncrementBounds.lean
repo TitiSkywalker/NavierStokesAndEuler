@@ -1,7 +1,12 @@
-import NavierStokes.MeanMomentBounds
-import NavierStokes.MeanIncrementBounds
-import NavierStokes.MeanRankUpdate
-import NavierStokes.CorrectionState
+module
+public import NavierStokes.MeanMomentBounds
+public import NavierStokes.MeanIncrementBounds
+public import NavierStokes.MeanRankUpdate
+public import NavierStokes.CorrectionState
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual defect changes under the slow rank update

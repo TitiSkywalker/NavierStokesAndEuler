@@ -1,11 +1,10 @@
-import NavierStokes.ProblemStatement
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Normed.Group.Bounded
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Algebra.Ring.Periodic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
+module
+public import NavierStokes.ProblemStatement
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Decay of all derivatives of a smooth periodic force with bounded time support

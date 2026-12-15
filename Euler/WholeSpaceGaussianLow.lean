@@ -1,4 +1,9 @@
-import Euler.WholeSpaceGaussianIntegration
+module
+public import Euler.WholeSpaceGaussianIntegration
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The low-frequency derivative of the true Gaussian average is controlled
 by the ordinary L² norm of the original field. -/

@@ -1,6 +1,11 @@
-import Euler.SmoothFlowJets
-import Euler.SmoothTimeFieldJoint
-import Euler.SeparatingTimeDerivative
+module
+public import Euler.SmoothFlowJets
+public import Euler.SmoothTimeFieldJoint
+public import Euler.SeparatingTimeDerivative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual acceleration of the constructed nonlinear flow is the
 material derivative of its velocity, including the one-sided endpoint

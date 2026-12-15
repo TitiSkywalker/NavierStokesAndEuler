@@ -1,7 +1,12 @@
-import Euler.ClassicalBridge
-import Euler.TruncationFamily
-import Euler.TruncationFamilySmooth
-import Euler.CompactSmoothTimeField
+module
+public import Euler.ClassicalBridge
+public import Euler.TruncationFamily
+public import Euler.TruncationFamilySmooth
+public import Euler.CompactSmoothTimeField
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual radial-potential truncation of a Comparator Euler solution
 forms a smooth bounded coefficient family with uniformly bounded energy.

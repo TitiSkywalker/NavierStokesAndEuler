@@ -1,5 +1,10 @@
-import Euler.TransverseEndpointEnergy
-import Euler.TransverseMomentumRegularity
+module
+public import Euler.TransverseEndpointEnergy
+public import Euler.TransverseMomentumRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The actual transverse momentum for an initial-zero stationary path whose

@@ -1,5 +1,10 @@
-import Euler.MeanPacketEnvelopeBounds
-import Euler.MeanPathLpBlocks
+module
+public import Euler.MeanPacketEnvelopeBounds
+public import Euler.MeanPathLpBlocks
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A single uniform-time forcing bound suffices for the normalized mean estimates. -/
 

@@ -1,5 +1,10 @@
-import NavierStokes.GenericDiagonalSchedule
-import NavierStokes.GenericSupportedPolynomial
+module
+public import NavierStokes.GenericDiagonalSchedule
+public import NavierStokes.GenericSupportedPolynomial
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A single smooth diagonal realization with finite differential-polynomial tests

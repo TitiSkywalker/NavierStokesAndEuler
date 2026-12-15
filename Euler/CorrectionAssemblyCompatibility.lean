@@ -1,4 +1,9 @@
-import Euler.CorrectionAssemblyData
+module
+public import Euler.CorrectionAssemblyData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Compatibility of independently supplied actual finite-order corrections, proved from their equations. -/
 

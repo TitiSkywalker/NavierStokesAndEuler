@@ -1,6 +1,11 @@
-import Euler.PacketFieldSobolev
-import Euler.FieldTowerPointwiseGevrey
-import Euler.CylinderPhysicalTensor
+module
+public import Euler.PacketFieldSobolev
+public import Euler.FieldTowerPointwiseGevrey
+public import Euler.CylinderPhysicalTensor
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Pointwise physical graph bounds for the actual packet fields. The
 estimates use the constructed Sobolev tower and its canonical representative. -/

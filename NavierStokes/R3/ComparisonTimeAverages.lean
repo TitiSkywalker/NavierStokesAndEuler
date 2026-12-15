@@ -1,6 +1,9 @@
-import NavierStokes.R3.ComparisonFiniteEnergy
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+module
+public import NavierStokes.R3.ComparisonFiniteEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Time averages of finite-energy fields

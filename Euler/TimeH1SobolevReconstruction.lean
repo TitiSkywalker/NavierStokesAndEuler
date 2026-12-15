@@ -1,6 +1,11 @@
-import Euler.TimeH1Reconstruction
-import Euler.ParameterSobolevProductGevrey
-import Euler.ParameterSobolevPair
+module
+public import Euler.TimeH1Reconstruction
+public import Euler.ParameterSobolevProductGevrey
+public import Euler.ParameterSobolevPair
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform-time reconstruction preserves fixed Sobolev word blocks

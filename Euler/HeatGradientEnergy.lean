@@ -1,4 +1,9 @@
-import Euler.SobolevLaplacian
+module
+public import Euler.SobolevLaplacian
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine gradient energy and maximal-regularity estimates for smooth Sobolev heat solutions. -/
 

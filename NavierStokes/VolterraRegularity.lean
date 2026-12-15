@@ -1,9 +1,12 @@
-import NavierStokes.NilpotentVolterra
-import NavierStokes.VolterraParity
-import NavierStokes.CauchyRestriction
-import NavierStokes.CompactSmoothFamily
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+module
+public import NavierStokes.NilpotentVolterra
+public import NavierStokes.VolterraParity
+public import NavierStokes.CauchyRestriction
+public import NavierStokes.CompactSmoothFamily
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Radial smoothness for the actual regular Volterra integral

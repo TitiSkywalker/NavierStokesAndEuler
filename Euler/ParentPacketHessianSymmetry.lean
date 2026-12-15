@@ -1,6 +1,10 @@
-import Euler.ParentPacketPhysicalCoefficients
-import Euler.TransversePacketIntervalData
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+module
+public import Euler.ParentPacketPhysicalCoefficients
+public import Euler.TransversePacketIntervalData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual scalar pressure gives a symmetric curvature operator.
 Symmetry of the source history Hessian is consequently a theorem about

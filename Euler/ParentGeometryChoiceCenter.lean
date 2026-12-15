@@ -1,6 +1,11 @@
-import Euler.ParentGeometryJoinedChoice
-import Euler.ParentGeometryForwardChoice
-import Euler.ParentPacketStateGeometry
+module
+public import Euler.ParentGeometryJoinedChoice
+public import Euler.ParentGeometryForwardChoice
+public import Euler.ParentPacketStateGeometry
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The center error in a geometric packet choice is the gradient of
 the actual increment between its two Euler states. -/

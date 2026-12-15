@@ -1,5 +1,10 @@
-import Euler.CorrectionBudgetRestriction
-import Euler.SobolevDriftNorm
+module
+public import Euler.CorrectionBudgetRestriction
+public import Euler.SobolevDriftNorm
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine correction data with separate full-velocity and transport-drift bounds. -/
 

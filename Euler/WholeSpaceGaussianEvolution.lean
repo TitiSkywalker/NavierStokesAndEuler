@@ -1,6 +1,11 @@
-import Euler.WholeSpaceGaussianTimeKernel
-import Euler.WholeSpaceGaussianIntegration
-import Euler.WholeSpaceGaussianScale
+module
+public import Euler.WholeSpaceGaussianTimeKernel
+public import Euler.WholeSpaceGaussianIntegration
+public import Euler.WholeSpaceGaussianScale
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The true heat-time evolution of Gaussian averaging on ordinary space. -/
 

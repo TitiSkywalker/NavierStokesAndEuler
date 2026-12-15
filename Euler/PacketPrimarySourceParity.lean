@@ -1,6 +1,11 @@
-import Euler.PacketPrimarySourceRegularity
-import Euler.PacketProfileParity
-import Euler.PacketTerminalInitialData
+module
+public import Euler.PacketPrimarySourceRegularity
+public import Euler.PacketProfileParity
+public import Euler.PacketTerminalInitialData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Joint parity of the actual terminal-history primary and its continuation.
 The compact terminal wave supplies the odd input without an additional

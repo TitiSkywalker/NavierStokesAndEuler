@@ -1,5 +1,10 @@
-import Euler.SmoothTimeFieldJoint
-import Euler.SmoothCoefficientTimeRestriction
+module
+public import Euler.SmoothTimeFieldJoint
+public import Euler.SmoothCoefficientTimeRestriction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Restriction of a genuine smooth time field preserves the spatial
 jets and the actual one-sided time derivative on a shorter interval. -/

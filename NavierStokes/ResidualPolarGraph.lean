@@ -1,5 +1,10 @@
-import NavierStokes.PhysicalMeanJetBounds
-import NavierStokes.PhysicalResidualTZ
+module
+public import NavierStokes.PhysicalMeanJetBounds
+public import NavierStokes.PhysicalResidualTZ
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Local polar inverse of the physical residual graph

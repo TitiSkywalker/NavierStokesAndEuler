@@ -1,5 +1,10 @@
-import Euler.PacketFiniteProfileFields
-import Euler.PacketFiniteAssemblyBounds
+module
+public import Euler.PacketFiniteProfileFields
+public import Euler.PacketFiniteAssemblyBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The finite approximate velocity and its genuine time derivative share the profile bounds. -/
 

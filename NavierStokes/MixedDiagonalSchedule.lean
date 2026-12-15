@@ -1,4 +1,9 @@
-import NavierStokes.CutStageEstimates
+module
+public import NavierStokes.CutStageEstimates
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # One physical diagonal schedule for potentials, direct fields, and pressure

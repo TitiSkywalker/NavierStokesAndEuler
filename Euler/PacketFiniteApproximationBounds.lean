@@ -1,5 +1,10 @@
-import Euler.PacketFiniteCoarseBounds
-import Euler.PacketFiniteSumBounds
+module
+public import Euler.PacketFiniteCoarseBounds
+public import Euler.PacketFiniteSumBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Quantitative bounds for the literal finite approximate velocity and its time derivative. -/
 

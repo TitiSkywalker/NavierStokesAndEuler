@@ -1,4 +1,9 @@
-import Euler.MeanSolenoidalTranslation
+module
+public import Euler.MeanSolenoidalTranslation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Actual spatial reflection on ordinary R³ L².  Reflection preserves the

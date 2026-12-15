@@ -1,5 +1,10 @@
-import Euler.MeanSourceGevrey
-import Euler.MeanFixedSobolevGevrey
+module
+public import Euler.MeanSourceGevrey
+public import Euler.MeanFixedSobolevGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual source mean inverse preserves fixed Sobolev word estimates

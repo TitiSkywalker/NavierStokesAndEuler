@@ -1,5 +1,10 @@
-import Euler.PacketMatchingFamily
-import Euler.PacketShiftedTimeGluing
+module
+public import Euler.PacketMatchingFamily
+public import Euler.PacketShiftedTimeGluing
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Joining an actual history with a forward elapsed-time path

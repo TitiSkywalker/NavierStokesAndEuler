@@ -1,9 +1,11 @@
-import Euler.FlowEscapeBound
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.MeasureTheory.Measure.OpenPos
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Topology.Algebra.Order.Field
-import Mathlib.Tactic
+module
+public import Euler.FlowEscapeBound
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.Tactic
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # No vorticity arriving from spatial infinity

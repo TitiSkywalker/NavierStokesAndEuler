@@ -1,7 +1,12 @@
-import Euler.ParentUniformForwardChild
-import Euler.ParentInitializedState
-import Euler.PacketForwardChildLowBounds
-import Euler.ParentForwardUniformCosts
+module
+public import Euler.ParentUniformForwardChild
+public import Euler.ParentInitializedState
+public import Euler.PacketForwardChildLowBounds
+public import Euler.ParentForwardUniformCosts
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual zero-history geometry constructs the forward packet and
 its new smooth Euler state at the uniformly chosen frequency. -/

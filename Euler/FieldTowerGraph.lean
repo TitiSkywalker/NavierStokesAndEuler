@@ -1,5 +1,10 @@
-import Euler.CylinderGraphPath
-import Euler.AllOrderCorrectionData
+module
+public import Euler.CylinderGraphPath
+public import Euler.AllOrderCorrectionData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Every smooth representative of a genuine all-order field tower has
 continuous spatial L² restrictions, including all cylinder derivative words.

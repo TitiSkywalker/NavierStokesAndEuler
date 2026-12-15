@@ -1,6 +1,11 @@
-import Euler.ParentPacketRestriction
-import Euler.PacketParentPhysicalBudgets
-import Euler.PacketCommonRadius
+module
+public import Euler.ParentPacketRestriction
+public import Euler.PacketParentPhysicalBudgets
+public import Euler.PacketCommonRadius
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual parent fields and the physical tangent growth estimate supply
 the complete joined-packet input at one common radius. The history

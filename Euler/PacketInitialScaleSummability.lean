@@ -1,4 +1,9 @@
-import Euler.PacketSourceParameterScales
+module
+public import Euler.PacketSourceParameterScales
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The two literal initial-increment majorants are summable on the
 source scale sequence. The mean retains its full inverse-frequency square. -/

@@ -1,4 +1,9 @@
-import Euler.CylinderOrbitSobolev
+module
+public import Euler.CylinderOrbitSobolev
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Exact classical mixed-word norms of the reconstructed cylinder field

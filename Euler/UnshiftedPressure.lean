@@ -1,4 +1,9 @@
-import Euler.H6PressureConstants
+module
+public import Euler.H6PressureConstants
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual pressure inverse in unshifted Gevrey-weighted fixed Sobolev blocks. -/
 

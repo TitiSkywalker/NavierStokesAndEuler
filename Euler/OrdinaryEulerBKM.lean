@@ -1,6 +1,11 @@
-import Euler.OrdinaryLogarithmicGradient
-import Euler.OrdinaryBKMReduction
-import Euler.OrdinaryMaximalVorticityIntegral
+module
+public import Euler.OrdinaryLogarithmicGradient
+public import Euler.OrdinaryBKMReduction
+public import Euler.OrdinaryMaximalVorticityIntegral
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The ordinary Euler vorticity blowup criterion, with the whole-space
 logarithmic estimate proved and instantiated. No spatial estimate or

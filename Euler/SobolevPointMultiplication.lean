@@ -1,6 +1,11 @@
-import Euler.SobolevPointEvaluation
-import Euler.SobolevCoefficientPressure
-import Euler.SobolevRestriction
+module
+public import Euler.SobolevPointEvaluation
+public import Euler.SobolevCoefficientPressure
+public import Euler.SobolevRestriction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Pointwise evaluation of actual smooth coefficient multiplication in finite cylinder Sobolev spaces. -/
 

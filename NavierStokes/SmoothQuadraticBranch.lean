@@ -1,5 +1,10 @@
-import NavierStokes.SmoothMomentRepair
-import Mathlib.Analysis.Calculus.ImplicitContDiff
+module
+public import NavierStokes.SmoothMomentRepair
+public import Mathlib.Analysis.Calculus.ImplicitContDiff
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Smoothness of a continuous quadratic correction branch, including on
 closed parameter sets. The implicit function theorem is applied in the

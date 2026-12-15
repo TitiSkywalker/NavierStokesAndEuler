@@ -1,6 +1,11 @@
-import Euler.PacketKnownDecomposition
-import Euler.PacketCylinderAngularRegularity
-import Euler.PacketCylinderPrefixLocality
+module
+public import Euler.PacketKnownDecomposition
+public import Euler.PacketCylinderAngularRegularity
+public import Euler.PacketCylinderPrefixLocality
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine cylinder-path witnesses for each of the fifteen known-force families. -/
 

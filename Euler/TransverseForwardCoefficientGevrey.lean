@@ -1,6 +1,11 @@
-import Euler.TransverseForwardRegularity
-import Euler.ContinuousGramGevrey
-import Euler.GevreyFixedShift
+module
+public import Euler.TransverseForwardRegularity
+public import Euler.ContinuousGramGevrey
+public import Euler.GevreyFixedShift
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual coefficient bounds for the transverse forward equation

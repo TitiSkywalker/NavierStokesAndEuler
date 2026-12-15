@@ -1,5 +1,10 @@
-import Euler.MildEquationBridge
-import Euler.SobolevWordBlocks
+module
+public import Euler.MildEquationBridge
+public import Euler.SobolevWordBlocks
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Every available finite derivative word of the actual viscous mild solution satisfies its differentiated L² equation. -/
 

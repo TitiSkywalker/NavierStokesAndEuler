@@ -1,6 +1,11 @@
-import NavierStokes.JointResidualLimits
-import NavierStokes.DiagonalResidual
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+module
+public import NavierStokes.JointResidualLimits
+public import NavierStokes.DiagonalResidual
+public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform bounds on the common finite-stage domain

@@ -1,5 +1,9 @@
-import Euler.FiniteEnergyTruncation
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+public import Euler.FiniteEnergyTruncation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Time dependence of the radial truncation

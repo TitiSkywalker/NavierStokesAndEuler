@@ -1,4 +1,9 @@
-import Euler.CylinderGraphAffine
+module
+public import Euler.CylinderGraphAffine
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine cylinder L² time derivative, together with its genuine angular
 derivative, remains a genuine spatial L² derivative on every fixed phase graph. -/

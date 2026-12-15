@@ -1,5 +1,10 @@
-import NavierStokes.CompactSpatialForceDecay
-import NavierStokes.PeriodicResidualLimits
+module
+public import NavierStokes.CompactSpatialForceDecay
+public import NavierStokes.PeriodicResidualLimits
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The compact whole-space fields behind the periodic construction

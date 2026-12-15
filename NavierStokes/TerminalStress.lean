@@ -1,8 +1,11 @@
-import NavierStokes.LeadingStress
-import NavierStokes.RadialHeatProfile
-import NavierStokes.OutgoingTail
-import NavierStokes.ParametricFlatFactor
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+module
+public import NavierStokes.LeadingStress
+public import NavierStokes.RadialHeatProfile
+public import NavierStokes.OutgoingTail
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Terminal heat tails and backward stress

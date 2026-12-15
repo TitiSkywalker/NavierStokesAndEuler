@@ -1,6 +1,10 @@
-import NavierStokes.StateMomentBalances
-import NavierStokes.VariableGaugeMean
-import NavierStokes.LocalSignedRequest
+module
+public import NavierStokes.StateMomentBalances
+public import NavierStokes.VariableGaugeMean
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Measured moment balances in the actual moving pressure gauge

@@ -1,6 +1,10 @@
-import NavierStokes.ProblemStatement
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Calculus.FDeriv.Add
+module
+public import NavierStokes.ProblemStatement
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Regularity and locality of the concrete Navier--Stokes residual

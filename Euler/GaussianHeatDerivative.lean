@@ -1,6 +1,10 @@
-import Euler.GaussianCylinderHeat
-import Euler.ClosedTranslationGraph
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+module
+public import Euler.GaussianCylinderHeat
+public import Euler.ClosedTranslationGraph
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine one-derivative Gaussian smoothing estimate for cylinder L² fields. -/
 

@@ -1,4 +1,9 @@
-import NavierStokes.AxisymmetricResidualGrouping
+module
+public import NavierStokes.AxisymmetricResidualGrouping
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual harmonic residual grouping on a valid open chart

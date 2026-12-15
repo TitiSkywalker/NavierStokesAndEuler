@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Normed.Group.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.Order
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+public import Mathlib.Analysis.Normed.Group.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.Order
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Confinement by summable changes of particle labels

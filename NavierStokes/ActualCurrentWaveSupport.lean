@@ -1,9 +1,13 @@
-import NavierStokes.ActualCycleAssembly
-import NavierStokes.ActualCurrentParticularPhysical
-import NavierStokes.ActualPolarCoverage
-import NavierStokes.GermCandidateAssembly
-import NavierStokes.PhysicalStageSupport
-import NavierStokes.ValidDyadicBandCover
+module
+public import NavierStokes.ActualCycleAssembly
+public import NavierStokes.ActualCurrentParticularPhysical
+public import NavierStokes.ActualPolarCoverage
+public import NavierStokes.GermCandidateAssembly
+public import NavierStokes.ValidDyadicBandCover
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Support of the actual current-band waves

@@ -1,4 +1,9 @@
-import Euler.MeanCoefficientTime
+module
+public import Euler.MeanCoefficientTime
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine matrix-frame identities induce the operator identities used by the mean inverse. -/
 

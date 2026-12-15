@@ -1,6 +1,10 @@
-import NavierStokes.ActualParticularStageControls
-import NavierStokes.ActualCoreSupport
-import NavierStokes.ActualCarrierGeometry
+module
+public import NavierStokes.ActualParticularStageControls
+public import NavierStokes.ActualCoreSupport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Continuity on the actual finite tangent-copy intervals

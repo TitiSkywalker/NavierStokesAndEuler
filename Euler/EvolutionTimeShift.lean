@@ -1,5 +1,9 @@
-import Euler.OrdinaryEulerDifference
-import Mathlib.Analysis.Calculus.Deriv.Shift
+module
+public import Euler.OrdinaryEulerDifference
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Restriction of an ordinary Euler evolution to a translated closed interval. -/
 

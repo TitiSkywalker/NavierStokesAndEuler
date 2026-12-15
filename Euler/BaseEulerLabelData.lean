@@ -1,5 +1,9 @@
-import Euler.BaseEulerFlowL2
-import Euler.ParentPacketLabelData
+module
+public import Euler.BaseEulerFlowL2
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The three actual base-flow fields satisfy the source's fixed-H6
 label bound with one explicit constant, independent of derivative order. -/

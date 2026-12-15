@@ -1,4 +1,9 @@
-import Euler.CorrectionDifferenceMetric
+module
+public import Euler.CorrectionDifferenceMetric
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Concrete coefficient and inverse-metric data for actual vanishing-viscosity stability. -/
 

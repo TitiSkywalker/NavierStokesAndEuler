@@ -1,7 +1,12 @@
-import Euler.TransversePacketHistory
-import Euler.CylinderEndpointEquation
-import Euler.CylinderEndpointRegularity
-import Euler.CylinderEndpointSupport
+module
+public import Euler.TransversePacketHistory
+public import Euler.CylinderEndpointEquation
+public import Euler.CylinderEndpointRegularity
+public import Euler.CylinderEndpointSupport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The actual source history with prescribed compact terminal displacement.

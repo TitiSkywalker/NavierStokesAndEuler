@@ -1,4 +1,9 @@
-import Euler.MildEquationBridge
+module
+public import Euler.MildEquationBridge
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Equivalence between genuine gained-derivative and ordinary heat-Duhamel solution formulas. -/
 

@@ -1,6 +1,10 @@
-import Euler.TransversePacketPrimaryPressure
-import Euler.TransversePacketPrimaryHistory
-import Euler.LinearFundamentalPath
+module
+public import Euler.TransversePacketPrimaryPressure
+public import Euler.TransversePacketPrimaryHistory
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual primary retains its angular profile on the entire joined
 interval. This follows from uniqueness for its genuine homogeneous linear

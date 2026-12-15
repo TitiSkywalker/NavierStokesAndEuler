@@ -1,7 +1,10 @@
-import NavierStokes.PeriodicUniqueness
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Tactic.FinCases
+module
+public import NavierStokes.PeriodicUniqueness
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A concrete periodic H³ supremum bound

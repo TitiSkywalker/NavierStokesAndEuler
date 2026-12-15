@@ -1,6 +1,11 @@
-import Euler.ParentPacketScaledBounds
-import Euler.PacketShortTimePhysicalGrowth
-import Euler.PacketCommonRadius
+module
+public import Euler.ParentPacketScaledBounds
+public import Euler.PacketShortTimePhysicalGrowth
+public import Euler.PacketCommonRadius
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The first packet's complete source budgets come from actual parent
 label fields and its short-time low strain bound. The growth profile is

@@ -1,6 +1,10 @@
-import NavierStokes.SimilarityCoordinates
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
-import Mathlib.Analysis.Normed.Group.Bounded
+module
+public import NavierStokes.SimilarityCoordinates
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Fixed-order bounds for the physical similarity coordinates

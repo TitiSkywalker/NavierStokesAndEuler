@@ -1,10 +1,15 @@
-import Euler.PacketForwardInitializedExactLifted
-import Euler.ExactLiftedGraphPressure
-import Euler.PacketPhysicalCorrectionPotential
-import Euler.PacketPressureCovector
-import Euler.PacketFieldGraphBounds
-import Euler.AllOrderDriftFieldDecomposition
-import Euler.PacketPhysicalGevrey
+module
+public import Euler.PacketForwardInitializedExactLifted
+public import Euler.ExactLiftedGraphPressure
+public import Euler.PacketPhysicalCorrectionPotential
+public import Euler.PacketPressureCovector
+public import Euler.PacketFieldGraphBounds
+public import Euler.AllOrderDriftFieldDecomposition
+public import Euler.PacketPhysicalGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The exact zero-history packet has its literal finite velocity and scalar
 pressure plus the actual correction. These identities use the canonical

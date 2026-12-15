@@ -1,6 +1,11 @@
-import Euler.LpSmoothFieldAlgebra
-import Euler.ParameterSobolevCoefficient
-import Euler.PacketParentLabelBudgets
+module
+public import Euler.LpSmoothFieldAlgebra
+public import Euler.ParameterSobolevCoefficient
+public import Euler.PacketParentLabelBudgets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Ordinary spatial L² tensor bounds imply the actual classical label
 Sobolev word bounds. The finite Sobolev order contributes only a fixed

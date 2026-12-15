@@ -1,6 +1,11 @@
-import Euler.TransversePacketPrimaryPressure
-import Euler.TransversePacketPrimaryCorrector
-import Euler.PacketPrimaryRegularity
+module
+public import Euler.TransversePacketPrimaryPressure
+public import Euler.TransversePacketPrimaryCorrector
+public import Euler.PacketPrimaryRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual terminal-data primary supplies the grade-one profile and all
 regularity/locality data required by the recursive packet construction. -/

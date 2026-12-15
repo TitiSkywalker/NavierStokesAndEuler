@@ -1,4 +1,9 @@
-import Euler.FinitePathTensor
+module
+public import Euler.FinitePathTensor
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual tensor-path map commutes with the initial value and the
 Bochner time integral. These identities permit differentiation of a

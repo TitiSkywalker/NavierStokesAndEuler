@@ -1,5 +1,10 @@
-import Euler.ParameterSobolevOperations
-import Euler.ParameterSobolevCoefficient
+module
+public import Euler.ParameterSobolevOperations
+public import Euler.ParameterSobolevCoefficient
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Coefficient-only Sobolev costs for the actual acceleration right side. -/
 

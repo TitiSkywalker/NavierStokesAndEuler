@@ -1,6 +1,11 @@
-import Euler.PacketForwardUniformProfiles
-import Euler.PacketSourceSolenoidal
-import Euler.PacketNormalDriftBounds
+module
+public import Euler.PacketForwardUniformProfiles
+public import Euler.PacketSourceSolenoidal
+public import Euler.PacketNormalDriftBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual zero-history packet has a bounded normalized velocity and a
 small normal drift, at a single radius inherited from the profile construction. -/

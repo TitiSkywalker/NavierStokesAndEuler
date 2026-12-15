@@ -1,4 +1,9 @@
-import NavierStokes.HeatProfileExtension
+module
+public import NavierStokes.HeatProfileExtension
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact endpoint jets and quantitative small-argument estimates for the
 gamma integral in `heat:exterior`. -/

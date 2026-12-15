@@ -1,7 +1,11 @@
-import NavierStokes.ModulatedProfileAssembly
-import NavierStokes.PrimaryRepresentatives
-import NavierStokes.LeadingStress
-import NavierStokes.BaseChartJets
+module
+public import NavierStokes.ModulatedProfileAssembly
+public import NavierStokes.PrimaryRepresentatives
+public import NavierStokes.BaseChartJets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # From the actual profile cone to the primary spectral cone

@@ -1,6 +1,10 @@
-import Euler.PacketFieldTower
-import Euler.PacketCylinderFieldBounds
-import Euler.SobolevGevreyOperators
+module
+public import Euler.PacketFieldTower
+public import Euler.PacketCylinderFieldBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact identification of the packet's ordered-word blocks with the
 genuine Sobolev blocks used in the correction energy. -/

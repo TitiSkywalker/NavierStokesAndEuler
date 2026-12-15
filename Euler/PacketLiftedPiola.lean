@@ -1,4 +1,9 @@
-import Euler.PacketLiftedCurl
+module
+public import Euler.PacketLiftedCurl
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The curl Piola identity on the actual periodic cylinder.  The Jacobian acts

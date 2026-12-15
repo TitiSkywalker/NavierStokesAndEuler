@@ -1,5 +1,10 @@
-import Euler.PacketRadiusCostPolynomial
-import Euler.PacketParentMeanBudget
+module
+public import Euler.PacketRadiusCostPolynomial
+public import Euler.PacketParentMeanBudget
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A uniform polynomial bound for the actual initialized common radius.
 Primitive scalar bounds are stated explicitly, including the original

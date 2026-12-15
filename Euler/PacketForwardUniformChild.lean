@@ -1,5 +1,10 @@
-import Euler.PacketForwardUniformFlow
-import Euler.PhysicalChildSourceBound
+module
+public import Euler.PacketForwardUniformFlow
+public import Euler.PhysicalChildSourceBound
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The uniform source comparison gives the actual child label estimate
 at exponent 10(q+2), retaining the same exact correction and its errors. -/

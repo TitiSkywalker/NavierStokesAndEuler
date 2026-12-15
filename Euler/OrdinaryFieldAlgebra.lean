@@ -1,6 +1,9 @@
-import Euler.OrdinarySmoothWords
-import Euler.SmoothL2CoefficientPath
-import Euler.LpSmoothCoefficientProduct
+module
+public import Euler.OrdinarySmoothWords
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine smooth L² sums, scalar products, and ordinary advection. -/
 

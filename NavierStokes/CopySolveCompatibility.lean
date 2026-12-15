@@ -1,4 +1,9 @@
-import NavierStokes.CommonCoverClass
+module
+public import NavierStokes.CommonCoverClass
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Compatibility of the actual copy-path solve with a common-cover change

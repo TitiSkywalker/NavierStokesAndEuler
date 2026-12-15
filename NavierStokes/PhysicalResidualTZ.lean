@@ -1,5 +1,9 @@
-import NavierStokes.PhysicalResidualBridge
-import Mathlib.Analysis.Calculus.FDeriv.Equiv
+module
+public import NavierStokes.PhysicalResidualBridge
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Physical residuals in the slow-coordinate order `(T,Z)`

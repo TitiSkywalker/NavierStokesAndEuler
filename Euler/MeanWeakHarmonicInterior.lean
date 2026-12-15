@@ -1,7 +1,12 @@
-import Euler.MeanHarmonicDecomposition
-import Euler.MeanMollificationHarmonic
-import Euler.MeanHarmonicComponents
-import Euler.MeanLocalL2Energy
+module
+public import Euler.MeanHarmonicDecomposition
+public import Euler.MeanMollificationHarmonic
+public import Euler.MeanHarmonicComponents
+public import Euler.MeanLocalL2Energy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The proved harmonic interior bound for the actual weak L² solution. -/
 

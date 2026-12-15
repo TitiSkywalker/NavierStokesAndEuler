@@ -1,7 +1,12 @@
-import Euler.GevreyNonlinearEstimate
-import Euler.GevreyRadiusReduction
-import Euler.CorrectionEnergyData
-import Euler.InviscidSobolevEvolution
+module
+public import Euler.GevreyNonlinearEstimate
+public import Euler.GevreyRadiusReduction
+public import Euler.CorrectionEnergyData
+public import Euler.InviscidSobolevEvolution
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual raw-source, elliptic-pressure, and time-source bounds at a smaller radius. -/
 

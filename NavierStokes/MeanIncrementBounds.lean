@@ -1,7 +1,12 @@
-import NavierStokes.MeanResidual
-import NavierStokes.WeightedClasses
-import NavierStokes.PressureStream
-import NavierStokes.MeanMomentBounds
+module
+public import NavierStokes.MeanResidual
+public import NavierStokes.WeightedClasses
+public import NavierStokes.PressureStream
+public import NavierStokes.MeanMomentBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Changes of the literal mean equations under an actual mean increment

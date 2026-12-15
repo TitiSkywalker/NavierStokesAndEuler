@@ -1,5 +1,9 @@
-import Euler.OrdinaryH3Envelope
-import Euler.SmoothL2CoefficientPath
+module
+public import Euler.OrdinaryH3Envelope
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniform H³ comparison and the actual no-gradient-escape consequence
 for genuine ordinary Euler evolutions. No energy inequality is assumed. -/

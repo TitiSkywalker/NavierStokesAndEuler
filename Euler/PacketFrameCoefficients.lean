@@ -1,4 +1,9 @@
-import Euler.PacketMovingFrame
+module
+public import Euler.PacketMovingFrame
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The physical parent decomposition and moving-frame coefficient bounds in

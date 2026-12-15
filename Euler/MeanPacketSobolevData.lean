@@ -1,6 +1,11 @@
-import Euler.MeanPacketOrbitForcing
-import Euler.MeanSourceTimeSobolev
-import Euler.MeanSourcePressureSobolev
+module
+public import Euler.MeanPacketOrbitForcing
+public import Euler.MeanSourceTimeSobolev
+public import Euler.MeanSourcePressureSobolev
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Fixed coefficient budgets for the actual mean packet inverse

@@ -1,6 +1,11 @@
-import Euler.PacketKnownTermFields
-import Euler.PacketKnownTermProfiles
-import Euler.PacketMaskedProductBounds
+module
+public import Euler.PacketKnownTermFields
+public import Euler.PacketKnownTermProfiles
+public import Euler.PacketMaskedProductBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Same-radius estimates for the fifteen actual forcing families, before and after angular projection. -/
 

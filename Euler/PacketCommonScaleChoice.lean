@@ -1,6 +1,11 @@
-import Euler.PacketSourceScaleFromCosts
-import Euler.PacketPressureSeries
-import Euler.PacketUniformFrequencyScales
+module
+public import Euler.PacketSourceScaleFromCosts
+public import Euler.PacketPressureSeries
+public import Euler.PacketUniformFrequencyScales
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! One starting index and one final base scale suffice for the actual
 geometric guards, pressure series, and any finite list of further packet

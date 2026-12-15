@@ -1,4 +1,9 @@
-import Euler.PacketSourceScaleSequence
+module
+public import Euler.PacketSourceScaleSequence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The geometry error for the literal scale sequences, including the initial

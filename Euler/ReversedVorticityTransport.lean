@@ -1,5 +1,9 @@
-import Euler.ScalarEulerVorticity
-import Mathlib.Analysis.Calculus.Deriv.Shift
+module
+public import Euler.ScalarEulerVorticity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Nonzero vorticity cannot disappear on an existing reverse-time particle
 trajectory of a Comparator solution. -/

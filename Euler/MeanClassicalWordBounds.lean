@@ -1,6 +1,11 @@
-import Euler.MeanSpatialDerivative
-import Euler.MeanTimeContinuousTranslation
-import Euler.ParameterSobolevLinear
+module
+public import Euler.MeanSpatialDerivative
+public import Euler.MeanTimeContinuousTranslation
+public import Euler.ParameterSobolevLinear
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Genuine classical spatial words have exactly the strong L² word norms

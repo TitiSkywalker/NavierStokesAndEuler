@@ -1,7 +1,12 @@
-import NavierStokes.WeightedClasses
-import NavierStokes.LinearWaveResidual
-import NavierStokes.PartitionedCovariance
-import NavierStokes.CurlClassBounds
+module
+public import NavierStokes.WeightedClasses
+public import NavierStokes.LinearWaveResidual
+public import NavierStokes.PartitionedCovariance
+public import NavierStokes.CurlClassBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # All-jet bounds for actual nonlinear wave interactions

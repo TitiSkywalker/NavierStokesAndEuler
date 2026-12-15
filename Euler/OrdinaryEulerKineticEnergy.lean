@@ -1,5 +1,10 @@
-import Euler.OrdinaryEulerGradientControl
-import Euler.OrdinaryHelmholtzField
+module
+public import Euler.OrdinaryEulerGradientControl
+public import Euler.OrdinaryHelmholtzField
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact conservation of kinetic energy for the ordinary smooth Euler
 class, using the genuine noncompact transport and pressure cancellations. -/

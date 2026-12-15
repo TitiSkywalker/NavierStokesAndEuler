@@ -1,7 +1,11 @@
-import Euler.LpSmoothField
-import Euler.LpParameterIntegral
-import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
-import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
+module
+public import Euler.LpSmoothField
+public import Euler.LpParameterIntegral
+public import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The normalized Gaussian on ordinary three-dimensional space.  The estimates

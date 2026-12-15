@@ -1,5 +1,10 @@
-import Euler.PacketSourceVolumeSobolev
-import Euler.SmoothL2CoefficientPath
+module
+public import Euler.PacketSourceVolumeSobolev
+public import Euler.SmoothL2CoefficientPath
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual source-flow pullback is a smooth spatial L² field at
 every time. Its tensor paths also give a bounded smooth coefficient

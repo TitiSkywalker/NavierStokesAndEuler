@@ -1,7 +1,10 @@
-import Euler.LpCylinderTranslation
-import Euler.LpDominatedDerivative
-import Euler.IsometricActionCalculus
-import Mathlib.Analysis.Calculus.MeanValue
+module
+public import Euler.LpCylinderTranslation
+public import Euler.LpDominatedDerivative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Compact smooth fields have actual smooth mixed L² translation orbits

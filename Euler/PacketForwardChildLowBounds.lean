@@ -1,6 +1,11 @@
-import Euler.PacketChildLowBounds
-import Euler.PacketForwardGeometryLowBounds
-import Euler.PacketForwardPrimaryShear
+module
+public import Euler.PacketChildLowBounds
+public import Euler.PacketForwardGeometryLowBounds
+public import Euler.PacketForwardPrimaryShear
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The time-zero amplification stage preserves the actual sharp
 physical derivative and upper pressure bounds. The early interval keeps

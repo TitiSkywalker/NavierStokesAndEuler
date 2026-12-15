@@ -1,6 +1,11 @@
-import Euler.PacketPhysicalStage
-import Euler.PacketControlledPropagator
-import Euler.PacketTangentNorm
+module
+public import Euler.PacketPhysicalStage
+public import Euler.PacketControlledPropagator
+public import Euler.PacketTangentNorm
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The arbitrary physical tangent propagator has polynomial loss relative to

@@ -1,8 +1,9 @@
-import NavierStokes.AxisCoefficientSpace
-import Mathlib.Analysis.Normed.Operator.Bilinear
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Tactic.Ring
+module
+public import NavierStokes.AxisCoefficientSpace
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual bounded operators on the compatible natural-axis coefficient space

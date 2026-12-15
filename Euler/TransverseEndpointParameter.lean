@@ -1,5 +1,10 @@
-import Euler.TransverseFixedEndpoint
-import Euler.TransverseParameterRegularity
+module
+public import Euler.TransverseFixedEndpoint
+public import Euler.TransverseParameterRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Actual parameter regularity of the nonzero-terminal transverse inverse.

@@ -1,4 +1,9 @@
-import Euler.ParentPacketSourceData
+module
+public import Euler.ParentPacketSourceData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The coefficient factory agrees with the physical velocity gradient
 and pressure Hessian. The only matching data are the literal Lagrangian

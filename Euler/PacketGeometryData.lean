@@ -1,5 +1,10 @@
-import Euler.PacketPhysicalFamily
-import Euler.PacketAmplitudeBounds
+module
+public import Euler.PacketPhysicalFamily
+public import Euler.PacketAmplitudeBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Literal physical data and scale guards for one geometric propagation stage.

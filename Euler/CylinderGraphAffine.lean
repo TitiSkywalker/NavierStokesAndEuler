@@ -1,4 +1,9 @@
-import Euler.CylinderGraphRealization
+module
+public import Euler.CylinderGraphRealization
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The graph trace estimate applies to the actual affine remainder in a
 derivative quotient, with the same constants for all phase frequencies. -/

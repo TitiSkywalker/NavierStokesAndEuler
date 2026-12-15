@@ -1,5 +1,10 @@
-import Euler.PacketBudgetTimeChange
-import Euler.PacketPrimaryRegularity
+module
+public import Euler.PacketBudgetTimeChange
+public import Euler.PacketPrimaryRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Profile budgets and their actual path witnesses transport across equal time endpoints. -/
 

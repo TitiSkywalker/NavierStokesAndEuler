@@ -1,5 +1,10 @@
-import Euler.PacketParentLabelBounds
-import Euler.PacketParentCoefficientBounds
+module
+public import Euler.PacketParentLabelBounds
+public import Euler.PacketParentCoefficientBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The physical-label estimate (21) supplies the multiplier inputs in (H1).
 The displacement, velocity and acceleration are the actual L² fields.  The

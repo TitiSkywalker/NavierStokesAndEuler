@@ -1,9 +1,10 @@
-import NavierStokes.BorelExtension
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import Mathlib.Algebra.Order.Algebra
-import Mathlib.Analysis.Normed.Group.Basic
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Data.EReal.Inv
+module
+public import NavierStokes.BorelExtension
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Jointly smooth Taylor–Borel extension of spatially smooth jets

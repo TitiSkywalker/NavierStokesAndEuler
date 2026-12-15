@@ -1,6 +1,11 @@
-import Euler.SmoothCylinderFlow
-import Euler.CylinderDescentJets
-import Euler.SmoothFlowJets
+module
+public import Euler.SmoothCylinderFlow
+public import Euler.CylinderDescentJets
+public import Euler.SmoothFlowJets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual periodic displacement jets and their differentiated integral
 equation. The real covering displacement is periodic, so its descent is

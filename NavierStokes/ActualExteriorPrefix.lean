@@ -1,7 +1,10 @@
-import NavierStokes.ActualCycleResidualBounds
-import NavierStokes.MixedDiagonalResidual
-import NavierStokes.TailGaugePotential
-import NavierStokes.PhysicalCurlCovariance
+module
+public import NavierStokes.ActualCycleResidualBounds
+public import NavierStokes.MixedDiagonalResidual
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Exterior identities for the actual finite physical prefixes

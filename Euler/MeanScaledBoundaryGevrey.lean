@@ -1,6 +1,11 @@
-import Euler.MeanBoundaryGevrey
-import Euler.MeanScaledCutoff
-import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+module
+public import Euler.MeanBoundaryGevrey
+public import Euler.MeanScaledCutoff
+public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The source boundary operator has uniform Gevrey bounds under physical cutoff rescaling. -/
 

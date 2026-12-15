@@ -1,6 +1,11 @@
-import Euler.ParentParticleInverse
-import Euler.ParentPacketJoinedInput
-import Euler.PacketInitializedChildBounds
+module
+public import Euler.ParentParticleInverse
+public import Euler.ParentPacketJoinedInput
+public import Euler.PacketInitializedChildBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! An actual parent and its common source budgets produce a packet
 whose composed particle map is a new parent, with a genuine inverse and

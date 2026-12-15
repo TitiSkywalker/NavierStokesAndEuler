@@ -1,5 +1,10 @@
-import Euler.CylinderDirichletTranslation
-import Euler.FixedEvolutionRegularity
+module
+public import Euler.CylinderDirichletTranslation
+public import Euler.FixedEvolutionRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual mixed-translation smoothness of the cylinder history

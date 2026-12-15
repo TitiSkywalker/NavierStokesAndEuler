@@ -1,7 +1,10 @@
-import NavierStokes.AxisEvaluation
-import NavierStokes.AxisOperators
-import Mathlib.Analysis.Normed.Ring.InfiniteSum
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+public import NavierStokes.AxisEvaluation
+public import NavierStokes.AxisOperators
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual profile equations for the coefficient operators

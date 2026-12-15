@@ -1,5 +1,10 @@
-import Euler.OrdinaryPerturbedEnergy
-import Euler.OrdinaryRegularizedEnergy
+module
+public import Euler.OrdinaryPerturbedEnergy
+public import Euler.OrdinaryRegularizedEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The true smooth regularized Euler flows are Cauchy in continuous
 L² on the common energy-controlled interval. -/

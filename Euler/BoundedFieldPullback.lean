@@ -1,5 +1,9 @@
-import Euler.SmoothTimeField
-import Mathlib.Analysis.Calculus.MeanValue
+module
+public import Euler.SmoothTimeField
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Pullback of a bounded field by identity plus a bounded displacement.
 Uniform spatial Lipschitz control proves continuity in the genuine sup norm. -/

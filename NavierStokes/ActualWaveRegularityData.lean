@@ -1,7 +1,11 @@
-import NavierStokes.ActualWaveRegularity
-import NavierStokes.ActualSignedStageControls
-import NavierStokes.ActualParticularStageControls
-import NavierStokes.LabelSupportPreservation
+module
+public import NavierStokes.ActualWaveRegularity
+public import NavierStokes.ActualSignedStageControls
+public import NavierStokes.ActualParticularStageControls
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Concrete qualitative data for the actual correction waves

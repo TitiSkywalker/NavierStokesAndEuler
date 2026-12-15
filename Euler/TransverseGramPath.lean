@@ -1,5 +1,10 @@
-import Euler.TransverseGramInverse
-import Euler.TimeH1OperatorProduct
+module
+public import Euler.TransverseGramInverse
+public import Euler.TimeH1OperatorProduct
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Time-dependent inverse of a coercive transverse Gram matrix

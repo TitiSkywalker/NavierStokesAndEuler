@@ -1,5 +1,10 @@
-import Euler.MeanSmoothRepresentative
-import Euler.SobolevJointEvaluation
+module
+public import Euler.MeanSmoothRepresentative
+public import Euler.SobolevJointEvaluation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine Sobolev arrays and bounded spatial evaluation for ordinary L² translation orbits. -/
 

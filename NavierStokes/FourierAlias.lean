@@ -1,9 +1,13 @@
-import NavierStokes.TransportPrimitive
-import NavierStokes.SmoothFourierData
-import NavierStokes.ParametricTorusInverse
-import NavierStokes.ChartScales
-import NavierStokes.Flatness
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+module
+public import NavierStokes.TransportPrimitive
+public import NavierStokes.SmoothFourierData
+public import NavierStokes.ParametricTorusInverse
+public import NavierStokes.ChartScales
+public import NavierStokes.Flatness
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Exact radial aliases and Fourier suppression

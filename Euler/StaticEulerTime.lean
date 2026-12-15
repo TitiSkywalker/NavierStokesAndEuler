@@ -1,8 +1,13 @@
-import Euler.StaticEulerCorrection
-import Euler.ConstantEulerGraph
-import Euler.PacketLiftedCoefficient
-import Euler.SmoothTimeFieldPrecomp
-import Euler.SmoothTimeAmplitudeScaling
+module
+public import Euler.StaticEulerCorrection
+public import Euler.ConstantEulerGraph
+public import Euler.PacketLiftedCoefficient
+public import Euler.SmoothTimeFieldPrecomp
+public import Euler.SmoothTimeAmplitudeScaling
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The constructed static-datum solution and its actual time derivative
 have smooth bounded spatial jets continuous in time. This includes the

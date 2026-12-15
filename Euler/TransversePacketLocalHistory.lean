@@ -1,4 +1,9 @@
-import Euler.TransversePacketIntervalForcing
+module
+public import Euler.TransversePacketIntervalForcing
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The joined inverse uses coercivity only on the actual history interval.

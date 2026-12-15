@@ -1,5 +1,10 @@
-import Euler.PhysicalGraphFlowBounds
-import Euler.SmoothFlowDeformation
+module
+public import Euler.PhysicalGraphFlowBounds
+public import Euler.SmoothFlowDeformation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual continuous bounded coefficient paths for the graph-flow
 displacement, velocity, and acceleration. No extra supremum estimate on

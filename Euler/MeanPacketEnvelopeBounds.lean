@@ -1,6 +1,11 @@
-import Euler.MeanPacketZeroForcing
-import Euler.MeanPacketSobolevData
-import Euler.ParameterSobolevScaling
+module
+public import Euler.MeanPacketZeroForcing
+public import Euler.MeanPacketSobolevData
+public import Euler.ParameterSobolevScaling
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Mean inverse estimates with an external forcing envelope

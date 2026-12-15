@@ -1,10 +1,15 @@
-import Euler.ScalarEulerVorticity
-import Euler.NoIncomingVorticity
-import Euler.ReversedVorticityTransport
-import Euler.TruncationFamily
-import Euler.TruncatedBackwardFlow
-import Euler.LocalFlowTrap
-import Euler.ComparatorTruncationFamily
+module
+public import Euler.ScalarEulerVorticity
+public import Euler.NoIncomingVorticity
+public import Euler.ReversedVorticityTransport
+public import Euler.TruncationFamily
+public import Euler.TruncatedBackwardFlow
+public import Euler.LocalFlowTrap
+public import Euler.ComparatorTruncationFamily
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Short-time compact vorticity from finite-energy truncations

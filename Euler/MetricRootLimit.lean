@@ -1,4 +1,9 @@
-import Euler.CylinderViscousEnergy
+module
+public import Euler.CylinderViscousEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Removal of square-root regularization in actual finite metric-energy integral inequalities. -/
 

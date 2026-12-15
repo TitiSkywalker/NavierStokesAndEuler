@@ -1,5 +1,10 @@
-import Euler.MeanPacketJets
-import Euler.MeanPacketParity
+module
+public import Euler.MeanPacketJets
+public import Euler.MeanPacketParity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The proved raw-field contract of the concrete admissible mean solver. -/
 

@@ -1,4 +1,9 @@
-import Euler.PacketPressureScaleCosts
+module
+public import Euler.PacketPressureScaleCosts
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual geometric pressure increments are dominated by the literal
 summable scale costs. The physical parent-strain bound is CM times the

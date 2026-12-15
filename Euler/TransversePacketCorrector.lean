@@ -1,7 +1,11 @@
-import Euler.TransversePacketTimeData
-import Euler.TransversePacketProvider
-import Euler.CylinderSlowCurlTime
-import Euler.CylinderPotentialTime
+module
+public import Euler.TransversePacketTimeData
+public import Euler.TransversePacketProvider
+public import Euler.CylinderSlowCurlTime
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The potential and slow curl of the actual transverse solution, with their genuine time derivatives. -/
 

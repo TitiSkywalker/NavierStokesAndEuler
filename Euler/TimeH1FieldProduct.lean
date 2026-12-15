@@ -1,4 +1,9 @@
-import Euler.TimeH1OperatorProduct
+module
+public import Euler.TimeH1OperatorProduct
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Operator products of genuine H¹ fields with arbitrary terminal trace

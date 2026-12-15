@@ -1,4 +1,9 @@
-import Euler.PacketMovingRay
+module
+public import Euler.PacketMovingRay
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual projected primary-velocity ODE in the normalized moving frame. -/
 

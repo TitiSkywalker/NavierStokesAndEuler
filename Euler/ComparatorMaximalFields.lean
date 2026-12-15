@@ -1,5 +1,9 @@
-import Euler.ComparatorSingularityNorms
-import Euler.OrdinaryEulerKineticEnergy
+module
+public import Euler.ComparatorSingularityNorms
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The canonical maximal fields in the challenge's position-first, real-time
 convention. Extension by zero outside the lifespan has no role in the equation. -/

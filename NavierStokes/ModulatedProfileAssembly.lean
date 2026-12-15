@@ -1,9 +1,14 @@
-import NavierStokes.AnnularAuxiliary
-import NavierStokes.ModulatedCone
-import NavierStokes.NominalProfile
-import NavierStokes.ReservedPatches
-import NavierStokes.NominalConeAssembly
-import NavierStokes.AssembledSlowBase
+module
+public import NavierStokes.AnnularAuxiliary
+public import NavierStokes.ModulatedCone
+public import NavierStokes.NominalProfile
+public import NavierStokes.ReservedPatches
+public import NavierStokes.NominalConeAssembly
+public import NavierStokes.AssembledSlowBase
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Modulation of one actual nominal profile

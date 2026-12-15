@@ -1,6 +1,11 @@
-import Euler.ParentState
-import Euler.ParentPacketChildChoice
-import Euler.ParentPacketForwardChildChoice
+module
+public import Euler.ParentState
+public import Euler.ParentPacketChildChoice
+public import Euler.ParentPacketForwardChildChoice
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Both actual initialized packet branches produce the same recursive
 physical state. Their residual and parity proofs are supplied by their

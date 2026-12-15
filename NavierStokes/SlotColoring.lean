@@ -1,13 +1,10 @@
-import NavierStokes.SlotGeometry
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Analysis.Real.Sqrt
+module
+public import NavierStokes.SlotGeometry
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Physical grid labels, bounded degree, and an explicit finite coloring

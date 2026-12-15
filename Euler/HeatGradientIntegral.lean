@@ -1,4 +1,9 @@
-import Euler.HeatGradientEnergy
+module
+public import Euler.HeatGradientEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Integrated genuine heat gradient energy, with the source measured only in L². -/
 

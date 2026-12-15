@@ -1,4 +1,9 @@
-import NavierStokes.ParticularWaveBounds
+module
+public import NavierStokes.ParticularWaveBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A single deck shift of the actual particular solve

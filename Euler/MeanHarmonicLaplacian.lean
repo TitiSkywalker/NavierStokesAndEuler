@@ -1,4 +1,9 @@
-import Euler.MeanHarmonicEnergy
+module
+public import Euler.MeanHarmonicEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Canonical Laplacian and the quantitative local harmonic energy bound. -/
 

@@ -1,4 +1,9 @@
-import Euler.PacketActualFrameEstimates
+module
+public import Euler.PacketActualFrameEstimates
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The pressure numerator of the actual primary is positive.  The scale

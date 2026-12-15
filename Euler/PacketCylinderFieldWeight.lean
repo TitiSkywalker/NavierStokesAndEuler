@@ -1,5 +1,10 @@
-import Euler.PacketCylinderFieldBounds
-import Euler.CylinderPotentialWeight
+module
+public import Euler.PacketCylinderFieldBounds
+public import Euler.CylinderPotentialWeight
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual time-profile multiplication of raw cylinder witnesses and their same-radius bounds. -/
 

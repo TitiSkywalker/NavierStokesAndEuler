@@ -1,5 +1,10 @@
-import Euler.BasePacketUniformCosts
-import Euler.PacketBaseGuardScales
+module
+public import Euler.BasePacketUniformCosts
+public import Euler.PacketBaseGuardScales
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The manuscript's literal first-packet scales have a fixed monomial
 frequency cost. The exponent and coefficient do not depend on J or X. -/

@@ -1,5 +1,10 @@
-import Euler.WeightedCylinderEnergy
-import Euler.TimeLp
+module
+public import Euler.WeightedCylinderEnergy
+public import Euler.TimeLp
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniform convergence of actual finite metric energies along continuous Hilbert-space paths. -/
 

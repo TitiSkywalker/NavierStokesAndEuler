@@ -1,6 +1,11 @@
-import Euler.BaseTransportL2
-import Euler.TransportL2Bilinear
-import Euler.SmoothInequalityTransfer
+module
+public import Euler.BaseTransportL2
+public import Euler.TransportL2Bilinear
+public import Euler.SmoothInequalityTransfer
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The genuine base transport commutator on finite Sobolev fields, with an H⁶-only bound. -/
 

@@ -1,6 +1,11 @@
-import Euler.PacketExactSourceEquation
-import Euler.ExactLiftedGraphPressure
-import Euler.PacketParentFlowDifferentiation
+module
+public import Euler.PacketExactSourceEquation
+public import Euler.ExactLiftedGraphPressure
+public import Euler.PacketParentFlowDifferentiation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The constructed exact lifted packet gives the actual momentum equation
 after the genuine parent-flow change of coordinates. The scalar pressure

@@ -1,6 +1,11 @@
-import Euler.QuadraticSourceLimit
-import Euler.SobolevPathLimits
-import Euler.ViscosityDefect
+module
+public import Euler.QuadraticSourceLimit
+public import Euler.SobolevPathLimits
+public import Euler.ViscosityDefect
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Strong convergence of the actual nonlinear and viscous right-hand sides. -/
 

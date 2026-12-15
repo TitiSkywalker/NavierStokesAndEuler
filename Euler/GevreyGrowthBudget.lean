@@ -1,4 +1,9 @@
-import Euler.GevreyGrowthCoefficient
+module
+public import Euler.GevreyGrowthCoefficient
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Fixed continuous majorants for metric growth; no time continuity of arbitrary bound witnesses is required. -/
 

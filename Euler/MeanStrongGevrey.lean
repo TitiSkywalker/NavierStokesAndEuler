@@ -1,6 +1,11 @@
-import Euler.MeanAccelerationGevrey
-import Euler.MeanPhysicalTranslation
-import Euler.MeanContinuousVelocity
+module
+public import Euler.MeanAccelerationGevrey
+public import Euler.MeanPhysicalTranslation
+public import Euler.MeanContinuousVelocity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # All-order estimates for the genuine strong mean fields

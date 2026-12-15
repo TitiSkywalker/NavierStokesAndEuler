@@ -1,5 +1,10 @@
-import Euler.PacketForwardInitializedFieldParity
-import Euler.PacketCorrectionCoefficientParity
+module
+public import Euler.PacketForwardInitializedFieldParity
+public import Euler.PacketCorrectionCoefficientParity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual zero-history correction data have all the joint parities
 required by the drift-aware correction and pressure construction. -/

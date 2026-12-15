@@ -1,4 +1,9 @@
-import Euler.MeanLocalL2Energy
+module
+public import Euler.MeanLocalL2Energy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Integrating the source's different lower bounds inside and outside the core. -/
 

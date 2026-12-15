@@ -1,7 +1,10 @@
-import Euler.SmoothTimeField
-import Euler.CompactSupportBoundedPath
-import Mathlib.Analysis.Calculus.ContDiff.Comp
-import Mathlib.Analysis.Calculus.TangentCone.Prod
+module
+public import Euler.SmoothTimeField
+public import Euler.CompactSupportBoundedPath
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Jointly smooth spatially compact families define smooth time fields.
 The compact support is common to the time slices, so compact joint continuity

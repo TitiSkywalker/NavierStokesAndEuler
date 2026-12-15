@@ -1,7 +1,12 @@
-import NavierStokes.GaugeStateCoherence
-import NavierStokes.RankStateBounds
-import NavierStokes.BaseRankPatch
-import NavierStokes.TemporalStateCoherence
+module
+public import NavierStokes.GaugeStateCoherence
+public import NavierStokes.RankStateBounds
+public import NavierStokes.BaseRankPatch
+public import NavierStokes.TemporalStateCoherence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Coherence of the actual five-row rank correction

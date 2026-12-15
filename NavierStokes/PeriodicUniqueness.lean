@@ -1,14 +1,14 @@
-import Mathlib.Analysis.Calculus.TangentCone.Prod
-import NavierStokes.ProblemStatement
-import NavierStokes.PeriodicIntegration
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Algebra.Ring.Periodic
-import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+public import Mathlib.Analysis.Calculus.TangentCone.Prod
+public import NavierStokes.ProblemStatement
+public import NavierStokes.PeriodicIntegration
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Classical uniqueness for periodic Navier--Stokes fields

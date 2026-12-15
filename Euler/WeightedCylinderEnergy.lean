@@ -1,4 +1,9 @@
-import Euler.WeightedRootLimit
+module
+public import Euler.WeightedRootLimit
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual Gevrey-weighted cylinder energy with signed radius derivative and no zero-norm differentiation. -/
 

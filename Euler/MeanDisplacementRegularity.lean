@@ -1,5 +1,10 @@
-import Euler.MeanVariationalInverse
-import Euler.TimeH1OperatorProduct
+module
+public import Euler.MeanVariationalInverse
+public import Euler.TimeH1OperatorProduct
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Genuine H¹ label displacements and mean variational tests

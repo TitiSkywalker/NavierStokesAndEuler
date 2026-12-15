@@ -1,5 +1,10 @@
-import Euler.TransversePacketPrimaryBudget
-import Euler.PacketCommonRadius
+module
+public import Euler.TransversePacketPrimaryBudget
+public import Euler.PacketCommonRadius
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The additional primary guards can be met by one explicit enlargement of

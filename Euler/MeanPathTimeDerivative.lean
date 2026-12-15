@@ -1,6 +1,11 @@
-import Euler.MeanPathSpatialRepresentative
-import Euler.MeanSpatialTimeDerivative
-import Euler.ContinuousTimeIntegral
+module
+public import Euler.MeanPathSpatialRepresentative
+public import Euler.MeanSpatialTimeDerivative
+public import Euler.ContinuousTimeIntegral
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Commuting actual spatial derivatives with the time derivative

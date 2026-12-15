@@ -1,5 +1,9 @@
-import Euler.MeanStrongInverse
-import Euler.TimeH1FieldProduct
+module
+public import Euler.MeanStrongInverse
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual mean velocity and pressure-gradient residual

@@ -1,6 +1,11 @@
-import Euler.MeanTimeTranslation
-import Euler.LpSmoothField
-import Euler.IsometricActionDerivativeBound
+module
+public import Euler.MeanTimeTranslation
+public import Euler.LpSmoothField
+public import Euler.IsometricActionDerivativeBound
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Symmetric compact smooth approximate identities on ordinary spatial L². -/
 

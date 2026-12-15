@@ -1,5 +1,10 @@
-import Euler.PacketSourceOperators
-import Euler.TransversePacketJoinedProvider
+module
+public import Euler.PacketSourceOperators
+public import Euler.TransversePacketJoinedProvider
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Literal source operators with the complete positive-history-time high inverse. -/
 

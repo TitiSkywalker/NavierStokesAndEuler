@@ -1,7 +1,12 @@
-import NavierStokes.ParametricModulation
-import NavierStokes.ShapeTransition
-import NavierStokes.FiveProfileMoments
-import NavierStokes.ActivationStocks
+module
+public import NavierStokes.ParametricModulation
+public import NavierStokes.ShapeTransition
+public import NavierStokes.FiveProfileMoments
+public import NavierStokes.ActivationStocks
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual histories and moment repair for radial modulation

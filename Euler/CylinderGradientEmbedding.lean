@@ -1,5 +1,9 @@
-import Euler.CylinderSpatialEmbedding
-import Euler.MeanSolenoidalSpace
+module
+public import Euler.CylinderSpatialEmbedding
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual constant-angle embedding preserves the closed gradient
 spaces.  Compact ordinary scalar tests give compact cylinder scalar tests,

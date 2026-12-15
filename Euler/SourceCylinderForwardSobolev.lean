@@ -1,5 +1,10 @@
-import Euler.SourceCylinderForward
-import Euler.SourceCylinderForcing
+module
+public import Euler.SourceCylinderForward
+public import Euler.SourceCylinderForcing
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The complete physical forward bound at one mixed-word radius

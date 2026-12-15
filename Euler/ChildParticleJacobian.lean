@@ -1,5 +1,9 @@
-import Euler.ChildParticleTime
-import Mathlib.LinearAlgebra.Determinant
+module
+public import Euler.ChildParticleTime
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact Jacobian composition for the child displacement. -/
 

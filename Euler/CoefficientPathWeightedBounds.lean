@@ -1,6 +1,10 @@
-import Euler.CoefficientPathBounds
-import Euler.SobolevGevreyOperators
-import Euler.PacketTailBound
+module
+public import Euler.CoefficientPathBounds
+public import Euler.PacketTailBound
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Cutoff-independent weighted estimates for the actual coefficient jets.

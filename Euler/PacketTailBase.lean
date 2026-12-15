@@ -1,4 +1,9 @@
-import Euler.PacketCoarseMajorant
+module
+public import Euler.PacketCoarseMajorant
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A single polynomial base absorbs the finite residual multiplicity and
 the fixed profile envelope, before the geometric tail is summed. -/

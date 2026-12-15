@@ -1,4 +1,9 @@
-import Euler.TransverseVariationalOperator
+module
+public import Euler.TransverseVariationalOperator
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The mean displacement form with its initial boundary operator

@@ -1,9 +1,13 @@
-import Euler.CylinderBoundedCover
-import Euler.CylinderCoverTensor
-import Euler.BoundedTensorCoordinates
-import Euler.FieldTowerPointwiseGevrey
-import Euler.SmoothTimeFieldJoint
-import Euler.InjectivePathDerivativeWithin
+module
+public import Euler.CylinderBoundedCover
+public import Euler.CylinderCoverTensor
+public import Euler.BoundedTensorCoordinates
+public import Euler.FieldTowerPointwiseGevrey
+public import Euler.SmoothTimeFieldJoint
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! An actual coherent Sobolev tower gives a smooth bounded coefficient
 on the real cylinder cover, including all spatial jets in the continuous

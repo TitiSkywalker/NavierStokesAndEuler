@@ -1,4 +1,9 @@
-import NavierStokes.TailGaugePotential
+module
+public import NavierStokes.TailGaugePotential
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The axial part of the actual slow-base potential

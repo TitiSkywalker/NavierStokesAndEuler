@@ -1,5 +1,10 @@
-import Euler.AllOrderCorrectionData
-import Euler.SobolevJointEvaluation
+module
+public import Euler.AllOrderCorrectionData
+public import Euler.SobolevJointEvaluation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Canonical smooth pointwise representatives of any genuine all-order
 field tower. All spatial regularity follows from its actual Sobolev jets. -/

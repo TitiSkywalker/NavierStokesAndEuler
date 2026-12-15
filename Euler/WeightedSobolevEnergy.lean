@@ -1,5 +1,10 @@
-import Euler.SobolevViscousEnergy
-import Euler.WeightedCylinderEnergy
+module
+public import Euler.SobolevViscousEnergy
+public import Euler.WeightedCylinderEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact signed Gevrey integral energy for actual finite-Sobolev viscous solutions. -/
 

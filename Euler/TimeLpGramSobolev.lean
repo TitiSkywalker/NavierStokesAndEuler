@@ -1,5 +1,10 @@
-import Euler.TimeLpGramGevrey
-import Euler.ParameterSobolevTensorInverse
+module
+public import Euler.TimeLpGramGevrey
+public import Euler.ParameterSobolevTensorInverse
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The genuine Bochner Gram inverse in fixed Sobolev word blocks

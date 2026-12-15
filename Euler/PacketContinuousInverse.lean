@@ -1,5 +1,10 @@
-import Euler.ContinuousInverseDerivative
-import Euler.PacketInverseFlowContinuity
+module
+public import Euler.ContinuousInverseDerivative
+public import Euler.PacketInverseFlowContinuity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual inverse parent flow needs only continuity as an input.
 Its differentiability, smooth spatial slices, and jointly continuous

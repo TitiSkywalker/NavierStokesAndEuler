@@ -1,4 +1,9 @@
-import Euler.OrdinaryEulerLimit
+module
+public import Euler.OrdinaryEulerLimit
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The packet-sequence form of ordinary Euler compactness: a common
 H³ bound, uniform initial Sobolev bounds, and initial L² Cauchy data

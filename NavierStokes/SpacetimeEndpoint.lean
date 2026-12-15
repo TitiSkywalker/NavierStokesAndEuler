@@ -1,7 +1,11 @@
-import Mathlib.Analysis.Calculus.FDeriv.Extend
-import Mathlib.Analysis.Calculus.TangentCone.Prod
-import Mathlib.Topology.UniformSpace.UniformApproximation
-import NavierStokes.ProblemStatement
+module
+public import Mathlib.Analysis.Calculus.FDeriv.Extend
+public import Mathlib.Analysis.Calculus.TangentCone.Prod
+public import NavierStokes.ProblemStatement
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Joint spacetime endpoint regularity from locally uniform derivative limits

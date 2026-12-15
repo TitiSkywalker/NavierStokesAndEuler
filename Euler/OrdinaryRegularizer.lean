@@ -1,6 +1,10 @@
-import Euler.OrdinaryMollifier
-import Euler.OrdinarySmoothingOperator
-import Euler.OrdinaryHelmholtzField
+module
+public import Euler.OrdinaryMollifier
+public import Euler.OrdinarySmoothingOperator
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual symmetric, solenoidal smoothing operators. They converge
 to Helmholtz projection, with an explicit H¹ approximation error. -/

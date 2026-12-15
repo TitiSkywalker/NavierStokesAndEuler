@@ -1,5 +1,10 @@
-import Euler.PacketProfileRecursion
-import Euler.FiniteGradeAssembly
+module
+public import Euler.PacketProfileRecursion
+public import Euler.FiniteGradeAssembly
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The constructed recursive forcing equals the full nonlinear coefficient forcing. -/
 

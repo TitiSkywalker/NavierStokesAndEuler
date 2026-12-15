@@ -1,5 +1,10 @@
-import Euler.CylinderCompactTranslation
-import Euler.ParameterSobolevCoefficient
+module
+public import Euler.CylinderCompactTranslation
+public import Euler.ParameterSobolevCoefficient
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 True mixed L² derivative bounds for compact smooth cylinder data. One

@@ -1,5 +1,10 @@
-import Euler.PacketSourceCoefficientGevrey
-import Euler.PacketCoefficientTowerBounds
+module
+public import Euler.PacketSourceCoefficientGevrey
+public import Euler.PacketCoefficientTowerBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 One quantitative coefficient budget for the actual source correction data.

@@ -1,5 +1,10 @@
-import Euler.PacketPrimaryDynamics
-import Euler.PacketSourcePropagator
+module
+public import Euler.PacketPrimaryDynamics
+public import Euler.PacketSourcePropagator
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The uncut primary is the genuine homogeneous physical evolution of
 the actual stationary history's initial coordinate.  Its all-time relation

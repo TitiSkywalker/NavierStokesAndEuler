@@ -1,5 +1,10 @@
-import Euler.MeanCoefficientPathJets
-import Euler.ParameterSobolevLinear
+module
+public import Euler.MeanCoefficientPathJets
+public import Euler.ParameterSobolevLinear
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Restricting the time parameter of genuine smooth coefficient fields

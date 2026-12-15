@@ -1,5 +1,10 @@
-import Euler.PacketInitialSummability
-import Euler.SmoothL2Series
+module
+public import Euler.PacketInitialSummability
+public import Euler.SmoothL2Series
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual packet initial increments converge in every finite
 Sobolev norm to a single smooth field with the same compact support. -/

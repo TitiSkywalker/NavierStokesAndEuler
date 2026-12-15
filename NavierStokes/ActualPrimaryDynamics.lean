@@ -1,6 +1,10 @@
-import NavierStokes.ActualPrimaryCoherence
-import NavierStokes.ActualPhaseDefect
-import NavierStokes.LocalizedWaveBounds
+module
+public import NavierStokes.ActualPrimaryCoherence
+public import NavierStokes.ActualPhaseDefect
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Exact dynamics of the selected primary pulses

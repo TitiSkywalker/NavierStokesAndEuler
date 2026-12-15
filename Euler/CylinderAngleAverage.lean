@@ -1,5 +1,9 @@
-import Euler.LpCylinderRectangular
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+module
+public import Euler.LpCylinderRectangular
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual angular averaging on the cylinder, including its supported spaces. -/
 

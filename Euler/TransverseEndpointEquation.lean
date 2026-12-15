@@ -1,6 +1,11 @@
-import Euler.TransverseEndpointDifferentiation
-import Euler.TransverseEndpointUniqueness
-import Euler.TransverseForwardInverse
+module
+public import Euler.TransverseEndpointDifferentiation
+public import Euler.TransverseEndpointUniqueness
+public import Euler.TransverseForwardInverse
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The actual nonzero-terminal stationary displacement satisfies source (10).

@@ -1,6 +1,11 @@
-import Euler.PacketCylinderFieldProducts
-import Euler.CylinderScalarPrimitive
-import Euler.SmoothCoefficientPath
+module
+public import Euler.PacketCylinderFieldProducts
+public import Euler.CylinderScalarPrimitive
+public import Euler.SmoothCoefficientPath
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual raw slow and normal-weighted angular advection on cylinder-path witnesses. -/
 

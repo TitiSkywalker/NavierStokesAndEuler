@@ -1,5 +1,10 @@
-import Euler.PacketPointJets
-import Euler.FiniteGradeAssembly
+module
+public import Euler.PacketPointJets
+public import Euler.FiniteGradeAssembly
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal packet sums and their genuine first derivatives match the graded assembly. -/
 

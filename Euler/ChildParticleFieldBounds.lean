@@ -1,5 +1,10 @@
-import Euler.SmoothL2ClassicalBounds
-import Euler.SmoothL2GevreyCalculus
+module
+public import Euler.SmoothL2ClassicalBounds
+public import Euler.SmoothL2GevreyCalculus
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual three fields in the chain rule for X(t,Y(t,a)) have
 Gevrey L² bounds. The parent is controlled by its physical-label H⁶

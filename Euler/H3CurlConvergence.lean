@@ -1,5 +1,9 @@
-import Euler.OrdinaryEulerStability
-import Euler.MeanBoundaryOperator
+module
+public import Euler.OrdinaryEulerStability
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Convergence of ordinary Euler velocities in the initial H³ norm gives
 pointwise convergence of their curls at every time in their common interval. -/

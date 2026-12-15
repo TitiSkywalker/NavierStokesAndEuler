@@ -1,6 +1,11 @@
-import NavierStokes.PhysicalCopyBounds
-import NavierStokes.SimilarityApproach
-import NavierStokes.TailGaugePotential
+module
+public import NavierStokes.PhysicalCopyBounds
+public import NavierStokes.SimilarityApproach
+public import NavierStokes.TailGaugePotential
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Terminal extensions from a common shrinking outer support

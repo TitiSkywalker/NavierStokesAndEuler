@@ -1,4 +1,9 @@
-import Euler.OrdinaryEulerEndpoint
+module
+public import Euler.OrdinaryEulerEndpoint
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The maximal positive horizon of a fixed ordinary Euler datum.
 Existence below the supremum and failure above it follow from restriction;

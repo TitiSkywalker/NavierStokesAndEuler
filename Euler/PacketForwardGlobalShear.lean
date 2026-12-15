@@ -1,6 +1,11 @@
-import Euler.PacketForwardPrimaryShear
-import Euler.PacketForwardRemainder
-import Euler.PacketForwardExactFields
+module
+public import Euler.PacketForwardPrimaryShear
+public import Euler.PacketForwardRemainder
+public import Euler.PacketForwardExactFields
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual finite and exact packets have the source shear at every
 physical point. The slow primary derivative and finite tail contribute

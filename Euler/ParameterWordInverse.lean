@@ -1,5 +1,10 @@
-import Euler.ParameterWordProduct
-import Euler.BoundedInverseGevrey
+module
+public import Euler.ParameterWordProduct
+public import Euler.BoundedInverseGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A genuine inverse recurrence for the unchanged word sums

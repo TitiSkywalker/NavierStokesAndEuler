@@ -1,6 +1,11 @@
-import Euler.SobolevTransport
-import Euler.SobolevCoefficientPressure
-import Euler.QuadraticCoefficients
+module
+public import Euler.SobolevTransport
+public import Euler.SobolevCoefficientPressure
+public import Euler.QuadraticCoefficients
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal transport and order-zero quadratic operators in the Euler correction equation. -/
 

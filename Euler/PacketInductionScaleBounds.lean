@@ -1,5 +1,9 @@
-import Euler.PacketInductionScales
-import Euler.PacketLowBoundPropagation
+module
+public import Euler.PacketInductionScales
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Pointwise and partial-sum consequences of the one global scale
 choice, ready for a finite-prefix packet induction. -/

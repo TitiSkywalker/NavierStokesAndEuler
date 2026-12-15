@@ -1,5 +1,10 @@
-import Euler.SobolevHeatVolterra
-import Euler.SobolevPressureResolvent
+module
+public import Euler.SobolevHeatVolterra
+public import Euler.SobolevPressureResolvent
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual Gaussian heat and Volterra integrals preserve the lifted divergence constraint. -/
 

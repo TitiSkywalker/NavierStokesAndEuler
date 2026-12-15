@@ -1,5 +1,9 @@
-import Euler.FieldTowerPhysicalContinuity
-import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
+module
+public import Euler.FieldTowerPhysicalContinuity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine determinant-one flow transports continuous spatial L² paths
 through its actual inverse, preserving the norm exactly. -/

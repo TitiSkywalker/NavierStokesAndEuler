@@ -1,5 +1,10 @@
-import NavierStokes.VariableGaugeMean
-import NavierStokes.LocalRankDefect
+module
+public import NavierStokes.VariableGaugeMean
+public import NavierStokes.LocalRankDefect
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual moments on the moving profile strip

@@ -1,4 +1,9 @@
-import Euler.MeanWeakCurl
+module
+public import Euler.MeanWeakCurl
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Pressure cancellation against compactly supported solenoidal vector tests.
 

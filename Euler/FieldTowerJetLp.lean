@@ -1,5 +1,10 @@
-import Euler.CylinderJetLp
-import Euler.FieldTowerSmoothTimeField
+module
+public import Euler.CylinderJetLp
+public import Euler.FieldTowerSmoothTimeField
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Descended derivative tensors of a coherent Sobolev field tower have
 their actual cylinder L² bounds. The estimate selects a summand of the

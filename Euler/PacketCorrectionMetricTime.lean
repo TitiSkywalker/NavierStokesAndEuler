@@ -1,6 +1,10 @@
-import Euler.PacketCorrectionMetric
-import Euler.TransverseGramPath
-import Euler.LpCylinderFullTime
+module
+public import Euler.PacketCorrectionMetric
+public import Euler.LpCylinderFullTime
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The time derivative of the actual inverse pressure metric, first as
 a bounded matrix field and then as its cylinder L² multiplier. -/

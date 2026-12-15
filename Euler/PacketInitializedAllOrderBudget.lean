@@ -1,6 +1,11 @@
-import Euler.PacketInitializedSpatialBudget
-import Euler.PacketInitializedSolenoidal
-import Euler.PacketSourceFrequency
+module
+public import Euler.PacketInitializedSpatialBudget
+public import Euler.PacketInitializedSolenoidal
+public import Euler.PacketSourceFrequency
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal initialized packet supplies a complete drift-aware
 all-order correction budget, from fixed source data and explicit scalar

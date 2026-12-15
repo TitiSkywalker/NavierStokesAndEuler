@@ -1,4 +1,9 @@
-import Euler.FinitePathTensorIntegral
+module
+public import Euler.FinitePathTensorIntegral
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! An actual smooth family of time paths carries the differentiated time
 equation at every spatial order. This is proved by the bounded Bochner

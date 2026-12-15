@@ -1,5 +1,10 @@
-import Euler.PacketFiniteProfileBounds
-import Euler.PacketTailBase
+module
+public import Euler.PacketFiniteProfileBounds
+public import Euler.PacketTailBase
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Low packet grades retain fixed polynomial costs; higher grades use one common tail base. -/
 

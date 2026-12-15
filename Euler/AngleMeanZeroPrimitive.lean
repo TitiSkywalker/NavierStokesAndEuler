@@ -1,6 +1,9 @@
-import Euler.TerminalTimePrimitive
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
-import Mathlib.Analysis.Calculus.MeanValue
+module
+public import Euler.TerminalTimePrimitive
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual mean-zero periodic angular primitive

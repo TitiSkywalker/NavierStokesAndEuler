@@ -1,7 +1,12 @@
-import Euler.ParentForwardInitialSupport
-import Euler.ParentHomogeneousPacketLowBounds
-import Euler.ParentEulerLowBounds
-import Euler.ParentEulerChild
+module
+public import Euler.ParentForwardInitialSupport
+public import Euler.ParentHomogeneousPacketLowBounds
+public import Euler.ParentEulerLowBounds
+public import Euler.ParentEulerChild
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The first packet preserves the exterior initial bound exactly and
 creates the small core used by later stages. Its pressure guard comes

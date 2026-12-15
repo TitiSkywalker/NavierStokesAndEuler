@@ -1,4 +1,9 @@
-import Euler.GevreyCorrectionBound
+module
+public import Euler.GevreyCorrectionBound
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The scalar polynomial majorant derived from the actual nonlinear Euler correction forcing. -/
 

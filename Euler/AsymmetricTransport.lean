@@ -1,5 +1,10 @@
-import Euler.SobolevTransport
-import Euler.GevreyOrderZero
+module
+public import Euler.SobolevTransport
+public import Euler.GevreyOrderZero
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual asymmetric Sobolev transport map needed for the parabolic source upgrade. -/
 

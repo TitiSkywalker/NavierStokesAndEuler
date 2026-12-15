@@ -1,5 +1,10 @@
-import Euler.SobolevPressureResolvent
-import Euler.ResolventCalculus
+module
+public import Euler.SobolevPressureResolvent
+public import Euler.ResolventCalculus
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Time regularity of the actual Sobolev pressure inverse, derived from its genuine resolvent. -/
 

@@ -1,4 +1,9 @@
-import Euler.TransverseStrongAlgebra
+module
+public import Euler.TransverseStrongAlgebra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Recovering the transverse normal residual

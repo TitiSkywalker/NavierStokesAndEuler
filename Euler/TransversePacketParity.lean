@@ -1,6 +1,11 @@
-import Euler.SourceCylinderParity
-import Euler.PacketCylinderParity
-import Euler.TransversePacketCorrectorParity
+module
+public import Euler.SourceCylinderParity
+public import Euler.PacketCylinderParity
+public import Euler.TransversePacketCorrectorParity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Joint odd parity of the actual transverse velocity, its time derivative, and its corrector. -/
 

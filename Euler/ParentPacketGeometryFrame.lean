@@ -1,7 +1,12 @@
-import Euler.ParentPacketStrainEvolution
-import Euler.ParentPacketHessianSymmetry
-import Euler.PacketSourceGeometryData
-import Euler.PacketForwardFactorization
+module
+public import Euler.ParentPacketStrainEvolution
+public import Euler.ParentPacketHessianSymmetry
+public import Euler.PacketSourceGeometryData
+public import Euler.PacketForwardFactorization
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual parent source trajectories supply the older geometric frame.
 Its matrix derivative is derived from the parent curvature, and its ray

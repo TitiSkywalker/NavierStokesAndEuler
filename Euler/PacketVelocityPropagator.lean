@@ -1,4 +1,9 @@
-import Euler.PacketNeighborStability
+module
+public import Euler.PacketNeighborStability
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Relative propagator estimates on arbitrary subintervals for actual velocity states. -/
 

@@ -1,4 +1,9 @@
-import Euler.PacketPhysicalFrequencyBounds
+module
+public import Euler.PacketPhysicalFrequencyBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The physical pressure force κF⁻ᵀp has the same fixed polynomial
 frequency losses as the velocity correction. The inverse-transpose

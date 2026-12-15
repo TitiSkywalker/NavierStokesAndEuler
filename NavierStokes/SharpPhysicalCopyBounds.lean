@@ -1,5 +1,10 @@
-import NavierStokes.LocalPhysicalCopyBounds
-import NavierStokes.SharpPhysicalLoss
+module
+public import NavierStokes.LocalPhysicalCopyBounds
+public import NavierStokes.SharpPhysicalLoss
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 namespace NavierStokes.SharpPhysicalCopyBounds

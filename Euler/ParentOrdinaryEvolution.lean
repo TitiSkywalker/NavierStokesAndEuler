@@ -1,5 +1,10 @@
-import Euler.ParentEulerSobolev
-import Euler.OrdinaryEulerDifference
+module
+public import Euler.ParentEulerSobolev
+public import Euler.OrdinaryEulerDifference
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual particle-parent Euler solution supplies the ordinary
 Sobolev evolution used by the H³ stability estimate. The solenoidal

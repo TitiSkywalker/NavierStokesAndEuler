@@ -1,6 +1,11 @@
-import Euler.PacketForwardUniformProfiles
-import Euler.PacketSourceResidualFields
-import Euler.PacketProfileTailEstimates
+module
+public import Euler.PacketForwardUniformProfiles
+public import Euler.PacketSourceResidualFields
+public import Euler.PacketProfileTailEstimates
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exponentially small literal residual for the actual zero-history packet. -/
 

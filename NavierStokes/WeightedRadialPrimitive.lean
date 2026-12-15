@@ -1,14 +1,13 @@
-import NavierStokes.FlatPrimitiveFactor
-import NavierStokes.ParametricFlatFactor
-import NavierStokes.UniformCone
-import NavierStokes.TransportPrimitive
-import NavierStokes.WeightedClasses
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
-import Mathlib.Algebra.Order.Algebra
-import Mathlib.Analysis.Normed.Group.Basic
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Data.EReal.Inv
-import Mathlib.Tactic.GCongr
+module
+public import NavierStokes.FlatPrimitiveFactor
+public import NavierStokes.ParametricFlatFactor
+public import NavierStokes.UniformCone
+public import NavierStokes.TransportPrimitive
+public import NavierStokes.WeightedClasses
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform flat-weight estimates for radial primitives

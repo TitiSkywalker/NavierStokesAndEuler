@@ -1,5 +1,10 @@
-import NavierStokes.LocalizedWaveBounds
-import NavierStokes.HarmonicWaveInteraction
+module
+public import NavierStokes.LocalizedWaveBounds
+public import NavierStokes.HarmonicWaveInteraction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Mean interactions from support-local phase estimates

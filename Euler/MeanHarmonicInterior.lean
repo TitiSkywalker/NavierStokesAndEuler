@@ -1,4 +1,9 @@
-import Euler.MeanHarmonicH2
+module
+public import Euler.MeanHarmonicH2
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A proved interior bound for ordinary three-dimensional harmonic functions

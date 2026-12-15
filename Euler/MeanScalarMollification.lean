@@ -1,6 +1,9 @@
-import Euler.MeanHarmonicSmallBall
-import Mathlib.Analysis.Calculus.BumpFunction.Convolution
-import Mathlib.Analysis.Calculus.ContDiff.Convolution
+module
+public import Euler.MeanHarmonicSmallBall
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual compact mollification on R³ is smooth and contractive on scalar L². -/
 

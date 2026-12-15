@@ -1,5 +1,10 @@
-import Euler.CylinderTimeGradient
-import Euler.PacketPotentialRegularity
+module
+public import Euler.CylinderTimeGradient
+public import Euler.PacketPotentialRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual one-sided time differentiation of the packet's spatial curl corrector. -/
 

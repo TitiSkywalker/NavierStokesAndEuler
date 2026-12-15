@@ -1,4 +1,9 @@
-import Euler.SobolevPointEvaluation
+module
+public import Euler.SobolevPointEvaluation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Joint continuity of evaluation of genuine cylinder Sobolev fields. -/
 

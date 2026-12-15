@@ -1,6 +1,11 @@
-import Euler.MeanFixedTranslation
-import Euler.TimeLpGramInverse
-import Euler.MeanStrongCoordinates
+module
+public import Euler.MeanFixedTranslation
+public import Euler.TimeLpGramInverse
+public import Euler.MeanStrongCoordinates
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Translation covariance of the actual mean acceleration

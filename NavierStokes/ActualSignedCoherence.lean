@@ -1,7 +1,12 @@
-import NavierStokes.ActualInitialization
-import NavierStokes.ActualSignedStageControls
-import NavierStokes.ActualPeriodizedSignedRealization
-import NavierStokes.CycleStateCoherence
+module
+public import NavierStokes.ActualInitialization
+public import NavierStokes.ActualSignedStageControls
+public import NavierStokes.ActualPeriodizedSignedRealization
+public import NavierStokes.CycleStateCoherence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Coherence of the literal signed correction

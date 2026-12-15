@@ -1,5 +1,10 @@
-import NavierStokes.R3.HeatKernel
-import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+module
+public import NavierStokes.R3.HeatKernel
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Gaussian moments for Fourier differentiation

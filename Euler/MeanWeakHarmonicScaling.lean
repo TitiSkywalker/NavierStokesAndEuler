@@ -1,5 +1,10 @@
-import Euler.MeanWeakHarmonicInterior
-import Euler.MeanL2Scaling
+module
+public import Euler.MeanWeakHarmonicInterior
+public import Euler.MeanL2Scaling
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Scale-independent local L² control of weak harmonic fields on ordinary R³. -/
 

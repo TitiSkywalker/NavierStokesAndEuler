@@ -1,7 +1,12 @@
-import Euler.ParentInitializedRadiusPolynomial
-import Euler.PacketForwardRadiusPolynomial
-import Euler.ParentForwardGeometryInput
-import Euler.PacketForwardCoefficientBudgets
+module
+public import Euler.ParentInitializedRadiusPolynomial
+public import Euler.PacketForwardRadiusPolynomial
+public import Euler.ParentForwardGeometryInput
+public import Euler.PacketForwardCoefficientBudgets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The first normal stage's actual direct-forward factory has a canonical
 radius controlled by the same fixed parent polynomial. Its genuine geometric

@@ -1,5 +1,10 @@
-import Euler.PacketParentCoefficientBounds
-import Euler.TransversePacketHistoryData
+module
+public import Euler.PacketParentCoefficientBounds
+public import Euler.TransversePacketHistoryData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The Hessian multiplier bound follows from the actual second time
 derivative of the deformation and the Jacobi equation.  Uniqueness of

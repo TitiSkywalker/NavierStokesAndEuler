@@ -1,5 +1,9 @@
-import Euler.BoundedFieldCalculus
-import Mathlib.Analysis.Normed.Module.Multilinear.Basic
+module
+public import Euler.BoundedFieldCalculus
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A continuous multilinear operation acts on genuine bounded fields in
 the uniform norm. This includes the finite Faà di Bruno operations. -/

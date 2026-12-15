@@ -1,5 +1,10 @@
-import Euler.PacketCylinderScalarGradientBounds
-import Euler.CylinderPotentialWeight
+module
+public import Euler.PacketCylinderScalarGradientBounds
+public import Euler.CylinderPotentialWeight
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Pressure-gradient bounds after literal time-profile division, with no profile extrema or time derivative. -/
 

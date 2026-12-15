@@ -1,5 +1,10 @@
-import Euler.LpDominatedConvergence
-import Euler.LpDerivativeBundling
+module
+public import Euler.LpDominatedConvergence
+public import Euler.LpDerivativeBundling
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Differentiating an actual L²-valued family by dominated ordinary derivatives. -/
 

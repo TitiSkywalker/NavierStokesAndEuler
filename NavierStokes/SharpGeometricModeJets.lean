@@ -1,5 +1,10 @@
-import NavierStokes.LocalPhysicalCopyBounds
-import NavierStokes.SharpPhaseJetAlgebra
+module
+public import NavierStokes.LocalPhysicalCopyBounds
+public import NavierStokes.SharpPhaseJetAlgebra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 namespace NavierStokes.SharpGeometricModeJets

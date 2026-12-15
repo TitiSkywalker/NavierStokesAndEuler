@@ -1,4 +1,9 @@
-import Euler.SmoothTimeField
+module
+public import Euler.SmoothTimeField
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The ordinary three-dimensional coefficient interface is a literal
 restriction of the generic smooth time-field interface. -/

@@ -1,15 +1,11 @@
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Data.Matrix.Mul
-import Mathlib.Analysis.Normed.Group.Constructions
-import Mathlib.Analysis.Normed.Group.Basic
-import Mathlib.Data.EReal.Operations
-import Mathlib.Topology.Algebra.InfiniteSum.Order
-import Mathlib.Topology.MetricSpace.Bounded
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import NavierStokes.AnalyticCoefficientBounds
+module
+public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import NavierStokes.AnalyticCoefficientBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual analytic Volterra words for the slow axis recursion

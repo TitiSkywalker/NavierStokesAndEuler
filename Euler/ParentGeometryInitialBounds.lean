@@ -1,6 +1,11 @@
-import Euler.ParentInitializedUniformCosts
-import Euler.PacketGeometryInitialAmplitude
-import Euler.PacketInitialPolynomialBounds
+module
+public import Euler.ParentInitializedUniformCosts
+public import Euler.PacketGeometryInitialAmplitude
+public import Euler.PacketInitialPolynomialBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Source-only initial estimates for the actual packet constructed from
 a parent and its activation geometry. No initial-field estimate is an input. -/

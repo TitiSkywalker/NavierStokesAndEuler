@@ -1,8 +1,11 @@
-import NavierStokes.AxisymmetricResidual
-import NavierStokes.LocalAxisymmetricResidual
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
+module
+public import NavierStokes.AxisymmetricResidual
+public import NavierStokes.LocalAxisymmetricResidual
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Radial flux coordinates for the actual axisymmetric residual

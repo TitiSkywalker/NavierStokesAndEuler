@@ -1,5 +1,10 @@
-import Euler.PacketTerminalPrimaryBudget
-import Euler.PacketJoinedUniformProfiles
+module
+public import Euler.PacketTerminalPrimaryBudget
+public import Euler.PacketJoinedUniformProfiles
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniform recursive packet bounds with the literal primary initialization discharged. -/
 

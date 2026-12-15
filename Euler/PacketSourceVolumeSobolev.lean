@@ -1,7 +1,12 @@
-import Euler.FieldTowerVolumeSobolev
-import Euler.PacketInverseFlowSobolevBound
-import Euler.PacketContinuousInverse
-import Euler.PacketVolumeDivergence
+module
+public import Euler.FieldTowerVolumeSobolev
+public import Euler.PacketInverseFlowSobolevBound
+public import Euler.PacketContinuousInverse
+public import Euler.PacketVolumeDivergence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Spatial Sobolev paths for the actual inverse parent flow. Its
 measure preservation, smoothness, derivative bounds and jet continuity

@@ -1,4 +1,9 @@
-import Euler.ParameterSobolevBlocks
+module
+public import Euler.ParameterSobolevBlocks
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual inverse estimate at a fixed Sobolev order

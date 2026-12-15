@@ -1,7 +1,12 @@
-import NavierStokes.ActualSignedPhysicalData
-import NavierStokes.PositiveTimeCopyFamily
-import NavierStokes.PositiveTimeSignedLocalization
-import NavierStokes.ActualSignedNativeProfiles
+module
+public import NavierStokes.ActualSignedPhysicalData
+public import NavierStokes.PositiveTimeCopyFamily
+public import NavierStokes.PositiveTimeSignedLocalization
+public import NavierStokes.ActualSignedNativeProfiles
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Signed physical data from positive native time

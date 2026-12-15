@@ -1,6 +1,11 @@
-import Euler.PacketPhysicalSize
-import Euler.PacketOrientedCoordinates
-import Euler.PacketFrameRenewalAlgebra
+module
+public import Euler.PacketPhysicalSize
+public import Euler.PacketOrientedCoordinates
+public import Euler.PacketFrameRenewalAlgebra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The source's next-frame scalar formulas represent the actual normalized

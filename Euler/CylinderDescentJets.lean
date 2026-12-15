@@ -1,4 +1,9 @@
-import Euler.CylinderCoverDescent
+module
+public import Euler.CylinderCoverDescent
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Descended cover tensors are the actual local spatial derivatives on
 the cylinder. Their composition is the literal finite Taylor composition

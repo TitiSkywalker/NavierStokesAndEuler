@@ -1,6 +1,10 @@
-import Euler.ParentParticleInverse
-import Euler.ContinuousInverseDerivative
-import Euler.GevreyInverseMap
+module
+public import Euler.ParentParticleInverse
+public import Euler.GevreyInverseMap
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Spatial smoothness of the actual physical particle inverse follows
 from its inverse identities and the genuine determinant-one Jacobian. -/

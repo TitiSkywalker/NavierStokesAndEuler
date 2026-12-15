@@ -1,5 +1,10 @@
-import Euler.PacketSourceGeometryAssembly
-import Euler.PacketForwardFactorization
+module
+public import Euler.PacketSourceGeometryAssembly
+public import Euler.PacketForwardFactorization
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The first amplification stage starts at time zero. Its primary is
 the actual homogeneous forward solution with a fixed initial coordinate;

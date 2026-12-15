@@ -1,5 +1,10 @@
-import Euler.SobolevDriftTransport
-import Euler.GevreyCorrectionBound
+module
+public import Euler.SobolevDriftTransport
+public import Euler.GevreyCorrectionBound
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual nonlinear correction forcing with distinct full-velocity and drift factors. -/
 

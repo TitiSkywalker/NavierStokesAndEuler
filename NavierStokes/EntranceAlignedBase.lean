@@ -1,8 +1,11 @@
-import NavierStokes.ConstructedSlowBase
-import NavierStokes.ModulatedProfileAssembly
-import NavierStokes.FirstOrderBaseEdge
-import NavierStokes.ZerothStressIdentity
-import NavierStokes.LeadingStressWeights
+module
+public import NavierStokes.ConstructedSlowBase
+public import NavierStokes.ZerothStressIdentity
+public import NavierStokes.LeadingStressWeights
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A slow base whose cutoffs are aligned with the natural entrance

@@ -1,5 +1,10 @@
-import Euler.PacketPhysicalNormBounds
-import Euler.PacketPhysicalFamily
+module
+public import Euler.PacketPhysicalNormBounds
+public import Euler.PacketPhysicalFamily
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Early physical amplitudes are exponentially small relative to the center

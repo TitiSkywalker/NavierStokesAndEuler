@@ -1,6 +1,11 @@
-import Euler.SobolevGevreyOperators
-import Euler.BaseWordMetric
-import Euler.WeightedCylinderEnergy
+module
+public import Euler.SobolevGevreyOperators
+public import Euler.BaseWordMetric
+public import Euler.WeightedCylinderEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Cutoff-independent comparison between actual Sobolev Gevrey sums and the source's metric root energies. -/
 

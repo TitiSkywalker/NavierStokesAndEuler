@@ -1,7 +1,12 @@
-import Euler.DriftViscousCorrectionFamily
-import Euler.GevreyStabilityBudget
-import Euler.GevreyFamilyCompactness
-import Euler.GevreyEnergyPathLimit
+module
+public import Euler.DriftViscousCorrectionFamily
+public import Euler.GevreyStabilityBudget
+public import Euler.GevreyFamilyCompactness
+public import Euler.GevreyEnergyPathLimit
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Drift-aware version: Actual strong inviscid compactness retaining the quantitative Gevrey metric energies. -/
 

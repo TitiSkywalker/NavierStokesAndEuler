@@ -1,6 +1,11 @@
-import NavierStokes.R3.HeatKernelCancellation
-import NavierStokes.R3.PairedKernelBound
-import NavierStokes.R3.RadialKernelBounds
+module
+public import NavierStokes.R3.HeatKernelCancellation
+public import NavierStokes.R3.PairedKernelBound
+public import NavierStokes.R3.RadialKernelBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Fubini after insertion of the cutoff difference

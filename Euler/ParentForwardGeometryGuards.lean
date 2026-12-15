@@ -1,6 +1,11 @@
-import Euler.PacketForwardGeometryData
-import Euler.ParentPacketNeighborBounds
-import Euler.PacketSourceScaleGuards
+module
+public import Euler.PacketForwardGeometryData
+public import Euler.ParentPacketNeighborBounds
+public import Euler.PacketSourceScaleGuards
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal numerical scale guards also initialize the zero-history
 amplification stage. Its new ray and velocity start exactly in the old

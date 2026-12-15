@@ -1,4 +1,9 @@
-import Euler.GraphInvariantFlow
+module
+public import Euler.GraphInvariantFlow
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A graph-tangent lifted velocity has the same ordinary divergence
 as its three-dimensional graph restriction. This identifies the

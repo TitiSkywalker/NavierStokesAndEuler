@@ -1,5 +1,10 @@
-import Euler.LpSmoothField
-import Euler.LpMultilinearBundling
+module
+public import Euler.LpSmoothField
+public import Euler.LpMultilinearBundling
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact identification of ordinary spatial derivatives with all translation jets in L². -/
 

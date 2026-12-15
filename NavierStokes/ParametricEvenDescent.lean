@@ -1,6 +1,10 @@
-import NavierStokes.EvenSmoothDescent
-import NavierStokes.ParametricRephase
-import Mathlib.Analysis.Calculus.Deriv.Prod
+module
+public import NavierStokes.EvenSmoothDescent
+public import NavierStokes.ParametricRephase
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Joint smoothness of even descent

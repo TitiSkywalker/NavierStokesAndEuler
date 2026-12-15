@@ -1,8 +1,10 @@
-import NavierStokes.ProblemStatement
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import Mathlib.Analysis.Calculus.FDeriv.Add
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FinCases
+module
+public import NavierStokes.ProblemStatement
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The physical Euclidean curl

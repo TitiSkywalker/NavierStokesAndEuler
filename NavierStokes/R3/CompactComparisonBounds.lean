@@ -1,6 +1,11 @@
-import NavierStokes.R3.ComparisonFiniteEnergy
-import NavierStokes.R3.CompactTimeIntegral
-import NavierStokes.R3.ComparisonCutoffs
+module
+public import NavierStokes.R3.ComparisonFiniteEnergy
+public import NavierStokes.R3.CompactTimeIntegral
+public import NavierStokes.R3.ComparisonCutoffs
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Constants supplied by the compactly supported comparison solution

@@ -1,8 +1,12 @@
-import Euler.MeanCylinderSolenoidal
-import Euler.MeanPacketCylinderFields
-import Euler.CylinderTerminalAmplitude
-import Euler.SmoothL2Gevrey
-import Euler.PacketCylinderFieldBounds
+module
+public import Euler.MeanCylinderSolenoidal
+public import Euler.MeanPacketCylinderFields
+public import Euler.CylinderTerminalAmplitude
+public import Euler.SmoothL2Gevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine smooth spatial L² field, embedded as a time-independent,
 angle-independent cylinder field. Tensor bounds give a fixed mixed Sobolev

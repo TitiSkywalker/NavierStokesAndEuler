@@ -1,5 +1,9 @@
-import Euler.MeanSolenoidalSpace
-import Mathlib.Topology.ContinuousMap.Bounded.Normed
+module
+public import Euler.MeanSolenoidalSpace
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Continuous matrix fields act as genuine bounded operators on ordinary R³ L². -/
 

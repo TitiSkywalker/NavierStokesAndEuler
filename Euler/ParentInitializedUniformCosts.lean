@@ -1,6 +1,11 @@
-import Euler.PacketSourceUniformEnvelope
-import Euler.ParentPacketGeometryInput
-import Euler.ParentForwardRadiusPolynomial
+module
+public import Euler.PacketSourceUniformEnvelope
+public import Euler.ParentPacketGeometryInput
+public import Euler.ParentForwardRadiusPolynomial
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual parent and chosen geometric profile supply every primitive
 of the uniform correction and physical-output comparison. -/

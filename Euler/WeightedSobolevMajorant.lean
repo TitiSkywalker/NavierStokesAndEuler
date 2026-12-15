@@ -1,4 +1,9 @@
-import Euler.WeightedSobolevEnergy
+module
+public import Euler.WeightedSobolevEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual finite-Sobolev viscous PDE energy with continuous scalar majorants, requiring no measurability of coefficient-bound witnesses. -/
 

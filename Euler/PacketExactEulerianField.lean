@@ -1,5 +1,10 @@
-import Euler.PacketExactPhysicalEuler
-import Euler.PacketEulerianRegularity
+module
+public import Euler.PacketExactPhysicalEuler
+public import Euler.PacketEulerianRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Literal agreement between the exact physical Euler fields and their
 constructed smooth L² representatives, including the scalar pressure. -/

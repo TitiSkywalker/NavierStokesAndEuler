@@ -1,7 +1,12 @@
-import Euler.ClassicalBridge
-import Euler.CurlTimeDerivative
-import Euler.CurlTransportAlgebra
-import Euler.VorticityTransport
+module
+public import Euler.ClassicalBridge
+public import Euler.CurlTimeDerivative
+public import Euler.CurlTransportAlgebra
+public import Euler.VorticityTransport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The ordinary vorticity equation of a Comparator solution follows from
 its scalar-pressure, unforced Euler equation. -/

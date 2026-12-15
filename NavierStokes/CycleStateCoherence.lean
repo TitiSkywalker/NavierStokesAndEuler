@@ -1,8 +1,12 @@
-import NavierStokes.CorrectionStep
-import NavierStokes.GaugeStateCoherence
-import NavierStokes.TemporalStateCoherence
-import NavierStokes.RankStateCoherence
-import NavierStokes.MeanStageRegularity
+module
+public import NavierStokes.CorrectionStep
+public import NavierStokes.GaugeStateCoherence
+public import NavierStokes.TemporalStateCoherence
+public import NavierStokes.RankStateCoherence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Full-fiber coherence through the actual correction recurrence

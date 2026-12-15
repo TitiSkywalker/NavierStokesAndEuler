@@ -1,8 +1,76 @@
-import Euler.FlowEscapeBound
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+module
+public import Euler.FlowEscapeBound
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+import all Aesop.Tree.Data
+import all Batteries.Recycling.MonadSatisfying.Basic
+import all Mathlib.Algebra.Colimit.Ring
+import all Mathlib.Algebra.Field.Basic
+import all Mathlib.Algebra.Field.TransferInstance
+import all Mathlib.Algebra.Field.ULift
+import all Mathlib.Algebra.FiniteSupport.Basic
+import all Mathlib.Algebra.Group.Conj
+import all Mathlib.Algebra.Group.Even
+import all Mathlib.Algebra.Group.Idempotent
+import all Mathlib.Algebra.Group.Opposite
+import all Mathlib.Algebra.Group.Pointwise.Finset.Basic
+import all Mathlib.Algebra.Group.Pointwise.Set.Basic
+import all Mathlib.Algebra.Group.Submonoid.Membership
+import all Mathlib.Algebra.Group.TransferInstance
+import all Mathlib.Algebra.Group.ULift
+import all Mathlib.Algebra.Group.Units.Defs
+import all Mathlib.Algebra.GroupWithZero.Basic
+import all Mathlib.Algebra.GroupWithZero.WithZero
+import all Mathlib.Algebra.IsPrimePow
+import all Mathlib.Algebra.MonoidAlgebra.Degree
+import all Mathlib.Algebra.Order.CauSeq.Completion
+import all Mathlib.Algebra.Order.Nonneg.Basic
+import all Mathlib.Algebra.Polynomial.Degree.IsMonicOfDegree
+import all Mathlib.Algebra.Polynomial.Monic
+import all Mathlib.Algebra.Polynomial.Splits
+import all Mathlib.Algebra.Regular.Basic
+import all Mathlib.Algebra.Regular.SMul
+import all Mathlib.Algebra.Ring.Parity
+import all Mathlib.Algebra.Star.SelfAdjoint
+import all Mathlib.Analysis.Analytic.Constructions
+import all Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
+import all Mathlib.Analysis.Asymptotics.Defs
+import all Mathlib.Analysis.Asymptotics.Theta
+import all Mathlib.Analysis.CStarAlgebra.Module.Constructions
+import all Mathlib.Analysis.Calculus.ContDiff.Operations
+import all Mathlib.Analysis.Calculus.Deriv.Basic
+import all Mathlib.Analysis.Calculus.Deriv.Pow
+import all Mathlib.Analysis.Calculus.FDeriv.Defs
+import all Mathlib.Analysis.Calculus.FDeriv.Pow
+import all Mathlib.Analysis.Convex.Mul
+import all Mathlib.Analysis.Distribution.TemperateGrowth
+import all Mathlib.Analysis.InnerProductSpace.Symmetric
+import all Mathlib.Analysis.Meromorphic.Basic
+import all Mathlib.Analysis.Normed.Group.Defs
+import all Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
+import all Mathlib.Analysis.Normed.Ring.Units
+import all Mathlib.CategoryTheory.Equivalence
+import all Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
+import all Mathlib.CategoryTheory.Limits.Shapes.Terminal
+import all Mathlib.CategoryTheory.Monoidal.Free.Basic
+import all Mathlib.Computability.AkraBazzi.GrowsPolynomially
+import all Mathlib.Computability.Primrec.Basic
+import all Mathlib.Computability.RE
+import all Mathlib.Control.ULift
+import all Mathlib.Data.Analysis.Topology
+import all Mathlib.Data.Finset.Functor
+import all Mathlib.Data.Int.ModEq
+import all Mathlib.Data.Multiset.Fintype
+import all Mathlib.Data.Nat.ModEq
+import all Mathlib.Data.Num.Bitwise
+import all Mathlib.Data.PFun
+import all Mathlib.Data.PNat.Prime
+import all Mathlib.Data.Semiquot
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Finite-energy estimate for the radial homotopy operator

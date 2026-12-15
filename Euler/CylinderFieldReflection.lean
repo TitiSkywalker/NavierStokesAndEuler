@@ -1,6 +1,11 @@
-import Euler.CylinderReflection
-import Euler.LpCylinderRectangular
-import Euler.ClassicalPressureCurl
+module
+public import Euler.CylinderReflection
+public import Euler.LpCylinderRectangular
+public import Euler.ClassicalPressureCurl
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Joint reflection for arbitrary Hilbert-valued cylinder fields and their actual supported spaces. -/
 

@@ -1,6 +1,11 @@
-import NavierStokes.GaugeMomentBalances
-import NavierStokes.LabelSumBounds
-import NavierStokes.LocalRankDefect
+module
+public import NavierStokes.GaugeMomentBalances
+public import NavierStokes.LabelSumBounds
+public import NavierStokes.LocalRankDefect
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The mean gain of the actual signed wave update

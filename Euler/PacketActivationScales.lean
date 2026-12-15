@@ -1,4 +1,9 @@
-import Euler.PacketGeometryData
+module
+public import Euler.PacketGeometryData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact scale normalization from the actual parent frame and shear.
 The physical interval ends at the chosen scaled horizon; no extension

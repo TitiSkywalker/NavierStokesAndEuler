@@ -1,6 +1,11 @@
-import Euler.TransverseSolutionHomogeneity
-import Euler.TransversePacketJoinedPaths
-import Euler.PacketCylinderFieldAlgebra
+module
+public import Euler.TransverseSolutionHomogeneity
+public import Euler.TransversePacketJoinedPaths
+public import Euler.PacketCylinderFieldAlgebra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Exact homogeneity of admissible forcing and the actual joined inverse.

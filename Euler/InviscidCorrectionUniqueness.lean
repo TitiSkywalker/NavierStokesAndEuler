@@ -1,5 +1,10 @@
-import Euler.CorrectionStabilityBudget
-import Euler.InviscidDifferencePDE
+module
+public import Euler.CorrectionStabilityBudget
+public import Euler.InviscidDifferencePDE
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniqueness of the actual finite-order inviscid correction equation. -/
 

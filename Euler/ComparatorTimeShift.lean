@@ -1,5 +1,9 @@
-import Euler.ClassicalBridge
-import Mathlib.Analysis.Calculus.Deriv.Add
+module
+public import Euler.ClassicalBridge
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Time translation preserves the independent whole-space Euler class,
 including its one-sided initial-time equation and uniform energy bound. -/

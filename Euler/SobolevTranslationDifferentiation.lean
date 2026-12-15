@@ -1,4 +1,9 @@
-import Euler.CylinderSobolevDerivatives
+module
+public import Euler.CylinderSobolevDerivatives
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Translation is strongly differentiable in the actual Sobolev topology with one more derivative. -/
 

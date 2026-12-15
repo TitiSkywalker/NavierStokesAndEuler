@@ -1,5 +1,10 @@
-import Euler.AnglePrimitiveSpatialRegularity
-import Euler.CylinderTimeRegularity
+module
+public import Euler.AnglePrimitiveSpatialRegularity
+public import Euler.CylinderTimeRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal periodic scalar pressure primitive, with actual smoothness and normalization. -/
 

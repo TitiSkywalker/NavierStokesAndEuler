@@ -1,7 +1,11 @@
-import NavierStokes.PartitionedCovariance
-import NavierStokes.FlatCovariance
-import NavierStokes.WeightedQuotients
-import NavierStokes.WeightedClasses
+module
+public import NavierStokes.PartitionedCovariance
+public import NavierStokes.WeightedQuotients
+public import NavierStokes.WeightedClasses
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Signed covariance updates with the constructed primary waves

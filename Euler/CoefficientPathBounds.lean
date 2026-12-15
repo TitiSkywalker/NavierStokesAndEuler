@@ -1,6 +1,10 @@
-import Euler.CoefficientPathSmooth
-import Euler.ParameterSobolevCoefficient
-import Euler.H6Pressure
+module
+public import Euler.CoefficientPathSmooth
+public import Euler.ParameterSobolevCoefficient
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The bounds stored in the actual recursive coefficient jet are controlled

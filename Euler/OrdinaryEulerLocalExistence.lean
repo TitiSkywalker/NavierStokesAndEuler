@@ -1,5 +1,10 @@
-import Euler.OrdinaryRegularizedCauchy
-import Euler.OrdinaryEulerLimit
+module
+public import Euler.OrdinaryRegularizedCauchy
+public import Euler.OrdinaryEulerLimit
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! General smooth local Euler existence in ordinary R³. The datum
 has all actual spatial L² derivatives; no Gevrey radius is assumed.

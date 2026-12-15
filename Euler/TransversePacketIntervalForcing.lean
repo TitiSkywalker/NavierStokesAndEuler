@@ -1,6 +1,11 @@
-import Euler.TransversePacketIntervalData
-import Euler.TransversePacketHistory
-import Euler.CylinderTimePrecomposition
+module
+public import Euler.TransversePacketIntervalData
+public import Euler.TransversePacketHistory
+public import Euler.CylinderTimePrecomposition
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual admissible forcing restriction and the history trace used as forward initial data. -/
 

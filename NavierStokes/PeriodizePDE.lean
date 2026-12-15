@@ -1,7 +1,12 @@
-import NavierStokes.PeriodicLocalization
-import NavierStokes.PeriodizeLatticeCover
-import NavierStokes.ResidualRegularity
-import NavierStokes.R3.ProblemStatement
+module
+public import NavierStokes.PeriodicLocalization
+public import NavierStokes.PeriodizeLatticeCover
+public import NavierStokes.ResidualRegularity
+public import NavierStokes.R3.ProblemStatement
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Navier--Stokes equations under spatial periodization

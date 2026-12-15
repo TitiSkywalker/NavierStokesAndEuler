@@ -1,6 +1,11 @@
-import NavierStokes.ActualSignedPhysicalBinding
-import NavierStokes.ActualWaveRegularityData
-import NavierStokes.InitialPhysicalData
+module
+public import NavierStokes.ActualSignedPhysicalBinding
+public import NavierStokes.ActualWaveRegularityData
+public import NavierStokes.InitialPhysicalData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Localization of the actual signed inputs at positive native time

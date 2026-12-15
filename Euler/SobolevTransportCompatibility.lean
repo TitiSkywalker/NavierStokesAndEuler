@@ -1,5 +1,9 @@
-import Euler.SobolevMetricTransport
-import Euler.SobolevRestriction
+module
+public import Euler.SobolevMetricTransport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact identification of the nonlinear Sobolev transport with the operator used in metric energy. -/
 

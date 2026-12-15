@@ -1,8 +1,12 @@
-import Euler.PacketInitializedResidualEquation
-import Euler.PacketRemainderBounds
-import Euler.PacketPrimaryScaling
-import Euler.PacketFieldGraphBounds
-import Euler.FieldTowerPhysicalL2
+module
+public import Euler.PacketInitializedResidualEquation
+public import Euler.PacketPrimaryScaling
+public import Euler.PacketFieldGraphBounds
+public import Euler.FieldTowerPhysicalL2
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal initialized finite packet is its actual primary plus a
 remainder with a proved physical C1 bound. -/

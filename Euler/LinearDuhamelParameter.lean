@@ -1,6 +1,10 @@
-import Euler.LinearDuhamelOperator
-import Euler.ContinuousPathCalculus
-import Mathlib.Analysis.Calculus.ContDiff.Operations
+module
+public import Euler.LinearDuhamelOperator
+public import Euler.ContinuousPathCalculus
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Genuine parameter regularity of the forced initial value problem

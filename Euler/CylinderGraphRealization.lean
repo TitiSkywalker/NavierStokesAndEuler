@@ -1,5 +1,10 @@
-import Euler.CylinderPathWords
-import Euler.LpBochnerRealization
+module
+public import Euler.CylinderPathWords
+public import Euler.LpBochnerRealization
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual spatial L² restrictions of smooth cylinder fields. The bound is
 uniform over every continuous phase graph, including arbitrarily high

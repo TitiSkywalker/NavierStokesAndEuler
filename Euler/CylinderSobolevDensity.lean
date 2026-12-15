@@ -1,4 +1,9 @@
-import Euler.CylinderSobolevOperators
+module
+public import Euler.CylinderSobolevOperators
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Smooth mollifications are dense in every actual complete cylinder Sobolev space. -/
 

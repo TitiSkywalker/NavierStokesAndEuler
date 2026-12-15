@@ -1,6 +1,11 @@
-import Euler.BaseFirstPacketChoice
-import Euler.BasePacketFrameValues
-import Euler.ParentPacketStateGeometry
+module
+public import Euler.BaseFirstPacketChoice
+public import Euler.BasePacketFrameValues
+public import Euler.ParentPacketStateGeometry
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The first constructed packet supplies the physical low bounds and
 the actual center expansion needed by the first normal stage. -/

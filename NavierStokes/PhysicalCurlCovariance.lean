@@ -1,7 +1,11 @@
-import NavierStokes.PhysicalResidualBridge
-import NavierStokes.LinearWaveBounds
-import NavierStokes.SpatialCurl
-import NavierStokes.CopyAngularInvariance
+module
+public import NavierStokes.PhysicalResidualBridge
+public import NavierStokes.LinearWaveBounds
+public import NavierStokes.CopyAngularInvariance
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Physical covariance of the actual wave curl

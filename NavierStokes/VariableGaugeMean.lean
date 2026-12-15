@@ -1,6 +1,11 @@
-import NavierStokes.MeanChartCompatibility
-import NavierStokes.PhysicalMeanDomain
-import NavierStokes.LocalSignedRequest
+module
+public import NavierStokes.MeanChartCompatibility
+public import NavierStokes.PhysicalMeanDomain
+public import NavierStokes.LocalSignedRequest
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual similarity-dependent mean gauge

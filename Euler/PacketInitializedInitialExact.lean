@@ -1,5 +1,10 @@
-import Euler.PacketInitializedInitial
-import Euler.PacketExactShearError
+module
+public import Euler.PacketInitializedInitial
+public import Euler.PacketExactShearError
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The exact correction has zero initial value, so the two actual
 compactly supported initial increments are precisely the finite-packet

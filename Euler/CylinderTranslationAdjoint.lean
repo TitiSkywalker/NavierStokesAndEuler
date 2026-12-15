@@ -1,5 +1,10 @@
-import Euler.LpCylinderTranslation
-import Euler.TimeLpBoundedMap
+module
+public import Euler.LpCylinderTranslation
+public import Euler.TimeLpBoundedMap
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The adjoint of the genuine mixed cylinder translation is its inverse. -/
 

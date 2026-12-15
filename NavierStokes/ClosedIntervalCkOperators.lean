@@ -1,7 +1,10 @@
-import NavierStokes.ClosedIntervalCk
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
-import Mathlib.Analysis.Normed.Operator.Bilinear
-import Mathlib.Data.Nat.Choose.Sum
+module
+public import NavierStokes.ClosedIntervalCk
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 

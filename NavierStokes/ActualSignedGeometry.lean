@@ -1,7 +1,11 @@
-import NavierStokes.ActualSignedControl
-import NavierStokes.BaseContextAssembly
-import NavierStokes.CommonBaseContext
-import NavierStokes.PeriodicPhaseAssembly
+module
+public import NavierStokes.ActualSignedControl
+public import NavierStokes.BaseContextAssembly
+public import NavierStokes.CommonBaseContext
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Geometry of the actual prepared primary charts

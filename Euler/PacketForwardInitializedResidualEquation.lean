@@ -1,8 +1,12 @@
-import Euler.PacketForwardInitializedPressure
-import Euler.PacketForwardInitializedCorrectionData
-import Euler.PacketCoordinateSobolev
-import Euler.PacketFiniteProfileFields
-import Euler.AllOrderDriftEquation
+module
+public import Euler.PacketForwardInitializedPressure
+public import Euler.PacketForwardInitializedCorrectionData
+public import Euler.PacketCoordinateSobolev
+public import Euler.AllOrderDriftEquation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal zero-history initialized packet supplies the all-order approximation
 residual identity, including its actual pressure gradient.  Its velocity,

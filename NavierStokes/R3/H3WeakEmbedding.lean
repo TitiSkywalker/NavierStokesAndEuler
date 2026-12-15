@@ -1,6 +1,10 @@
-import NavierStokes.R3.H3Embedding
-import NavierStokes.R3.H3Approximation
-import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
+module
+public import NavierStokes.R3.H3Embedding
+public import NavierStokes.R3.H3Approximation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Sobolev embedding for genuine weak H³ fields
 

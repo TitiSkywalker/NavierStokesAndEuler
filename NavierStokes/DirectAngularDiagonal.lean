@@ -1,11 +1,15 @@
-import NavierStokes.SolenoidalDiagonal
-import NavierStokes.AxisymmetricResidual
-import NavierStokes.PhysicalWaveSum
-import NavierStokes.VariableGaugeMean
-import NavierStokes.ResidualCalculus
-import NavierStokes.SpatialLocalization
-import NavierStokes.OffplaneCorrectionExtensions
-import NavierStokes.LocalRankDefect
+module
+public import NavierStokes.SolenoidalDiagonal
+public import NavierStokes.AxisymmetricResidual
+public import NavierStokes.PhysicalWaveSum
+public import NavierStokes.VariableGaugeMean
+public import NavierStokes.SpatialLocalization
+public import NavierStokes.OffplaneCorrectionExtensions
+public import NavierStokes.LocalRankDefect
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Direct angular means in the physical diagonal

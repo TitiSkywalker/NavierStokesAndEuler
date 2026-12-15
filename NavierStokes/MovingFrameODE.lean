@@ -1,12 +1,12 @@
-import NavierStokes.TangentProjection
-import NavierStokes.PhaseCalculus
-import NavierStokes.GrowingMode
-import NavierStokes.ViscousPropagator
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Positivity
+module
+public import NavierStokes.TangentProjection
+public import NavierStokes.PhaseCalculus
+public import NavierStokes.GrowingMode
+public import NavierStokes.ViscousPropagator
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual moving tangent frame

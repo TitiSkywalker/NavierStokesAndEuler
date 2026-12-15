@@ -1,4 +1,9 @@
-import Euler.SmoothTimeFieldTimeJets
+module
+public import Euler.SmoothTimeFieldTimeJets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Two actual time-derivative pairs give genuine joint C² regularity
 for a smooth spatial coefficient path on interior times. -/

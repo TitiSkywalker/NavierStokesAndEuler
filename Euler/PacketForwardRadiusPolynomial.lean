@@ -1,6 +1,11 @@
-import Euler.PacketSourceRadiusPolynomial
-import Euler.PacketForwardCommonRadius
-import Euler.PacketParentForwardBudget
+module
+public import Euler.PacketSourceRadiusPolynomial
+public import Euler.PacketForwardCommonRadius
+public import Euler.PacketParentForwardBudget
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The direct-forward source radius and its literal common-radius
 enlargement obey the same fixed polynomial envelope as the joined branch.

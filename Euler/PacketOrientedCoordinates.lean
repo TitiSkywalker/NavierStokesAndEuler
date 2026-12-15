@@ -1,4 +1,9 @@
-import Euler.PacketMovingVelocity
+module
+public import Euler.PacketMovingVelocity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Oriented cross products in the actual normalized primary frame. -/
 

@@ -1,5 +1,10 @@
-import Euler.TransversePacketJoinedField
-import Euler.TransversePacketJets
+module
+public import Euler.TransversePacketJoinedField
+public import Euler.TransversePacketJets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The complete constructed transverse path satisfies the literal packet equation on the whole closed interval. -/
 

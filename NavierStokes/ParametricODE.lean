@@ -1,6 +1,9 @@
-import NavierStokes.TangentODE
-import Mathlib.Analysis.Normed.Operator.Banach
-import Mathlib.Analysis.Calculus.ContDiff.Operations
+module
+public import NavierStokes.TangentODE
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Smooth dependence of finite-interval linear ODE solutions

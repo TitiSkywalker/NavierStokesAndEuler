@@ -1,6 +1,11 @@
-import Euler.MeanFixedSpaceInverse
-import Euler.MeanStrongEstimates
-import Euler.TimeLpCoefficientMap
+module
+public import Euler.MeanFixedSpaceInverse
+public import Euler.MeanStrongEstimates
+public import Euler.TimeLpCoefficientMap
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Genuine parameter regularity of the fixed mean form

@@ -1,6 +1,11 @@
-import Euler.CylinderSlowCurl
-import Euler.CylinderPotentialPath
-import Euler.CylinderAngleAverageTime
+module
+public import Euler.CylinderSlowCurl
+public import Euler.CylinderPotentialPath
+public import Euler.CylinderAngleAverageTime
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual potential and slow curl preserve the zero angular mean required by the packet recursion. -/
 

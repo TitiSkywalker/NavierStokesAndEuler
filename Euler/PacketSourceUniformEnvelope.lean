@@ -1,7 +1,12 @@
-import Euler.ParentInitializedRadiusPolynomial
-import Euler.PacketGeometryProfileEnvelope
-import Euler.PacketInitializedOutputCosts
-import Euler.PacketForwardRadiusPolynomial
+module
+public import Euler.ParentInitializedRadiusPolynomial
+public import Euler.PacketGeometryProfileEnvelope
+public import Euler.PacketInitializedOutputCosts
+public import Euler.PacketForwardRadiusPolynomial
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The chosen geometric profile contributes only another fixed
 polynomial in the source primitives, including the target shear. -/

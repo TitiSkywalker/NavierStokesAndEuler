@@ -1,5 +1,9 @@
-import Euler.OrdinaryEulerL2Stability
-import Euler.ContinuousTimeIntegral
+module
+public import Euler.OrdinaryEulerL2Stability
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A variable-coefficient Gronwall estimate from a genuine one-sided
 time derivative.  The integrating factor uses the actual time integral. -/

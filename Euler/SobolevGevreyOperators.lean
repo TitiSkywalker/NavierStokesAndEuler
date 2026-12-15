@@ -1,5 +1,10 @@
-import Euler.SobolevGevreyProduct
-import Euler.SobolevCoefficientPressure
+module
+public import Euler.SobolevGevreyProduct
+public import Euler.SobolevCoefficientPressure
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual coefficient and pressure operators on finite weighted Sobolev sums. -/
 

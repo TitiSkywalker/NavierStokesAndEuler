@@ -1,5 +1,10 @@
-import NavierStokes.StateReindex
-import NavierStokes.HarmonicWaveInteraction
+module
+public import NavierStokes.StateReindex
+public import NavierStokes.HarmonicWaveInteraction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual harmonic divergence under a change of product association

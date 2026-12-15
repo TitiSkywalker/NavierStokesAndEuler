@@ -1,4 +1,9 @@
-import Euler.PacketPhysicalEulerTransform
+module
+public import Euler.PacketPhysicalEulerTransform
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The frame evolution is derived by differentiating the actual parent
 flow. Symmetry of the genuine second derivative supplies the mixed-derivative

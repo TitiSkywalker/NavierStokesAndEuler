@@ -1,6 +1,10 @@
-import Euler.MeanCutoffCurlBound
-import Euler.MeanSolenoidalSpace
-import Mathlib.Analysis.Normed.Operator.Extend
+module
+public import Euler.MeanCutoffCurlBound
+public import Euler.MeanSolenoidalSpace
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual homogeneous first-order test space on ordinary Euclidean three-space. -/
 

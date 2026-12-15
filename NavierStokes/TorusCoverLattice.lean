@@ -1,6 +1,9 @@
-import NavierStokes.CommonCoverSolve
-import Mathlib.GroupTheory.Index
-import Mathlib.Data.ZMod.Basic
+module
+public import NavierStokes.CommonCoverSolve
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # The lattice quotient for the common torus cover -/
 

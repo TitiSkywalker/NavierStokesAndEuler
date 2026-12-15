@@ -1,6 +1,10 @@
-import NavierStokes.JetBounds
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Tactic.Linarith
+module
+public import NavierStokes.JetBounds
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Indexed weighted classes of actual stripped derivatives

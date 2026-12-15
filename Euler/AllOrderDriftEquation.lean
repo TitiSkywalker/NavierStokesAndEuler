@@ -1,6 +1,11 @@
-import Euler.AllOrderDriftCorrection
-import Euler.AllOrderDriftPressure
-import Euler.CorrectionResidualCancellation
+module
+public import Euler.AllOrderDriftCorrection
+public import Euler.AllOrderDriftPressure
+public import Euler.CorrectionResidualCancellation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual residual cancellation for the constructed all-order correction

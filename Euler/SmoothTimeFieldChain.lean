@@ -1,8 +1,13 @@
-import Euler.SmoothTimeFieldComposition
-import Euler.SmoothTimeFieldBilinear
-import Euler.SmoothTimeFieldAlgebra
-import Euler.SmoothTimeFieldTimeJets
-import Euler.SeparatingTimeDerivative
+module
+public import Euler.SmoothTimeFieldComposition
+public import Euler.SmoothTimeFieldBilinear
+public import Euler.SmoothTimeFieldAlgebra
+public import Euler.SmoothTimeFieldTimeJets
+public import Euler.SeparatingTimeDerivative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine time product and chain rules for the constructed smooth
 bounded coefficient paths. The closed-interval statements include both

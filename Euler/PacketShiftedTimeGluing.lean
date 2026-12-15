@@ -1,4 +1,9 @@
-import Euler.PacketTimeWordGluing
+module
+public import Euler.PacketTimeWordGluing
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual affine time shift used by the forward transverse solve. -/
 

@@ -1,6 +1,10 @@
-import Euler.MeanOrbitSmoothL2Field
-import Euler.MeanPacketNonlinearForcing
-import Euler.MeanPacketProvider
+module
+public import Euler.MeanOrbitSmoothL2Field
+public import Euler.MeanPacketNonlinearForcing
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Solved mean fields are actual admissible forcing fields

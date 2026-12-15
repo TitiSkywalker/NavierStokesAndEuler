@@ -1,6 +1,11 @@
-import NavierStokes.LocalAngularGrowth
-import NavierStokes.LocalHeatExterior
-import NavierStokes.LocalAngularScalar
+module
+public import NavierStokes.LocalAngularGrowth
+public import NavierStokes.LocalHeatExterior
+public import NavierStokes.LocalAngularScalar
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The local paper's potential representation

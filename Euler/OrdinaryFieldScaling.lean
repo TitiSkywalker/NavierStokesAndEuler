@@ -1,6 +1,11 @@
-import Euler.OrdinaryFieldAlgebra
-import Euler.OrdinaryWordBounds
-import Euler.OrdinaryH3Norms
+module
+public import Euler.OrdinaryFieldAlgebra
+public import Euler.OrdinaryWordBounds
+public import Euler.OrdinaryH3Norms
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Literal scalar multiplication of smooth ordinary L² fields and all
 of their genuine spatial derivatives. -/

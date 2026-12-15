@@ -1,5 +1,10 @@
-import Euler.IntervalPathConcatenation
-import Euler.OrdinaryEulerLifespan
+module
+public import Euler.IntervalPathConcatenation
+public import Euler.OrdinaryEulerLifespan
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Two actual ordinary Euler solutions with matching endpoint data
 concatenate to an actual solution. The projected equation identifies

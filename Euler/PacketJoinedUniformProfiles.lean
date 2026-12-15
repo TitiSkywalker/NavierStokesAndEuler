@@ -1,7 +1,12 @@
-import Euler.PacketJoinedStepBudget
-import Euler.PacketProfileBudgetTransport
-import Euler.PacketGevreyProfileChoice
-import Euler.PacketJoinedSourceConstraints
+module
+public import Euler.PacketJoinedStepBudget
+public import Euler.PacketProfileBudgetTransport
+public import Euler.PacketGevreyProfileChoice
+public import Euler.PacketJoinedSourceConstraints
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A single fixed radius bounds all recursively constructed joined-source profiles. -/
 

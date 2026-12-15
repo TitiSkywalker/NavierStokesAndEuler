@@ -1,4 +1,9 @@
-import Euler.SobolevProduct
+module
+public import Euler.SobolevProduct
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual one-derivative-losing nonlinear transport on the complete cylinder Sobolev spaces. -/
 

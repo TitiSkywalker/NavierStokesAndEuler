@@ -1,6 +1,10 @@
-import NavierStokes.SharpCurrentModeJets
-import NavierStokes.CurrentPhysicalRadialClosure
-import NavierStokes.CurrentParticularLabelBounds
+module
+public import NavierStokes.SharpCurrentModeJets
+public import NavierStokes.CurrentPhysicalRadialClosure
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 

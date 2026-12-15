@@ -1,5 +1,10 @@
-import Euler.PacketSourceSmoothField
-import Euler.PacketPhysicalFieldTower
+module
+public import Euler.PacketSourceSmoothField
+public import Euler.PacketPhysicalFieldTower
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual Eulerian reconstructions have every spatial derivative in L²,
 continuously in time. Sobolev embedding also supplies bounded smooth

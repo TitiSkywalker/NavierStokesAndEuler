@@ -1,5 +1,9 @@
-import NavierStokes.SignedCopyBounds
-import NavierStokes.ParticularWaveBounds
+module
+public import NavierStokes.SignedCopyBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Joint native-copy bounds for the actual particular inverse

@@ -1,5 +1,10 @@
-import Euler.MeanAccelerationGevrey
-import Euler.TimeLpAccelerationSobolev
+module
+public import Euler.MeanAccelerationGevrey
+public import Euler.TimeLpAccelerationSobolev
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The genuine mean acceleration estimate in fixed-Hq external word blocks. -/
 

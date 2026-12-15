@@ -1,6 +1,11 @@
-import Euler.PacketInitializedInitial
-import Euler.PacketInitializedParameterBounds
-import Euler.PacketSourceUniformEnvelope
+module
+public import Euler.PacketInitializedInitial
+public import Euler.PacketInitializedParameterBounds
+public import Euler.PacketSourceUniformEnvelope
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! At each fixed Sobolev order, the two actual initial-increment costs
 are fixed polynomials in the source primitives. Frequency and amplitude

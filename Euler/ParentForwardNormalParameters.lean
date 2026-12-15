@@ -1,4 +1,9 @@
-import Euler.ParentNormalPacketParameters
+module
+public import Euler.ParentNormalPacketParameters
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The zero-history normal stage has the same fixed parameter envelope
 as every positive-history stage. Its actual initial coordinate has norm one. -/

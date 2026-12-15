@@ -1,6 +1,10 @@
-import Euler.OrdinaryCauchyInterpolation
-import Euler.FieldTowerGraphGevrey
-import Euler.LpFiniteTensorReconstruction
+module
+public import Euler.OrdinaryCauchyInterpolation
+public import Euler.FieldTowerGraphGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! An actual ordinary L² path with coherent Sobolev realizations has
 genuine smooth spatial representatives and continuous L² tensor jets.

@@ -1,6 +1,11 @@
-import NavierStokes.FinalSlowBase
-import NavierStokes.SimilarityApproach
-import NavierStokes.JointResidualLimits
+module
+public import NavierStokes.FinalSlowBase
+public import NavierStokes.SimilarityApproach
+public import NavierStokes.JointResidualLimits
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Joint flatness of the actual excluded slow-base error

@@ -1,8 +1,13 @@
-import NavierStokes.ActualWaveRegularityData
-import NavierStokes.ActualSignedPhysicalBinding
-import NavierStokes.FlatDyadicExtension
-import NavierStokes.ActualSignedUnmaskedBounds
-import NavierStokes.ActualSignedUnmaskedBinding
+module
+public import NavierStokes.ActualWaveRegularityData
+public import NavierStokes.ActualSignedPhysicalBinding
+public import NavierStokes.FlatDyadicExtension
+public import NavierStokes.ActualSignedUnmaskedBounds
+public import NavierStokes.ActualSignedUnmaskedBinding
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Native regularity of the actual signed cut sources

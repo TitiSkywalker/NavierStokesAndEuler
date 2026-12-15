@@ -1,5 +1,9 @@
-import NavierStokes.ActualCurrentParticularPhysical
-import NavierStokes.PhysicalParticularWave
+module
+public import NavierStokes.ActualCurrentParticularPhysical
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Removing the native scales from the current particular modes

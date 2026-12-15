@@ -1,5 +1,9 @@
-import NavierStokes.ActualInitialExcluded
-import NavierStokes.ActualPrimaryCovariance
+module
+public import NavierStokes.ActualInitialExcluded
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Geometry of the actual broad primary carrier

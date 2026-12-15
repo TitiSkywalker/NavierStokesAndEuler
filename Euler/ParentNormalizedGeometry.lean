@@ -1,7 +1,11 @@
-import Euler.ParentLagrangianEuler
-import Euler.PhysicalChildPacketMatch
-import Euler.SmoothTimeFieldSecondJoint
-import Euler.SmoothFlowJoint
+module
+public import Euler.ParentLagrangianEuler
+public import Euler.PhysicalChildPacketMatch
+public import Euler.SmoothTimeFieldSecondJoint
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual normalized parent coordinates used by the packet. Joint
 regularity, the frame, and inverse regularity are derived from the parent

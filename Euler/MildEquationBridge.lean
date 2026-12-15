@@ -1,5 +1,10 @@
-import Euler.DuhamelEquation
-import Euler.SobolevHeatVolterra
+module
+public import Euler.DuhamelEquation
+public import Euler.SobolevHeatVolterra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The constructed gained-derivative heat fixed point satisfies the actual differential PDE in L². -/
 

@@ -1,4 +1,9 @@
-import NavierStokes.SignedMeanGain
+module
+public import NavierStokes.SignedMeanGain
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Signed mean gain with fixed physical labels

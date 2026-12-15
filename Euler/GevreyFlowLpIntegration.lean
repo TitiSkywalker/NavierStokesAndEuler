@@ -1,5 +1,10 @@
-import Euler.GevreyJetCompositionLp
-import Euler.LpParameterIntegral
+module
+public import Euler.GevreyJetCompositionLp
+public import Euler.LpParameterIntegral
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The all-order L² step for a volume-preserving flow.  The spatial base
 may be a periodic cylinder.  The output is the actual time integral of

@@ -1,4 +1,9 @@
-import Euler.LpSmoothFieldAlgebra
+module
+public import Euler.LpSmoothFieldAlgebra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Every actual spatial derivative tensor remains a smooth L² field. -/
 

@@ -1,7 +1,12 @@
-import NavierStokes.OutgoingTail
-import NavierStokes.TailEnergyBounds
-import NavierStokes.PressureDatum
-import NavierStokes.NaturalProfile
+module
+public import NavierStokes.OutgoingTail
+public import NavierStokes.TailEnergyBounds
+public import NavierStokes.PressureDatum
+public import NavierStokes.NaturalProfile
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The pressure datum of the constructed outgoing angular schedule

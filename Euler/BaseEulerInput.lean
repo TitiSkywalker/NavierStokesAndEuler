@@ -1,5 +1,10 @@
-import Euler.BaseStaticEuler
-import Euler.BaseEulerUniform
+module
+public import Euler.BaseStaticEuler
+public import Euler.BaseEulerUniform
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A single positive time and a single label bound work for every
 compact base datum with |β|≤1. The parent, inverse and Euler evolution

@@ -1,5 +1,9 @@
-import Euler.LpDerivativeBundling
-import Mathlib.Analysis.Normed.Module.Multilinear.Basic
+module
+public import Euler.LpDerivativeBundling
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Pointwise multilinear L² fields define genuine bounded multilinear maps into L². -/
 

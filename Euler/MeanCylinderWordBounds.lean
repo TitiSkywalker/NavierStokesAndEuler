@@ -1,8 +1,13 @@
-import Euler.MeanPacketCylinderFields
-import Euler.CylinderSpatialMeanPath
-import Euler.ParameterWordRestriction
-import Euler.CylinderActionWords
-import Euler.PacketCylinderFieldBounds
+module
+public import Euler.MeanPacketCylinderFields
+public import Euler.CylinderSpatialMeanPath
+public import Euler.ParameterWordRestriction
+public import Euler.CylinderActionWords
+public import Euler.PacketCylinderFieldBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Exact parameter restriction transfers the ordinary mean estimates to the

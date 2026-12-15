@@ -1,8 +1,12 @@
-import NavierStokes.ProfileHistories
-import NavierStokes.SimilarityProfile
-import NavierStokes.SlowDivergence
-import NavierStokes.SlowExpansionResidual
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+public import NavierStokes.ProfileHistories
+public import NavierStokes.SimilarityProfile
+public import NavierStokes.SlowDivergence
+public import NavierStokes.SlowExpansionResidual
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The leading stress and its genuine divergence

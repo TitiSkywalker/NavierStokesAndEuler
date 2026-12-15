@@ -1,6 +1,11 @@
-import NavierStokes.HarmonicCalculus
-import NavierStokes.CylindricalResidual
-import NavierStokes.TangentProjection
+module
+public import NavierStokes.HarmonicCalculus
+public import NavierStokes.CylindricalResidual
+public import NavierStokes.TangentProjection
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Exact linear harmonic residual

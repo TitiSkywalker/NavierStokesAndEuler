@@ -1,9 +1,13 @@
-import NavierStokes.SpatialCurl
-import NavierStokes.ResidualStability
-import NavierStokes.CurlGeometry
-import NavierStokes.JetBounds
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+module
+public import NavierStokes.SpatialCurl
+public import NavierStokes.ResidualStability
+public import NavierStokes.CurlGeometry
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Real oscillatory curl realization

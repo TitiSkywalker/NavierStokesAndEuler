@@ -1,5 +1,10 @@
-import NavierStokes.MatchingDebtBounds
-import NavierStokes.OutgoingEntranceCone
+module
+public import NavierStokes.MatchingDebtBounds
+public import NavierStokes.OutgoingEntranceCone
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Cone bounds through the shape transition and moment repair

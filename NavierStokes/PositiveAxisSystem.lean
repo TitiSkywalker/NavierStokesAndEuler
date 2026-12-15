@@ -1,13 +1,12 @@
-import NavierStokes.SimilarityProfile
-import NavierStokes.SlowDivergence
-import NavierStokes.VolterraAnalyticBounds
-import NavierStokes.VolterraParity
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Analytic.Constructions
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.LinearCombination
+module
+public import NavierStokes.SimilarityProfile
+public import NavierStokes.SlowDivergence
+public import NavierStokes.VolterraAnalyticBounds
+public import NavierStokes.VolterraParity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Explicit positive-order axis matrices

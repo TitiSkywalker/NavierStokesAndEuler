@@ -1,4 +1,9 @@
-import NavierStokes.LocalAngularGrowth
+module
+public import NavierStokes.LocalAngularGrowth
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A scalar representation of the selected direct angular field

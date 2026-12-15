@@ -1,12 +1,15 @@
-import NavierStokes.ActualPrimaryBounds
-import NavierStokes.ActualPrimaryDynamics
-import NavierStokes.ActualPrimaryCovariance
-import NavierStokes.ActualCarrierGeometry
-import NavierStokes.ActualSignedPhysicalData
-import NavierStokes.CartesianCopySource
-import NavierStokes.PhysicalStageBounds
-import NavierStokes.MixedAxisPreservation
-import NavierStokes.InitialNativeRegularity
+module
+public import NavierStokes.ActualPrimaryBounds
+public import NavierStokes.ActualPrimaryDynamics
+public import NavierStokes.ActualPrimaryCovariance
+public import NavierStokes.ActualCarrierGeometry
+public import NavierStokes.ActualSignedPhysicalData
+public import NavierStokes.InitialNativeRegularity
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual initial primary potential and its physical copies

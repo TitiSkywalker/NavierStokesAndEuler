@@ -1,7 +1,11 @@
-import Euler.BaseFirstPacket
-import Euler.ParentForwardInitialSupport
-import Euler.BasePacketUniformCosts
-import Euler.ParentUniformForwardChild
+module
+public import Euler.BaseFirstPacket
+public import Euler.BasePacketUniformCosts
+public import Euler.ParentUniformForwardChild
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! One actual first-packet correction, its physical flow, labels and
 source errors. The uniform scalar frequency guard constructs the record. -/

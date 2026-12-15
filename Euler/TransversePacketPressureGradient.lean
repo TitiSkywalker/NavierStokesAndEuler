@@ -1,5 +1,10 @@
-import Euler.PacketCylinderScalarGradient
-import Euler.TransversePacketProvider
+module
+public import Euler.PacketCylinderScalarGradient
+public import Euler.TransversePacketProvider
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual normalized transverse pressure supplies the literal next-grade pressure gradient. -/
 

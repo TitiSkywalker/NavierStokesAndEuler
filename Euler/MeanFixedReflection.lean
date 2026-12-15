@@ -1,4 +1,9 @@
-import Euler.MeanOperatorReflection
+module
+public import Euler.MeanOperatorReflection
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Reflection covariance of the full mean variational inverse

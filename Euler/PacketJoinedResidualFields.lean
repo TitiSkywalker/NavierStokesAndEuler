@@ -1,5 +1,10 @@
-import Euler.PacketResidualTailActual
-import Euler.PacketJoinedSourceResidual
+module
+public import Euler.PacketResidualTailActual
+public import Euler.PacketJoinedSourceResidual
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual tail-grade and full residual fields for the joined source construction. -/
 

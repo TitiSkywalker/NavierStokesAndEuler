@@ -1,6 +1,11 @@
-import Euler.ViscosityCauchy
-import Euler.CorrectionEnergyData
-import Euler.CorrectionLowerData
+module
+public import Euler.ViscosityCauchy
+public import Euler.CorrectionEnergyData
+public import Euler.CorrectionLowerData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The already-proved Gevrey budgets supply every actual vanishing-viscosity stability budget. -/
 

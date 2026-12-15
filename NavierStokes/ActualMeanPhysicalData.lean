@@ -1,9 +1,14 @@
-import NavierStokes.ActualInitialCoherence
-import NavierStokes.ActualInitialMean
-import NavierStokes.CycleStateCoherence
-import NavierStokes.ActualMeanPotentialRealization
-import NavierStokes.PhysicalStageBounds
-import NavierStokes.LocalMeanPhysicalBounds
+module
+public import NavierStokes.ActualInitialCoherence
+public import NavierStokes.ActualInitialMean
+public import NavierStokes.CycleStateCoherence
+public import NavierStokes.ActualMeanPotentialRealization
+public import NavierStokes.PhysicalStageBounds
+public import NavierStokes.LocalMeanPhysicalBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Physical mean fields glued from their actual valid bands

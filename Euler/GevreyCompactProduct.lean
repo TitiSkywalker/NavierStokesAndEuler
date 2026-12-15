@@ -1,4 +1,9 @@
-import Euler.SmoothL2GevreyCalculus
+module
+public import Euler.SmoothL2GevreyCalculus
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Pointwise factorial estimates suffice when one factor has compact
 support. In particular polynomial factors need not be globally bounded. -/

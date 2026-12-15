@@ -1,10 +1,15 @@
-import Euler.PacketLiftedFlowData
-import Euler.PacketWeightedPhysicalErrors
-import Euler.PacketGraphFlowFieldBounds
-import Euler.PacketGraphFlowSupBounds
-import Euler.PacketForwardInitializedCorrectionEstimates
-import Euler.PacketForwardInitializedTimeBounds
-import Euler.PacketLiftedSmallness
+module
+public import Euler.PacketLiftedFlowData
+public import Euler.PacketWeightedPhysicalErrors
+public import Euler.PacketGraphFlowFieldBounds
+public import Euler.PacketGraphFlowSupBounds
+public import Euler.PacketForwardInitializedCorrectionEstimates
+public import Euler.PacketForwardInitializedTimeBounds
+public import Euler.PacketLiftedSmallness
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The zero-history packet constructs one correction and its actual physical
 flow. All five flow estimates and the small physical correction errors hold

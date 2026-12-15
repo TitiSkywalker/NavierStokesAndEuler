@@ -1,6 +1,11 @@
-import Euler.SmoothFlowGevrey
-import Euler.GevreyComposition
-import Euler.GevreyFixedShift
+module
+public import Euler.SmoothFlowGevrey
+public import Euler.GevreyComposition
+public import Euler.GevreyFixedShift
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Polynomial-radius bounds for the velocity and material acceleration
 of the constructed flow.  The second expression is literally

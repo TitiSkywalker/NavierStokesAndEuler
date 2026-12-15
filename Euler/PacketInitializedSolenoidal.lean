@@ -1,4 +1,9 @@
-import Euler.PacketInitializedCorrectionData
+module
+public import Euler.PacketInitializedCorrectionData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The initialized approximation satisfies the actual lifted divergence
 constraint whenever the source deformation is a volume-preserving Jacobian. -/

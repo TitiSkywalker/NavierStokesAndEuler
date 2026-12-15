@@ -1,6 +1,11 @@
-import Euler.PacketResidualTailFields
-import Euler.PacketCylinderBoundTransfer
-import Euler.PacketTailBound
+module
+public import Euler.PacketResidualTailFields
+public import Euler.PacketCylinderBoundTransfer
+public import Euler.PacketTailBound
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual finite residual tail inherits the geometric-series word bound. -/
 

@@ -1,4 +1,9 @@
-import Euler.PacketSourceGeometryGrowth
+module
+public import Euler.PacketSourceGeometryGrowth
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual primary size and sign estimates on the good, early, and
 stationary-history portions of the packet horizon. The amplitude is the

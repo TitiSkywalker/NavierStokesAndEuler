@@ -1,6 +1,10 @@
-import Euler.MeanTranslatedInverse
-import Euler.MeanFixedCoefficientGevrey
-import Euler.HilbertCoerciveGevrey
+module
+public import Euler.MeanTranslatedInverse
+public import Euler.MeanFixedCoefficientGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Genuine all-order spatial estimates for the translated mean inverse

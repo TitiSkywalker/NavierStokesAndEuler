@@ -1,5 +1,10 @@
-import Euler.RegularizedEnergyFamily
-import Euler.TimeForcingRepresentative
+module
+public import Euler.RegularizedEnergyFamily
+public import Euler.TimeForcingRepresentative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Literal almost-everywhere representatives of the limiting actual word forcing. -/
 

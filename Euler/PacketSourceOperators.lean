@@ -1,6 +1,11 @@
-import Euler.PacketCylinderCoefficientData
-import Euler.MeanPacketProvider
-import Euler.TransversePacketCorrectorOperator
+module
+public import Euler.PacketCylinderCoefficientData
+public import Euler.MeanPacketProvider
+public import Euler.TransversePacketCorrectorOperator
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Literal packet operators and coefficient witnesses from the given analytic source data. -/
 

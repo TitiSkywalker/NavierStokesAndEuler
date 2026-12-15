@@ -1,4 +1,9 @@
-import Euler.MeanPacketOrbitForcing
+module
+public import Euler.MeanPacketOrbitForcing
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual scalar pressure gradient is an admissible smooth L² field. -/
 

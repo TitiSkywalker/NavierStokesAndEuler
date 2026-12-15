@@ -1,6 +1,9 @@
-import Euler.VolterraConvolution
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
+module
+public import Euler.VolterraConvolution
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual Bochner L² time spaces and continuous-path embeddings used by maximal regularity. -/
 

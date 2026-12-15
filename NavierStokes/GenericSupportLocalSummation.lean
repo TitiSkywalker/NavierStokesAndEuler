@@ -1,5 +1,10 @@
-import NavierStokes.GenericSummationRealization
-import NavierStokes.GenericSupportLocalCoefficients
+module
+public import NavierStokes.GenericSummationRealization
+public import NavierStokes.GenericSupportLocalCoefficients
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Actual summation residuals with support-local coefficient regularity
 

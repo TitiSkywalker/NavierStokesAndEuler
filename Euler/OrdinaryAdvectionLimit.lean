@@ -1,5 +1,10 @@
-import Euler.OrdinarySmoothLimit
-import Euler.OrdinaryHelmholtzField
+module
+public import Euler.OrdinarySmoothLimit
+public import Euler.OrdinaryHelmholtzField
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Passing the actual nonlinear advection and Helmholtz pressure to a
 strong ordinary Sobolev limit. Only a uniform H³ bound is used in the

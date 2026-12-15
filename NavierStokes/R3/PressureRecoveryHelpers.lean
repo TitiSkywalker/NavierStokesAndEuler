@@ -1,7 +1,11 @@
-import NavierStokes.R3.PressureTemporalIdentity
-import NavierStokes.R3.CompactSchwartz
-import NavierStokes.R3.FourierTestDerivatives
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+module
+public import NavierStokes.R3.PressureTemporalIdentity
+public import NavierStokes.R3.CompactSchwartz
+public import NavierStokes.R3.FourierTestDerivatives
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Compact tests used in pressure recovery

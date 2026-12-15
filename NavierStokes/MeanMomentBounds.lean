@@ -1,7 +1,11 @@
-import NavierStokes.WeightedRadialPrimitive
-import NavierStokes.PressureStream
-import NavierStokes.SmoothParameterIntegral
-import NavierStokes.IntegratedMeanBalances
+module
+public import NavierStokes.WeightedRadialPrimitive
+public import NavierStokes.PressureStream
+public import NavierStokes.IntegratedMeanBalances
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual slow moments of flat weighted mean fields

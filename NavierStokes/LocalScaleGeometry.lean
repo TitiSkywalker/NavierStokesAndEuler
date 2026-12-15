@@ -1,4 +1,9 @@
-import NavierStokes.PhysicalWaveSum
+module
+public import NavierStokes.PhysicalWaveSum
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Spatial and temporal bounds in terms of the physical similarity scale

@@ -1,5 +1,10 @@
-import Euler.ParentPacketNeighborPolynomial
-import Euler.PacketParameterEnvelope
+module
+public import Euler.ParentPacketNeighborPolynomial
+public import Euler.PacketParameterEnvelope
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual selected terminal coordinates and the canonical boundary
 parameter have fixed polynomial caps. They are inputs to the uniform

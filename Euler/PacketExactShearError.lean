@@ -1,7 +1,12 @@
-import Euler.PacketInitializedRemainder
-import Euler.PacketPrimaryDynamics
-import Euler.AllOrderDriftFieldDecomposition
-import Euler.PacketPhysicalGevrey
+module
+public import Euler.PacketInitializedRemainder
+public import Euler.PacketPrimaryDynamics
+public import Euler.AllOrderDriftFieldDecomposition
+public import Euler.PacketPhysicalGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The exact corrected packet has the same primary shear, with the
 literal finite-tail and correction derivatives as its only errors. -/

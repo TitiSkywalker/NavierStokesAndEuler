@@ -1,5 +1,10 @@
-import Euler.CylinderScalarClassical
-import Euler.AnglePrimitiveParity
+module
+public import Euler.CylinderScalarClassical
+public import Euler.AnglePrimitiveParity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The normalized scalar angular primitive converts joint odd parity to even parity. -/
 

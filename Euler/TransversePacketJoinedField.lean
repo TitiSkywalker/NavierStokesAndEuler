@@ -1,6 +1,11 @@
-import Euler.TransversePacketJoinedPaths
-import Euler.CylinderSliceRepresentatives
-import Euler.TransversePacketPressureGradient
+module
+public import Euler.TransversePacketJoinedPaths
+public import Euler.CylinderSliceRepresentatives
+public import Euler.TransversePacketPressureGradient
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The complete transverse history/forward field as a genuine cylinder path

@@ -1,5 +1,10 @@
-import Euler.ParentPacketBadRatioPolynomial
-import Euler.PacketSourceScaleGuards
+module
+public import Euler.ParentPacketBadRatioPolynomial
+public import Euler.PacketSourceScaleGuards
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Literal good- and bad-interval upper-Hessian costs fit the existing
 summable scale family. The good contribution retains its factor delta. -/

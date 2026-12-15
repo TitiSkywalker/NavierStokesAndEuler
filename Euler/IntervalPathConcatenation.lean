@@ -1,4 +1,9 @@
-import Euler.ContinuousTimeIntegral
+module
+public import Euler.ContinuousTimeIntegral
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Concatenation of two paths on closed time intervals. Matching
 endpoint values and derivatives give a genuine derivative at the seam. -/

@@ -1,4 +1,9 @@
-import Euler.GevreyCorrectionSplit
+module
+public import Euler.GevreyCorrectionSplit
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual base-order pressure commutator needs only one fewer pressure derivative. -/
 

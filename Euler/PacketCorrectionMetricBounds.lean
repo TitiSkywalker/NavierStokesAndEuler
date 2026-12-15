@@ -1,5 +1,10 @@
-import Euler.PacketCorrectionMetricBudget
-import Euler.PacketSourceCoefficientGevrey
+module
+public import Euler.PacketCorrectionMetricBudget
+public import Euler.PacketSourceCoefficientGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Quantitative bounds for the actual inverse metric and its first spatial
 and time derivatives, from the prescribed deformation jets. -/

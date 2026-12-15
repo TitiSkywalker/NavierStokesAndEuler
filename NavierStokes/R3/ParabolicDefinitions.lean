@@ -1,5 +1,10 @@
-import NavierStokes.R3.DelayedExtension
-import NavierStokes.R3.ViscosityScaling
+module
+public import NavierStokes.R3.DelayedExtension
+public import NavierStokes.R3.ViscosityScaling
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 

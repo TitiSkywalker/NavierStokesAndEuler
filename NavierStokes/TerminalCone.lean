@@ -1,5 +1,10 @@
-import NavierStokes.HeatedOutgoing
-import NavierStokes.TerminalEdgeFactor
+module
+public import NavierStokes.HeatedOutgoing
+public import NavierStokes.TerminalEdgeFactor
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The full fully-switched terminal cone

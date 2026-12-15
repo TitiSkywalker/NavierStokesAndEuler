@@ -1,6 +1,11 @@
-import Euler.AllOrderCorrectionCoherence
-import Euler.DriftCorrectionBudget
-import Euler.CorrectionAssemblyData
+module
+public import Euler.AllOrderCorrectionCoherence
+public import Euler.DriftCorrectionBudget
+public import Euler.CorrectionAssemblyData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual all-order Gevrey input budgets with radius loss controlled by the transport drift. -/
 

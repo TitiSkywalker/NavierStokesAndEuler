@@ -1,4 +1,9 @@
-import Euler.ParameterSobolevProductGevrey
+module
+public import Euler.ParameterSobolevProductGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The same-radius fixed-Sobolev product estimate needs bounds only at the base parameter. -/
 

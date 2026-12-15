@@ -1,6 +1,11 @@
-import Euler.TransverseHistoryParentCost
-import Euler.PolynomialCostMajorant
-import Euler.PacketParentLabelCoefficients
+module
+public import Euler.TransverseHistoryParentCost
+public import Euler.PolynomialCostMajorant
+public import Euler.PacketParentLabelCoefficients
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! One fixed polynomial controls the complete history sensitivity
 envelope for all parent label constants and reciprocal time bounds. -/

@@ -1,6 +1,10 @@
-import NavierStokes.NaturalAxisCoefficients
-import NavierStokes.AxisReference
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+module
+public import NavierStokes.NaturalAxisCoefficients
+public import NavierStokes.AxisReference
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual natural profiles in the original radial variable

@@ -1,6 +1,10 @@
-import NavierStokes.BoundaryAxisJets
-import NavierStokes.SpacetimeGluing
-import Mathlib.Topology.MetricSpace.Thickening
+module
+public import NavierStokes.BoundaryAxisJets
+public import NavierStokes.SpacetimeGluing
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Joint smooth extension of even radial profiles

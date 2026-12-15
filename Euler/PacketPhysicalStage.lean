@@ -1,6 +1,11 @@
-import Euler.PacketMatrixContinuity
-import Euler.PacketWithinRay
-import Euler.PacketTangentInvariant
+module
+public import Euler.PacketMatrixContinuity
+public import Euler.PacketWithinRay
+public import Euler.PacketTangentInvariant
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The physical ray and velocity equations, the actual parent rank-one

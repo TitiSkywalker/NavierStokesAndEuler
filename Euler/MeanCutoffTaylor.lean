@@ -1,5 +1,9 @@
-import Euler.MeanCutoffDifferenceBound
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+module
+public import Euler.MeanCutoffDifferenceBound
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Uniform Taylor remainders for the actual smooth compact cutoffs. -/
 

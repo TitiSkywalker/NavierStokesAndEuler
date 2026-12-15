@@ -1,6 +1,11 @@
-import Euler.MeanCoefficientPathJets
-import Euler.TransverseSourceFrame
-import Euler.OperatorGevreyCalculus
+module
+public import Euler.MeanCoefficientPathJets
+public import Euler.TransverseSourceFrame
+public import Euler.OperatorGevreyCalculus
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual source coefficient paths for the transverse inverse

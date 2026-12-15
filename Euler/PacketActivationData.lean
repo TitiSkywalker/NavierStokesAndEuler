@@ -1,4 +1,9 @@
-import Euler.PacketActivationHistory
+module
+public import Euler.PacketActivationHistory
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual activation data for the packet's own stationary history.  The
 terminal coordinate and its signed velocity components are constructed

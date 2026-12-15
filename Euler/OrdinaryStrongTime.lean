@@ -1,5 +1,9 @@
-import Euler.OrdinarySobolevTower
-import Euler.InjectivePathDerivativeWithin
+module
+public import Euler.OrdinarySobolevTower
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine L² evolution lifts to every ordinary Sobolev order when
 the proposed derivative has continuous actual spatial jets. Bounded

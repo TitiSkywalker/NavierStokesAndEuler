@@ -1,4 +1,9 @@
-import Euler.SobolevTransport
+module
+public import Euler.SobolevTransport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact coefficient functionals for the lifted Euler transport vector (κz,m·z). -/
 

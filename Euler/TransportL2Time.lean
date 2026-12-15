@@ -1,5 +1,10 @@
-import Euler.SobolevMetricTransport
-import Euler.TimeLpMultiplier
+module
+public import Euler.SobolevMetricTransport
+public import Euler.TimeLpMultiplier
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine time-continuous transport operators at the H¹→L² metric-energy level. -/
 

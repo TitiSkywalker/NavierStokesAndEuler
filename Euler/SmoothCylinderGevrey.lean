@@ -1,7 +1,12 @@
-import Euler.SmoothCylinderJets
-import Euler.SmoothFlowTimeGevrey
-import Euler.GevreyFlowLpIntegration
-import Mathlib.LinearAlgebra.Multilinear.FiniteDimensional
+module
+public import Euler.SmoothCylinderJets
+public import Euler.SmoothFlowTimeGevrey
+public import Euler.GevreyFlowLpIntegration
+public import Mathlib.LinearAlgebra.Multilinear.FiniteDimensional
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual periodic flow displacement has simultaneous uniform and
 L² Gevrey bounds. The L² estimate uses the cylinder's own Haar measure

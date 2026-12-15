@@ -1,10 +1,11 @@
-import Mathlib.Analysis.Normed.Operator.Prod
-import NavierStokes.FlatKernelBounds
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
-import Mathlib.Algebra.Order.Algebra
-import Mathlib.Analysis.Normed.Group.Basic
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Data.EReal.Inv
+module
+public import Mathlib.Analysis.Normed.Operator.Prod
+public import NavierStokes.FlatKernelBounds
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Joint parameter derivatives of the normalized flat kernel

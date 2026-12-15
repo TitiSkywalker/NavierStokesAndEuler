@@ -1,4 +1,9 @@
-import Euler.CylinderSobolevDerivatives
+module
+public import Euler.CylinderSobolevDerivatives
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Operator-norm continuity into a finite Sobolev space is equivalent
 to continuity of all its actual derivative-coordinate operators. -/

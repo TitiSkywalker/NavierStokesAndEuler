@@ -1,5 +1,10 @@
-import Euler.PacketContinuousInverse
-import Euler.PacketCylinderPressureLocality
+module
+public import Euler.PacketContinuousInverse
+public import Euler.PacketCylinderPressureLocality
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Differentiating an actual oscillatory scalar pressure through the
 inverse flow. The principal Hessian is the angular second derivative

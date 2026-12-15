@@ -1,6 +1,11 @@
-import Euler.ParentFrameReframe
-import Euler.ParentPacketRestriction
-import Euler.PacketNestedHorizons
+module
+public import Euler.ParentFrameReframe
+public import Euler.ParentPacketRestriction
+public import Euler.PacketNestedHorizons
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Restricting the actual parent frame to the next packet horizon,
 and identifying its physical and scaled times with the literal scales. -/

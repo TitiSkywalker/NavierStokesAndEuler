@@ -1,6 +1,10 @@
-import Euler.ExactLiftedPointwise
-import Euler.BoundedEvaluationDifferentiation
-import Euler.CylinderCoveringDerivative
+module
+public import Euler.ExactLiftedPointwise
+public import Euler.BoundedEvaluationDifferentiation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual exact lifted field is jointly differentiable in time and
 covering-space coordinates. Uniform bounded Sobolev evaluation supplies the

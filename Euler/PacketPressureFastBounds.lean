@@ -1,6 +1,11 @@
-import Euler.PacketPressureFastHessian
-import Euler.PacketPhysicalPressureGevrey
-import Euler.TransversePacketNormalBudget
+module
+public import Euler.PacketPressureFastHessian
+public import Euler.PacketPhysicalPressureGevrey
+public import Euler.TransversePacketNormalBudget
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Quantitative Hessian errors retain one inverse-frequency factor.
 The coefficient bounds are those of the actual source deformation. -/

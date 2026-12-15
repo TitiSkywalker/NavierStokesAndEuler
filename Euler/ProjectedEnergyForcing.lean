@@ -1,4 +1,9 @@
-import Euler.EnergyForcingIdentity
+module
+public import Euler.EnergyForcingIdentity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual coercive projected sources have precisely the signed energy forcing required by the differentiated equation. -/
 

@@ -1,9 +1,12 @@
-import Euler.WeakTimeContinuity
-import Euler.CurlTimeDerivative
-import Euler.CompactPressurePairing
-import Euler.LpSmoothField
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.InnerProductSpace.Calculus
+module
+public import Euler.WeakTimeContinuity
+public import Euler.CurlTimeDerivative
+public import Euler.CompactPressurePairing
+public import Euler.LpSmoothField
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The Euler equation tested against compact vector fields

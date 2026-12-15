@@ -1,5 +1,10 @@
-import Euler.PacketInductionStage
-import Euler.BaseLiteralFirstPacket
+module
+public import Euler.PacketInductionStage
+public import Euler.BaseLiteralFirstPacket
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The first stage of the actual induction is constructed from the
 literal compact base solution and the first same-Q packet choice. -/

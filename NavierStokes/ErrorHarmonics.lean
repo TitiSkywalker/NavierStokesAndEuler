@@ -1,7 +1,11 @@
-import NavierStokes.HarmonicFields
-import NavierStokes.LinearWaveBounds
-import NavierStokes.CorrectionState
-import NavierStokes.AxisymmetricResidual
+module
+public import NavierStokes.HarmonicFields
+public import NavierStokes.LinearWaveBounds
+public import NavierStokes.CorrectionState
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Explicit harmonic witnesses for the retained error fields

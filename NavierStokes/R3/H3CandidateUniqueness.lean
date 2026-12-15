@@ -1,7 +1,12 @@
-import NavierStokes.R3.H3WeakStrong
-import NavierStokes.R3.H3CandidateStrong
-import NavierStokes.R3.H3PressureOrthogonality
-import NavierStokes.R3.CompactComparisonBounds
+module
+public import NavierStokes.R3.H3WeakStrong
+public import NavierStokes.R3.H3CandidateStrong
+public import NavierStokes.R3.H3PressureOrthogonality
+public import NavierStokes.R3.CompactComparisonBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 

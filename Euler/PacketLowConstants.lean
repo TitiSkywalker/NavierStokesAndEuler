@@ -1,6 +1,10 @@
-import Euler.BasePacketSetup
-import Euler.PacketFirstLowBounds
-import Euler.PacketGeometryLowBounds
+module
+public import Euler.BasePacketSetup
+public import Euler.PacketFirstLowBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Fixed low-order constants are chosen before the stage and base scale.
 Their slack absorbs the universal good-time and first-packet ratios. -/

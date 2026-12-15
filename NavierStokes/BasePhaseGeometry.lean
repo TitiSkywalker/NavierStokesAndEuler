@@ -1,8 +1,11 @@
-import NavierStokes.PrimaryPulseBounds
-import NavierStokes.PhaseEstimates
-import NavierStokes.ChartScales
-import NavierStokes.PrimaryCovarianceBounds
-import NavierStokes.PrimaryRepresentatives
+module
+public import NavierStokes.PrimaryPulseBounds
+public import NavierStokes.PrimaryCovarianceBounds
+public import NavierStokes.PrimaryRepresentatives
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Base estimates imply the actual pulse geometry

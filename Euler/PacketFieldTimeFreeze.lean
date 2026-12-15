@@ -1,6 +1,10 @@
-import Euler.PacketCylinderBoundTransfer
-import Euler.PacketCylinderFieldWeight
-import Euler.PacketProfileBudget
+module
+public import Euler.PacketCylinderBoundTransfer
+public import Euler.PacketProfileBudget
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Time evaluation and constant extension preserve every genuine spatial
 word bound. Restoring a time weight uses its value at that time, retaining

@@ -1,5 +1,10 @@
-import NavierStokes.ScaledActualParticularControl
-import NavierStokes.LocalizedGaussianBounds
+module
+public import NavierStokes.ScaledActualParticularControl
+public import NavierStokes.LocalizedGaussianBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Gaussian coverage for the actual scaled particular solves

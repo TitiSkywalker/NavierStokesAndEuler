@@ -1,4 +1,9 @@
-import Euler.TransverseEndpointBounds
+module
+public import Euler.TransverseEndpointBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The neighboring-label estimate for the actual nonzero-terminal inverse.

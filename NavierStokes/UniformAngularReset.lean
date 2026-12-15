@@ -1,10 +1,12 @@
-import NavierStokes.AngularMomentReset
-import NavierStokes.OutgoingTail
-import NavierStokes.ParametricFlatFactor
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+module
+public import NavierStokes.AngularMomentReset
+public import NavierStokes.OutgoingTail
+public import NavierStokes.ParametricFlatFactor
+public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform applicability of the angular reset

@@ -1,6 +1,11 @@
-import Euler.PacketCylinderHighMean
-import Euler.MeanPacketCylinderFields
-import Euler.MeanPacketContract
+module
+public import Euler.PacketCylinderHighMean
+public import Euler.MeanPacketCylinderFields
+public import Euler.MeanPacketContract
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The recursive mean forcing is sent to the actual source inverse, then returned as a true cylinder field. -/
 

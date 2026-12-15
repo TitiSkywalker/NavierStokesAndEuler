@@ -1,8 +1,13 @@
-import Euler.TransverseFixedStrong
-import Euler.TimeLpGramInverse
-import Euler.TimeH1Reconstruction
-import Euler.ContinuousGramAcceleration
-import Euler.TimeH1ContinuousDerivative
+module
+public import Euler.TransverseFixedStrong
+public import Euler.TimeLpGramInverse
+public import Euler.TimeH1Reconstruction
+public import Euler.ContinuousGramAcceleration
+public import Euler.TimeH1ContinuousDerivative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Continuous coordinate velocity of the actual fixed Dirichlet inverse

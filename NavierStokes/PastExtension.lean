@@ -1,6 +1,11 @@
-import NavierStokes.TimeLocalization
-import NavierStokes.ResidualRegularity
-import NavierStokes.SpacetimeEndpoint
+module
+public import NavierStokes.TimeLocalization
+public import NavierStokes.ResidualRegularity
+public import NavierStokes.SpacetimeEndpoint
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Extending activated physical fields to the whole open past

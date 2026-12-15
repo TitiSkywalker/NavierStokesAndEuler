@@ -1,6 +1,11 @@
-import Euler.CylinderEndpointPointwise
-import Euler.TransversePacketEndpoint
-import Euler.PacketTerminalInitialData
+module
+public import Euler.CylinderEndpointPointwise
+public import Euler.TransversePacketEndpoint
+public import Euler.PacketTerminalInitialData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The actual compact-terminal source history is the manuscript's pointwise

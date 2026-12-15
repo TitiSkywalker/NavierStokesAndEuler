@@ -1,5 +1,9 @@
-import Euler.OrdinaryEulerStability
-import Mathlib.Analysis.ODE.Gronwall
+module
+public import Euler.OrdinaryEulerStability
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual L² stability of two ordinary Euler solutions.  The pressure
 and the entire transport term cancel before estimating the remaining

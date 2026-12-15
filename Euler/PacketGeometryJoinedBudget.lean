@@ -1,5 +1,10 @@
-import Euler.PacketGeometryControlledGrowth
-import Euler.PacketParentPhysicalBudgets
+module
+public import Euler.PacketGeometryControlledGrowth
+public import Euler.PacketParentPhysicalBudgets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual activation geometry supplies H3 in the complete joined
 packet budget.  Source label bounds and the original curvature hypotheses

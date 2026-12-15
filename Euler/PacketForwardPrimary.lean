@@ -1,8 +1,13 @@
-import Euler.PacketPrimaryRegularity
-import Euler.PacketPrimaryParity
-import Euler.PacketTerminalEnvelope
-import Euler.TransversePacketJets
-import Euler.TransversePacketInitialRepresentative
+module
+public import Euler.PacketPrimaryRegularity
+public import Euler.PacketPrimaryParity
+public import Euler.PacketTerminalEnvelope
+public import Euler.TransversePacketJets
+public import Euler.TransversePacketInitialRepresentative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The actual compact-wave primary starting at time zero.  It is the genuine

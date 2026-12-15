@@ -1,5 +1,9 @@
-import Euler.PacketFiniteParity
-import Euler.PacketCylinderRecursiveAdmissibility
+module
+public import Euler.PacketFiniteParity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Oddness of actual cylinder paths is preserved by scalar multiplication,
 time identification, and multiplication by an even matrix coefficient. -/

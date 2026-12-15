@@ -1,6 +1,9 @@
-import Euler.EulerProof
-import Mathlib.MeasureTheory.Group.FundamentalDomain
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+module
+public import Euler.EulerProof
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A volume-preserving map of the real cylinder cover which commutes
 with deck translations induces a measure-preserving cylinder map. The

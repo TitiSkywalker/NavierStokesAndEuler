@@ -1,4 +1,9 @@
-import NavierStokes.ActualSignedPhysicalData
+module
+public import NavierStokes.ActualSignedPhysicalData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Signed physical families with label-dependent phase domains

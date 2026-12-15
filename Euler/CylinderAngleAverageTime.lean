@@ -1,5 +1,10 @@
-import Euler.CylinderAngleAverageRepresentative
-import Euler.CylinderTimeRegularity
+module
+public import Euler.CylinderAngleAverageRepresentative
+public import Euler.CylinderTimeRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual angular means of the reconstructed continuous-time cylinder fields. -/
 

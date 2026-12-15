@@ -1,8 +1,13 @@
-import NavierStokes.TorusAverages
-import NavierStokes.SlotGeometry
-import NavierStokes.SmoothPathFamily
-import NavierStokes.JointODE
-import NavierStokes.WeightedODEJets
+module
+public import NavierStokes.TorusAverages
+public import NavierStokes.SlotGeometry
+public import NavierStokes.SmoothPathFamily
+public import NavierStokes.JointODE
+public import NavierStokes.WeightedODEJets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual slot solves on a common torus

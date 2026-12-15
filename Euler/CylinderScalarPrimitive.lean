@@ -1,5 +1,10 @@
-import Euler.CylinderConstantMap
-import Euler.CylinderAnglePrimitive
+module
+public import Euler.CylinderConstantMap
+public import Euler.CylinderAnglePrimitive
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The genuine scalar angular primitive on cylinder L²

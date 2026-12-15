@@ -1,4 +1,9 @@
-import Euler.MildWordEquation
+module
+public import Euler.MildWordEquation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact restart identities for the genuine cylinder heat and Bochner Duhamel integrals. -/
 

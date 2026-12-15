@@ -1,6 +1,11 @@
-import Euler.MeanFixedCoefficientRegularity
-import Euler.TimeLpCoefficientGevrey
-import Euler.MeanFormGevrey
+module
+public import Euler.MeanFixedCoefficientRegularity
+public import Euler.TimeLpCoefficientGevrey
+public import Euler.MeanFormGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Quantitative genuine coefficient calculus for the fixed mean inverse

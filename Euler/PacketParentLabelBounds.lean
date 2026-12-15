@@ -1,7 +1,12 @@
-import Euler.MeanClassicalWordBounds
-import Euler.LpSmoothField
-import Euler.GevreyFixedShift
-import Euler.ParameterSobolevCoefficient
+module
+public import Euler.MeanClassicalWordBounds
+public import Euler.LpSmoothField
+public import Euler.GevreyFixedShift
+public import Euler.ParameterSobolevCoefficient
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Source (21) controls actual ordered physical-label derivatives in a fixed
 Sobolev norm.  This file converts those genuine L² blocks to uniform spatial

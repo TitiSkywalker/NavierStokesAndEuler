@@ -1,4 +1,9 @@
-import NavierStokes.ScaledTangentTransport
+module
+public import NavierStokes.ScaledTangentTransport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Copy transport from continuity on the anchored interval

@@ -1,6 +1,11 @@
-import Euler.OrdinarySmoothingOperator
-import Euler.OrdinaryAdvectionLimit
-import Euler.HilbertQuadraticFlow
+module
+public import Euler.OrdinarySmoothingOperator
+public import Euler.OrdinaryAdvectionLimit
+public import Euler.HilbertQuadraticFlow
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine global L² solution of the symmetric regularized Euler
 equation. The vector field is a bounded bilinear map and its actual

@@ -1,5 +1,9 @@
-import Euler.PacketLiftedCoefficient
-import Euler.PacketInitializedExactLifted
+module
+public import Euler.PacketLiftedCoefficient
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual corrected lifted velocity is odd when its prescribed
 correction data have the checked parity. Passing from L² symmetry to

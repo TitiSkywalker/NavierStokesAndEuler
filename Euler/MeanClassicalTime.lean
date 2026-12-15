@@ -1,7 +1,12 @@
-import Euler.MeanStrongEstimates
-import Euler.ContinuousGramAcceleration
-import Euler.TimeH1ContinuousDerivative
-import Euler.TimeH1Reconstruction
+module
+public import Euler.MeanStrongEstimates
+public import Euler.ContinuousGramAcceleration
+public import Euler.TimeH1ContinuousDerivative
+public import Euler.TimeH1Reconstruction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Continuous acceleration and classical time derivatives for the mean inverse

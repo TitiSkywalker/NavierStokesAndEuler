@@ -1,6 +1,10 @@
-import Euler.PacketCoordinateJets
-import Euler.PacketCylinderPressureLocality
-import Mathlib.Tactic.Module
+module
+public import Euler.PacketCoordinateJets
+public import Euler.PacketCylinderPressureLocality
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact coordinate normalization of the actual packet residual.  The
 linear, metric, and derivative-free quadratic coefficients are precisely

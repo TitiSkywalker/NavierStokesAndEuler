@@ -1,5 +1,10 @@
-import Euler.GainedMildFormula
-import Euler.DuhamelPasting
+module
+public import Euler.GainedMildFormula
+public import Euler.DuhamelPasting
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Pasting actual high-order viscous mild solutions preserves the derivative-gaining Duhamel formula. -/
 

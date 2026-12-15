@@ -1,18 +1,23 @@
-import NavierStokes.ActualCandidateConstruction
-import NavierStokes.InitialPhysicalData
-import NavierStokes.ActualPhysicalStageBounds
-import NavierStokes.GermCandidateAssembly
-import NavierStokes.ActualValidBandWaves
-import NavierStokes.ActualMeanExterior
-import NavierStokes.ActualPhysicalPrefixFields
-import NavierStokes.ActualStageEstimates
-import NavierStokes.ActualSignedExterior
-import NavierStokes.ActualCurrentParticularAssembly
-import NavierStokes.GluedStageEstimates
-import NavierStokes.ActualSignedWaveData
-import NavierStokes.CurrentSignedCurl
-import NavierStokes.ActualSignedPhysicalCoherence
-import NavierStokes.GermEndpointInputs
+module
+public import NavierStokes.ActualCandidateConstruction
+public import NavierStokes.InitialPhysicalData
+public import NavierStokes.ActualPhysicalStageBounds
+public import NavierStokes.GermCandidateAssembly
+public import NavierStokes.ActualValidBandWaves
+public import NavierStokes.ActualMeanExterior
+public import NavierStokes.ActualPhysicalPrefixFields
+public import NavierStokes.ActualStageEstimates
+public import NavierStokes.ActualSignedExterior
+public import NavierStokes.ActualCurrentParticularAssembly
+public import NavierStokes.GluedStageEstimates
+public import NavierStokes.ActualSignedWaveData
+public import NavierStokes.CurrentSignedCurl
+public import NavierStokes.ActualSignedPhysicalCoherence
+public import NavierStokes.GermEndpointInputs
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Literal physical data for the actual candidate

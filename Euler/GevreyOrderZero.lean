@@ -1,5 +1,10 @@
-import Euler.SobolevGevreyOperators
-import Euler.CorrectionOperators
+module
+public import Euler.SobolevGevreyOperators
+public import Euler.CorrectionOperators
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Cutoff-independent bounds for the actual order-zero Euler correction source. -/
 

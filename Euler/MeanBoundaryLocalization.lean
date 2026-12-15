@@ -1,4 +1,9 @@
-import Euler.MeanWeakHarmonicScaling
+module
+public import Euler.MeanWeakHarmonicScaling
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The source localization estimate for the constructed nonlocal boundary operator. -/
 

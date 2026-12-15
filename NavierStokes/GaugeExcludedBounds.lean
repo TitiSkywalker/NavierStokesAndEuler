@@ -1,6 +1,10 @@
-import NavierStokes.GaugeAliasDecay
-import NavierStokes.MeanStateRegularity
-import NavierStokes.HarmonicWaveInteraction
+module
+public import NavierStokes.GaugeAliasDecay
+public import NavierStokes.MeanStateRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Full-vector bounds for the actual moving-gauge excluded aliases

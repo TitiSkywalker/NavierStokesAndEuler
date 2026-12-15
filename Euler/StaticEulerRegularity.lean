@@ -1,5 +1,10 @@
-import Euler.StaticEulerTime
-import Euler.StaticEulerSolution
+module
+public import Euler.StaticEulerTime
+public import Euler.StaticEulerSolution
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual local Euler velocity and pressure force agree with the
 constructed smooth coefficient paths. In particular the local velocity

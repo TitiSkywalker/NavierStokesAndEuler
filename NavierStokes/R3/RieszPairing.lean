@@ -1,5 +1,10 @@
-import NavierStokes.R3.RieszSymbolRegularity
-import NavierStokes.R3.SchwartzParseval
+module
+public import NavierStokes.R3.RieszSymbolRegularity
+public import NavierStokes.R3.SchwartzParseval
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Pairings for the double Riesz transform on test functions

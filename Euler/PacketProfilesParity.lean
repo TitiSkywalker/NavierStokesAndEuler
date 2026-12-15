@@ -1,5 +1,10 @@
-import Euler.PacketProfileStepParity
-import Euler.PacketProfilesRegularity
+module
+public import Euler.PacketProfileStepParity
+public import Euler.PacketProfilesRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Every profile in the literal recursively generated family has the source parity. -/
 

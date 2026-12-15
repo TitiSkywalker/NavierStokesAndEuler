@@ -1,7 +1,12 @@
-import Euler.HeatAllOrders
-import Euler.UnshiftedProducts
-import Euler.H6NonlinearPressure
-import Euler.SobolevProduct
+module
+public import Euler.HeatAllOrders
+public import Euler.UnshiftedProducts
+public import Euler.H6NonlinearPressure
+public import Euler.SobolevProduct
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual complete Sobolev product obeys the finite Gevrey H⁶ algebra bound, including nonsmooth inputs. -/
 

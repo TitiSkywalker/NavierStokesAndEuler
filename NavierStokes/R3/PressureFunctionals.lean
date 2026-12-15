@@ -1,6 +1,11 @@
-import NavierStokes.R3.PressureTestBounds
-import NavierStokes.R3.RieszPairing
-import NavierStokes.R3.RieszLinearityDecay
+module
+public import NavierStokes.R3.PressureTestBounds
+public import NavierStokes.R3.RieszPairing
+public import NavierStokes.R3.RieszLinearityDecay
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The pressure-difference functional on Schwartz tests

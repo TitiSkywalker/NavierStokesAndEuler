@@ -1,6 +1,10 @@
-import Euler.MeanSpatialEvaluation
-import Euler.LpSmoothFieldAlgebra
-import Mathlib.Analysis.Normed.Module.FiniteDimension
+module
+public import Euler.MeanSpatialEvaluation
+public import Euler.LpSmoothFieldAlgebra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual bounded continuous representatives from smooth L² jets

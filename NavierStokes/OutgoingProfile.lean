@@ -1,7 +1,11 @@
-import NavierStokes.CorrectedPulseAmplitude
-import NavierStokes.ReleaseMoments
-import NavierStokes.SchedulePressure
-import NavierStokes.ParametricRephase
+module
+public import NavierStokes.CorrectedPulseAmplitude
+public import NavierStokes.ReleaseMoments
+public import NavierStokes.SchedulePressure
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A single outgoing profile before the heat-tail edit

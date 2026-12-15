@@ -1,10 +1,13 @@
-import NavierStokes.DiagonalJetBounds
-import NavierStokes.SpatialBorelExtension
-import NavierStokes.SlowExpansionResidual
-import NavierStokes.PhysicalCoordinateBounds
-import NavierStokes.ProfileHistories
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+public import NavierStokes.DiagonalJetBounds
+public import NavierStokes.SpatialBorelExtension
+public import NavierStokes.SlowExpansionResidual
+public import NavierStokes.PhysicalCoordinateBounds
+public import NavierStokes.ProfileHistories
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Constructing the slow asymptotic base from smooth coefficient data

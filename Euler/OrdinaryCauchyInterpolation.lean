@@ -1,5 +1,9 @@
-import Euler.OrdinaryEulerHigherEnergy
-import Euler.SobolevCauchyInterpolation
+module
+public import Euler.OrdinaryEulerHigherEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual ordinary L² convergence upgrades to convergence in every
 fixed Sobolev norm under uniform higher-order bounds. -/

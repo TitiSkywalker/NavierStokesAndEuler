@@ -1,6 +1,11 @@
-import Euler.PacketFieldTimeFreeze
-import Euler.PacketFiniteProfileFields
-import Euler.PacketFiniteAssemblyBounds
+module
+public import Euler.PacketFieldTimeFreeze
+public import Euler.PacketFiniteProfileFields
+public import Euler.PacketFiniteAssemblyBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal initial packet is the sum of its oscillating high part
 and its angle-independent mean part. Every field below is realized by

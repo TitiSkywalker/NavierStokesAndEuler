@@ -1,6 +1,11 @@
-import Euler.PacketCylinderField
-import Euler.CylinderPathProductSupport
-import Euler.CylinderLocalSupport
+module
+public import Euler.PacketCylinderField
+public import Euler.CylinderPathProductSupport
+public import Euler.CylinderLocalSupport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Support of a raw packet witness is exactly support of its actual L² path. -/
 

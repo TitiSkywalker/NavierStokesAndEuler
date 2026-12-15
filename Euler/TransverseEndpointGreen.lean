@@ -1,5 +1,10 @@
-import Euler.TransverseInitialCoordinates
-import Euler.TransverseEndpointMomentum
+module
+public import Euler.TransverseInitialCoordinates
+public import Euler.TransverseEndpointMomentum
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The actual Green identity for the constructed stationary transverse path.

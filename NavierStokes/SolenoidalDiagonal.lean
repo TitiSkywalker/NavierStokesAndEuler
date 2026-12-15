@@ -1,8 +1,11 @@
-import NavierStokes.SmoothCutoffs
-import NavierStokes.DiagonalScale
-import NavierStokes.SpatialCurl
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Topology.LocallyFinite
+module
+public import NavierStokes.SmoothCutoffs
+public import NavierStokes.DiagonalScale
+public import NavierStokes.SpatialCurl
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Smooth solenoidal diagonal sums

@@ -1,6 +1,11 @@
-import Euler.PacketScalarPressureGradient
-import Euler.PacketFiniteFieldAlgebra
-import Euler.PacketSlicedAssembly
+module
+public import Euler.PacketScalarPressureGradient
+public import Euler.PacketFiniteFieldAlgebra
+public import Euler.PacketSlicedAssembly
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual scalar pressures whose lifted gradients are smooth L² fields.
 The witnesses below are closed under the literal finite packet assembly. -/

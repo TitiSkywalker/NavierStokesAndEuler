@@ -1,6 +1,10 @@
-import Euler.CoefficientPathWeightedBounds
-import Euler.CoefficientJetPressureBounds
-import Euler.H6PressureConstants
+module
+public import Euler.CoefficientPathWeightedBounds
+public import Euler.CoefficientJetPressureBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual coefficient-orbit bounds control the fixed H5/H6 pressure
 constants uniformly over all higher jet truncations. -/

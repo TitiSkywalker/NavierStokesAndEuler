@@ -1,10 +1,12 @@
-import NavierStokes.AxisHolomorphicJoint
-import NavierStokes.HolomorphicFamily
-import NavierStokes.ReferenceJetBounds
-import NavierStokes.StressActivation
-import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
-import Mathlib.Analysis.Complex.LocallyUniformLimit
-import Mathlib.Algebra.Group.EvenFunction
+module
+public import NavierStokes.AxisHolomorphicJoint
+public import NavierStokes.ReferenceJetBounds
+public import NavierStokes.StressActivation
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A common holomorphic parameter neighborhood through initial activation

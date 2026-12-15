@@ -1,6 +1,11 @@
-import Euler.ContinuousSpatialFamily
-import Euler.LpSmoothFieldJets
-import Euler.MeanTimeContinuousTranslation
+module
+public import Euler.ContinuousSpatialFamily
+public import Euler.LpSmoothFieldJets
+public import Euler.MeanTimeContinuousTranslation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual forcing derivatives in the uniform time norm

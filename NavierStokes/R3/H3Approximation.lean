@@ -1,6 +1,10 @@
-import NavierStokes.R3.CompactEnergy
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.MeasureTheory.Function.LpSpace.Indicator
+module
+public import NavierStokes.R3.CompactEnergy
+public import Mathlib.MeasureTheory.Function.L2Space
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Sobolev fields represented by smooth compact approximations
 

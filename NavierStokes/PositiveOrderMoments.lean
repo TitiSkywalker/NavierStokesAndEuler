@@ -1,7 +1,10 @@
-import NavierStokes.PositiveAxisSystem
-import NavierStokes.FiveRowRank
-import NavierStokes.ProfileHistories
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+module
+public import NavierStokes.PositiveAxisSystem
+public import NavierStokes.FiveRowRank
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual five-row repair at positive slow order

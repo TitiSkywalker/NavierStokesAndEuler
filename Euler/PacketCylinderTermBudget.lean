@@ -1,5 +1,10 @@
-import Euler.PacketCylinderWeightedAdvection
-import Euler.PacketCylinderHighPartBounds
+module
+public import Euler.PacketCylinderWeightedAdvection
+public import Euler.PacketCylinderHighPartBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A single coefficient cost bounds every elementary nonlinear packet term. -/
 

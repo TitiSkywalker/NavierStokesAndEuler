@@ -1,5 +1,10 @@
-import Euler.LpCylinderTranslation
-import Euler.ContinuousTimeIntegral
+module
+public import Euler.LpCylinderTranslation
+public import Euler.ContinuousTimeIntegral
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Initial time integration commutes with the genuine mixed cylinder action. -/
 

@@ -1,4 +1,9 @@
-import Euler.PacketInfiniteConstruction
+module
+public import Euler.PacketInfiniteConstruction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform confinement of the constructed particle maps

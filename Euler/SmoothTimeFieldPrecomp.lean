@@ -1,5 +1,9 @@
-import Euler.SmoothTimeFieldJoint
-import Mathlib.Analysis.Calculus.ContDiff.Basic
+module
+public import Euler.SmoothTimeFieldJoint
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine linear restriction of smooth coefficient fields, including
 the exact spatial tensors and preservation of actual time derivatives. -/

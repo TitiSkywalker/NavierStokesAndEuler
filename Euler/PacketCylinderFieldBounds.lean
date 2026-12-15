@@ -1,8 +1,12 @@
-import Euler.PacketCylinderFieldUnique
-import Euler.PacketCylinderJetOperations
-import Euler.CylinderPathBilinearBounds
-import Euler.CylinderConstantMapBounds
-import Euler.PacketMajorantShift
+module
+public import Euler.PacketCylinderFieldUnique
+public import Euler.PacketCylinderJetOperations
+public import Euler.CylinderPathBilinearBounds
+public import Euler.CylinderConstantMapBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Same-radius word bounds on the actual raw-field witnesses used by the packet recursion. -/
 

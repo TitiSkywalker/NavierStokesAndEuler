@@ -1,7 +1,12 @@
-import NavierStokes.LinearWaveResidual
-import NavierStokes.WeightedClasses
-import NavierStokes.CurlClassBounds
-import NavierStokes.GaussianTailFlat
+module
+public import NavierStokes.LinearWaveResidual
+public import NavierStokes.WeightedClasses
+public import NavierStokes.CurlClassBounds
+public import NavierStokes.GaussianTailFlat
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Weighted bounds for the actual linear wave remainder

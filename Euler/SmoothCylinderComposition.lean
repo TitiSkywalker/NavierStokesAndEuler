@@ -1,4 +1,9 @@
-import Euler.SmoothCylinderGevrey
+module
+public import Euler.SmoothCylinderGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual L² composition of any smooth periodic field with the
 constructed cylinder flow. The outer amplitude is retained. -/

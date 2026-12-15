@@ -1,6 +1,11 @@
-import NavierStokes.R3.ComparisonSetup
-import NavierStokes.R3.CompactEnergy
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+module
+public import NavierStokes.R3.ComparisonSetup
+public import NavierStokes.R3.CompactEnergy
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Conservative difference equations tested on compactly supported functions

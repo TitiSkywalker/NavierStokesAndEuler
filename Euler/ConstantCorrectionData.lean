@@ -1,5 +1,9 @@
-import Euler.AllOrderDriftBudget
-import Euler.GevreyUniformConstants
+module
+public import Euler.AllOrderDriftBudget
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual constant coefficient towers for the ordinary Euler correction
 equation: identity pressure metric, zero lower-order coefficients, spatial

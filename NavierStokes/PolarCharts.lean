@@ -1,9 +1,9 @@
-import NavierStokes.RadialPullback
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Angle
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.Normed.Group.Bounded
-import Mathlib.Tactic.FinCases
+module
+public import NavierStokes.RadialPullback
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Four genuine polar charts with uniform finite-jet bounds

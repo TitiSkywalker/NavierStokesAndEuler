@@ -1,5 +1,10 @@
-import Euler.PacketInitializedPhysicalFieldsChoice
-import Euler.PacketPhysicalCorrectionPotential
+module
+public import Euler.PacketInitializedPhysicalFieldsChoice
+public import Euler.PacketPhysicalCorrectionPotential
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual weighted correction and pressure norms bound the physical
 velocity gradient and the Hessian of the constructed scalar potential

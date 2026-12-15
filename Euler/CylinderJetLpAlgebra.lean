@@ -1,4 +1,9 @@
-import Euler.CylinderJetLpMap
+module
+public import Euler.CylinderJetLpMap
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Addition and transport of the actual cylinder derivative tensors.
 All norm statements concern genuine L² functions on the cylinder. -/

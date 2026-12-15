@@ -1,5 +1,10 @@
-import Euler.MeanContinuousAcceleration
-import Euler.ContinuousAccelerationSobolev
+module
+public import Euler.MeanContinuousAcceleration
+public import Euler.ContinuousAccelerationSobolev
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual spatial orbits of continuous mean acceleration

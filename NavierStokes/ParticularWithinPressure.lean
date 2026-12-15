@@ -1,5 +1,10 @@
-import NavierStokes.CommonCoverWithin
-import NavierStokes.ParticularWaveBounds
+module
+public import NavierStokes.CommonCoverWithin
+public import NavierStokes.ParticularWaveBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # One-sided jets of the actual particular velocity and pressure -/
 

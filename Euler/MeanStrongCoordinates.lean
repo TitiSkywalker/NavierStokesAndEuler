@@ -1,5 +1,10 @@
-import Euler.MeanStrongEstimates
-import Euler.MeanFixedFrameTransport
+module
+public import Euler.MeanStrongEstimates
+public import Euler.MeanFixedFrameTransport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Identification of the strong mean velocity with the fixed derivative variable

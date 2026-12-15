@@ -1,5 +1,10 @@
-import Euler.VolumeSobolevComposition
-import Euler.LpPointwiseMultiplier
+module
+public import Euler.VolumeSobolevComposition
+public import Euler.LpPointwiseMultiplier
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Strong Sobolev continuity under genuine varying volume-preserving
 maps. Faà di Bruno gives actual derivative tensors, and dominated

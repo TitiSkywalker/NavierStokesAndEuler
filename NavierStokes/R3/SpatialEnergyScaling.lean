@@ -1,5 +1,10 @@
-import NavierStokes.R3.ProblemStatement
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+module
+public import NavierStokes.R3.ProblemStatement
+public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Kinetic energy under spatial dilation

@@ -1,6 +1,11 @@
-import Euler.SmoothTimeFieldFromPaths
-import Euler.SmoothFlowTimeGevrey
-import Euler.SmoothFlowJoint
+module
+public import Euler.SmoothTimeFieldFromPaths
+public import Euler.SmoothFlowTimeGevrey
+public import Euler.SmoothFlowJoint
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual flow displacement and material velocity, with every spatial
 jet in the uniform continuous-time bounded-field space. -/

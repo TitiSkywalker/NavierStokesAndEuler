@@ -1,4 +1,9 @@
-import Euler.LpCylinderRectangularRegularity
+module
+public import Euler.LpCylinderRectangularRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual mixed coefficient jets in the uniform-time L² operator norm. -/
 

@@ -1,6 +1,9 @@
-import Euler.PacketCrossProduct
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+public import Euler.PacketCrossProduct
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Differentiating the actual normalized ray and primary velocity.  The rates

@@ -1,4 +1,9 @@
-import Mathlib.Analysis.Calculus.UniformLimitsDeriv
+module
+public import Mathlib.Analysis.Calculus.UniformLimitsDeriv
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Closed differentiability for strongly continuous linear isometric actions. -/
 

@@ -1,8 +1,13 @@
-import NavierStokes.ParticularWaveAssembly
-import NavierStokes.PhysicalCurlCovariance
-import NavierStokes.PhysicalResidualTZ
-import NavierStokes.StateReindex
-import NavierStokes.ScaledTangentTransport
+module
+public import NavierStokes.ParticularWaveAssembly
+public import NavierStokes.PhysicalCurlCovariance
+public import NavierStokes.PhysicalResidualTZ
+public import NavierStokes.StateReindex
+public import NavierStokes.ScaledTangentTransport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual reference particular waves in physical coordinates

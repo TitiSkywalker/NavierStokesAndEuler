@@ -1,5 +1,10 @@
-import Euler.PacketInitializedPhysicalFieldsChoice
-import Euler.PacketPhysicalCorrectionPotential
+module
+public import Euler.PacketInitializedPhysicalFieldsChoice
+public import Euler.PacketPhysicalCorrectionPotential
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The same constructed correction is small in the actual physical
 velocity gradient and the Hessian of its actual scalar pressure. -/

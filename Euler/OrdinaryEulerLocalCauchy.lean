@@ -1,5 +1,10 @@
-import Euler.OrdinaryEulerCauchy
-import Euler.OrdinaryEulerRestriction
+module
+public import Euler.OrdinaryEulerCauchy
+public import Euler.OrdinaryEulerRestriction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A common short interval for an Euler family with Cauchy initial H3
 data. A fixed tail member supplies the reference solution; the actual

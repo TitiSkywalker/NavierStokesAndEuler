@@ -1,7 +1,12 @@
-import Euler.EnergyWordCoordinates
-import Euler.GevreyMetricEstimate
-import Euler.RegularizedMetricPaths
-import Euler.SobolevWordValueIdentity
+module
+public import Euler.EnergyWordCoordinates
+public import Euler.GevreyMetricEstimate
+public import Euler.RegularizedMetricPaths
+public import Euler.SobolevWordValueIdentity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual metric Gevrey energy and radius loss as continuous paths, with exact higher-representative compatibility. -/
 

@@ -1,8 +1,13 @@
-import NavierStokes.ParticularWaveAssembly
-import NavierStokes.StateReindex
-import NavierStokes.UniformPrimaryWeights
-import NavierStokes.HarmonicWaveInteraction
-import NavierStokes.PeriodizedWaveBounds
+module
+public import NavierStokes.ParticularWaveAssembly
+public import NavierStokes.StateReindex
+public import NavierStokes.UniformPrimaryWeights
+public import NavierStokes.HarmonicWaveInteraction
+public import NavierStokes.PeriodizedWaveBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform coefficient bounds for the literal harmonic blocks

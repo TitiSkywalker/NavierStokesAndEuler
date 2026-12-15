@@ -1,3 +1,4 @@
+module
 /-
 Copyright 2026 The Formal Conjectures Authors.
 
@@ -17,7 +18,11 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -/
 
-import Mathlib
+public import Mathlib
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Independent definitions for the Navier–Stokes Comparator submission

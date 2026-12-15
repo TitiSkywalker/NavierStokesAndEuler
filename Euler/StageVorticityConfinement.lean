@@ -1,7 +1,12 @@
-import Euler.StageDisplacementBound
-import Euler.StageDisplacementConfinement
-import Euler.StageInitialSupport
-import Euler.PacketCurlTransport
+module
+public import Euler.StageDisplacementBound
+public import Euler.StageDisplacementConfinement
+public import Euler.StageInitialSupport
+public import Euler.PacketCurlTransport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Every selected finite packet has vorticity supported in one fixed ball
 throughout its horizon. Initial support, the actual vorticity transport law,

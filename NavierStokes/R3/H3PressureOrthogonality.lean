@@ -1,5 +1,10 @@
-import NavierStokes.R3.H3PressureDistribution
-import NavierStokes.R3.H3DivCurlFourier
+module
+public import NavierStokes.R3.H3PressureDistribution
+public import NavierStokes.R3.H3DivCurlFourier
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Pressure cancellation for ordinary first-order Sobolev fields
 

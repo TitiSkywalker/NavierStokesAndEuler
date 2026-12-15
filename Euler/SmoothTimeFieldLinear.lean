@@ -1,4 +1,9 @@
-import Euler.SmoothTimeFieldJoint
+module
+public import Euler.SmoothTimeFieldJoint
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Fixed bounded linear maps preserve the actual spatial and time jets of
 smooth bounded coefficient paths. -/

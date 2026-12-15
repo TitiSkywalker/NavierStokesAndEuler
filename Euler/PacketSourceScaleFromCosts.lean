@@ -1,4 +1,9 @@
-import Euler.PacketSourceScaleActual
+module
+public import Euler.PacketSourceScaleActual
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Reconstruct the numerical source guards from a supplied common
 finite cost budget, without making a second choice of the starting stage. -/

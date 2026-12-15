@@ -1,6 +1,11 @@
-import Euler.CylinderSmoothTimeField
-import Euler.PacketFieldTensorBounds
-import Euler.SmoothTimeFieldAlgebra
+module
+public import Euler.CylinderSmoothTimeField
+public import Euler.PacketFieldTensorBounds
+public import Euler.SmoothTimeFieldAlgebra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual finite packet fields supply bounded smooth cover
 coefficients. Their fixed-Hq word bounds give uniform tensor-jet bounds,

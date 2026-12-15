@@ -1,5 +1,9 @@
-import NavierStokes.PeriodicComparatorSolution
-import NavierStokes.CandidateConsequences
+module
+public import NavierStokes.PeriodicComparatorSolution
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The periodic paper theorem implies the exact comparator statement

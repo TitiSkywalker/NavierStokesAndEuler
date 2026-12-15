@@ -1,6 +1,10 @@
-import Euler.TransversePacketEndpointPointwise
-import Euler.TransversePacketPrimaryField
-import Euler.CylinderSliceRepresentatives
+module
+public import Euler.TransversePacketEndpointPointwise
+public import Euler.TransversePacketPrimaryField
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The actual joined primary, restricted to its history interval, is the

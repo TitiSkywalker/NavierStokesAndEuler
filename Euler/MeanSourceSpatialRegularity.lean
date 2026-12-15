@@ -1,9 +1,14 @@
-import Euler.MeanSourceGevrey
-import Euler.MeanSourceStrongInverse
-import Euler.MeanAccelerationGevrey
-import Euler.MeanPhysicalTranslation
-import Euler.MeanContinuousVelocity
-import Euler.MeanSmoothRepresentative
+module
+public import Euler.MeanSourceGevrey
+public import Euler.MeanSourceStrongInverse
+public import Euler.MeanAccelerationGevrey
+public import Euler.MeanPhysicalTranslation
+public import Euler.MeanContinuousVelocity
+public import Euler.MeanSmoothRepresentative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Spatial regularity of the actual source mean inverse

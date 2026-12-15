@@ -1,10 +1,14 @@
-import Euler.GevreyCompositionPartitions
-import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Analysis.Calculus.Deriv.Polynomial
-import Mathlib.Analysis.Calculus.ContDiff.Polynomial
-import Mathlib.Algebra.Polynomial.Eval.Degree
-import Mathlib.Algebra.Order.Field.GeomSum
+module
+public import Euler.GevreyCompositionPartitions
+public import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+public import Mathlib.Analysis.Calculus.Deriv.Polynomial
+public import Mathlib.Analysis.Calculus.ContDiff.Polynomial
+public import Mathlib.Algebra.Order.Field.GeomSum
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Finite polynomial majorants for factorial-square Taylor coefficients.
 The polynomials below are auxiliary nonnegative scalar polynomials.  Their

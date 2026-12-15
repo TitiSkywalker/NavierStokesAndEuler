@@ -1,4 +1,9 @@
-import Euler.TerminalTimePrimitive
+module
+public import Euler.TerminalTimePrimitive
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The initial-zero primitive of an actual Bochner L² time field.  In contrast to

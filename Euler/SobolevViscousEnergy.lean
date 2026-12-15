@@ -1,6 +1,10 @@
-import Euler.SobolevMetricTransport
-import Euler.CylinderViscousEnergy
-import Euler.SobolevRestriction
+module
+public import Euler.SobolevMetricTransport
+public import Euler.CylinderViscousEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Finite-family viscous metric energy for actual finite Sobolev solutions. -/
 

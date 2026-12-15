@@ -1,8 +1,11 @@
-import NavierStokes.ActualPhysicalStageBounds
-import NavierStokes.ActualCycleResidualBounds
-import NavierStokes.ActualCyclePreservation
-import NavierStokes.ActualIntermediateDebtBounds
-import NavierStokes.MixedCandidateAssembly
+module
+public import NavierStokes.ActualPhysicalStageBounds
+public import NavierStokes.ActualCycleResidualBounds
+public import NavierStokes.ActualCyclePreservation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Stage estimates for the fixed actual iteration

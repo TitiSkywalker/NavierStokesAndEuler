@@ -1,4 +1,9 @@
-import Euler.BoundedFlowContinuity
+module
+public import Euler.BoundedFlowContinuity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Construction of the flow and its continuous inverse from a genuine
 bounded continuous velocity on the prescribed finite time interval.

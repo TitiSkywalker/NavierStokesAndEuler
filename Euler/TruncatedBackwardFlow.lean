@@ -1,7 +1,11 @@
-import Euler.SmoothFlowVolume
-import Euler.SmoothTimeFieldRestriction
-import Euler.SmoothTimeFieldLinear
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
+module
+public import Euler.SmoothFlowVolume
+public import Euler.SmoothTimeFieldRestriction
+public import Euler.SmoothTimeFieldLinear
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual backward particle flows of smooth finite-energy truncations.
 The maps are clamped outside the chosen interval, preserving volume at every

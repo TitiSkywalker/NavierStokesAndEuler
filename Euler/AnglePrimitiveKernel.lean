@@ -1,4 +1,9 @@
-import Euler.AnglePrimitiveTranslation
+module
+public import Euler.AnglePrimitiveTranslation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A translation-kernel formula for the literal normalized periodic primitive. -/
 

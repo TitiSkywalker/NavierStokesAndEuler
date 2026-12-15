@@ -1,4 +1,9 @@
-import Euler.MixedWordProduct
+module
+public import Euler.MixedWordProduct
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual base Sobolev transport commutator with no uncontrolled extra derivative. -/
 

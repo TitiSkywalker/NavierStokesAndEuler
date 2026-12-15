@@ -1,7 +1,11 @@
-import Euler.MeanPointwiseGramTranslation
-import Euler.MeanCoordinatePath
-import Euler.MeanFixedCoefficientGevrey
-import Euler.ContinuousAccelerationGevrey
+module
+public import Euler.MeanPointwiseGramTranslation
+public import Euler.MeanCoordinatePath
+public import Euler.ContinuousAccelerationGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual spatial orbits of continuous mean acceleration

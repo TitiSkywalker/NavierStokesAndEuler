@@ -1,6 +1,11 @@
-import NavierStokes.R3.WholeSpaceEnergyLimit
-import NavierStokes.R3.LocalizedFluxEstimates
-import NavierStokes.R3.ComparisonRateBound
+module
+public import NavierStokes.R3.WholeSpaceEnergyLimit
+public import NavierStokes.R3.LocalizedFluxEstimates
+public import NavierStokes.R3.ComparisonRateBound
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Closing the whole-space comparison estimate

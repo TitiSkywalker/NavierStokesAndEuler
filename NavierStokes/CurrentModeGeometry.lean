@@ -1,5 +1,10 @@
-import NavierStokes.CurrentPhysicalModeGerms
-import NavierStokes.ActualCurrentWaveSupport
+module
+public import NavierStokes.CurrentPhysicalModeGerms
+public import NavierStokes.ActualCurrentWaveSupport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Geometry of the actual current-mode evaluation point

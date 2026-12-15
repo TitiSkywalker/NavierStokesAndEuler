@@ -1,6 +1,10 @@
-import Euler.LpCylinderOrbit
-import Euler.IsometricActionCalculus
-import Euler.SobolevJointEvaluation
+module
+public import Euler.LpCylinderOrbit
+public import Euler.SobolevJointEvaluation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Genuine cylinder Sobolev jets and smooth representatives from mixed L² orbits

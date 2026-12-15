@@ -1,5 +1,9 @@
-import Euler.OrdinaryEulerStability
-import Euler.SmoothCoefficientTimeRestriction
+module
+public import Euler.OrdinaryEulerStability
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Restriction of a genuine ordinary Euler evolution to an initial
 closed interval. The reference size of the original solution still

@@ -1,4 +1,9 @@
-import Euler.HilbertCoerciveGevrey
+module
+public import Euler.HilbertCoerciveGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Genuine derivative estimates for bounded inverses on normed spaces

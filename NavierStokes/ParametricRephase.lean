@@ -1,7 +1,11 @@
-import NavierStokes.SmoothLoop
-import NavierStokes.SmoothParameterIntegral
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
-import Mathlib.Analysis.Normed.Module.FiniteDimension
+module
+public import NavierStokes.SmoothLoop
+public import NavierStokes.SmoothParameterIntegral
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Jointly smooth rephasing by positive periodic densities

@@ -1,5 +1,10 @@
-import NavierStokes.R3.H3CompactCurve
-import NavierStokes.R3.H3StrongSolution
+module
+public import NavierStokes.R3.H3CompactCurve
+public import NavierStokes.R3.H3StrongSolution
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Whole-space H³ blowup and the exclusion of H³ continuation
 

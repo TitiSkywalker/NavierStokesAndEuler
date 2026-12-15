@@ -1,6 +1,11 @@
-import Euler.PacketForwardExactFields
-import Euler.PacketInitialSupport
-import Euler.PacketSourceInitialMean
+module
+public import Euler.PacketForwardExactFields
+public import Euler.PacketInitialSupport
+public import Euler.PacketSourceInitialMean
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! With the base boundary parameter zero, the entire actual forward
 initial increment is supported in the small physical packet ball. The

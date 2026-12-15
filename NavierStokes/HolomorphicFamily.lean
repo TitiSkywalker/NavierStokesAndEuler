@@ -1,5 +1,10 @@
-import NavierStokes.CauchyRestriction
-import NavierStokes.CompactSmoothFamily
+module
+public import NavierStokes.CauchyRestriction
+public import NavierStokes.CompactSmoothFamily
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Joint real smoothness of smooth families of holomorphic disk functions

@@ -1,6 +1,10 @@
-import Euler.LpCylinderTranslation
-import Euler.LpBochnerRealization
-import Mathlib.MeasureTheory.Function.LpSeminorm.Prod
+module
+public import Euler.LpCylinderTranslation
+public import Euler.LpBochnerRealization
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The genuine constant-angle embedding of ordinary spatial L² into cylinder L². -/
 

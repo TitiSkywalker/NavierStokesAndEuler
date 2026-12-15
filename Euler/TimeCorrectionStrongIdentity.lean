@@ -1,4 +1,9 @@
-import Euler.TimeCorrectionRestriction
+module
+public import Euler.TimeCorrectionRestriction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The constructed Bochner correction source is literally the higher-order nonlinear correction almost everywhere. -/
 

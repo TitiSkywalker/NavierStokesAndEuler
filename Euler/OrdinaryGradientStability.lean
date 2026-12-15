@@ -1,4 +1,9 @@
-import Euler.OrdinaryEulerGradientControl
+module
+public import Euler.OrdinaryEulerGradientControl
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! L² stability with the actual time integral of the reference
 gradient.  The spatial cancellation is exact; no energy differential

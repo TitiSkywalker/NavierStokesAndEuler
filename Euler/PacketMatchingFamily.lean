@@ -1,5 +1,10 @@
-import Euler.PacketTimeWordGluing
-import Euler.ParameterSobolevCoefficient
+module
+public import Euler.PacketTimeWordGluing
+public import Euler.ParameterSobolevCoefficient
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Smoothness of matching path pairs is derived from smoothness of the two paths.

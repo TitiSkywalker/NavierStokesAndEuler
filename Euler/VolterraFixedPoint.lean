@@ -1,5 +1,9 @@
-import Euler.VolterraConvolution
-import Mathlib.Topology.MetricSpace.Contracting
+module
+public import Euler.VolterraConvolution
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Banach's theorem applied to the actual singular Volterra integral on continuous paths. -/
 

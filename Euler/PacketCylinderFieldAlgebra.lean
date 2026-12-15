@@ -1,4 +1,9 @@
-import Euler.PacketCylinderField
+module
+public import Euler.PacketCylinderField
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Finite algebra on actual cylinder-path witnesses of raw packet fields. -/
 

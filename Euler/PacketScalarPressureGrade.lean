@@ -1,6 +1,10 @@
-import Euler.PacketPrimaryGradeBounds
-import Euler.PacketCylinderScalarGradientWeight
-import Euler.PacketScalarPressureGradient
+module
+public import Euler.PacketPrimaryGradeBounds
+public import Euler.PacketScalarPressureGradient
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Retain the actual scalar angular pressure in the quantitative grade
 bounds. Its norm-one embedding supplies genuine vector-valued Sobolev

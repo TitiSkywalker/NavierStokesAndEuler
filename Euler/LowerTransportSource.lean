@@ -1,5 +1,10 @@
-import Euler.H5RealCylinderAlgebra
-import Euler.ExternalTransportCommutator
+module
+public import Euler.H5RealCylinderAlgebra
+public import Euler.ExternalTransportCommutator
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual lower-base Sobolev bounds for the transport pressure, without an external derivative loss. -/
 

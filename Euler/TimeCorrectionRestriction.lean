@@ -1,4 +1,9 @@
-import Euler.TimeCorrectionSource
+module
+public import Euler.TimeCorrectionSource
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact almost-everywhere restriction of the actual nonlinear source and pressure time fields. -/
 

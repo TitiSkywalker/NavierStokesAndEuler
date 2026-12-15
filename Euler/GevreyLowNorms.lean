@@ -1,5 +1,10 @@
-import Euler.GevreyTransportCommutator
-import Euler.GevreyMetricComparison
+module
+public import Euler.GevreyTransportCommutator
+public import Euler.GevreyMetricComparison
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Fixed-base pointwise and metric-loss control by actual finite Gevrey norms. -/
 

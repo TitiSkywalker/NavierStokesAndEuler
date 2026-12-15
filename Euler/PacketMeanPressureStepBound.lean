@@ -1,4 +1,9 @@
-import Euler.PacketJoinedStepBudget
+module
+public import Euler.PacketJoinedStepBudget
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual recursive mean pressure retains the same grade estimate
 as the mean velocity. This estimate was already proved by the source

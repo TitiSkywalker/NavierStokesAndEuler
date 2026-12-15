@@ -1,8 +1,10 @@
-import NavierStokes.AxisCoefficientSpace
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+module
+public import NavierStokes.AxisCoefficientSpace
+public import Mathlib.Analysis.Complex.CauchyIntegral
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform analytic input for the natural-axis coefficient space

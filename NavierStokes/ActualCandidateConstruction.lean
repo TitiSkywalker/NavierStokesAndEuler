@@ -1,12 +1,14 @@
-import NavierStokes.ActualCycleParameters
-import NavierStokes.CyclePhysicalPrefixes
-import NavierStokes.CycleStateCoherence
-import NavierStokes.ActualInitialMeanEquation
-import NavierStokes.ActualIterationLedger
-import NavierStokes.ActualCarrierGeometry
-import NavierStokes.ActualMeanPhysicalData
-import NavierStokes.ActualMeanStageData
-import NavierStokes.MixedCandidateAssembly
+module
+public import NavierStokes.ActualCycleParameters
+public import NavierStokes.CyclePhysicalPrefixes
+public import NavierStokes.CycleStateCoherence
+public import NavierStokes.ActualIterationLedger
+public import NavierStokes.ActualMeanPhysicalData
+public import NavierStokes.ActualMeanStageData
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The same initialized correction sequence and its physical prefixes

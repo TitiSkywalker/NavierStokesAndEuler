@@ -1,6 +1,11 @@
-import Euler.PacketPrimarySourceRegularity
-import Euler.PacketJoinedSourceOperators
-import Euler.PacketProfileBudgetTimeChange
+module
+public import Euler.PacketPrimarySourceRegularity
+public import Euler.PacketJoinedSourceOperators
+public import Euler.PacketProfileBudgetTimeChange
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The genuine endpoint primary supplies all qualitative inputs to the joined recursion. -/
 

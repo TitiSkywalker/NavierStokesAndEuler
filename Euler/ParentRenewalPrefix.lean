@@ -1,5 +1,10 @@
-import Euler.PacketSourceScaleChoice
-import Euler.PacketSourceScaleGuards
+module
+public import Euler.PacketSourceScaleChoice
+public import Euler.PacketSourceScaleGuards
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Finite-prefix control of the actual coupling recurrence. Each step
 may use only the bounds already proved on its preceding prefix. -/

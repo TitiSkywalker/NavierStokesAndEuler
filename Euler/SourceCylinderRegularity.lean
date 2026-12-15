@@ -1,5 +1,10 @@
-import Euler.SourceCylinderEquation
-import Euler.LpCylinderUnweightedForward
+module
+public import Euler.SourceCylinderEquation
+public import Euler.LpCylinderUnweightedForward
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Genuine mixed regularity of the solved physical forward fields

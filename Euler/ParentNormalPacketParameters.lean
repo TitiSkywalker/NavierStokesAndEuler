@@ -1,8 +1,12 @@
-import Euler.ParentInitializedUniformCosts
-import Euler.ParentForwardUniformCosts
-import Euler.ParentPacketParameterCaps
-import Euler.PacketLowConstants
-import Euler.PacketUniformFrequencyScales
+module
+public import Euler.ParentInitializedUniformCosts
+public import Euler.ParentForwardUniformCosts
+public import Euler.ParentPacketParameterCaps
+public import Euler.PacketLowConstants
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual normal-stage source size is controlled by one fixed
 envelope. This includes the chosen terminal coordinate and canonical

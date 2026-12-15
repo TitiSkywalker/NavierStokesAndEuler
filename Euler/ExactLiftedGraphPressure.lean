@@ -1,7 +1,10 @@
-import Euler.ExactLiftedJointDifferentiability
-import Euler.CanonicalGraphPotential
-import Euler.CommonPressureRepresentative
-import Euler.GraphDivergence
+module
+public import Euler.ExactLiftedJointDifferentiability
+public import Euler.GraphDivergence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual total pressure of an exact lifted packet has a canonically
 normalized scalar pressure on the oscillating graph. -/

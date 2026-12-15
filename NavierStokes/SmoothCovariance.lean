@@ -1,7 +1,10 @@
-import NavierStokes.Covariance
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Topology.Order.Compact
-import Mathlib.Topology.MetricSpace.Thickening
+module
+public import NavierStokes.Covariance
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Smooth positive covariance solves

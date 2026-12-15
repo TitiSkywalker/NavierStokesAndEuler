@@ -1,4 +1,9 @@
-import Euler.MetricRootLimit
+module
+public import Euler.MetricRootLimit
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Weighted removal of root regularization, preserving the signed derivative of the radius. -/
 

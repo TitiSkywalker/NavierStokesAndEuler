@@ -1,5 +1,10 @@
-import Euler.MeanFixedTranslation
-import Euler.HilbertCoerciveParameter
+module
+public import Euler.MeanFixedTranslation
+public import Euler.HilbertCoerciveParameter
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual mean inverse on translated coefficient families

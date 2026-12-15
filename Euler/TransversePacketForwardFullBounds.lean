@@ -1,7 +1,12 @@
-import Euler.TransversePacketForwardNorms
-import Euler.TransversePacketNormalBudget
-import Euler.TransversePacketCorrectorBounds
-import Euler.TransversePacketPressureGradientBounds
+module
+public import Euler.TransversePacketForwardNorms
+public import Euler.TransversePacketNormalBudget
+public import Euler.TransversePacketCorrectorBounds
+public import Euler.TransversePacketPressureGradientBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 All eight genuine direct-forward outputs obey one fixed mixed-word Sobolev

@@ -1,5 +1,10 @@
-import Euler.CylinderEndpointForcing
-import Euler.CylinderDirichletParity
+module
+public import Euler.CylinderEndpointForcing
+public import Euler.CylinderDirichletParity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual odd terminal data give odd endpoint histories under even coefficients. -/
 

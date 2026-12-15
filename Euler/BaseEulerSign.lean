@@ -1,5 +1,10 @@
-import Euler.BaseEulerGuards
-import Euler.ParentPacketStrainEvolution
+module
+public import Euler.BaseEulerGuards
+public import Euler.ParentPacketStrainEvolution
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The first pressure numerator stays positive for the actual evolving
 normal and the actual homogeneous transverse velocity. Initial plateau

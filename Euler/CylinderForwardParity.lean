@@ -1,7 +1,12 @@
-import Euler.CylinderFieldReflection
-import Euler.LpCylinderCoefficientTime
-import Euler.LinearDuhamelNaturality
-import Euler.LinearDuhamelSymmetry
+module
+public import Euler.CylinderFieldReflection
+public import Euler.LpCylinderCoefficientTime
+public import Euler.LinearDuhamelNaturality
+public import Euler.LinearDuhamelSymmetry
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual supported forward evolution preserves joint odd parity for even coefficients. -/
 

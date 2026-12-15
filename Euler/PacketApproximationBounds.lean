@@ -1,5 +1,10 @@
-import Euler.PacketFiniteApproximationBounds
-import Euler.PacketApproximationNormalization
+module
+public import Euler.PacketFiniteApproximationBounds
+public import Euler.PacketApproximationNormalization
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual inverse-frame approximate fields have bounds independent of packet length. -/
 

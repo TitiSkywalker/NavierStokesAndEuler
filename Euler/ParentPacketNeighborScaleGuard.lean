@@ -1,5 +1,10 @@
-import Euler.ParentPacketNeighborPolynomial
-import Euler.PacketSourceScaleActual
+module
+public import Euler.ParentPacketNeighborPolynomial
+public import Euler.PacketSourceScaleActual
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The computed neighboring-label cost fits the source's monomial
 majorant under fixed degree and constant guards. Thus the small support

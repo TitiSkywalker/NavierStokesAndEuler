@@ -1,5 +1,10 @@
-import Euler.PacketPhysicalFrameRenewal
-import Euler.PacketScaledVelocitySystem
+module
+public import Euler.PacketPhysicalFrameRenewal
+public import Euler.PacketScaledVelocitySystem
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The quantified source frame-renewal bounds concern the actual normalized

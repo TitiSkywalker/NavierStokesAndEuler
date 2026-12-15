@@ -1,5 +1,10 @@
-import Euler.PacketCylinderField
-import Euler.CylinderFieldReflection
+module
+public import Euler.PacketCylinderField
+public import Euler.CylinderFieldReflection
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Literal joint parity is equivalent to parity of an actual cylinder-path witness. -/
 

@@ -1,4 +1,9 @@
-import Euler.H6PressureInverse
+module
+public import Euler.H6PressureInverse
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Explicit polynomial dependence of the fixed-order inverse on coefficient bounds. -/
 

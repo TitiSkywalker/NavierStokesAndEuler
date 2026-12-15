@@ -1,8 +1,13 @@
-import Euler.TransversePacketJoinedFullBounds
-import Euler.TransversePacketParity
-import Euler.PacketLinearCostAbsorption
-import Euler.PacketCylinderProfileChange
-import Euler.PacketCylinderBoundTransfer
+module
+public import Euler.TransversePacketJoinedFullBounds
+public import Euler.TransversePacketParity
+public import Euler.PacketLinearCostAbsorption
+public import Euler.PacketCylinderProfileChange
+public import Euler.PacketCylinderBoundTransfer
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A single source budget closes every forced transverse grade.  The actual
 profile is retained, its positive scalar factor cancels exactly, and one

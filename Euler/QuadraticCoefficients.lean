@@ -1,4 +1,9 @@
-import Euler.QuadraticSource
+module
+public import Euler.QuadraticSource
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Continuous coefficient data for the correction source, with proved uniform ball bounds. -/
 

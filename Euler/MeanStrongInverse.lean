@@ -1,4 +1,9 @@
-import Euler.MeanStrongEquation
+module
+public import Euler.MeanStrongEquation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Strong regularity of the genuinely constructed mean inverse

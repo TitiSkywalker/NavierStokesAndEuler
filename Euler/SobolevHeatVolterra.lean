@@ -1,5 +1,10 @@
-import Euler.SobolevHeatKernel
-import Euler.VolterraFixedPoint
+module
+public import Euler.SobolevHeatKernel
+public import Euler.VolterraFixedPoint
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual cylinder heat kernel in the singular Volterra existence theorem. -/
 

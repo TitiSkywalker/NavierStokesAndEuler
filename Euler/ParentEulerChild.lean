@@ -1,5 +1,10 @@
-import Euler.ParentEulerState
-import Euler.ParentChildEulerMatch
+module
+public import Euler.ParentEulerState
+public import Euler.ParentChildEulerMatch
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The same exact packet that constructs the next particle map supplies
 its physical Euler evolution. All new flow and Euler laws are proved

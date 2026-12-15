@@ -1,6 +1,11 @@
-import Euler.SourceCylinderRegularity
-import Euler.CylinderTimeRegularity
-import Euler.CylinderRawSupport
+module
+public import Euler.SourceCylinderRegularity
+public import Euler.CylinderTimeRegularity
+public import Euler.CylinderRawSupport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The solved forward field as an actual smooth cylinder field

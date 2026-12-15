@@ -1,7 +1,11 @@
-import NavierStokes.ReferenceBounds
-import NavierStokes.ActivationCone
-import NavierStokes.TransitionRamp
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
+module
+public import NavierStokes.ReferenceBounds
+public import NavierStokes.ActivationCone
+public import NavierStokes.TransitionRamp
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The relaxed continuation after the initial activation

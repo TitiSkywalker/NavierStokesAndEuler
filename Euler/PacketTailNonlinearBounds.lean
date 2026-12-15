@@ -1,6 +1,11 @@
-import Euler.PacketResidualTailFields
-import Euler.PacketTailProductBounds
-import Euler.PacketConvolutionBounds
+module
+public import Euler.PacketResidualTailFields
+public import Euler.PacketTailProductBounds
+public import Euler.PacketConvolutionBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The complete nonlinear tail is bounded using its actual finite convolution. -/
 

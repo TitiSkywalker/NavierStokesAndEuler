@@ -1,6 +1,11 @@
-import Euler.EulerFiniteLifespan
-import Euler.OrdinaryEulerMaximal
-import Euler.OrdinaryEulerContinuation
+module
+public import Euler.EulerFiniteLifespan
+public import Euler.OrdinaryEulerMaximal
+public import Euler.OrdinaryEulerContinuation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! C¹ breakdown for the concrete compactly supported datum. The
 infinite-limsup statement is expressed directly: after every time below

@@ -1,5 +1,9 @@
-import Euler.PacketCorrectionConstants
-import Mathlib.Analysis.Real.Sqrt
+module
+public import Euler.PacketCorrectionConstants
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Explicit scalar choices for the actual drift-aware correction budget.
 The error target is exp(-sqrt X), with X=k^ϑ in the source construction. -/

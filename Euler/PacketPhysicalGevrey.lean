@@ -1,5 +1,10 @@
-import Euler.PacketInverseFlowGevrey
-import Euler.CylinderPhysicalTensor
+module
+public import Euler.PacketInverseFlowGevrey
+public import Euler.CylinderPhysicalTensor
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Physical reconstruction preserves the small amplitude of a lifted
 correction. All spatial derivatives are actual derivatives of κF e

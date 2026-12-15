@@ -1,5 +1,10 @@
-import Euler.SmoothPathTimeJets
-import Mathlib.Analysis.Calculus.FDeriv.Partial
+module
+public import Euler.SmoothPathTimeJets
+public import Mathlib.Analysis.Calculus.FDeriv.Partial
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Joint time-space differentiability of a genuine smooth family of
 continuous paths, and the actual mixed derivative of its spatial Jacobian. -/

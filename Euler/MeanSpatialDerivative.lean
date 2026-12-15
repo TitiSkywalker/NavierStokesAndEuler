@@ -1,5 +1,10 @@
-import Euler.MeanSpatialEvaluation
-import Euler.MeanGradientTestSpace
+module
+public import Euler.MeanSpatialEvaluation
+public import Euler.MeanGradientTestSpace
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Strong ordinary L² spatial derivatives are the classical derivatives of the reconstructed field. -/
 

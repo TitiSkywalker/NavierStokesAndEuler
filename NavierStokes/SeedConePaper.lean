@@ -1,4 +1,9 @@
-import NavierStokes.UniformCone
+module
+public import NavierStokes.UniformCone
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The compact large-lag assertion of the seed cone lemma

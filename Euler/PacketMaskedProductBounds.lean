@@ -1,5 +1,10 @@
-import Euler.PacketKnownPieceBounds
-import Euler.PacketCylinderLinearTermBudget
+module
+public import Euler.PacketKnownPieceBounds
+public import Euler.PacketCylinderLinearTermBudget
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Bounds on the actual masked slow and fast products, with zero terms charged no shifts. -/
 

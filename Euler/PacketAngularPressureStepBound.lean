@@ -1,5 +1,10 @@
-import Euler.PacketScalarPressureGrade
-import Euler.PacketJoinedStepBudget
+module
+public import Euler.PacketScalarPressureGrade
+public import Euler.PacketJoinedStepBudget
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The angular derivative of the actual recursive high pressure retains
 the unit grade budget. This is derived from the same source solve used by

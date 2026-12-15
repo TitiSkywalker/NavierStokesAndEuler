@@ -1,5 +1,10 @@
-import Euler.MeanPacketOrbitForcing
-import Euler.CylinderSpatialMeanTime
+module
+public import Euler.MeanPacketOrbitForcing
+public import Euler.CylinderSpatialMeanTime
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Literal angular averages are admissible mean forcing

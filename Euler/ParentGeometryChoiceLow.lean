@@ -1,6 +1,11 @@
-import Euler.ParentGeometryForwardChoice
-import Euler.ParentGeometryJoinedChoice
-import Euler.ParentPacketChildLowGuards
+module
+public import Euler.ParentGeometryForwardChoice
+public import Euler.ParentGeometryJoinedChoice
+public import Euler.ParentPacketChildLowGuards
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The same geometrically selected correction supplies the actual
 child's whole-horizon physical bounds and its next localized source guard. -/

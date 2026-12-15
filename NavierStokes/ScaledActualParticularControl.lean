@@ -1,5 +1,10 @@
-import NavierStokes.ActualParticularControl
-import NavierStokes.ActualSignedGeometry
+module
+public import NavierStokes.ActualParticularControl
+public import NavierStokes.ActualSignedGeometry
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Complete controls for the scaled actual particular inverse

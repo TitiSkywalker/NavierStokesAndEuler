@@ -1,7 +1,10 @@
-import NavierStokes.CorrectionStep
-import NavierStokes.PhysicalResidualTZ
-import NavierStokes.PhysicalCurlCovariance
-import NavierStokes.MixedDiagonalResidual
+module
+public import NavierStokes.CorrectionStep
+public import NavierStokes.MixedDiagonalResidual
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Physical finite prefixes of the actual correction cycle

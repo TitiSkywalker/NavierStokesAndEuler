@@ -1,4 +1,9 @@
-import Euler.PacketPotentialRegularity
+module
+public import Euler.PacketPotentialRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal angular vector potential on the periodic cylinder. -/
 

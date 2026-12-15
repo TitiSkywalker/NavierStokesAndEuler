@@ -1,5 +1,10 @@
-import Euler.ParentRenewalParameters
-import Euler.PacketCommonScaleChoice
+module
+public import Euler.ParentRenewalParameters
+public import Euler.PacketCommonScaleChoice
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Fixed summable envelopes for actual geometric renewal. The analytic
 envelope uses the constant sequence a=2, so its summability does not assume

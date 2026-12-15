@@ -1,8 +1,13 @@
-import NavierStokes.PulseLag
-import NavierStokes.OutgoingHistories
-import NavierStokes.OutgoingEntranceCone
-import NavierStokes.PulseEnergyHistory
-import NavierStokes.ShapedWaitBounds
+module
+public import NavierStokes.PulseLag
+public import NavierStokes.OutgoingHistories
+public import NavierStokes.OutgoingEntranceCone
+public import NavierStokes.PulseEnergyHistory
+public import NavierStokes.ShapedWaitBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual pulse contribution to the outgoing stress cone

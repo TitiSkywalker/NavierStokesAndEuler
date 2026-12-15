@@ -1,9 +1,14 @@
-import NavierStokes.ActualReferenceRebase
-import NavierStokes.ActualParticularRealization
-import NavierStokes.GaussianErrorNaturality
-import NavierStokes.CycleStateCoherence
-import NavierStokes.IntervalCopyTransport
-import NavierStokes.ActualCopySliceRegularity
+module
+public import NavierStokes.ActualReferenceRebase
+public import NavierStokes.ActualParticularRealization
+public import NavierStokes.GaussianErrorNaturality
+public import NavierStokes.CycleStateCoherence
+public import NavierStokes.IntervalCopyTransport
+public import NavierStokes.ActualCopySliceRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Coherence of the actual particular increment

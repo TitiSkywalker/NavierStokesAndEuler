@@ -1,5 +1,10 @@
-import Euler.CorrectionParity
-import Euler.InviscidCorrectionUniqueness
+module
+public import Euler.CorrectionParity
+public import Euler.InviscidCorrectionUniqueness
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Odd parity of actual inviscid correction solutions, proved by genuine PDE uniqueness. -/
 

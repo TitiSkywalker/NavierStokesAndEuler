@@ -1,6 +1,10 @@
-import Euler.WholeSpaceGaussianFields
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.DistLEIntegral
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+public import Euler.WholeSpaceGaussianFields
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.DistLEIntegral
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The small-time heat remainder from genuine third spatial L² derivatives. -/
 

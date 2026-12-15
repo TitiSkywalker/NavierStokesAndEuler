@@ -1,7 +1,11 @@
-import Euler.MeanOperatorTranslation
-import Euler.MeanCoefficientSpatial
-import Euler.MeanCoefficientPath
-import Euler.MeanBoundaryTranslation
+module
+public import Euler.MeanOperatorTranslation
+public import Euler.MeanCoefficientSpatial
+public import Euler.MeanCoefficientPath
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Identification of the translated mean coefficients

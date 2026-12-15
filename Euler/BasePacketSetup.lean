@@ -1,5 +1,10 @@
-import Euler.BaseSmoothState
-import Euler.ParentPacketForwardInput
+module
+public import Euler.BaseSmoothState
+public import Euler.ParentPacketForwardInput
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Concrete support, transverse coordinate and short-time source
 budgets for the first packet over the compact base Euler solution. -/

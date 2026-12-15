@@ -1,6 +1,11 @@
-import Euler.LpCylinderPaths
-import Euler.LpOperatorFieldPath
-import Euler.ContinuousPathCalculus
+module
+public import Euler.LpCylinderPaths
+public import Euler.LpOperatorFieldPath
+public import Euler.ContinuousPathCalculus
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Rectangular coefficient fields on the actual cylinder

@@ -1,5 +1,10 @@
-import NavierStokes.CorrectionStep
-import NavierStokes.CyclePhysicalPrefixes
+module
+public import NavierStokes.CorrectionStep
+public import NavierStokes.CyclePhysicalPrefixes
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Cartesian realization of the actual reference particular update

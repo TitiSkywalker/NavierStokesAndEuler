@@ -1,4 +1,9 @@
-import Euler.PacketInverseFlowGevrey
+module
+public import Euler.PacketInverseFlowGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A finite-order Sobolev composition constant obtained from the actual
 parent deformation. No inverse-flow derivative budget is assumed. -/

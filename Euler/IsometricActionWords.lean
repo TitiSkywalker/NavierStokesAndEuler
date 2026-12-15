@@ -1,5 +1,10 @@
-import Euler.IsometricActionCalculus
-import Euler.ParameterSobolevBlocks
+module
+public import Euler.IsometricActionCalculus
+public import Euler.ParameterSobolevBlocks
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Exact word-norm invariance along a genuine isometric orbit

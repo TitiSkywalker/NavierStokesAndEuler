@@ -1,4 +1,9 @@
-import Euler.CorrectionViscosityStability
+module
+public import Euler.CorrectionViscosityStability
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine Cauchy convergence of uniformly bounded nonlinear viscous corrections in continuous cylinder L². -/
 

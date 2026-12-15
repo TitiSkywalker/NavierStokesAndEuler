@@ -1,9 +1,14 @@
-import NavierStokes.MovingFrameODE
-import NavierStokes.SmoothPathFamily
-import NavierStokes.WeightedODEJets
-import NavierStokes.PulseCovariance
-import NavierStokes.PhaseEstimates
-import NavierStokes.JointODE
+module
+public import NavierStokes.MovingFrameODE
+public import NavierStokes.SmoothPathFamily
+public import NavierStokes.WeightedODEJets
+public import NavierStokes.PulseCovariance
+public import NavierStokes.PhaseEstimates
+public import NavierStokes.JointODE
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Constructed primary pulse solutions

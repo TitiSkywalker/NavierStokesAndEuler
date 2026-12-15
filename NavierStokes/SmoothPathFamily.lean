@@ -1,7 +1,9 @@
-import NavierStokes.ParametricODE
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Topology.CompactOpen
+module
+public import NavierStokes.ParametricODE
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Jointly smooth functions as smooth families of continuous paths

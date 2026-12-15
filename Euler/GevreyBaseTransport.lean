@@ -1,5 +1,10 @@
-import Euler.SobolevBaseCommutator
-import Euler.GevreyLowNorms
+module
+public import Euler.SobolevBaseCommutator
+public import Euler.GevreyLowNorms
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Summation of the actual base transport commutators with no external-cutoff constant. -/
 

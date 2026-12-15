@@ -1,5 +1,9 @@
-import Euler.TimeLpGramGevrey
-import Euler.TimeLpCoefficientGevrey
+module
+public import Euler.TimeLpGramGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual forcing in the projected acceleration equation

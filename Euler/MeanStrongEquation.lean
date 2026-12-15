@@ -1,6 +1,11 @@
-import Euler.MeanFrameCoefficients
-import Euler.MeanMomentumBoundary
-import Euler.TransverseStrongEquation
+module
+public import Euler.MeanFrameCoefficients
+public import Euler.MeanMomentumBoundary
+public import Euler.TransverseStrongEquation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual mean strong equation and initial velocity condition

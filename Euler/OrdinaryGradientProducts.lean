@@ -1,5 +1,10 @@
-import Euler.OrdinaryGradientInterpolation
-import Euler.OrdinaryH3Products
+module
+public import Euler.OrdinaryGradientInterpolation
+public import Euler.OrdinaryH3Products
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Sharp H³ products controlled by the actual velocity gradient.
 The only middle product is D²u D²u, handled by cubic testing. -/

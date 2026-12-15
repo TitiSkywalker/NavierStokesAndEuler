@@ -1,7 +1,11 @@
-import NavierStokes.PhaseCalculus
-import NavierStokes.GraphCalculus
-import NavierStokes.JetBounds
-import Mathlib.Analysis.Calculus.ContDiff.Operations
+module
+public import NavierStokes.PhaseCalculus
+public import NavierStokes.GraphCalculus
+public import NavierStokes.JetBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual differential calculus of a single harmonic

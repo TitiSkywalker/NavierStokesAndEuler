@@ -1,4 +1,9 @@
-import Euler.PacketForwardGeometryLowBounds
+module
+public import Euler.PacketForwardGeometryLowBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The source growth profile is selected together with its amplitude
 bound. Keeping both properties in the choice specification is necessary

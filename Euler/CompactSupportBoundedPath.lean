@@ -1,5 +1,9 @@
-import Mathlib.Topology.ContinuousMap.Bounded.Normed
-import Mathlib.Topology.UniformSpace.HeineCantor
+module
+public import Mathlib.Topology.ContinuousMap.Bounded.Normed
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Continuous families with a common compact spatial support give continuous paths in the
 space of bounded continuous functions, equipped with the uniform norm. -/

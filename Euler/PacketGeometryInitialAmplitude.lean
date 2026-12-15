@@ -1,5 +1,10 @@
-import Euler.PacketSourceUniformEnvelope
-import Euler.PacketPressureScaleCosts
+module
+public import Euler.PacketSourceUniformEnvelope
+public import Euler.PacketPressureScaleCosts
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual chosen primary amplitude has exponential initial decay.
 Its prefactor is a fixed polynomial in the same source parameters. -/

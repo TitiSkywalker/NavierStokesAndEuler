@@ -1,5 +1,10 @@
-import NavierStokes.HeatedOutgoing
-import NavierStokes.FiveProfileMoments
+module
+public import NavierStokes.HeatedOutgoing
+public import NavierStokes.FiveProfileMoments
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Four disjoint reservations on the actual outgoing shaped wait

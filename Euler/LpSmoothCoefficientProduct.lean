@@ -1,6 +1,11 @@
-import Euler.LpSmoothFieldAlgebra
-import Euler.SmoothCoefficientPathMap
-import Euler.LpOperatorField
+module
+public import Euler.LpSmoothFieldAlgebra
+public import Euler.SmoothCoefficientPathMap
+public import Euler.LpOperatorField
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual smooth L² multiplication by bounded smooth coefficients

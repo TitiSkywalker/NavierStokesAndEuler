@@ -1,8 +1,12 @@
-import Euler.StaticEulerCorrection
-import Euler.ConstantEulerGraph
-import Euler.EulerTimeRescaling
-import Euler.LpSmoothFieldAlgebra
-import Euler.PacketFieldGraphBounds
+module
+public import Euler.StaticEulerCorrection
+public import Euler.ConstantEulerGraph
+public import Euler.EulerTimeRescaling
+public import Euler.PacketFieldGraphBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A positive-time classical Euler solution constructed from a genuine
 solenoidal Gevrey datum. The initial velocity is the original datum, not

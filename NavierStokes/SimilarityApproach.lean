@@ -1,5 +1,10 @@
-import NavierStokes.SimilarityProfile
-import NavierStokes.DiagonalResidual
+module
+public import NavierStokes.SimilarityProfile
+public import NavierStokes.DiagonalResidual
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual similarity scale at the singular point

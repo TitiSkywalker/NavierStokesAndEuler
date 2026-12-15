@@ -1,8 +1,13 @@
-import Euler.MeanCylinderWordBounds
-import Euler.MeanPacketPathEnvelope
-import Euler.MeanPacketPressureForcing
-import Euler.MeanPacketJets
-import Euler.PacketCylinderCoefficientBounds
+module
+public import Euler.MeanCylinderWordBounds
+public import Euler.MeanPacketPathEnvelope
+public import Euler.MeanPacketPressureForcing
+public import Euler.MeanPacketJets
+public import Euler.PacketCylinderCoefficientBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Source-only budgets for the actual mean solver on the cylinder.  The radius

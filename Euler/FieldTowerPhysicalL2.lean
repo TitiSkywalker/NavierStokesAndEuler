@@ -1,5 +1,10 @@
-import Euler.FieldTowerCanonicalGraph
-import Euler.CylinderPhysicalTensorLp
+module
+public import Euler.FieldTowerCanonicalGraph
+public import Euler.CylinderPhysicalTensorLp
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Canonical spatial fields and all their actual derivative tensors are
 in physical L². Their bounds have only explicit polynomial frequency loss. -/

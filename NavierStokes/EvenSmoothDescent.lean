@@ -1,9 +1,12 @@
-import NavierStokes.SmoothParameterIntegral
-import NavierStokes.SmoothCutoffs
-import Mathlib.Analysis.Calculus.FDeriv.Extend
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Algebra.Group.EvenFunction
+module
+public import NavierStokes.SmoothParameterIntegral
+public import NavierStokes.SmoothCutoffs
+public import Mathlib.Analysis.Calculus.FDeriv.Extend
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Descent of an even smooth curve through the square map

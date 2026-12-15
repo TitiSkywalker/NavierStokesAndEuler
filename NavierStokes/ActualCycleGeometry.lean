@@ -1,5 +1,10 @@
-import NavierStokes.ActualInitialization
-import NavierStokes.ActualCycleExcluded
+module
+public import NavierStokes.ActualInitialization
+public import NavierStokes.ActualCycleExcluded
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual fixed geometry for every correction cycle

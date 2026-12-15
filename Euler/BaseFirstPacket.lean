@@ -1,6 +1,11 @@
-import Euler.BasePacketLowBounds
-import Euler.ParentInitializedState
-import Euler.ParentFirstPacketLowGuards
+module
+public import Euler.BasePacketLowBounds
+public import Euler.ParentInitializedState
+public import Euler.ParentFirstPacketLowGuards
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The first packet over the concrete base solution produces an actual
 smooth Euler state and its localized source bounds. All analytic input

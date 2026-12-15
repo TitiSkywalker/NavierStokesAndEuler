@@ -1,4 +1,9 @@
-import Euler.MeanHarmonicSmallBall
+module
+public import Euler.MeanHarmonicSmallBall
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Local energies of actual L² fields, including the decomposition estimate. -/
 

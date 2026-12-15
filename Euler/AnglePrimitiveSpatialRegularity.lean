@@ -1,5 +1,10 @@
-import Euler.CompactParameterIntegral
-import Euler.AngleMeanZeroPrimitive
+module
+public import Euler.CompactParameterIntegral
+public import Euler.AngleMeanZeroPrimitive
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual angular primitive is jointly smooth in spatial labels and angle. -/
 

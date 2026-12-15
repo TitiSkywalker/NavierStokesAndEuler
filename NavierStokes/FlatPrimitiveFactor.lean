@@ -1,11 +1,14 @@
-import NavierStokes.FlatPrimitive
-import NavierStokes.FlatKernelBounds
-import NavierStokes.SmoothParameterIntegral
-import Mathlib.MeasureTheory.Function.Jacobian
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.MeasureTheory.Integral.ExpDecay
+module
+public import NavierStokes.FlatPrimitive
+public import NavierStokes.FlatKernelBounds
+public import NavierStokes.SmoothParameterIntegral
+public import Mathlib.MeasureTheory.Function.Jacobian
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.MeasureTheory.Integral.ExpDecay
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The transformed integral for a terminal flat primitive

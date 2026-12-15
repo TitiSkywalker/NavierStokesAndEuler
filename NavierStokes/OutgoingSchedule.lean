@@ -1,10 +1,12 @@
-import NavierStokes.FlatPrimitive
-import NavierStokes.LocalizedMomentRepair
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
-import Mathlib.Tactic.FinCases
+module
+public import NavierStokes.FlatPrimitive
+public import NavierStokes.LocalizedMomentRepair
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Constructed outgoing profiles through the axial pulse

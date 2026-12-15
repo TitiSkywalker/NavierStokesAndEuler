@@ -1,5 +1,10 @@
-import Euler.GevreyGeneratingAlgebra
-import Euler.GevreyFlowBootstrap
+module
+public import Euler.GevreyGeneratingAlgebra
+public import Euler.GevreyFlowBootstrap
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The finite Gevrey-two generating sum obeys an actual composition
 estimate.  In contrast to replacing all jets by one order-dependent bound,

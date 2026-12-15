@@ -1,6 +1,11 @@
-import Euler.TransversePacketHistoryBounds
-import Euler.ElapsedTimePathWeight
-import Euler.SourceCylinderDerivativeBounds
+module
+public import Euler.TransversePacketHistoryBounds
+public import Euler.ElapsedTimePathWeight
+public import Euler.SourceCylinderDerivativeBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The source forward estimates apply to the actual packet paths

@@ -1,9 +1,13 @@
-import Euler.PacketStageInputs
-import Euler.PacketStageEstimates
-import Euler.PacketStagePhysicalBounds
-import Euler.ParentGeometryChoiceLow
-import Euler.ParentGeometryChoiceRenewal
-import Euler.ParentGeometryChoiceInitial
+module
+public import Euler.PacketStageInputs
+public import Euler.PacketStageEstimates
+public import Euler.ParentGeometryChoiceLow
+public import Euler.ParentGeometryChoiceRenewal
+public import Euler.ParentGeometryChoiceInitial
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The positive-history normal step. One actual correction constructs
 the next Euler state, localized low bounds, renewed frame and exact

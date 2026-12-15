@@ -1,5 +1,10 @@
-import Euler.CorrectionDifferencePDE
-import Euler.SobolevDifferenceEnergy
+module
+public import Euler.CorrectionDifferencePDE
+public import Euler.SobolevDifferenceEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual nonlinear viscosity-difference PDE implies a fixed squared metric energy inequality. -/
 

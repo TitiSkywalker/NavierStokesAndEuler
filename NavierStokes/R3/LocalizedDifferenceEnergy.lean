@@ -1,7 +1,12 @@
-import NavierStokes.R3.CompactEnergy
-import NavierStokes.R3.ComparisonSetup
-import NavierStokes.R3.LocalizedLaplacian
-import NavierStokes.R3.LocalizedTransport
+module
+public import NavierStokes.R3.CompactEnergy
+public import NavierStokes.R3.ComparisonSetup
+public import NavierStokes.R3.LocalizedLaplacian
+public import NavierStokes.R3.LocalizedTransport
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The compactly weighted difference-energy identity on R³

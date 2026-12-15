@@ -1,5 +1,10 @@
-import Euler.TransversePacketCorrector
-import Euler.CylinderCorrectorMeanZero
+module
+public import Euler.TransversePacketCorrector
+public import Euler.CylinderCorrectorMeanZero
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Zero angular mean of the actual transverse potential, corrector, and time derivatives. -/
 

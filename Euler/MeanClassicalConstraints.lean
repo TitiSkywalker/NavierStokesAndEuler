@@ -1,5 +1,10 @@
-import Euler.MeanPressurePotential
-import Euler.MeanSmoothRepresentative
+module
+public import Euler.MeanPressurePotential
+public import Euler.MeanSmoothRepresentative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Classical divergence and pressure identities for the reconstructed mean fields. -/
 

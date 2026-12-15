@@ -1,8 +1,12 @@
-import NavierStokes.HarmonicResidual
-import NavierStokes.ErrorHarmonics
-import NavierStokes.ParticularWaveBounds
-import NavierStokes.CopyAngularInvariance
-import NavierStokes.SignedWaveUpdate
+module
+public import NavierStokes.HarmonicResidual
+public import NavierStokes.ErrorHarmonics
+public import NavierStokes.ParticularWaveBounds
+public import NavierStokes.SignedWaveUpdate
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual particular-wave assembly

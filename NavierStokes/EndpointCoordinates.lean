@@ -1,5 +1,10 @@
-import NavierStokes.PositiveRepresentatives
-import NavierStokes.SlowBorelBase
+module
+public import NavierStokes.PositiveRepresentatives
+public import NavierStokes.SlowBorelBase
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual similarity coordinates across the nonzero axial endpoint

@@ -1,7 +1,12 @@
-import Euler.PacketPressureWitness
-import Euler.MeanPacketPressureForcing
-import Euler.MeanPacketCylinderFields
-import Euler.MeanPacketJets
+module
+public import Euler.PacketPressureWitness
+public import Euler.MeanPacketPressureForcing
+public import Euler.MeanPacketCylinderFields
+public import Euler.MeanPacketJets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual mean pressure enters the lifted gradient closure.
 Only its genuine L² gradient is embedded; its scalar potential need not be L². -/

@@ -1,5 +1,10 @@
-import Euler.PacketInitializedAllOrderBudget
-import Euler.AllOrderDriftResidualBounds
+module
+public import Euler.PacketInitializedAllOrderBudget
+public import Euler.AllOrderDriftResidualBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Fixed source constants in the smaller-radius estimates for the actual
 initialized all-order correction. They do not depend on the cutoff or frequency. -/

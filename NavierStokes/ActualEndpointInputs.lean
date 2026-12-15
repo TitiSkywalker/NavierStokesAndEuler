@@ -1,9 +1,11 @@
-import NavierStokes.OffplaneJetExtensions
-import NavierStokes.MixedCandidateAssembly
-import NavierStokes.ActualMeanStageData
-import NavierStokes.TailGaugePotential
-import NavierStokes.SlowBaseEndpoint
-import NavierStokes.ActualStageEstimates
+module
+public import NavierStokes.OffplaneJetExtensions
+public import NavierStokes.ActualMeanStageData
+public import NavierStokes.ActualStageEstimates
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Endpoint inputs for the actual raw candidate stages

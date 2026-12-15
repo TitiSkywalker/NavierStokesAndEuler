@@ -1,4 +1,9 @@
-import NavierStokes.OutgoingCone
+module
+public import NavierStokes.OutgoingCone
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # The admissible cone starts during the negative-slope transition
 

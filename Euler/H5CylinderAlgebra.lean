@@ -1,4 +1,9 @@
-import Euler.GeneralRealCylinderAlgebra
+module
+public import Euler.GeneralRealCylinderAlgebra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The additional H⁵ cylinder algebra estimate needed for the base transport commutator. -/
 

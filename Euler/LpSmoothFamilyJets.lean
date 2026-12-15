@@ -1,4 +1,9 @@
-import Euler.LpSmoothFamily
+module
+public import Euler.LpSmoothFamily
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! All-order L² parameter regularity with the original square-integrable derivative bounds. -/
 

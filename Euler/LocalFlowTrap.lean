@@ -1,9 +1,9 @@
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Normed.Group.Bounded
-import Mathlib.Topology.Instances.ENNReal.Lemmas
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
+module
+public import Mathlib.Analysis.Calculus.MeanValue
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Short-time confinement uses a velocity bound only inside the trapping ball. -/
 

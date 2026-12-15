@@ -1,5 +1,9 @@
-import NavierStokes.BaseResidual
-import NavierStokes.SlowDivergence
+module
+public import NavierStokes.BaseResidual
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The curl of the finite slow potentials

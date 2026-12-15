@@ -1,6 +1,11 @@
-import NavierStokes.R3.ProblemStatement
-import NavierStokes.ComparatorR3Bridge
-import NavierStokes.CompactSpatialForceDecay
+module
+public import NavierStokes.R3.ProblemStatement
+public import NavierStokes.ComparatorR3Bridge
+public import NavierStokes.CompactSpatialForceDecay
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The full whole-space candidate implies the comparator statement

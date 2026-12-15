@@ -1,10 +1,10 @@
-import Euler.LpMultilinearBundling
-import Mathlib.LinearAlgebra.Multilinear.Basis
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.MeasureTheory.SpecificCodomains.Pi
-import Euler.EulerProof
+module
+public import Euler.LpMultilinearBundling
+public import Mathlib.MeasureTheory.SpecificCodomains.Pi
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Reconstructing actual L² tensors from finitely many coordinate fields

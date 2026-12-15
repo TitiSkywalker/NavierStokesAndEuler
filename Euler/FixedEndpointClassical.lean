@@ -1,6 +1,11 @@
-import Euler.FixedEndpointStrong
-import Euler.FrameEndpointUniqueness
-import Euler.TimeH1ContinuousDerivative
+module
+public import Euler.FixedEndpointStrong
+public import Euler.FrameEndpointUniqueness
+public import Euler.TimeH1ContinuousDerivative
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The constructed affine-terminal inverse as a classical coordinate path,

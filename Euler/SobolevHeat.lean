@@ -1,5 +1,10 @@
-import Euler.SobolevSmoothing
-import Euler.GaussianHeatTotal
+module
+public import Euler.SobolevSmoothing
+public import Euler.GaussianHeatTotal
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual Gaussian cylinder heat semigroup on the complete Sobolev scale. -/
 

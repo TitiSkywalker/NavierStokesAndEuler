@@ -1,5 +1,10 @@
-import NavierStokes.ActualCurrentParticularPhysical
-import NavierStokes.ActualPhysicalPrefixFields
+module
+public import NavierStokes.ActualCurrentParticularPhysical
+public import NavierStokes.ActualPhysicalPrefixFields
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The Cartesian curl of the actual finite particular-wave sum

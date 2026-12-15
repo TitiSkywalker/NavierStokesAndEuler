@@ -1,6 +1,11 @@
-import Euler.LpOperatorFieldAlgebra
-import Euler.LpCylinderFullTime
-import Euler.TransverseFixedClassical
+module
+public import Euler.LpOperatorFieldAlgebra
+public import Euler.LpCylinderFullTime
+public import Euler.TransverseFixedClassical
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual history inverse on the spatial-angular cylinder

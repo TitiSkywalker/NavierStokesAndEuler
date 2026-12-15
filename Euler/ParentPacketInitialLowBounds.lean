@@ -1,5 +1,10 @@
-import Euler.PacketForwardChildLowBounds
-import Euler.ParentEulerLowBounds
+module
+public import Euler.PacketForwardChildLowBounds
+public import Euler.ParentEulerLowBounds
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual initialized packet changes the initial velocity gradient
 by the exponentially small early/history size plus its correction error.

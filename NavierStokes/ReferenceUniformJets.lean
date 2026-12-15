@@ -1,5 +1,9 @@
-import NavierStokes.TransitionRamp
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+module
+public import NavierStokes.TransitionRamp
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Uniform parameter jets of the actual reference continuation -/
 

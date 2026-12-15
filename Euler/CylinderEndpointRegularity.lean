@@ -1,6 +1,11 @@
-import Euler.CylinderEndpointForcing
-import Euler.CylinderDirichletRegularity
-import Euler.LpCylinderRectangularRegularity
+module
+public import Euler.CylinderEndpointForcing
+public import Euler.CylinderDirichletRegularity
+public import Euler.LpCylinderRectangularRegularity
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Genuine mixed spatial/angular regularity of the nonzero-terminal cylinder

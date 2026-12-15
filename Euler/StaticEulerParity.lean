@@ -1,6 +1,11 @@
-import Euler.StaticEulerSolution
-import Euler.SmallCorrectionParity
-import Euler.AllOrderDriftFieldDecomposition
+module
+public import Euler.StaticEulerSolution
+public import Euler.SmallCorrectionParity
+public import Euler.AllOrderDriftFieldDecomposition
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Odd initial velocity produces the actual odd local Euler velocity
 and odd pressure force. The scalar pressure, normalized at the origin,

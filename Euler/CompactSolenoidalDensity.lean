@@ -1,4 +1,9 @@
-import Euler.MeanWeakHarmonicScaling
+module
+public import Euler.MeanWeakHarmonicScaling
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Compact smooth solenoidal tests determine ordinary L² solenoidal fields

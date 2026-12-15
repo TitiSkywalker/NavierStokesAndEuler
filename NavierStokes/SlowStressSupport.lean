@@ -1,7 +1,11 @@
-import NavierStokes.PositiveOrderMoments
-import NavierStokes.SlowExpansionResidual
-import NavierStokes.WeightedRadialPrimitive
-import Mathlib.Analysis.Calculus.Deriv.Support
+module
+public import NavierStokes.PositiveOrderMoments
+public import NavierStokes.SlowExpansionResidual
+public import NavierStokes.WeightedRadialPrimitive
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Positive slow-order tangential stress support

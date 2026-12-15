@@ -1,4 +1,9 @@
-import Euler.FiniteGradeAlgebra
+module
+public import Euler.FiniteGradeAlgebra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Degree bounds and the exact shift caused by a fast derivative. -/
 

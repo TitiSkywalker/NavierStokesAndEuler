@@ -1,6 +1,11 @@
-import Euler.TransversePacketHomogeneity
-import Euler.ParameterSobolevScaling
-import Euler.ElapsedTimePathWeight
+module
+public import Euler.TransversePacketHomogeneity
+public import Euler.ParameterSobolevScaling
+public import Euler.ElapsedTimePathWeight
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Restoring arbitrary forcing amplitudes by actual scalar homogeneity. -/
 

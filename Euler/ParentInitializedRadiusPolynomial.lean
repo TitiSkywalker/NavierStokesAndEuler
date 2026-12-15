@@ -1,7 +1,12 @@
-import Euler.PacketSourceRadiusPolynomial
-import Euler.ParentPacketJoinedInput
-import Euler.ParentCorrectionCostEnvelope
-import Euler.PacketJoinedCoefficientBudgets
+module
+public import Euler.PacketSourceRadiusPolynomial
+public import Euler.ParentPacketJoinedInput
+public import Euler.ParentCorrectionCostEnvelope
+public import Euler.PacketJoinedCoefficientBudgets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Polynomial control of the literal canonical initialized radius built from
 the parent fields. The boundary coefficient remains an explicit scalar input. -/

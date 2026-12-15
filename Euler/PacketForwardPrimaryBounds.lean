@@ -1,6 +1,11 @@
-import Euler.PacketForwardPrimary
-import Euler.TransversePacketForwardGradeBounds
-import Euler.PacketProfileBudget
+module
+public import Euler.PacketForwardPrimary
+public import Euler.TransversePacketForwardGradeBounds
+public import Euler.PacketProfileBudget
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal compact initial wave supplies the seven-field primary
 budget for the direct-forward, zero-history packet construction. -/

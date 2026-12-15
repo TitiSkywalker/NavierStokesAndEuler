@@ -1,7 +1,12 @@
-import Euler.ParentInitializedRadiusPolynomial
-import Euler.PacketForwardRadiusPolynomial
-import Euler.ParentPacketForwardInput
-import Euler.PacketForwardCoefficientBudgets
+module
+public import Euler.ParentInitializedRadiusPolynomial
+public import Euler.PacketForwardRadiusPolynomial
+public import Euler.ParentPacketForwardInput
+public import Euler.PacketForwardCoefficientBudgets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The genuine short-time forward factory obeys the same source
 polynomial, using its proved constant profile and physical propagator cost 2. -/

@@ -1,6 +1,11 @@
-import Euler.PacketCorrectionPrimitiveBounds
-import Euler.PacketJoinedCoefficientBudgets
-import Euler.PacketForwardCoefficientBudgets
+module
+public import Euler.PacketCorrectionPrimitiveBounds
+public import Euler.PacketJoinedCoefficientBudgets
+public import Euler.PacketForwardCoefficientBudgets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual joined and forward source budgets retain the polynomial
 correction envelope. Only their original coefficient leaves enter it. -/

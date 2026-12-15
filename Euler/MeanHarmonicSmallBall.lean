@@ -1,5 +1,10 @@
-import Euler.MeanHarmonicInterior
-import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+module
+public import Euler.MeanHarmonicInterior
+public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A dimensional r³ localization estimate, derived from the interior bound. -/
 

@@ -1,7 +1,12 @@
-import Euler.MeanPacketBudget
-import Euler.PacketTimeProfiles
-import Euler.PacketLinearCostAbsorption
-import Euler.PacketCylinderBoundTransfer
+module
+public import Euler.MeanPacketBudget
+public import Euler.PacketTimeProfiles
+public import Euler.PacketLinearCostAbsorption
+public import Euler.PacketCylinderBoundTransfer
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual mean solver closes a grade at its constant source profile.
 Only fixed source costs are absorbed into the radius; the grade amplitude

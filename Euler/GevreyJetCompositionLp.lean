@@ -1,4 +1,9 @@
-import Euler.GevreyCompositionLp
+module
+public import Euler.GevreyCompositionLp
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The L² composition estimate over an arbitrary measure space.  This
 version allows the base to be a periodic cylinder while the derivatives

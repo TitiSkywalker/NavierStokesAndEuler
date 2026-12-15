@@ -1,4 +1,9 @@
-import Euler.TransverseGramPath
+module
+public import Euler.TransverseGramPath
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Coefficient identities in the strong transverse equation

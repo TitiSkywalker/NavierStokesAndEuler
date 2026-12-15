@@ -1,8 +1,10 @@
-import NavierStokes.NaturalProfile
-import NavierStokes.ProfileHistories
-import Mathlib.Topology.Order.Compact
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Tactic.FinCases
+module
+public import NavierStokes.NaturalProfile
+public import NavierStokes.ProfileHistories
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Entrance estimates for the actual natural profiles

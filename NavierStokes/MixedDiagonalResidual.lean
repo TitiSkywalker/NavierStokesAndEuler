@@ -1,7 +1,10 @@
-import NavierStokes.MixedPeriodicAssembly
-import NavierStokes.DiagonalResidual
-import NavierStokes.AnnularEndpoint
-import NavierStokes.MixedDiagonalSchedule
+module
+public import NavierStokes.MixedPeriodicAssembly
+public import NavierStokes.MixedDiagonalSchedule
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Residual estimates for the mixed diagonal sum

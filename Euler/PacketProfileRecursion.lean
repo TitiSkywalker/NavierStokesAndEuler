@@ -1,5 +1,10 @@
-import Euler.PacketSlicedResidual
-import Euler.PacketKnownGrade
+module
+public import Euler.PacketSlicedResidual
+public import Euler.PacketKnownGrade
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The well-founded profile recursion in (14), on literal time/space/angle fields.

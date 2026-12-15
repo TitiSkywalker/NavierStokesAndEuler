@@ -1,4 +1,9 @@
-import Euler.CylinderTimeWords
+module
+public import Euler.CylinderTimeWords
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual continuous L² paths for every ordered cylinder derivative. -/
 

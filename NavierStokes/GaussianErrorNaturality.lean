@@ -1,4 +1,9 @@
-import NavierStokes.CorrectionStep
+module
+public import NavierStokes.CorrectionStep
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Naturality of the actual Gaussian cutoff error

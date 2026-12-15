@@ -1,6 +1,11 @@
-import Euler.PacketGeometryControlledGrowth
-import Euler.ParentPacketForwardInput
-import Euler.PacketParentPhysicalBudgets
+module
+public import Euler.PacketGeometryControlledGrowth
+public import Euler.ParentPacketForwardInput
+public import Euler.PacketParentPhysicalBudgets
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The first normal stage supplies its forward packet budget from the
 actual amplification geometry. The large parent shear needs no short-time

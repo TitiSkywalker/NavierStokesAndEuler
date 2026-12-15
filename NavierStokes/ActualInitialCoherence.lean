@@ -1,9 +1,12 @@
-import NavierStokes.ActualPrimaryCoherence
-import NavierStokes.ActualPrimaryCovariance
-import NavierStokes.ActualBaseResidual
-import NavierStokes.MeanStageRegularity
-import NavierStokes.WaveStateRegularity
-import NavierStokes.RankStateCoherence
+module
+public import NavierStokes.ActualPrimaryCoherence
+public import NavierStokes.ActualPrimaryCovariance
+public import NavierStokes.ActualBaseResidual
+public import NavierStokes.RankStateCoherence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Coherence of the literal initialized state

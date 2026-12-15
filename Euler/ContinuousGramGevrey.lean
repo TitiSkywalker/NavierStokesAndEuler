@@ -1,6 +1,11 @@
-import Euler.ContinuousGramPath
-import Euler.BoundedInverseGevrey
-import Euler.TimeLpGramGevrey
+module
+public import Euler.ContinuousGramPath
+public import Euler.BoundedInverseGevrey
+public import Euler.TimeLpGramGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform-time factorial bounds for the actual Gram inverse

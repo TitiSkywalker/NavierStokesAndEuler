@@ -1,6 +1,11 @@
-import Euler.FixedEndpointStrong
-import Euler.TimeH1WeakPairing
-import Euler.TransverseFixedClassical
+module
+public import Euler.FixedEndpointStrong
+public import Euler.TimeH1WeakPairing
+public import Euler.TransverseFixedClassical
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The affine endpoint correction as an actual forced Dirichlet solve

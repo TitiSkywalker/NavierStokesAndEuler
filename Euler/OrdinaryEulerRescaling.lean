@@ -1,6 +1,11 @@
-import Euler.OrdinaryFieldScaling
-import Euler.OrdinaryEulerGradientControl
-import Euler.OrdinaryEulerRestriction
+module
+public import Euler.OrdinaryFieldScaling
+public import Euler.OrdinaryEulerGradientControl
+public import Euler.OrdinaryEulerRestriction
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The genuine time/amplitude symmetry of ordinary Euler, including
 restriction to a shorter closed time interval. -/

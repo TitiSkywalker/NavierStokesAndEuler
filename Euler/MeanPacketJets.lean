@@ -1,4 +1,9 @@
-import Euler.MeanPacketConstraints
+module
+public import Euler.MeanPacketConstraints
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The concrete mean inverse in the literal jets used by the packet recursion. -/
 

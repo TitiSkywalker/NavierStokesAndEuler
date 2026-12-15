@@ -1,5 +1,10 @@
-import Euler.MeanSpatialEvaluation
-import Euler.MeanTimeContinuousTranslation
+module
+public import Euler.MeanSpatialEvaluation
+public import Euler.MeanTimeContinuousTranslation
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Jointly continuous ordinary spatial representatives of continuous L² paths with smooth spatial orbits. -/
 

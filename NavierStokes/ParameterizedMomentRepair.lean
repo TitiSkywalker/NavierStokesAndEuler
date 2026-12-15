@@ -1,5 +1,10 @@
-import NavierStokes.UniformQuadraticBranch
-import NavierStokes.ClosedIntervalMomentRepair
+module
+public import NavierStokes.UniformQuadraticBranch
+public import NavierStokes.ClosedIntervalMomentRepair
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 

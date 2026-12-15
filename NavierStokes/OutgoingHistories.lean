@@ -1,7 +1,11 @@
-import NavierStokes.CorrectedPulseAmplitude
-import NavierStokes.SchedulePressure
-import NavierStokes.ProfileHistories
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+module
+public import NavierStokes.CorrectedPulseAmplitude
+public import NavierStokes.SchedulePressure
+public import NavierStokes.ProfileHistories
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual histories of the corrected outgoing fields

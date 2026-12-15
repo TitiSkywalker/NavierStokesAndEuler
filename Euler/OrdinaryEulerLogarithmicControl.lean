@@ -1,4 +1,9 @@
-import Euler.OrdinaryEulerKineticEnergy
+module
+public import Euler.OrdinaryEulerKineticEnergy
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The scalar part of the vorticity continuation argument. A genuine
 logarithmic gradient estimate bounds the gradient integral using only

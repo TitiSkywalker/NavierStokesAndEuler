@@ -1,4 +1,9 @@
-import Euler.ParameterSobolevCoefficient
+module
+public import Euler.ParameterSobolevCoefficient
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The finite sum of nested genuine derivative words is the corresponding longer word sum. -/
 

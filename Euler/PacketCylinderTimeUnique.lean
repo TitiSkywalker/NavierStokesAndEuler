@@ -1,4 +1,9 @@
-import Euler.PacketCylinderBoundTransfer
+module
+public import Euler.PacketCylinderBoundTransfer
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine time-derivative witnesses are unique, including at both endpoints. -/
 

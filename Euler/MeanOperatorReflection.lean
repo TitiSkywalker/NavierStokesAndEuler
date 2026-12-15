@@ -1,5 +1,10 @@
-import Euler.MeanTimeReflection
-import Euler.MeanFixedSpaceInverse
+module
+public import Euler.MeanTimeReflection
+public import Euler.MeanFixedSpaceInverse
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Reflection covariance of the full mean variational inverse

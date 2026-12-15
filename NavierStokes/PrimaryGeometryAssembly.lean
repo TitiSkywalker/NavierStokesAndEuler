@@ -1,5 +1,9 @@
-import NavierStokes.FinalSlowBase
-import NavierStokes.BaseChartJets
+module
+public import NavierStokes.FinalSlowBase
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Primary phase geometry for the constructed slow base

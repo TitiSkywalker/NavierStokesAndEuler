@@ -1,4 +1,9 @@
-import Euler.GevreyInverseMap
+module
+public import Euler.GevreyInverseMap
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Joint continuity of the spatial jets of an inverse map

@@ -1,9 +1,12 @@
-import Euler.OrdinaryEulerClassicalClass
-import Euler.OrdinaryCauchyInterpolation
-import Euler.OrdinaryAdvectionLimit
-import Euler.WeakHilbertODE
-import Euler.WeakTimeContinuity
-import Euler.DevelopmentBridge
+module
+public import Euler.OrdinaryEulerClassicalClass
+public import Euler.WeakHilbertODE
+public import Euler.WeakTimeContinuity
+public import Euler.DevelopmentBridge
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Time regularity from the projected weak equation

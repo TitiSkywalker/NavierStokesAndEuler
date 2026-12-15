@@ -1,5 +1,10 @@
-import Euler.GevreyContinuationNorm
-import Euler.EnergyMetricPaths
+module
+public import Euler.GevreyContinuationNorm
+public import Euler.EnergyMetricPaths
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine metric Gevrey bound supplies the uniform Banach norm used in actual continuation. -/
 

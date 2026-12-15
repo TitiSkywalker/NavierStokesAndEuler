@@ -1,9 +1,14 @@
-import Euler.CylinderEndpointLabels
-import Euler.CylinderEndpointRegularity
-import Euler.CylinderEndpointEquation
-import Euler.CylinderRetractRepresentative
-import Euler.CylinderPathIntegral
-import Euler.FixedEndpointClassical
+module
+public import Euler.CylinderEndpointLabels
+public import Euler.CylinderEndpointRegularity
+public import Euler.CylinderEndpointEquation
+public import Euler.CylinderRetractRepresentative
+public import Euler.CylinderPathIntegral
+public import Euler.FixedEndpointClassical
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The actual cylinder endpoint inverse agrees at every spatial/angular point

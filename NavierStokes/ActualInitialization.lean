@@ -1,12 +1,13 @@
-import NavierStokes.ActualInitialMeanEquation
-import NavierStokes.ActualPrimaryDynamics
-import NavierStokes.ActualInitialExcluded
-import NavierStokes.ActualInitialCoherence
-import NavierStokes.ActualInitialMean
-import NavierStokes.GaugeRadialResidualBounds
-import NavierStokes.CorrectionInitialization
-import NavierStokes.ActualBaseResidual
-import NavierStokes.ActualPrimaryBounds
+module
+public import NavierStokes.ActualInitialMeanEquation
+public import NavierStokes.ActualPrimaryDynamics
+public import NavierStokes.ActualInitialExcluded
+public import NavierStokes.GaugeRadialResidualBounds
+import all Mathlib.Data.Finsupp.Defs
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual initialized correction state

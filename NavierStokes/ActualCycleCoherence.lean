@@ -1,12 +1,17 @@
-import NavierStokes.ActualMeanPhysicalData
-import NavierStokes.ActualCycleParameters
-import NavierStokes.CorrectionAnalyticStep
-import NavierStokes.ActualReferenceRebase
-import NavierStokes.ActualCoreSupport
-import NavierStokes.ActualWaveRegularityData
-import NavierStokes.ActualSignedCoherence
-import NavierStokes.ActualSignedGaussianCoherence
-import NavierStokes.ActualParticularCoherence
+module
+public import NavierStokes.ActualMeanPhysicalData
+public import NavierStokes.ActualCycleParameters
+public import NavierStokes.CorrectionAnalyticStep
+public import NavierStokes.ActualReferenceRebase
+public import NavierStokes.ActualCoreSupport
+public import NavierStokes.ActualWaveRegularityData
+public import NavierStokes.ActualSignedCoherence
+public import NavierStokes.ActualSignedGaussianCoherence
+public import NavierStokes.ActualParticularCoherence
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Coherence of the actual correction recurrence

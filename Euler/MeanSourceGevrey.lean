@@ -1,6 +1,11 @@
-import Euler.MeanSourceFixedInverse
-import Euler.MeanTranslatedGevrey
-import Euler.MeanScaledBoundaryGevrey
+module
+public import Euler.MeanSourceFixedInverse
+public import Euler.MeanTranslatedGevrey
+public import Euler.MeanScaledBoundaryGevrey
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual source mean coordinate inverse has Gevrey spatial bounds

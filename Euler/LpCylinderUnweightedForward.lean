@@ -1,4 +1,9 @@
-import Euler.LpCylinderRegularForward
+module
+public import Euler.LpCylinderRegularForward
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual unnormalized forward solutions have smooth mixed translation orbits. -/
 

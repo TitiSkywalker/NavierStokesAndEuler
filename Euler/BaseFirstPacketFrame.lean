@@ -1,4 +1,9 @@
-import Euler.BaseFirstPacketEvolution
+module
+public import Euler.BaseFirstPacketEvolution
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The first actual packet has the precise initial frame parameters
 a=1, sigma=sqrt(beta), and the prescribed polynomial shear. -/

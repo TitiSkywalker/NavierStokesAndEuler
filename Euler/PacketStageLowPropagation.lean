@@ -1,4 +1,9 @@
-import Euler.PacketInductionStage
+module
+public import Euler.PacketInductionStage
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The summable scalar budgets propagate the genuine low source
 guards and absorb the absolute geometric errors. -/

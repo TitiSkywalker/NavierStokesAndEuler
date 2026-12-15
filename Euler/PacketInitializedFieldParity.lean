@@ -1,6 +1,11 @@
-import Euler.PacketInitializedCorrectionData
-import Euler.PacketInitializedProfilesParity
-import Euler.PacketFieldParityAlgebra
+module
+public import Euler.PacketInitializedCorrectionData
+public import Euler.PacketInitializedProfilesParity
+public import Euler.PacketFieldParityAlgebra
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal initialized packet and its exact residual tail are odd
 as actual cylinder L² paths, before and after coordinate normalization. -/

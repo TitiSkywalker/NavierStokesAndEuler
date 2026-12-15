@@ -1,4 +1,9 @@
-import Euler.ParameterSobolevOperations
+module
+public import Euler.ParameterSobolevOperations
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Scalar normalization preserves the external word radius and fixed Sobolev order. -/
 

@@ -1,6 +1,11 @@
-import Euler.ContinuousGramAcceleration
-import Euler.ContinuousGramGevrey
-import Euler.ContinuousAccelerationForcing
+module
+public import Euler.ContinuousGramAcceleration
+public import Euler.ContinuousGramGevrey
+public import Euler.ContinuousAccelerationForcing
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform-time regularity of actual acceleration
