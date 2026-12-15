@@ -1,41 +1,45 @@
-# Stage 10 — instances
+# Proof rewrite run on the new performance tree
 
-This branch is stage 10 of Treant's performance run on this project: it adds shortcut instances for slow, repeated typeclass searches, judged per module and integrated in one batch build. It is built on `treant/09-dead_modules`; the whole run is [the default branch's README](https://github.com/TitiSkywalker/NavierStokesAndEuler/blob/main/README.md).
+This branch is the proof-rewrite result on top of the final performance run,
+`treant/10-instances` (50.18T instructions, 514,384 lines, 25.85 MB). It applies
+the current Treant rewrite pipeline. It is a size/readability pass; instruction
+cost was not re-measured for this tree.
 
-## What changed
+`simp_hoist` is retired and is not part of this pipeline. `dead_haves` is folded
+into `proof_rules`. `proof_rules` uses its stable `rules` engine in this run.
 
-2 shortcut instances were accepted in 2 modules, +13 lines, in one integration build. The two largest module wins are 281.6G → 237.8G instructions (−15.6%) and 112.4G → 96.1G (−14.5%).
+## Result
 
-| | |
-|---|---|
-| operation | `instances` |
-| edits | 2 shortcut instances in 2 modules (+13 lines) |
-| kept, reverted | 2 accepted in one batch build, none reverted |
+| tree | lines | source size |
+|---|---|---|
+| `treant/10-instances` (start) | 514,384 | 25.85 MB |
+| **this branch** | **483,677 (−5.97%)** | **24.81 MB (−4.02%)** |
 
-## Effect
+The final tree builds green (`lake build`, 11,337 jobs). Every pipeline step's
+own build gate is green.
 
-| tree | instructions | vs previous stage | cumulative |
-|---|---|---|---|
-| stage 08 (`treant/08-imports`) | 50.24T | — | −25.14% |
-| stage 09 (`treant/09-dead_modules`) | 50.24T | 0 | −25.14% |
-| stage 10 (`treant/10-instances`, final) | 50.18T | **−0.12%** | **−25.23%** |
+## Pipeline
 
-Import loading is flat and elaboration falls with the shortcuts.
+The new pipeline (8 steps, 24,515 s) was run on a copy of `treant/10-instances`
+with `line = "rewrite"`. Each step's patch and report are under
+[`experiments/treant-rewrite/`](experiments/treant-rewrite/); `summary.md` there
+is the run summary.
 
-Per-module peak RSS: mean 2.03 GiB, p99 3.82 GiB, max 4.04 GiB; aggregated RSS 5,222 GiB. Build disk 7.32 GB.
+| # | step | files | lines −/+ | wall |
+|---|---|---|---:|---:|
+| 1 | library_dups | 118 | 358 / 215 | 1,062 s |
+| 2 | alias_merge | 18 | 157 / 42 | 2,727 s |
+| 3 | collapse | 972 | 55,903 / 42,548 | 4,480 s |
+| 4 | have_elim | 1,767 | 56,708 / 39,468 | 1,641 s |
+| 5 | local_rewrites | 244 | 1,438 / 581 | 5,747 s |
+| 6 | proof_rules | 295 | 2,494 / 2,702 | 187 s |
+| 7 | text_rules | 2,139 | 77,456 / 77,836 | 7,093 s |
+| 8 | proof_mutation | 730 | 2,799 / 3,122 | 1,578 s |
 
-## Verification
+`proof_mutation` kept 3,546 targets in 730 files: `rw→simp only` 615,
+`exact→apply` 195, `have→have by apply` 47, `nlinarith only` 116,
+`nlinarith→linarith` 75. `text_rules` accepted 2,139 files (192 restored by the
+build gate); 1,767 files were shrunk by `have_elim`, 972 by `collapse`.
 
-The build gate is green in one integration build with nothing reverted. The post-build succeeds with the same four `sorry` warnings as base; the statement guard is byte-identical to base and the axioms are unchanged.
-
-## The diff
-
-`git diff treant/09-dead_modules..treant/10-instances`: 2 files, 13 insertions.
-
-## Where this sits
-
-Previous stage: `treant/09-dead_modules`. Next stage: none — this is the final performance tree of the run. Whole run: [the default branch's README](https://github.com/TitiSkywalker/NavierStokesAndEuler/blob/main/README.md).
-
-## The project's README
-
-[The project's own README](https://github.com/anthropics/NavierStokesAndEuler/blob/main/README.md).
+The previous proof-rewrite experiment on the older stage-09 performance tree is
+preserved in the repository history and is superseded by this branch.
