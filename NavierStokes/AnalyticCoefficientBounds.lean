@@ -1,5 +1,5 @@
 module
-public import NavierStokes.AxisCoefficientSpace
+public import NavierStokes.AxisWeightEstimates
 public import Mathlib.Analysis.Complex.CauchyIntegral
 set_option Elab.async true
 set_option backward.privateInPublic true

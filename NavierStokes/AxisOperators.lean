@@ -1,5 +1,5 @@
 module
-public import NavierStokes.AxisCoefficientSpace
+public import NavierStokes.AxisWeightEstimates
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,6 +1,6 @@
 module
 public import NavierStokes.FuturePressureBounds
-public import NavierStokes.TransportPrimitive
+public import NavierStokes.RadialAlias
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

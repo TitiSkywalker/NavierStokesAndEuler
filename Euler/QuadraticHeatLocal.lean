@@ -1,5 +1,5 @@
 module
-public import Euler.QuadraticCoefficients
+public import Euler.QuadraticSource
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

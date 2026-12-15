@@ -1,7 +1,7 @@
 module
 public import NavierStokes.SlowRecursion
 public import NavierStokes.PositiveOrderMoments
-public import NavierStokes.TransportPrimitive
+public import NavierStokes.RadialAlias
 public import NavierStokes.SlowStressSupport
 public import NavierStokes.SlowResidualMatching
 set_option Elab.async true

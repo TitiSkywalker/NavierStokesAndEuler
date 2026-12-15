@@ -1,10 +1,10 @@
-# Stage 5 — privatize
+# Stage 6 — merge
 
-This branch is stage 5 of Treant's performance run on this project: marks declarations private when no other module uses them; build-gated, kept declarations excluded. It is built on `04-modularize`; the whole run is [the default branch's README](https://github.com/TitiSkywalker/NavierStokesAndEuler/blob/main/README.md).
+This branch is stage 6 of Treant's performance run on this project: folds thin wrapper modules into what they wrap. It is built on `05-privatize`; the whole run is [the default branch's README](https://github.com/TitiSkywalker/NavierStokesAndEuler/blob/main/README.md).
 
 ## What changed
 
-40 marks in 27 files.
+13 wrappers, 64 files.
 
 ## Effect
 
@@ -12,10 +12,10 @@ Whole tree, one thread per module, `perf stat -e instructions:u`.
 
 | tree | instructions | vs previous stage | cumulative |
 |---|---|---|---|
-| `04-modularize` | 50.67T | — | — |
-| stage 5 (`treant/05-privatize`) | 50.67T | **+0.00%** | **−24.49%** |
+| `05-privatize` | 50.67T | — | — |
+| stage 6 (`treant/06-merge`) | 50.62T | **−0.10%** | **−24.57%** |
 
-Peak RSS mean / p99 / max: 2.07 / 3.82 / 6.50 GiB. Build disk: 7.51 GB.
+Peak RSS mean / p99 / max: 2.07 / 3.82 / 6.50 GiB. Build disk: 7.53 GB.
 
 ## Verification
 
@@ -23,7 +23,7 @@ The build gate is green. The statement guard of the four kept theorems is byte-i
 
 ## Where this sits
 
-Previous stage: `04-modularize`. Next stage: `06-merge`. Whole run: [the default branch's README](https://github.com/TitiSkywalker/NavierStokesAndEuler/blob/main/README.md).
+Previous stage: `05-privatize`. Next stage: `07-imports`. Whole run: [the default branch's README](https://github.com/TitiSkywalker/NavierStokesAndEuler/blob/main/README.md).
 
 ## The project's README
 

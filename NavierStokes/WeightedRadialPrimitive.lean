@@ -2,7 +2,7 @@ module
 public import NavierStokes.FlatPrimitiveFactor
 public import NavierStokes.ParametricFlatFactor
 public import NavierStokes.UniformCone
-public import NavierStokes.TransportPrimitive
+public import NavierStokes.RadialAlias
 public import NavierStokes.WeightedClasses
 set_option Elab.async true
 set_option backward.privateInPublic true

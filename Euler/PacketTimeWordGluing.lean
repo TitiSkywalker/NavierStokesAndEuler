@@ -1,5 +1,5 @@
 module
-public import Euler.PacketTimePathGluing
+public import Euler.TimeIntervalGlue
 public import Euler.ParameterSobolevLinear
 set_option Elab.async true
 set_option backward.privateInPublic true

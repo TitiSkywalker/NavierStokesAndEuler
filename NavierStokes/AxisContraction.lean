@@ -1,5 +1,5 @@
 module
-public import NavierStokes.AxisCoefficientSpace
+public import NavierStokes.AxisWeightEstimates
 public import NavierStokes.AxisEvaluation
 public import NavierStokes.AxisOperators
 public import NavierStokes.AxisResolvent

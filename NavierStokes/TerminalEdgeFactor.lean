@@ -1,6 +1,6 @@
 module
 public import NavierStokes.TerminalStress
-public import NavierStokes.TransportPrimitive
+public import NavierStokes.RadialAlias
 public import NavierStokes.HeatProfileExtension
 public import NavierStokes.EdgeWeightJets
 public import NavierStokes.PhysicalHeatCoordinates

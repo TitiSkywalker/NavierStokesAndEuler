@@ -1,7 +1,7 @@
 module
-public import NavierStokes.SmoothCovariance
+public import NavierStokes.Covariance
 public import NavierStokes.FlatCovariance
-public import NavierStokes.GaussianEnvelope
+public import NavierStokes.PulseGrowth
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 set_option Elab.async true
 set_option backward.privateInPublic true

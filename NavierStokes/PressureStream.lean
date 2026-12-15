@@ -1,5 +1,5 @@
 module
-public import NavierStokes.TransportPrimitive
+public import NavierStokes.RadialAlias
 public import NavierStokes.FourierAlias
 public import NavierStokes.RadialPullback
 public import Mathlib.Analysis.Calculus.BumpFunction.Normed

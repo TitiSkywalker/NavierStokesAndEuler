@@ -1,6 +1,6 @@
 module
 public import Euler.PacketKnownPieces
-public import Euler.PacketTimeProfiles
+public import Euler.PacketTimeProfileArithmetic
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false
