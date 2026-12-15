@@ -3,9 +3,9 @@
 > Treant is an optimizer for Lean projects. This fork holds **two separate experiments** on this project, documented
 > independently below:
 >
-> 1. **Performance optimization** (2026-12-14 rerun on the stage-04 tree, from `f9e8bc5`) — makes the build cheaper to
->    elaborate: −25.23% instructions, −45.7% peak RSS. Stages 01–04 are the earlier run's tree; the new stages start at
->    `modularize` on the stage-04 tree and skip `kernel`.
+> 1. **Performance optimization** (2026-12-15 nine-stage run, from `f9e8bc5`) — makes the build cheaper to
+>    elaborate: −25.23% instructions, −45.7% peak RSS. The performance line has nine stages; `kernel` is no longer
+>    in it.
 > 2. **Proof rewrite** (branch `treant/10-rewrite`, earlier run) — shortens and canonicalizes proofs on the earlier
 >    performance run's final tree. It is a size step, not a speed step: −6.5% source lines, +0.78% instructions.
 >
@@ -13,15 +13,15 @@
 > number in both sections is instructions retired by Lean's own elaboration, measured module by module, so it does
 > not depend on machine load.
 
-## 1. Performance optimization (2026-12-14 rerun)
+## 1. Performance optimization (2026-12-15 nine-stage run)
 
-> Performance branches: `treant/05-modularize`, `treant/06-privatize`, `treant/07-merge`, `treant/08-imports`,
-> `treant/09-dead_modules`, `treant/10-instances`. The rewrite branch `treant/10-rewrite` is the earlier, independent
+> Performance branches: `treant/01-dead_commands`, `treant/02-dead_theorems`, `treant/03-speedup_trials`,
+> `treant/04-modularize`, `treant/05-privatize`, `treant/06-merge`, `treant/07-imports`,
+> `treant/08-dead_modules`, `treant/09-instances`. The rewrite branch `treant/10-rewrite` is the earlier, independent
 > rewrite run and was not remeasured.
 >
-> Starts from `f9e8bc5`; stages 01–04 (dead code and `speedup_trials`) are the earlier run's tree. The rerun starts with
-> `modularize` (green in 1,084s at 128 workers; the resulting source is identical to the earlier modularize tree), then
-> applies `privatize`, `merge`, `imports`, a second `dead_modules`, and `instances`. `kernel` is skipped.
+> Starts from `f9e8bc5`; the stages run as `dead_commands → dead_theorems → speedup_trials → modularize →
+> privatize → merge → imports → dead_modules → instances`. `kernel` is no longer in the performance line.
 
 ### Result
 
@@ -38,23 +38,22 @@ Import loading falls 16.16T → 12.93T (−20.0%) and elaboration 48.02T → 37.
 
 ### What was optimized
 
-Ten operations ran; `kernel` was skipped.
+Nine operations ran; `kernel` is no longer in the performance line.
 
 | operation | what it does | edits | instructions | peak RSS mean | p99 | max | build disk |
 |---|---|---|---|---|---|---|---|
-| dead_modules | deletes modules no root reaches | 74 modules, 26,013 lines | 64.48T (−3.91%) | 3.72 GiB | 6.94 GiB | 7.02 GiB | 9.57 GB |
-| dead_commands | deletes inert commands (`#check`, `example`, …) | none outside the roots | 64.49T (+0.00%) | 3.73 GiB | 6.94 GiB | 7.02 GiB | 9.57 GB |
+| dead_commands | deletes inert commands (`#check`, `example`, …) | none outside the roots | 64.49T (−3.90%) | 3.73 GiB | 6.94 GiB | 7.02 GiB | 9.57 GB |
 | dead_theorems | deletes theorems and defs nothing kept reaches | 11,253 in 1,413 files | 55.31T (−14.24%) | 3.70 GiB | 6.86 GiB | 6.91 GiB | 9.28 GB |
 | speedup_trials | drops `simp` arguments that do not change the goal, `simpa` → term, `nlinarith` → `linarith`, kept only if the file gets measurably cheaper | 2,202 edits in 752 files | 53.60T (−3.09%) | 3.70 GiB | 6.86 GiB | 6.91 GiB | 9.28 GB |
 | modularize | turns `NavierStokes` and `Euler` into `module` files, each listing the imports it uses | 2,581 files, 5 repair edits | 50.67T (−5.45%) | 2.07 GiB | 3.82 GiB | 6.50 GiB | 7.52 GB |
 | privatize | marks declarations private when no other module uses them; build-gated, kept declarations excluded | 40 marks in 27 files | 50.67T (+0.00%) | 2.07 GiB | 3.82 GiB | 6.50 GiB | 7.51 GB |
 | merge | folds thin wrapper modules into what they wrap | 13 wrappers, 64 files | 50.62T (−0.10%) | 2.07 GiB | 3.82 GiB | 6.50 GiB | 7.53 GB |
 | imports | gives each file the exact set of imported modules it uses | 29,020 edits in 1,765 files (654 reverted) | 50.24T (−0.76%) | 2.03 GiB | 3.81 GiB | 4.02 GiB | 7.35 GB |
-| dead_modules (second pass) | deletes what the import edits orphaned | 0 of 2,572 modules | 50.24T (+0.00%) | 2.03 GiB | 3.81 GiB | 4.02 GiB | 7.35 GB |
+| dead_modules | deletes what the import edits orphaned | 0 of 2,572 modules | 50.24T (+0.00%) | 2.03 GiB | 3.81 GiB | 4.02 GiB | 7.35 GB |
 | instances | adds shortcut instances for slow, repeated typeclass searches | 2 shortcuts in 2 files | 50.18T (−0.12%) | 2.03 GiB | 3.82 GiB | 4.04 GiB | 7.32 GB |
 | **whole tree, after the rerun** |  |  | **50.18T (−25.23%)** | **2.02 GiB (−45.7%)** | **3.82 GiB (−45.0%)** | **4.04 GiB (−42.4%)** | **7.32 GB (−23.5%)** |
 
-The dominant operation is still `dead_theorems` (−14.24%), then `modularize` (−5.45%), `dead_modules` (−3.91%) and `speedup_trials` (−3.09%). New in this rerun: `privatize` is neutral in instructions (40 declarations marked in 27 modules), `merge` folds 13 wrappers, and the second `dead_modules` finds nothing.
+The dominant operations are `dead_theorems` (−14.24%), `modularize` (−5.45%) and `speedup_trials` (−3.09%). `privatize` is neutral in instructions (40 declarations marked in 27 modules), `merge` folds 13 wrappers, and `dead_modules` after imports finds nothing.
 
 ### Verification
 
@@ -74,7 +73,7 @@ The rerun's config, stage logs, reports and det tables are in `local/ns-rerun/` 
 
 ## 2. Proof rewrite (independent run)
 
-> Starts from the earlier performance run's final tree (`treant/09-instances`) and applies only the rewrite line: ten operations
+> Starts from the earlier performance run's final tree (the historical pre-2026-12-15 `treant/09-instances`) and applies only the rewrite line: ten operations
 > that shorten and canonicalize proofs. Branch `treant/10-rewrite` carries the tree; its README and artifacts are
 > [here](https://github.com/TitiSkywalker/NavierStokesAndEuler/tree/treant/10-rewrite).
 
