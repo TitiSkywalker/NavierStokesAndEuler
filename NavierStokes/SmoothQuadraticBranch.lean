@@ -25,7 +25,7 @@ variable {P D E : Type*}
 open SmoothMomentRepair
 
 /-- The universal quadratic residual in coefficients, debt, and correction. -/
-def residual (z : RepairData E × E) : E :=
+private def residual (z : RepairData E × E) : E :=
   z.1.1.1 z.2 + z.1.1.2 z.2 z.2 - z.1.2
 
 end NavierStokes.SmoothQuadraticBranch

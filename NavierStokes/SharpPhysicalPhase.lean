@@ -15,10 +15,10 @@ open scoped ContDiff
 private theorem nat_le_infty (k : ℕ) : (k : WithTop ℕ∞) ≤ ∞ :=
   WithTop.coe_le_coe.mpr le_top
 
-noncomputable def polarMap (κ : Plane → Plane) (n : ℕ) : SpaceTime → Plane :=
+private noncomputable def polarMap (κ : Plane → Plane) (n : ℕ) : SpaceTime → Plane :=
   κ ∘ scaledRadial n
 
-noncomputable def slowMap (κ : Plane → Plane) (h : ℝ) (n : ℕ) (w : SpaceTime) : Slow :=
+private noncomputable def slowMap (κ : Plane → Plane) (h : ℝ) (n : ℕ) (w : SpaceTime) : Slow :=
   ((polarMap κ n w).1, liftZT (physicalLift h n w))
 
 private theorem pow_scale {h : ℝ} (hh : 0 ≤ h) (n k : ℕ) :

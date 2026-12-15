@@ -15063,7 +15063,7 @@ The logarithms of the eight terms in the source's aggregate parameter: the fixed
 base constant; the previous frequency power; inverse support and spike scales;
 the present and previous shears; and the present and previous geometric sizes.
 -/
-noncomputable def sourceParameterExponent (J : ℕ) (Cbase Cstar : ℝ) (x : ℕ → ℝ) (i : Fin 8) (n : ℕ) : ℝ :=
+private noncomputable def sourceParameterExponent (J : ℕ) (Cbase Cstar : ℝ) (x : ℕ → ℝ) (i : Fin 8) (n : ℕ) : ℝ :=
   ![Real.log Cbase,
     Cstar * x n / ((J - 1 + n : ℕ) : ℝ) ^ 4,
     x n / ((J + n : ℕ) : ℝ) ^ (7 / 2 : ℝ),

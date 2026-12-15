@@ -34,7 +34,7 @@ private def radiusProjection : Lift →L[ℝ] ℝ :=
   (ContinuousLinearMap.fst ℝ ℝ ℝ).comp (ContinuousLinearMap.fst ℝ Plane Plane)
 
 /-- This form keeps the exponent arithmetic of the derivative explicit. -/
-def radialAcceleration (d r : ℝ) : ℝ :=
+private def radialAcceleration (d r : ℝ) : ℝ :=
   d * ((d - 1) * r ^ (d - 1 - 1))
 
 private theorem hasFDerivAt_radialVector (d : ℝ) (vr : Plane) (p : Lift)

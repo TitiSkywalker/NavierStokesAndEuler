@@ -22,7 +22,7 @@ open MeasureTheory
 
 namespace NavierStokes.RadialSchedule
 
-def idealAxialVelocity (η : ℝ) : ℝ := 4 * η
+private def idealAxialVelocity (η : ℝ) : ℝ := 4 * η
 
 /-- The exact negative part of the scaled pulse energy in equation (13). -/
 theorem pulse_negative_energy_integral :

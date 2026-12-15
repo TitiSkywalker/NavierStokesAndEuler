@@ -76,7 +76,7 @@ theorem isSmoothProjectedEuler_of_scalarEuler
     exact eq_neg_of_add_eq_zero_left (neg_eq_zero.mp hzero)
   exact hR ▸ hd t ht
 
-def evolutionOfScalarEuler
+private def evolutionOfScalarEuler
     (A B : Icc (0 : ℝ) T → SmoothL2Field Space)
     (hA : ∀ n, Continuous (fun t => (A t).jetLp n))
     (hd : ∀ t (ht : t ∈ Ioo 0 T),

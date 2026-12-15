@@ -34,7 +34,7 @@ noncomputable def inputSigma (j : ℕ) : ℝ := sigma (j - 1)
 noncomputable def gain (h : ℝ) (j : ℕ) : ℝ := h * (j : ℝ) / 10
 
 /-- The same admissible loss is used at every cycle. -/
-noncomputable def kappa : ℝ := 1 / 100000
+private noncomputable def kappa : ℝ := 1 / 100000
 
 @[simp] theorem sigma_zero : sigma 0 = 1 / 5 := ExponentLedger.stage_parameter_zero
 

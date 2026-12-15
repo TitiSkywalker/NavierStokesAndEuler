@@ -51,7 +51,7 @@ theorem fullMap_smoothNear {a : ℝ} (ha : 0 < a) (c : PolarCharts.Index) (n d :
   obtain ⟨U,hU,hx,hs⟩ := nativeMap_smoothNear ha c n d hw
   exact ⟨U,hU,hx,ActualParticularBackground.nativeToFull.toContinuousLinearEquiv.contDiff.comp_contDiffOn hs⟩
 
-noncomputable def remainder (n : ℕ) (i : ActualPhaseJetBounds.CopyIndex B N0)
+private noncomputable def remainder (n : ℕ) (i : ActualPhaseJetBounds.CopyIndex B N0)
     (x : ActualPrimary.FullPoint) : ℝ := ActualPhaseJetBounds.nativeRemainder i.1
       ((ActualPrimaryBounds.fullCopy i.1 n i.2 x).1,(ActualPrimaryBounds.fullCopy i.1 n i.2 x).2.2)
 

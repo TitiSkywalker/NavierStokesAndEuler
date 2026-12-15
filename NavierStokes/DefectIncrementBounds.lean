@@ -353,7 +353,7 @@ end IntegratedBounds
 noncomputable def slowSlice (f : ScalarField (Point P)) (n : ℕ) (p : P) (r : ℝ) : ℝ :=
   f n (r, (p, 0))
 
-noncomputable def IsSlow (f : ScalarField (Point P)) : Prop :=
+private noncomputable def IsSlow (f : ScalarField (Point P)) : Prop :=
   ∀ n r p Y, f n (r, (p, Y)) = slowSlice f n p r
 
 theorem Shell.sliceIntegrable {a b : ℝ} {f : ScalarField (Point P)} (hf : Shell a b f)

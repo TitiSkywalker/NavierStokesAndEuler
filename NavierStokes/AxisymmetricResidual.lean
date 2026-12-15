@@ -71,7 +71,7 @@ theorem scalarLaplacian_neg (a : Space → ℝ) (x : Space) :
 def lift (G : Profile) (t : ℝ) (x : Space) : ℝ := G (profilePoint t x)
 
 /-- No smooth extension across the singular time is required by this hypothesis. -/
-def SliceC2 (G : Profile) (t : ℝ) : Prop :=
+private def SliceC2 (G : Profile) (t : ℝ) : Prop :=
   ∀ x : Space, ContDiffAt ℝ 2 G (profilePoint t x)
 
 def partialT (G : Profile) (p : ProfilePoint) : ℝ := fderiv ℝ G p (1, (0, 0))
