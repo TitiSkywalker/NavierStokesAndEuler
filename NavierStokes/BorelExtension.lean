@@ -166,9 +166,6 @@ private theorem power_ratio_le {b : ℝ} (hb : 1 ≤ b) {k j : ℕ} (hkj : k < j
 def boundSum (j : ℕ) (v : E) : ℝ :=
   ∑ k ∈ Finset.range j, templateBound j k v
 
-theorem boundSum_nonneg (j : ℕ) (v : E) : 0 ≤ boundSum j v :=
-  Finset.sum_nonneg fun k _ => templateBound_nonneg j k v
-
 theorem templateBound_le_boundSum {j k : ℕ} (hkj : k < j) (v : E) :
     templateBound j k v ≤ boundSum j v := by
   exact Finset.single_le_sum (fun i _ => templateBound_nonneg j i v)
@@ -186,12 +183,6 @@ def scale (a : ℕ → E) : ℕ → ℕ := DiagonalScale.doublingEnvelope (local
 
 theorem scale_pos (a : ℕ → E) (j : ℕ) : 0 < scale a j :=
   DiagonalScale.doublingEnvelope_pos (localScale a) j
-
-theorem scale_strictMono (a : ℕ → E) : StrictMono (scale a) :=
-  DiagonalScale.doublingEnvelope_strictMono (localScale a)
-
-theorem scale_doubling (a : ℕ → E) (j : ℕ) : 2 * scale a j ≤ scale a (j + 1) :=
-  DiagonalScale.doublingEnvelope_growth (localScale a) j
 
 theorem scale_ge_one (a : ℕ → E) (j : ℕ) : (1 : ℝ) ≤ scale a j := by
   exact_mod_cast scale_pos a j
@@ -251,17 +242,6 @@ variable [CompleteSpace E]
 def extension (a : ℕ → E) (s : ℝ) : E :=
   ∑' j : ℕ, term (scale a j) j (a j) s
 
-omit [CompleteSpace E] in
-theorem extension_eq_series (a : ℕ → E) (s : ℝ) :
-    extension a s = ∑' j : ℕ,
-      (SmoothCutoffs.cutoff ((scale a j : ℝ) * s) * (s ^ j / (j.factorial : ℝ))) • a j := by
-  simp only [extension, term, monomial, smul_smul]
-
-theorem summable_iteratedDeriv_terms (a : ℕ → E) (k : ℕ) (s : ℝ) :
-    Summable (fun j : ℕ => iteratedDeriv k (term (scale a j) j (a j)) s) :=
-  .of_norm_bounded (majorant_summable a k)
-    (fun j => norm_iteratedDeriv_term_le_majorant a k j s)
-
 theorem extension_contDiff (a : ℕ → E) : ContDiff ℝ ∞ (extension a) := by
   apply contDiff_tsum (N := ⊤) (v := majorant a)
     (fun j => term_contDiff (scale a j) j (a j))
@@ -295,85 +275,6 @@ theorem extension_jets (a : ℕ → E) (k : ℕ) :
   · simp
   · intro j hj
     simp [Ne.symm hj]
-
-omit [CompleteSpace E] in
-theorem extension_zero_of_one_le_abs (a : ℕ → E) {s : ℝ} (hs : 1 ≤ |s|) :
-    extension a s = 0 := by
-  calc
-    extension a s = ∑' _ : ℕ, (0 : E) := by
-      apply tsum_congr
-      intro j
-      have hb := scale_ge_one a j
-      have harg : 1 ≤ |(scale a j : ℝ) * s| := by
-        rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _)]
-        exact one_le_mul_of_one_le_of_one_le hb hs
-      simp only [term, SmoothCutoffs.cutoff_zero_of_one_le_abs harg, zero_smul]
-    _ = 0 := tsum_zero
-
-omit [CompleteSpace E] in
-theorem extension_support (a : ℕ → E) : support (extension a) ⊆ Ioo (-1 : ℝ) 1 := by
-  intro s hs
-  have habs : |s| < 1 := lt_of_not_ge fun h => hs (extension_zero_of_one_le_abs a h)
-  exact abs_lt.mp habs
-
-omit [CompleteSpace E] in
-theorem extension_tsupport (a : ℕ → E) : tsupport (extension a) ⊆ Icc (-1 : ℝ) 1 :=
-  closure_minimal ((extension_support a).trans Ioo_subset_Icc_self) isClosed_Icc
-
-omit [CompleteSpace E] in
-theorem extension_hasCompactSupport (a : ℕ → E) : HasCompactSupport (extension a) :=
-  isCompact_Icc.of_isClosed_subset isClosed_closure (extension_tsupport a)
-
-/-- The right endpoint jets used by the one-sided gluing theorem are the same
-prescribed jets as the ordinary derivatives. -/
-theorem extension_right_jets (a : ℕ → E) (k : ℕ) :
-    iteratedDerivWithin k (extension a) (Ici 0) 0 = a k := by
-  rw [iteratedDerivWithin_eq_iteratedFDerivWithin,
-    iteratedFDerivWithin_eq_iteratedFDeriv (uniqueDiffOn_Ici 0)
-      ((extension_contDiff a).of_le (nat_le_infty k)).contDiffAt (mem_Ici.mpr le_rfl)]
-  exact extension_jets a k
-
-/-- Translate the constructed extension to any joining time. -/
-def rightExtension (T : ℝ) (a : ℕ → E) (t : ℝ) : E := extension a (t - T)
-
-theorem rightExtension_contDiff (T : ℝ) (a : ℕ → E) :
-    ContDiff ℝ ∞ (rightExtension T a) :=
-  (extension_contDiff a).comp (contDiff_id.sub contDiff_const)
-
-theorem rightExtension_jets (T : ℝ) (a : ℕ → E) (k : ℕ) :
-    iteratedDeriv k (rightExtension T a) T = a k := by
-  unfold rightExtension
-  simp only [sub_eq_add_neg, iteratedDeriv_comp_add_const, add_neg_cancel]
-  exact extension_jets a k
-
-theorem rightExtension_right_jets (T : ℝ) (a : ℕ → E) (k : ℕ) :
-    iteratedDerivWithin k (rightExtension T a) (Ici T) T = a k := by
-  rw [iteratedDerivWithin_eq_iteratedFDerivWithin,
-    iteratedFDerivWithin_eq_iteratedFDeriv (uniqueDiffOn_Ici T)
-      ((rightExtension_contDiff T a).of_le (nat_le_infty k)).contDiffAt
-      (mem_Ici.mpr le_rfl)]
-  exact rightExtension_jets T a k
-
-omit [CompleteSpace E] in
-theorem rightExtension_zero_from (T : ℝ) (a : ℕ → E) {t : ℝ} (ht : T + 1 ≤ t) :
-    rightExtension T a t = 0 := by
-  apply extension_zero_of_one_le_abs
-  exact le_trans (by linarith : 1 ≤ t - T) (le_abs_self _)
-
-/-- Borel's jet realization theorem with a fixed compact support, constructed
-from the cutoff series rather than assumed as an extension principle. -/
-theorem exists_smooth_compact_extension (a : ℕ → E) :
-    ∃ f : ℝ → E, ContDiff ℝ ∞ f ∧ tsupport f ⊆ Icc (-1 : ℝ) 1 ∧
-      (∀ k : ℕ, iteratedDeriv k f 0 = a k) :=
-  ⟨extension a, extension_contDiff a, extension_tsupport a, extension_jets a⟩
-
-/-- The interface for gluing to left endpoint limits at an arbitrary time. -/
-theorem exists_smooth_right_extension (T : ℝ) (a : ℕ → E) :
-    ∃ f : ℝ → E, ContDiffOn ℝ ∞ f (Ici T) ∧
-      (∀ k : ℕ, iteratedDerivWithin k f (Ici T) T = a k) ∧
-      (∀ t : ℝ, T + 1 ≤ t → f t = 0) :=
-  ⟨rightExtension T a, (rightExtension_contDiff T a).contDiffOn,
-    rightExtension_right_jets T a, fun _ ht => rightExtension_zero_from T a ht⟩
 
 end Complete
 

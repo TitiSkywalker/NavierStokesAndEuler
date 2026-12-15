@@ -43,12 +43,6 @@ theorem classicalPrimitive_angle (y : Space) (θ : ℝ) :
   exact EulerAngleMeanZeroPrimitive.primitive_hasDerivAt P _
     (hf.comp (continuous_const.prodMk (AddCircle.continuous_mk' P))) θ
 
-theorem classicalPrimitive_mean_zero (y : Space) :
-    (∫ θ in (0 : ℝ)..P, classicalPrimitive P f hf hmean (y,(θ : AddCircle P))) = 0 := by
-  simp_rw [classicalPrimitive_cover]
-  exact EulerAngleMeanZeroPrimitive.primitive_mean_zero P (ne_of_gt (Fact.out : 0 < P)) _
-    (hf.comp (continuous_const.prodMk (AddCircle.continuous_mk' P)))
-
 /-- The actual normalized integral is smooth in all cylinder variables. -/
 theorem classicalPrimitive_smooth
     (hfs : ∀ x, ContDiff ℝ ∞ (localFieldLift P f x)) (x : LiftDomain P) :
@@ -68,11 +62,6 @@ theorem classicalPrimitive_smooth
     simp only [localFieldLift,Prod.fst_zero,Prod.snd_zero,zero_add,classicalPrimitive_cover,F]
   rw [he]
   exact hq.comp (contDiff_const.add contDiff_id)
-
-theorem classicalPrimitive_continuous
-    (hfs : ∀ x, ContDiff ℝ ∞ (localFieldLift P f x)) :
-    Continuous (classicalPrimitive P f hf hmean) :=
-  smoothField_continuous P _ (classicalPrimitive_smooth P f hf hmean hfs)
 
 omit [Fact (0 < P)] in
 /-- Angular integration does not spread spatial support. -/

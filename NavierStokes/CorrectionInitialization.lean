@@ -54,52 +54,6 @@ open PartitionedCovariance
 variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
   {D h : ℝ} {vr vt : Plane}
 
-/-- The actual leading covariance, including all physical partition factors. -/
-noncomputable def primaryCovariance (sys : SlotSystem D h vr vt)
-    (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0) (N : ℕ)
-    (P : X → (U : UnsignedLabel) → PairData sys (tailLabel N U))
-    (q : X → ℝ) (position : X → SlotColoring.Position) (target : X → Vec2)
-    (i : Fin 2) (x : X) : ℝ :=
-  doubleAverage (fun Y θ =>
-    assembledRadial (P x) hdet (physicalOuter h N) (physicalViscosity h N)
-      (chartTarget h (q x) N (target x)) (q x) (position x) Y θ *
-    assembledTangent (P x) hdet (physicalOuter h N) (physicalViscosity h N)
-      (chartTarget h (q x) N (target x)) (q x) (position x) i Y θ)
-
-omit [NormedAddCommGroup X] [NormedSpace ℝ X] in
-theorem primaryCovariance_eqOn (sys : SlotSystem D h vr vt)
-    (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0) (N : ℕ) (hN : 1 ≤ N)
-    (P : X → (U : UnsignedLabel) → PairData sys (tailLabel N U))
-    (q : X → ℝ) (position : X → SlotColoring.Position) (target : X → Vec2)
-    {Ω : Set X} (hq : ∀ x ∈ Ω, 0 < q x) (hupper : ∀ x ∈ Ω, q x ≤ ChartScales.Q N)
-    (hcone : ∀ x ∈ Ω, ∀ U, mask D (tailLabel N U) (q x) (position x) ≠ 0 →
-      SmoothCovariance.StrictCone (P x U).matrix (chartTarget h (q x) N (target x) U))
-    (i : Fin 2) :
-    EqOn (primaryCovariance sys hdet N P q position target i)
-      (fun x => q x ^ (-velocityExponent h - 1 / 2) * target x i) Ω := by
-  intro x hx
-  exact physical_primary_covariance sys hdet N hN (P x) (hq x hx) (hupper x hx)
-    (position x) (target x) (hcone x hx) i
-
-/-- In particular every derivative of every squared mask is included.
-No commutation of a derivative with an infinite sum is assumed. -/
-theorem primaryCovariance_jets (sys : SlotSystem D h vr vt)
-    (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0) (N : ℕ) (hN : 1 ≤ N)
-    (P : X → (U : UnsignedLabel) → PairData sys (tailLabel N U))
-    (q : X → ℝ) (position : X → SlotColoring.Position) (target : X → Vec2)
-    {Ω : Set X} (hΩ : IsOpen Ω) (hq : ∀ x ∈ Ω, 0 < q x)
-    (hupper : ∀ x ∈ Ω, q x ≤ ChartScales.Q N)
-    (hcone : ∀ x ∈ Ω, ∀ U, mask D (tailLabel N U) (q x) (position x) ≠ 0 →
-      SmoothCovariance.StrictCone (P x U).matrix (chartTarget h (q x) N (target x) U))
-    (i : Fin 2) {x : X} (hx : x ∈ Ω) (k : ℕ) :
-    iteratedFDeriv ℝ k (primaryCovariance sys hdet N P q position target i) x =
-      iteratedFDeriv ℝ k
-        (fun x => q x ^ (-velocityExponent h - 1 / 2) * target x i) x := by
-  rw [← iteratedFDerivWithin_of_isOpen k hΩ hx,
-    ← iteratedFDerivWithin_of_isOpen k hΩ hx]
-  exact iteratedFDerivWithin_congr
-    (primaryCovariance_eqOn sys hdet N hN P q position target hq hupper hcone i) hx k
-
 end Partition
 
 section Primary
@@ -147,65 +101,6 @@ noncomputable def linearGoodField (p : PrimaryPiece X) : ℕ → X → Fin 3 →
 noncomputable def linearResidual (p : PrimaryPiece X) : ℕ → X → Fin 3 → ℝ :=
   fun n x i => (p.exactCoefficients.harmonicResidual p.strip p.directions n x i).re
 
-/-- Primary linear residuals are evaluated on the same constructed curl
-used by `velocity`; the Gaussian cutoff derivative remains explicit. -/
-theorem linear_bound_and_identity (p : PrimaryPiece X) {P : ℕ → X → ℝ}
-    (hp : InputBounds p.strip P (1 / 2) ChartScales.kappa p.directions p.coefficients)
-    (hcut : UnweightedClass p.strip 0 p.cutoff) {R : X → ℝ}
-    (hR : p.coefficients.radius = fun _ => R)
-    (hN : PhaseJetBounds.PolynomialJets (CurlClassBounds.phaseDomain p.strip)
-      (p.coefficients.normal p.strip p.directions)) {b M : ℝ} (hb : 0 < b)
-    (hlo : ∀ n x, x ∈ p.strip.domain → b ≤ ‖p.coefficients.normal p.strip p.directions n x‖)
-    (hhi : ∀ n x, x ∈ p.strip.domain → ‖p.coefficients.normal p.strip p.directions n x‖ ≤ M)
-    (hK : BandBound p.strip (1 / 2) (fun n => 1 / p.coefficients.frequency n))
-    (hsolve : ∀ n x, x ∈ p.strip.domain →
-      p.coefficients.principal p.strip p.directions n x = 0)
-    (hg : ExactConditions p.strip p.directions p.exactCoefficients) :
-    WaveClass p.strip P (7 / 10) p.linearGood ∧
-      ∀ n x, x ∈ p.strip.domain → ∀ i,
-        p.linearResidual n x i = p.linearGoodField n x i + p.excluded n x i := by
-  have hκ : ChartScales.kappa ≤ (1 / 2 : ℝ) := by norm_num [ChartScales.kappa]
-  have hs : ∀ n x, x ∈ p.strip.domain →
-      p.coefficients.principal p.strip p.directions n x = -(0 : ℕ → X → ComplexVector) n x := by
-    simpa using hsolve
-  obtain ⟨hgood, hexact⟩ := constructed_linear_wave_with_excluded hp hκ hcut hR hN hb hlo hhi hK hs hg
-  refine ⟨hgood.mono_exponent (by norm_num [ChartScales.kappa]), ?_⟩
-  intro n x hx i
-  have hval := congrArg (fun z : ComplexVector => (z i).re) (hexact n x hx)
-  simpa [linearResidual, linearGoodField, excluded, linearGood, exactCoefficients,
-    vectorMode, mode, add_mul] using hval
-
-/-- These are the cumulative primary bounds, proved from the tangent
-coefficient and the actual curl remainder. -/
-theorem cumulative_bounds (p : PrimaryPiece X) {P : ℕ → X → ℝ}
-    (hp : InputBounds p.strip P (1 / 2) ChartScales.kappa p.directions p.coefficients)
-    (hcut : UnweightedClass p.strip 0 p.cutoff) {R : X → ℝ}
-    (hR : p.coefficients.radius = fun _ => R)
-    (hN : PhaseJetBounds.PolynomialJets (CurlClassBounds.phaseDomain p.strip)
-      (p.coefficients.normal p.strip p.directions)) {b M : ℝ} (hb : 0 < b)
-    (hlo : ∀ n x, x ∈ p.strip.domain → b ≤ ‖p.coefficients.normal p.strip p.directions n x‖)
-    (hhi : ∀ n x, x ∈ p.strip.domain → ‖p.coefficients.normal p.strip p.directions n x‖ ≤ M)
-    (hK : BandBound p.strip (1 / 2) (fun n => 1 / p.coefficients.frequency n)) :
-    (∀ i, WaveClass p.strip P (1 / 2) (fun n x => p.exactCoefficients.amplitude n x i)) ∧
-    WaveClass p.strip P (17 / 25)
-      (fun n x => p.exactCoefficients.amplitude n x -
-        (p.coefficients.withCutoff p.cutoff).amplitude n x) ∧
-    WaveClass p.strip P 1 p.exactCoefficients.pressure := by
-  have hκ : ChartScales.kappa ≤ (1 / 2 : ℝ) := by norm_num [ChartScales.kappa]
-  have hc := (hp.with_cutoff hcut).curlCorrection_class hR hN hb hlo hhi hK
-  have hci i := CurlClassBounds.class_component hc i
-  have hall := (hp.with_cutoff hcut).add_curl_amplitude hκ hci
-  refine ⟨hall.amplitude, ?_, ?_⟩
-  · have hdiff : (fun n x => p.exactCoefficients.amplitude n x -
-        (p.coefficients.withCutoff p.cutoff).amplitude n x) =
-      (p.coefficients.withCutoff p.cutoff).curlCorrection p.strip p.directions := by
-      funext n x
-      simp [exactCoefficients, WaveCoefficients.corrected, WaveCoefficients.addAmplitude]
-    rw [hdiff]
-    exact hc.mono_exponent (by norm_num [ChartScales.kappa])
-  · convert! (hp.with_cutoff hcut).pressure using 1
-    norm_num
-
 end PrimaryPiece
 
 end Primary
@@ -251,34 +146,6 @@ theorem tangentVelocity_tsupport_subset (p : PrimaryPiece X) (n : ℕ) :
   funext i
   simp [tangentVelocity, vectorMode, mode, ha]
 
-theorem exactAmplitude_tsupport_subset (p : PrimaryPiece X) (n : ℕ) :
-    tsupport (p.exactCoefficients.amplitude n) ⊆ tsupport (p.cutoff n) := by
-  have hcut : tsupport ((p.coefficients.withCutoff p.cutoff).amplitude n) ⊆
-      tsupport (p.cutoff n) := tsupport_smul_subset_left _ _
-  exact (tsupport_add _ _).trans (union_subset hcut
-    ((curlCorrection_tsupport_subset _ p.strip p.directions n).trans hcut))
-
-theorem velocity_tsupport_subset (p : PrimaryPiece X) (n : ℕ) :
-    tsupport (p.velocity n) ⊆ tsupport (p.cutoff n) := by
-  apply Set.Subset.trans _ (p.exactAmplitude_tsupport_subset n)
-  apply closure_mono
-  intro x hx ha
-  apply hx
-  funext i
-  simp [velocity, vectorMode, mode, ha]
-
-theorem pressure_tsupport_subset (p : PrimaryPiece X) (n : ℕ) :
-    tsupport (p.pressure n) ⊆ tsupport (p.cutoff n) := by
-  apply closure_mono
-  intro x hx hcut
-  apply hx
-  simp [pressure, exactCoefficients, WaveCoefficients.corrected,
-    WaveCoefficients.addAmplitude, WaveCoefficients.withCutoff, mode, hcut]
-
-theorem velocity_eq_zero_off_cutoff (p : PrimaryPiece X) (n : ℕ) {x : X}
-    (hx : x ∉ tsupport (p.cutoff n)) : p.velocity n x = 0 :=
-  image_eq_zero_of_notMem_tsupport (fun h => hx (p.velocity_tsupport_subset n h))
-
 end PrimaryPiece
 
 end PrimarySupport
@@ -289,18 +156,6 @@ open WeightedClasses LinearWaveBounds
 
 variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
-/-- The signed inverse quotient at twice the primary target is exactly the
-positive primary square root; this identifies the two actual constructions. -/
-theorem increment_twice_target {H : SmoothCovariance.Mat2} {T : SmoothCovariance.Vec2}
-    (hc : SmoothCovariance.StrictCone H T) (j : Fin 2) :
-    SignedCovariance.increment H T ((2 : ℝ) • T) j = SmoothCovariance.amplitudes H T j := by
-  rw [SignedCovariance.increment, SmoothCovariance.inverse_formula _ _ hc.det_ne_zero,
-    SignedWaveUpdate.weights_smul]
-  apply (div_eq_iff (mul_ne_zero (by norm_num) (hc.amplitudes_pos j).ne')).mpr
-  have hs : SmoothCovariance.amplitudes H T j ^ 2 = SmoothCovariance.weights H T j :=
-    Real.sq_sqrt (hc.weights_pos j).le
-  nlinarith
-
 noncomputable def coefficients (a : WaveCoefficients X) (s : StripData X)
     (d : GraphDirections X) (H : ℕ → X → SmoothCovariance.Mat2)
     (T : ℕ → X → SmoothCovariance.Vec2) (mask : ℕ → X → ℝ)
@@ -308,113 +163,6 @@ noncomputable def coefficients (a : WaveCoefficients X) (s : StripData X)
     (A : ℕ → X → PrimaryODE.Space →L[ℝ] PrimaryODE.Space) (j : Fin 2) :
     WaveCoefficients X :=
   SignedWaveUpdate.coefficients a s d H T (fun n x => (2 : ℝ) • T n x) mask v Ndot A j
-
-noncomputable def piece (a : WaveCoefficients X) (s : StripData X)
-    (d : GraphDirections X) (H : ℕ → X → SmoothCovariance.Mat2)
-    (T : ℕ → X → SmoothCovariance.Vec2) (mask : ℕ → X → ℝ)
-    (v Ndot : ℕ → X → PrimaryODE.Space)
-    (A : ℕ → X → PrimaryODE.Space →L[ℝ] PrimaryODE.Space)
-    (cutoff : ℕ → X → ℝ) (j : Fin 2) : PrimaryPiece X :=
-  ⟨s, d, coefficients a s d H T mask v Ndot A j, cutoff⟩
-
-theorem amplitude_eq_primary (a : WaveCoefficients X) (s : StripData X)
-    (d : GraphDirections X) (H : ℕ → X → SmoothCovariance.Mat2)
-    (T : ℕ → X → SmoothCovariance.Vec2) (mask : ℕ → X → ℝ)
-    (v Ndot : ℕ → X → PrimaryODE.Space)
-    (A : ℕ → X → PrimaryODE.Space →L[ℝ] PrimaryODE.Space) (j : Fin 2)
-    (n : ℕ) (x : X) (hc : SmoothCovariance.StrictCone (H n x) (T n x)) :
-    (coefficients a s d H T mask v Ndot A j).amplitude n x =
-      PrimaryPulseBounds.primaryCoefficient s H T mask v j n x := by
-  simp only [coefficients, SignedWaveUpdate.coefficients, SignedWaveUpdate.homogeneousCoefficients,
-    SignedWaveUpdate.signedVector, SignedWaveUpdate.signedScalar, increment_twice_target hc,
-    map_smul, PrimaryPulseBounds.primaryCoefficient, PartitionedCovariance.amplitude]
-
-theorem twice_target_class {s : StripData X} {T : ℕ → X → SmoothCovariance.Vec2}
-    (hT : ∀ i, MeanClass s 0 (fun n x => T n x i)) (i : Fin 2) :
-    MeanClass s 0 (fun n x => ((2 : ℝ) • T n x) i) :=
-  MeanIncrementBounds.Class.smul (hT i) 2
-
-/-- The primary pressure and amplitude estimates come from their formulas;
-the input record supplies only the fixed background geometry. -/
-theorem inputBounds {s : StripData X} {d : GraphDirections X} {a : WaveCoefficients X}
-    {P₀ P : ℕ → X → ℝ} {α₀ κ : ℝ} (hbase : InputBounds s P₀ α₀ κ d a)
-    {H : ℕ → X → SmoothCovariance.Mat2} {T : ℕ → X → SmoothCovariance.Vec2}
-    {mask : ℕ → X → ℝ} {v Ndot : ℕ → X → PrimaryODE.Space}
-    {A : ℕ → X → PrimaryODE.Space →L[ℝ] PrimaryODE.Space}
-    (hcov : SignedWaveUpdate.CovarianceControl s H T) (hm : UnweightedClass s 0 mask)
-    (hv : MemClass s P 0 v)
-    (hN : PhaseJetBounds.PolynomialJets (CurlClassBounds.phaseDomain s) (a.normal s d))
-    (hNdot : UnweightedClass s 0 Ndot) (hA : UnweightedClass s 0 A)
-    {b M : ℝ} (hb : 0 < b)
-    (hlo : ∀ n x, x ∈ s.domain → b ≤ ‖a.normal s d n x‖)
-    (hhi : ∀ n x, x ∈ s.domain → ‖a.normal s d n x‖ ≤ M)
-    (hK : BandBound s (1 / 2) (fun n => 1 / a.frequency n)) (j : Fin 2) :
-    InputBounds s P (1 / 2) κ d (coefficients a s d H T mask v Ndot A j) := by
-  simpa only [coefficients, zero_add] using
-    SignedWaveUpdate.coefficients_inputBounds hbase hcov (twice_target_class hcov.target_jets)
-      hm hv hN hNdot hA hb hlo hhi hK j
-
-/-- The only ODE used here is the constructed normalized primary fundamental.
-In particular no principal equation for the output coefficient is assumed. -/
-theorem phase_principal_zero {s : StripData X} {d : GraphDirections X}
-    (a : WaveCoefficients X) {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
-    (F : Fin 2 → PrimaryPulseBounds.PhaseConstruction U) (pref : Fin 2 → ℕ → ℝ)
-    (χ : ℕ → X → PhaseCalculus.Slow × ℝ)
-    {T : ℕ → X → SmoothCovariance.Vec2} {mask : ℕ → X → ℝ}
-    {Ndot : ℕ → X → PrimaryODE.Space}
-    {A : ℕ → X → PrimaryODE.Space →L[ℝ] PrimaryODE.Space}
-    (hscale : ∀ n, U.scale n = s.slow n)
-    (hχ : PhaseJetBounds.PolynomialJets (PrimaryPulseBounds.phaseDomain s) χ)
-    (hmap : ∀ n x, x ∈ s.domain → χ n x ∈ U.carrier n ×ˢ Ioo (0 : ℝ) 1)
-    (hcov : SignedWaveUpdate.CovarianceControl s (SignedWaveUpdate.phaseMatrix F pref χ) T)
-    (hm : UnweightedClass s 0 mask)
-    (hHf : SignedWaveUpdate.FrozenAlong d.fast (SignedWaveUpdate.phaseMatrix F pref χ))
-    (hTf : SignedWaveUpdate.FrozenAlong d.fast T) (hmf : SignedWaveUpdate.FrozenAlong d.fast mask)
-    (hK : ∀ n, a.frequency n ≠ 0) (j : Fin 2)
-    (hcoef : ∀ n, ContinuousOn (((F j).frame n).coefficient 1)
-      (U.carrier n ×ˢ Icc 0 ((F j).L n)))
-    (hkin : ∀ n x, x ∈ s.domain → ((F j).frame n).Kinematics (χ n x).1 (Icc 0 ((F j).L n)))
-    (hclock : ∀ n x, x ∈ s.domain → ∀ t : ℝ,
-      χ n (x + t • d.fastField n x) = ((χ n x).1, (χ n x).2 + t / (F j).L n))
-    (hnormal : ∀ n x, x ∈ s.domain →
-      ((F j).frame n).normal ((χ n x).1, (F j).L n * (χ n x).2) = a.normal s d n x)
-    (hmotion : ∀ n x, x ∈ s.domain →
-      ((F j).frame n).normalMotion ((χ n x).1, (F j).L n * (χ n x).2) = Ndot n x)
-    (haction : ∀ n x, x ∈ s.domain → ∀ z : PrimaryODE.Space,
-      MovingFrameODE.baseAction (((F j).frame n).F ((χ n x).1, (F j).L n * (χ n x).2))
-        (((F j).frame n).shear ((χ n x).1, (F j).L n * (χ n x).2)) z = A n x z)
-    (hdamp : ∀ n x, x ∈ s.domain →
-      ((F j).frame n).viscosity ((χ n x).1, (F j).L n * (χ n x).2) =
-        s.epsilon n * a.frequency n ^ 2 * ‖a.normal s d n x‖ ^ 2)
-    (hphysical : ∀ n x, x ∈ s.domain →
-      CurlClassBounds.complexify (A n x (SignedWaveUpdate.phaseFundamental F χ j n x)) =
-      LinearWaveResidual.shear (a.radius n) (a.frequencyBase n) (a.axialBase n) (d.radialField n)
-        (fun y => CurlClassBounds.complexify (SignedWaveUpdate.phaseFundamental F χ j n y)) x) :
-    ∀ n x, x ∈ s.domain →
-      (coefficients a s d (SignedWaveUpdate.phaseMatrix F pref χ) T mask
-        (SignedWaveUpdate.phaseFundamental F χ j) Ndot A j).principal s d n x = 0 := by
-  exact SignedWaveUpdate.phase_coefficients_principal_zero a F pref χ hscale hχ hmap hcov
-    (twice_target_class hcov.target_jets) hm hHf hTf
-    (fun n x t => congrArg (fun z : SmoothCovariance.Vec2 => (2 : ℝ) • z) (hTf n x t))
-    hmf hK j hcoef hkin hclock hnormal hmotion haction hdamp hphysical
-
-/-- The physical shear operator is built from the actual radial derivatives
-of the two background profiles. -/
-noncomputable def physicalAction (R F G : X → ℝ) (Vr : X → X) (x : X) :
-    PrimaryODE.Space →L[ℝ] PrimaryODE.Space :=
-  PrimaryCopyBridge.baseOperator (F x)
-    !₂[R x * HarmonicCalculus.along Vr F x, HarmonicCalculus.along Vr G x]
-
-theorem physicalAction_eq_shear (R F G : X → ℝ) (Vr : X → X)
-    (v : X → PrimaryODE.Space) (x : X) :
-    CurlClassBounds.complexify (physicalAction R F G Vr x (v x)) =
-      LinearWaveResidual.shear R F G Vr (fun y => CurlClassBounds.complexify (v y)) x := by
-  ext i
-  fin_cases i <;>
-    simp [physicalAction, PrimaryCopyBridge.baseOperator_apply, MovingFrameODE.baseAction,
-      MovingFrameODE.pack, MovingFrameODE.tail, MovingFrameODE.unitTheta,
-      CurlClassBounds.complexify, LinearWaveResidual.shear, Complex.ofReal_mul,
-      Complex.ofReal_add, Complex.ofReal_neg] <;> ring
 
 private theorem class_pair {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] {s : StripData X} {w : ℕ → X → ℝ}
@@ -424,556 +172,10 @@ private theorem class_pair {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
   simpa using (hf.map (ContinuousLinearMap.inl ℝ E F)).add
     (hg.map (ContinuousLinearMap.inr ℝ E F))
 
-/-- The physical action has order zero because the fixed background is
-independent of the radial fast variable. -/
-theorem physicalAction_class {s : StripData X} {d : GraphDirections X}
-    {a : WaveCoefficients X} {P : ℕ → X → ℝ} {α κ : ℝ}
-    (h : InputBounds s P α κ d a) :
-    UnweightedClass s 0 (fun n => physicalAction (a.radius n) (a.frequencyBase n)
-      (a.axialBase n) (d.radialField n)) := by
-  have hFr := d.Dr_base_mem h.frequency_base h.frequency_base_aux
-  have hGr := d.Dr_base_mem h.axial_base h.axial_base_aux
-  have hRFr : UnweightedClass s 0
-      (fun n x => a.radius n x * d.Dr a.frequencyBase n x) := by
-    simpa only [zero_add] using unweighted_mul h.radius hFr
-  exact ((class_pair h.frequency_base ((class_pair hRFr hGr).map MovingFrameODE.pairCLM)).map
-    PrimaryCopyBridge.baseOperatorFamily)
-
-theorem normal_pullback (χ : X → PhaseCalculus.Slot) (ε p pz x0 : ℝ)
-    (F G : PhaseCalculus.Slow → ℝ) (Vr Vθ Vz : X → X) {x : X}
-    (hχ : DifferentiableAt ℝ χ x)
-    (hF : DifferentiableAt ℝ F (χ x).1) (hG : DifferentiableAt ℝ G (χ x).1)
-    (hr : fderiv ℝ χ x (Vr x) = PhaseCalculus.eR)
-    (hθ : fderiv ℝ χ x (Vθ x) = PhaseCalculus.eTheta)
-    (hz : fderiv ℝ χ x (Vz x) = ε • PhaseCalculus.eZ) :
-    HarmonicCalculus.phaseNormal (fun y => (χ y).1.1) Vr Vθ Vz
-      (PhaseCalculus.phase ε p pz x0 F G ∘ χ) x =
-        PhaseCalculus.phaseNormal ε p pz x0 F G (χ x) := by
-  have hd := fderiv_comp x (PrimaryMaterialDefect.differentiableAt_phase ε p pz x0 F G (χ x) hF hG) hχ
-  ext i
-  fin_cases i <;>
-    simp [HarmonicCalculus.phaseNormal, PhaseCalculus.phaseNormal,
-      HarmonicCalculus.along, hd, hr, hθ, hz]
-
-theorem native_normal {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
-    (P : PrimaryPulseBounds.PhaseConstruction U) (s : StripData X) (d : GraphDirections X)
-    (χ : ℕ → X → PhaseCalculus.Slot) (b : ℕ → PhaseCalculus.Slow → ℝ)
-    (amplitude : ℕ → X → HarmonicCalculus.ComplexVector) (pressure : ℕ → X → ℂ)
-    (frequency : ℕ → ℝ) (hχ : PrimaryMaterialDefect.NativeCoordinates s d χ)
-    (hmap : ∀ n, MapsTo (fun x => (χ n x).1) s.domain (U.carrier n))
-    (heps : ∀ n, P.phase.epsilon n = s.epsilon n)
-    (n : ℕ) {x : X} (hx : x ∈ s.domain) :
-    (PrimaryMaterialDefect.coefficients P b χ amplitude pressure frequency).normal s d n x =
-      P.phase.normal n ((χ n x).1, (χ n x).2.2) := by
-  have hF := ((P.baseF.smooth n).contDiffAt ((U.isOpen n).mem_nhds (hmap n hx))).differentiableAt (by simp)
-  have hG := ((P.baseG.smooth n).contDiffAt ((U.isOpen n).mem_nhds (hmap n hx))).differentiableAt (by simp)
-  have hphase : PrimaryMaterialDefect.pulledPhase P χ n =
-      PhaseCalculus.phase (s.epsilon n) (P.phase.p n) (P.phase.pz n) (P.phase.x0 n)
-        (P.phase.F n) (P.phase.G n) ∘ χ n := by
-    funext y
-    simp [PrimaryMaterialDefect.pulledPhase, heps n]
-  change HarmonicCalculus.phaseNormal (fun y => (χ n y).1.1) (d.radialField n)
-    (fun _ => d.angular) (d.axialField s n) (PrimaryMaterialDefect.pulledPhase P χ n) x = _
-  rw [hphase, normal_pullback (χ n) _ _ _ _ _ _ _ _ _ (hχ.differentiable n x hx)
-    hF hG (hχ.radialField n hx) (hχ.angular n x hx) (hχ.axialField n hx)]
-  simp only [PhaseJetBounds.PhaseFamily.normal, heps n]
-  rw [PhaseCalculus.phaseNormal_formula _ _ _ _ _ _ (χ n x) (s.epsilon_pos n).ne' hF hG,
-    PhaseCalculus.phaseNormal_formula _ _ _ _ _ _
-      ((χ n x).1, P.phase.theta n, (χ n x).2.2) (s.epsilon_pos n).ne' hF hG]
-
-theorem native_slow_derivative {s : StripData X} {d : GraphDirections X}
-    {χ : ℕ → X → PhaseCalculus.Slot} (hχ : PrimaryMaterialDefect.NativeCoordinates s d χ)
-    (F : ℕ → PhaseCalculus.Slow → ℝ) (n : ℕ) {x : X} (hx : x ∈ s.domain)
-    (hF : DifferentiableAt ℝ (F n) (χ n x).1) :
-    HarmonicCalculus.along (d.radialField n) (fun y => F n (χ n y).1) x =
-      PhaseCalculus.slowR (F n) (χ n x).1 := by
-  have hd := fderiv_comp x hF (hχ.differentiable n x hx).fst
-  change (fderiv ℝ (F n ∘ fun y => (χ n y).1) x) (d.radialField n x) = _
-  rw [hd, ContinuousLinearMap.comp_apply]
-  have hs := congrArg Prod.fst (hχ.radialField n hx)
-  change (fderiv ℝ (χ n) x (d.radialField n x)).1 = (1, 0) at hs
-  rw [fderiv.fst (hχ.differentiable n x hx)]
-  change (fderiv ℝ (F n) (χ n x).1) ((fderiv ℝ (χ n) x (d.radialField n x)).1) = _
-  rw [hs]
-  rfl
-
-theorem native_slow_auxiliary {s : StripData X} {d : GraphDirections X}
-    {χ : ℕ → X → PhaseCalculus.Slot} (hχ : PrimaryMaterialDefect.NativeCoordinates s d χ)
-    (F : ℕ → PhaseCalculus.Slow → ℝ) (n : ℕ) {x : X} (hx : x ∈ s.domain)
-    (hF : DifferentiableAt ℝ (F n) (χ n x).1) :
-    fderiv ℝ (fun y => F n (χ n y).1) x d.auxiliary = 0 := by
-  have hd := fderiv_comp x hF (hχ.differentiable n x hx).fst
-  change (fderiv ℝ (F n ∘ fun y => (χ n y).1) x) d.auxiliary = _
-  rw [hd, ContinuousLinearMap.comp_apply]
-  have hs := congrArg Prod.fst (hχ.auxiliary n x hx)
-  change (fderiv ℝ (χ n) x d.auxiliary).1 = 0 at hs
-  rw [fderiv.fst (hχ.differentiable n x hx)]
-  change (fderiv ℝ (F n) (χ n x).1) ((fderiv ℝ (χ n) x d.auxiliary).1) = _
-  rw [hs, map_zero]
-
-theorem native_normal_jets {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
-    (P : PrimaryPulseBounds.PhaseConstruction U) (s : StripData X) (d : GraphDirections X)
-    (χ : ℕ → X → PhaseCalculus.Slot) (b : ℕ → PhaseCalculus.Slow → ℝ)
-    (amplitude : ℕ → X → HarmonicCalculus.ComplexVector) (pressure : ℕ → X → ℂ)
-    (frequency : ℕ → ℝ) (hχ : PrimaryMaterialDefect.NativeCoordinates s d χ)
-    (hcoords : PhaseJetBounds.PolynomialJets (PrimaryPulseBounds.phaseDomain s)
-      (fun n x => ((χ n x).1, (χ n x).2.2)))
-    (hscale : ∀ n, U.scale n = s.slow n)
-    (hmap : ∀ n x, x ∈ s.domain → (χ n x).1 ∈ U.carrier n ∧ (χ n x).2.2 ∈ P.V n)
-    (heps : ∀ n, P.phase.epsilon n = s.epsilon n) :
-    PhaseJetBounds.PolynomialJets (CurlClassBounds.phaseDomain s)
-      ((PrimaryMaterialDefect.coefficients P b χ amplitude pressure frequency).normal s d) := by
-  have hn := ((PrimaryPulseBounds.EnvelopeJets.of_polynomial P.normal_jets).comp hcoords hscale
-    hmap).to_polynomial (fun _ _ _ => le_rfl)
-  apply hn.congr
-  intro n x hx
-  exact (native_normal P s d χ b amplitude pressure frequency hχ
-    (fun n x hx => (hmap n x hx).1) heps n hx).symm
-
-/-- A raw background record with zero wave and pressure is verified from
-the actual phase, base jets and chart. Its material defect and phase-normal
-bounds are derived here, not supplied as output estimates. -/
-theorem native_background_bounds {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
-    (P : PrimaryPulseBounds.PhaseConstruction U) (s : StripData X) (d : GraphDirections X)
-    (χ : ℕ → X → PhaseCalculus.Slot) (b : ℕ → PhaseCalculus.Slow → ℝ)
-    (frequency : ℕ → ℝ) {κ : ℝ}
-    (hχ : PrimaryMaterialDefect.NativeCoordinates s d χ)
-    (hcoords : PhaseJetBounds.PolynomialJets (PrimaryPulseBounds.phaseDomain s)
-      (fun n x => ((χ n x).1, (χ n x).2.2)))
-    (hscale : ∀ n, U.scale n = s.slow n)
-    (hmap : ∀ n x, x ∈ s.domain → (χ n x).1 ∈ U.carrier n ∧ (χ n x).2.2 ∈ P.V n)
-    (heps : ∀ n, P.phase.epsilon n = s.epsilon n)
-    (hR : ∀ n x, x ∈ s.domain → 0 < (χ n x).1.1)
-    (hζ : ∀ x ∈ s.domain, s.zeta x ≤ 1)
-    (hb : UnweightedClass s 1 (fun n x => b n (χ n x).1))
-    (hbs : ∀ n, ContDiffOn ℝ ∞ (b n) (U.carrier n))
-    (hκ : 0 ≤ κ) (hprofile : UnweightedClass s 0 (fun _ => d.radialProfile))
-    (hradial : BandBound s (-κ) d.radialScale)
-    (hfast : BandBound s 0 d.fastScale)
-    (hfrequency : BandBound s (-(1 / 2 : ℝ)) frequency) :
-    InputBounds s (fun _ _ => 1) 0 κ d
-      (PrimaryMaterialDefect.coefficients P b χ 0 0 frequency) := by
-  have hslow := hcoords.clm (ContinuousLinearMap.fst ℝ PhaseCalculus.Slow ℝ)
-  have hslot := PrimaryPulseBounds.polynomial_memClass s
-    (hcoords.clm (ContinuousLinearMap.snd ℝ PhaseCalculus.Slow ℝ))
-  have hslowmap : ∀ n, MapsTo (fun x => (χ n x).1) s.domain (U.carrier n) :=
-    fun n x hx => (hmap n x hx).1
-  have hradius := hslow.clm (ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ))
-  have hinverse := hradius.inv P.r_pos
-    (fun n x hx => (P.radius n _ (hslowmap n hx)).1)
-    (fun n x hx => (P.radius n _ (hslowmap n hx)).2)
-  have hF := PrimaryMaterialDefect.polynomial_comp_unweighted P.baseF hslow hscale hslowmap
-  have hG := PrimaryMaterialDefect.polynomial_comp_unweighted P.baseG hslow hscale hslowmap
-  have hnormal := native_normal_jets P s d χ b 0 0 frequency hχ hcoords hscale hmap heps
-  have hw : ∀ (_n : ℕ) (x : X), x ∈ s.domain → 0 ≤ Real.sqrt (s.zeta x) * (1 : ℝ) :=
-    fun _ _ _ => mul_nonneg (Real.sqrt_nonneg _) zero_le_one
-  refine {
-    loss_nonneg := hκ
-    zeta_le_one := hζ
-    radial_profile := hprofile
-    radial_scale := hradial
-    fast_scale := hfast
-    frequency_scale := hfrequency
-    radius := PrimaryPulseBounds.polynomial_memClass s hradius
-    inverse_radius := PrimaryPulseBounds.polynomial_memClass s hinverse
-    radial_base := hb
-    frequency_base := hF
-    axial_base := hG
-    radial_base_aux := ?_
-    frequency_base_aux := ?_
-    axial_base_aux := ?_
-    normal := ?_
-    defect := PrimaryMaterialDefect.defect_class P s d χ b 0 0 frequency hχ
-      hslow hslot hscale hslowmap heps hR hb
-    amplitude := fun _ => MemClass.zero hw
-    pressure := MemClass.zero hw }
-  · intro n x hx
-    exact native_slow_auxiliary hχ b n hx
-      (((hbs n).contDiffAt ((U.isOpen n).mem_nhds (hslowmap n hx))).differentiableAt (by simp))
-  · intro n x hx
-    exact native_slow_auxiliary hχ P.phase.F n hx
-      (((P.baseF.smooth n).contDiffAt ((U.isOpen n).mem_nhds (hslowmap n hx))).differentiableAt (by simp))
-  · intro n x hx
-    exact native_slow_auxiliary hχ P.phase.G n hx
-      (((P.baseG.smooth n).contDiffAt ((U.isOpen n).mem_nhds (hslowmap n hx))).differentiableAt (by simp))
-  · intro i
-    exact PrimaryPulseBounds.polynomial_memClass s
-      (hnormal.clm (PiLp.proj 2 (fun _ : Fin 3 => ℝ) i))
-
-theorem native_normal_range {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
-    (P : PrimaryPulseBounds.PhaseConstruction U) (s : StripData X) (d : GraphDirections X)
-    (χ : ℕ → X → PhaseCalculus.Slot) (b : ℕ → PhaseCalculus.Slow → ℝ)
-    (amplitude : ℕ → X → HarmonicCalculus.ComplexVector) (pressure : ℕ → X → ℂ)
-    (frequency : ℕ → ℝ) (hχ : PrimaryMaterialDefect.NativeCoordinates s d χ)
-    (hmap : ∀ n x, x ∈ s.domain → (χ n x).1 ∈ U.carrier n ∧ (χ n x).2.2 ∈ P.V n)
-    (heps : ∀ n, P.phase.epsilon n = s.epsilon n) (n : ℕ) {x : X} (hx : x ∈ s.domain) :
-    P.b ≤ ‖(PrimaryMaterialDefect.coefficients P b χ amplitude pressure frequency).normal s d n x‖ ∧
-      ‖(PrimaryMaterialDefect.coefficients P b χ amplitude pressure frequency).normal s d n x‖ ≤
-        P.M ^ 2 + 3 * P.M := by
-  rw [native_normal P s d χ b amplitude pressure frequency hχ (fun n x hx => (hmap n x hx).1) heps n hx]
-  exact ⟨P.normal_range.1 n _ (hmap n x hx), P.normal_range.2 n _ (hmap n x hx)⟩
-
-theorem frame_jets {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
-    (P : PrimaryPulseBounds.PhaseConstruction U) :
-    PhaseJetBounds.FrameJets (U.slot P.V P.openV) P.frame :=
-  P.phase.frameData_jets_of_phase_comparison U P.V P.openV P.lam P.c0 P.u P.L
-    P.viscosity P.B P.K P.slope P.error P.baseF P.baseG P.r_pos P.b_pos P.one_le_M
-    P.constants P.epsilon_ne P.radius P.slot P.lam_bound P.c0_bound P.u_bound P.rate_bound
-    P.viscosity_bound P.B_bound P.K_unit P.slope_bound P.error_small P.normal_close
-
-theorem frame_coefficient_continuous {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
-    (P : PrimaryPulseBounds.PhaseConstruction U) (n : ℕ) :
-    ContinuousOn ((P.frame n).coefficient 1) (U.carrier n ×ˢ Icc 0 (P.L n)) :=
-  (((frame_jets P).coefficient 1).smooth n).continuousOn.mono
-    (fun _ hx => ⟨hx.1, P.interval n hx.2⟩)
-
-theorem frame_tail_ne_zero {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
-    (P : PrimaryPulseBounds.PhaseConstruction U) (n : ℕ)
-    {z : PhaseCalculus.Slow × ℝ} (hz : z ∈ (U.slot P.V P.openV).carrier n) :
-    MovingFrameODE.tail (P.phase.normal n z) ≠ 0 := by
-  have hB : 0 < P.B n := lt_of_lt_of_le (by linarith [P.b_pos]) (P.B_bound n).1
-  exact (PhaseEstimates.normal_lower_bounds hB (P.K_unit n)
-    (P.error_small n z hz) (P.normal_close n z hz)).2.2.1
-
-theorem frame_normal {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
-    (P : PrimaryPulseBounds.PhaseConstruction U) (n : ℕ)
-    {z : PhaseCalculus.Slow × ℝ} (hz : z ∈ (U.slot P.V P.openV).carrier n) :
-    (P.frame n).normal z = P.phase.normal n z := by
-  exact PrimaryODE.FrameData.ofNormalLocal_normal _ _ _ _ _ _ _ _ (frame_tail_ne_zero P n hz)
-
-theorem frame_kinematics {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
-    (P : PrimaryPulseBounds.PhaseConstruction U) (n : ℕ)
-    {q : PhaseCalculus.Slow} (hq : q ∈ U.carrier n) :
-    (P.frame n).Kinematics q (Icc 0 (P.L n)) := by
-  have hF := ((P.baseF.smooth n).contDiffAt ((U.isOpen n).mem_nhds hq)).differentiableAt (by simp)
-  have hG := ((P.baseG.smooth n).contDiffAt ((U.isOpen n).mem_nhds hq)).differentiableAt (by simp)
-  apply PrimaryODE.FrameData.ofNormalLocal_kinematics
-  · intro v _
-    exact PhaseCalculus.hasDerivAt_phaseNormal_slot _ _ _ _ _ _ _ _ _ (P.epsilon_ne n) hF hG
-  · intro v hv
-    exact frame_tail_ne_zero P n ⟨hq, P.interval n hv⟩
-  · intro v _
-    exact PrimaryODE.referenceProfile_ne_zero
-      (abs_pos.mp (lt_of_lt_of_le P.b_pos (P.c0_bound n).1)) _ _ _
-  · intro v _
-    exact PrimaryODE.hasDerivAt_referenceProfile (P.c0 n) (P.u n) (P.L n) v
-
-theorem frame_normalMotion {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
-    (P : PrimaryPulseBounds.PhaseConstruction U) (n : ℕ)
-    {z : PhaseCalculus.Slow × ℝ} (hz : z ∈ (U.slot P.V P.openV).carrier n) :
-    (P.frame n).normalMotion z = P.phase.velocity n z := by
-  have hF := ((P.baseF.smooth n).contDiffAt ((U.isOpen n).mem_nhds hz.1)).differentiableAt (by simp)
-  have hG := ((P.baseG.smooth n).contDiffAt ((U.isOpen n).mem_nhds hz.1)).differentiableAt (by simp)
-  exact PrimaryODE.FrameData.ofNormalLocal_normalMotion _ _ _ _ _ _ _ _
-    (PhaseCalculus.hasDerivAt_phaseNormal_slot _ _ _ _ _ _ _ _ _ (P.epsilon_ne n) hF hG)
-    (frame_tail_ne_zero P n hz)
-
-theorem native_frame_action {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
-    (P : PrimaryPulseBounds.PhaseConstruction U) (s : StripData X) (d : GraphDirections X)
-    (χ : ℕ → X → PhaseCalculus.Slot) (b : ℕ → PhaseCalculus.Slow → ℝ)
-    (frequency : ℕ → ℝ) (hχ : PrimaryMaterialDefect.NativeCoordinates s d χ)
-    (hmap : ∀ n, MapsTo (fun x => (χ n x).1) s.domain (U.carrier n))
-    (n : ℕ) {x : X} (hx : x ∈ s.domain) (v : PrimaryODE.Space) :
-    MovingFrameODE.baseAction ((P.frame n).F ((χ n x).1, (χ n x).2.2))
-        ((P.frame n).shear ((χ n x).1, (χ n x).2.2)) v =
-      physicalAction ((PrimaryMaterialDefect.coefficients P b χ 0 0 frequency).radius n)
-        ((PrimaryMaterialDefect.coefficients P b χ 0 0 frequency).frequencyBase n)
-        ((PrimaryMaterialDefect.coefficients P b χ 0 0 frequency).axialBase n)
-        (d.radialField n) x v := by
-  have hF := ((P.baseF.smooth n).contDiffAt ((U.isOpen n).mem_nhds (hmap n hx))).differentiableAt (by simp)
-  have hG := ((P.baseG.smooth n).contDiffAt ((U.isOpen n).mem_nhds (hmap n hx))).differentiableAt (by simp)
-  have hFr := native_slow_derivative hχ P.phase.F n hx hF
-  have hGr := native_slow_derivative hχ P.phase.G n hx hG
-  simp only [PrimaryPulseBounds.PhaseConstruction.frame, PhaseJetBounds.PhaseFamily.frameData,
-    PrimaryODE.FrameData.ofNormalLocal, PhaseJetBounds.PhaseFamily.shear,
-    PhaseEstimates.shearVector, PrimaryMaterialDefect.coefficients, physicalAction,
-    PrimaryCopyBridge.baseOperator_apply, hFr, hGr]
-
 noncomputable def pulseCoordinates {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
     (P : PrimaryPulseBounds.PhaseConstruction U) (χ : ℕ → X → PhaseCalculus.Slot) :
     ℕ → X → PhaseCalculus.Slow × ℝ :=
   fun n x => ((χ n x).1, (χ n x).2.2 / P.L n)
-
-omit [NormedAddCommGroup X] [NormedSpace ℝ X] in
-theorem pulseCoordinates_scaled {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
-    (P : PrimaryPulseBounds.PhaseConstruction U) (χ : ℕ → X → PhaseCalculus.Slot)
-    (n : ℕ) (x : X) : P.L n * (pulseCoordinates P χ n x).2 = (χ n x).2.2 := by
-  dsimp only [pulseCoordinates]
-  field_simp [(P.L_pos n).ne']
-
-noncomputable def nativeCoefficients {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
-    (F : Fin 2 → PrimaryPulseBounds.PhaseConstruction U) (pref : Fin 2 → ℕ → ℝ)
-    (s : StripData X) (d : GraphDirections X) (χ : ℕ → X → PhaseCalculus.Slot)
-    (b : ℕ → PhaseCalculus.Slow → ℝ) (frequency : ℕ → ℝ)
-    (T : ℕ → X → SmoothCovariance.Vec2) (mask : ℕ → X → ℝ) (j : Fin 2) :
-    WaveCoefficients X :=
-  let a := PrimaryMaterialDefect.coefficients (F j) b χ 0 0 frequency
-  let ψ := pulseCoordinates (F j) χ
-  coefficients a s d (SignedWaveUpdate.phaseMatrix F pref ψ) T mask
-    (SignedWaveUpdate.phaseFundamental F ψ j)
-    (fun n x => (F j).phase.velocity n ((χ n x).1, (χ n x).2.2))
-    (fun n => physicalAction (a.radius n) (a.frequencyBase n) (a.axialBase n) (d.radialField n)) j
-
-/-- The native coefficient has its actual primary pressure and satisfies
-the principal equation by the constructed ODE. All matching assumptions
-concern the chart, the scalar viscosity and the primitive slow inputs. -/
-theorem native_principal_zero {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
-    (F : Fin 2 → PrimaryPulseBounds.PhaseConstruction U) (pref : Fin 2 → ℕ → ℝ)
-    (s : StripData X) (d : GraphDirections X) (χ : ℕ → X → PhaseCalculus.Slot)
-    (b : ℕ → PhaseCalculus.Slow → ℝ) (frequency : ℕ → ℝ)
-    (T : ℕ → X → SmoothCovariance.Vec2) (mask : ℕ → X → ℝ) (j : Fin 2)
-    (hχ : PrimaryMaterialDefect.NativeCoordinates s d χ)
-    (hscale : ∀ n, U.scale n = s.slow n)
-    (hcoords : PhaseJetBounds.PolynomialJets (PrimaryPulseBounds.phaseDomain s)
-      (pulseCoordinates (F j) χ))
-    (hmap : ∀ n x, x ∈ s.domain → (χ n x).1 ∈ U.carrier n ∧
-      (χ n x).2.2 ∈ Ioo (0 : ℝ) ((F j).L n))
-    (heps : ∀ n, (F j).phase.epsilon n = s.epsilon n)
-    (hν : ∀ n, (F j).viscosity n = s.epsilon n * frequency n ^ 2)
-    (hcov : SignedWaveUpdate.CovarianceControl s
-      (SignedWaveUpdate.phaseMatrix F pref (pulseCoordinates (F j) χ)) T)
-    (hm : UnweightedClass s 0 mask)
-    (hslow : ∀ n x (t : ℝ), (χ n (x + t • d.fast)).1 = (χ n x).1)
-    (hTf : SignedWaveUpdate.FrozenAlong d.fast T) (hmf : SignedWaveUpdate.FrozenAlong d.fast mask)
-    (hclock : ∀ n x, x ∈ s.domain → ∀ t : ℝ,
-      χ n (x + t • d.fastField n x) = ((χ n x).1, (χ n x).2.1, (χ n x).2.2 + t))
-    (hfrequency : ∀ n, frequency n ≠ 0) :
-    ∀ n x, x ∈ s.domain → (nativeCoefficients F pref s d χ b frequency T mask j).principal s d n x = 0 := by
-  let a := PrimaryMaterialDefect.coefficients (F j) b χ 0 0 frequency
-  let ψ := pulseCoordinates (F j) χ
-  have hψmap : ∀ n x, x ∈ s.domain → ψ n x ∈ U.carrier n ×ˢ Ioo (0 : ℝ) 1 := by
-    intro n x hx
-    exact ⟨(hmap n x hx).1, div_pos (hmap n x hx).2.1 ((F j).L_pos n),
-      (div_lt_one ((F j).L_pos n)).mpr (hmap n x hx).2.2⟩
-  have hV (n : ℕ) (x : X) (hx : x ∈ s.domain) :
-      ((χ n x).1, (χ n x).2.2) ∈ (U.slot (F j).V (F j).openV).carrier n :=
-    ⟨(hmap n x hx).1, (F j).interval n ⟨(hmap n x hx).2.1.le, (hmap n x hx).2.2.le⟩⟩
-  have hHf : SignedWaveUpdate.FrozenAlong d.fast (SignedWaveUpdate.phaseMatrix F pref ψ) := by
-    intro n x t
-    simp only [SignedWaveUpdate.phaseMatrix, PrimaryPulseBounds.chartCovariance, ψ,
-      pulseCoordinates, hslow]
-  change ∀ n x, x ∈ s.domain →
-    (coefficients a s d (SignedWaveUpdate.phaseMatrix F pref ψ) T mask
-      (SignedWaveUpdate.phaseFundamental F ψ j)
-      (fun n x => (F j).phase.velocity n ((χ n x).1, (χ n x).2.2))
-      (fun n => physicalAction (a.radius n) (a.frequencyBase n) (a.axialBase n) (d.radialField n)) j).principal s d n x = 0
-  apply phase_principal_zero a F pref ψ hscale hcoords hψmap hcov hm hHf hTf hmf hfrequency j
-  · exact frame_coefficient_continuous (F j)
-  · intro n x hx
-    exact frame_kinematics (F j) n (hmap n x hx).1
-  · intro n x hx t
-    simp only [ψ, pulseCoordinates, hclock n x hx t, add_div]
-  · intro n x hx
-    change ((F j).frame n).normal ((χ n x).1, (F j).L n * (pulseCoordinates (F j) χ n x).2) = _
-    rw [pulseCoordinates_scaled, frame_normal (F j) n (hV n x hx)]
-    exact (native_normal (F j) s d χ b 0 0 frequency hχ (fun n x hx => (hmap n x hx).1) heps n hx).symm
-  · intro n x hx
-    change ((F j).frame n).normalMotion ((χ n x).1, (F j).L n * (pulseCoordinates (F j) χ n x).2) = _
-    rw [pulseCoordinates_scaled]
-    exact frame_normalMotion (F j) n (hV n x hx)
-  · intro n x hx v
-    change MovingFrameODE.baseAction
-      (((F j).frame n).F ((χ n x).1, (F j).L n * (pulseCoordinates (F j) χ n x).2))
-      (((F j).frame n).shear ((χ n x).1, (F j).L n * (pulseCoordinates (F j) χ n x).2)) v = _
-    rw [pulseCoordinates_scaled]
-    exact native_frame_action (F j) s d χ b frequency hχ (fun n x hx => (hmap n x hx).1) n hx v
-  · intro n x hx
-    change (F j).viscosity n *
-      ‖(F j).phase.normal n ((χ n x).1, (F j).L n * (pulseCoordinates (F j) χ n x).2)‖ ^ 2 = _
-    rw [pulseCoordinates_scaled, hν, native_normal (F j) s d χ b 0 0 frequency hχ
-      (fun n x hx => (hmap n x hx).1) heps n hx]
-    rfl
-  · intro n x _
-    exact physicalAction_eq_shear _ _ _ _ _ x
-
-/-- All primary coefficient and pressure estimates are derived from the
-same native ODE and matrix. The background record has zero amplitude and
-zero pressure, so no primary output estimate is an input. -/
-theorem native_inputBounds {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
-    (F : Fin 2 → PrimaryPulseBounds.PhaseConstruction U) (pref : Fin 2 → ℕ → ℝ)
-    (s : StripData X) (d : GraphDirections X) (χ : ℕ → X → PhaseCalculus.Slot)
-    (b : ℕ → PhaseCalculus.Slow → ℝ) (frequency : ℕ → ℝ)
-    (T : ℕ → X → SmoothCovariance.Vec2) (mask : ℕ → X → ℝ) (j : Fin 2) {κ : ℝ}
-    (hχ : PrimaryMaterialDefect.NativeCoordinates s d χ)
-    (hscale : ∀ n, U.scale n = s.slow n)
-    (hnative : PhaseJetBounds.PolynomialJets (PrimaryPulseBounds.phaseDomain s)
-      (fun n x => ((χ n x).1, (χ n x).2.2)))
-    (hcoords : PhaseJetBounds.PolynomialJets (PrimaryPulseBounds.phaseDomain s)
-      (pulseCoordinates (F j) χ))
-    (hmap : ∀ n x, x ∈ s.domain → (χ n x).1 ∈ U.carrier n ∧
-      (χ n x).2.2 ∈ Ioo (0 : ℝ) ((F j).L n))
-    (heps : ∀ n, (F j).phase.epsilon n = s.epsilon n)
-    (hR : ∀ n x, x ∈ s.domain → 0 < (χ n x).1.1)
-    (hζ : ∀ x ∈ s.domain, s.zeta x ≤ 1)
-    (hb : UnweightedClass s 1 (fun n x => b n (χ n x).1))
-    (hbs : ∀ n, ContDiffOn ℝ ∞ (b n) (U.carrier n))
-    (hκ : 0 ≤ κ) (hprofile : UnweightedClass s 0 (fun _ => d.radialProfile))
-    (hradial : BandBound s (-κ) d.radialScale) (hfast : BandBound s 0 d.fastScale)
-    (hfrequency : BandBound s (-(1 / 2 : ℝ)) frequency)
-    (hK : BandBound s (1 / 2) (fun n => 1 / frequency n))
-    (hcov : SignedWaveUpdate.CovarianceControl s
-      (SignedWaveUpdate.phaseMatrix F pref (pulseCoordinates (F j) χ)) T)
-    (hm : UnweightedClass s 0 mask) :
-    InputBounds s (SignedWaveUpdate.phaseEnvelope F (pulseCoordinates (F j) χ) j)
-      (1 / 2) κ d (nativeCoefficients F pref s d χ b frequency T mask j) := by
-  let a := PrimaryMaterialDefect.coefficients (F j) b χ 0 0 frequency
-  let ψ := pulseCoordinates (F j) χ
-  have hV (n : ℕ) (x : X) (hx : x ∈ s.domain) :
-      (χ n x).1 ∈ U.carrier n ∧ (χ n x).2.2 ∈ (F j).V n :=
-    ⟨(hmap n x hx).1, (F j).interval n ⟨(hmap n x hx).2.1.le, (hmap n x hx).2.2.le⟩⟩
-  have hψmap : ∀ n x, x ∈ s.domain → ψ n x ∈ U.carrier n ×ˢ Ioo (0 : ℝ) 1 := by
-    intro n x hx
-    exact ⟨(hmap n x hx).1, div_pos (hmap n x hx).2.1 ((F j).L_pos n),
-      (div_lt_one ((F j).L_pos n)).mpr (hmap n x hx).2.2⟩
-  have hbase := native_background_bounds (F j) s d χ b frequency hχ hnative hscale hV
-    heps hR hζ hb hbs hκ hprofile hradial hfast hfrequency
-  have hv := SignedWaveUpdate.phaseFundamental_class F ψ hscale hcoords hψmap j
-  have hn := native_normal_jets (F j) s d χ b 0 0 frequency hχ hnative hscale hV heps
-  have hdot := (F j).phase.polynomial_jets U (F j).V (F j).openV (F j).baseF (F j).baseG
-    (F j).r_pos (F j).one_le_M (F j).constants (F j).epsilon_ne (F j).radius (F j).slot
-  have hNdot : UnweightedClass s 0
-      (fun n x => (F j).phase.velocity n ((χ n x).1, (χ n x).2.2)) :=
-    ((PrimaryPulseBounds.EnvelopeJets.of_polynomial hdot.2.1).comp hnative hscale hV).memClass s
-      (fun _ => rfl) (fun _ => rfl)
-  exact inputBounds hbase hcov hm hv hn hNdot (physicalAction_class hbase) (F j).b_pos
-    (fun n x hx => (native_normal_range (F j) s d χ b 0 0 frequency hχ hV heps n hx).1)
-    (fun n x hx => (native_normal_range (F j) s d χ b 0 0 frequency hχ hV heps n hx).2) hK j
-
-theorem native_amplitude_eq_uncut {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
-    (F : Fin 2 → PrimaryPulseBounds.PhaseConstruction U) (pref : Fin 2 → ℕ → ℝ)
-    (s : StripData X) (d : GraphDirections X) (χ : ℕ → X → PhaseCalculus.Slot)
-    (b : ℕ → PhaseCalculus.Slow → ℝ) (frequency : ℕ → ℝ)
-    (T : ℕ → X → SmoothCovariance.Vec2) (mask : ℕ → X → ℝ) (j : Fin 2)
-    (n : ℕ) (x : X)
-    (hc : mask n x ≠ 0 → SmoothCovariance.StrictCone
-      (SignedWaveUpdate.phaseMatrix F pref (pulseCoordinates (F j) χ) n x) (T n x)) :
-    (nativeCoefficients F pref s d χ b frequency T mask j).amplitude n x =
-      PrimaryPulseBounds.uncutPrimaryWave s pref (fun k => (F k).frame)
-        (fun k => (F k).lam) (fun k => (F k).u) (fun k => (F k).L)
-        (pulseCoordinates (F j) χ) T mask j n x := by
-  by_cases hm : mask n x = 0
-  · simp [nativeCoefficients, coefficients, SignedWaveUpdate.coefficients,
-      SignedWaveUpdate.homogeneousCoefficients, SignedWaveUpdate.signedVector,
-      SignedWaveUpdate.signedScalar, PrimaryPulseBounds.uncutPrimaryWave,
-      PrimaryPulseBounds.primaryCoefficient, PartitionedCovariance.amplitude, hm]
-  · exact amplitude_eq_primary _ _ _ _ _ _ _ _ _ j n x (hc hm)
-
-/-- The canonical coefficient and the covariance pulse contain the same
-Gaussian cutoff, applied exactly once. -/
-theorem native_cutoff_amplitude {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
-    (F : Fin 2 → PrimaryPulseBounds.PhaseConstruction U) (pref : Fin 2 → ℕ → ℝ)
-    (s : StripData X) (d : GraphDirections X) (χ : ℕ → X → PhaseCalculus.Slot)
-    (b : ℕ → PhaseCalculus.Slow → ℝ) (frequency : ℕ → ℝ)
-    (T : ℕ → X → SmoothCovariance.Vec2) (mask : ℕ → X → ℝ) (j : Fin 2)
-    (n : ℕ) (x : X)
-    (hc : mask n x ≠ 0 → SmoothCovariance.StrictCone
-      (SignedWaveUpdate.phaseMatrix F pref (pulseCoordinates (F j) χ) n x) (T n x)) :
-    ((nativeCoefficients F pref s d χ b frequency T mask j).withCutoff
-      (fun n x => GaussianTailFlat.profile (pulseCoordinates (F j) χ n x).2)).amplitude n x =
-        PrimaryPulseBounds.phaseWave s F pref (pulseCoordinates (F j) χ) T mask j n x := by
-  change GaussianTailFlat.profile (pulseCoordinates (F j) χ n x).2 •
-    (nativeCoefficients F pref s d χ b frequency T mask j).amplitude n x = _
-  rw [native_amplitude_eq_uncut F pref s d χ b frequency T mask j n x hc]
-  exact (PrimaryPulseBounds.primaryWave_eq_cutoff s pref (fun k => (F k).frame)
-    (fun k => (F k).lam) (fun k => (F k).u) (fun k => (F k).L)
-    (pulseCoordinates (F j) χ) T mask j n x).symm
-
-theorem native_tangent {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
-    (F : Fin 2 → PrimaryPulseBounds.PhaseConstruction U) (pref : Fin 2 → ℕ → ℝ)
-    (s : StripData X) (d : GraphDirections X) (χ : ℕ → X → PhaseCalculus.Slot)
-    (b : ℕ → PhaseCalculus.Slow → ℝ) (frequency : ℕ → ℝ)
-    (T : ℕ → X → SmoothCovariance.Vec2) (mask : ℕ → X → ℝ) (j : Fin 2)
-    (hχ : PrimaryMaterialDefect.NativeCoordinates s d χ)
-    (hmap : ∀ n x, x ∈ s.domain → (χ n x).1 ∈ U.carrier n ∧ (χ n x).2.2 ∈ (F j).V n)
-    (heps : ∀ n, (F j).phase.epsilon n = s.epsilon n)
-    (n : ℕ) {x : X} (hx : x ∈ s.domain) :
-    HarmonicCalculus.normalDot ((nativeCoefficients F pref s d χ b frequency T mask j).normal s d n x)
-      ((nativeCoefficients F pref s d χ b frequency T mask j).amplitude n x) = 0 := by
-  apply SignedWaveUpdate.coefficients_tangent
-  · intro m y hy
-    have ht := SignedWaveUpdate.phaseFundamental_tangent F (pulseCoordinates (F j) χ) j m y
-    change ⟪((F j).frame m).normal ((χ m y).1, (F j).L m * (pulseCoordinates (F j) χ m y).2),
-      SignedWaveUpdate.phaseFundamental F (pulseCoordinates (F j) χ) j m y⟫_ℝ = 0 at ht
-    rw [pulseCoordinates_scaled, frame_normal (F j) m (hmap m y hy)] at ht
-    rw [native_normal (F j) s d χ b 0 0 frequency hχ (fun m y hy => (hmap m y hy).1) heps m hy]
-    exact ht
-  · exact hx
-
-theorem physicalAction_invariant {θ : X} {R F G : X → ℝ} {Vr : X → X}
-    (hR : CopyAngularInvariance.Invariant θ R) (hF : CopyAngularInvariance.Invariant θ F)
-    (hG : CopyAngularInvariance.Invariant θ G) (hVr : CopyAngularInvariance.Invariant θ Vr) :
-    CopyAngularInvariance.Invariant θ (physicalAction R F G Vr) := by
-  intro x t
-  simp only [physicalAction, hR x t, hF x t, hF.along hVr x t, hG.along hVr x t]
-
-/-- Angular symmetry is derived from the coordinate translation and the
-primitive slow data, including the actual reconstructed primary pressure. -/
-theorem native_angularInputs {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
-    (F : Fin 2 → PrimaryPulseBounds.PhaseConstruction U) (pref : Fin 2 → ℕ → ℝ)
-    (s : StripData X) (d : GraphDirections X) (χ : ℕ → X → PhaseCalculus.Slot)
-    (b : ℕ → PhaseCalculus.Slow → ℝ) (frequency : ℕ → ℝ)
-    (T : ℕ → X → SmoothCovariance.Vec2) (mask cutoff : ℕ → X → ℝ) (j : Fin 2)
-    (hangle : ∀ n x (t : ℝ), χ n (x + t • d.angular) =
-      ((χ n x).1, (χ n x).2.1 + t, (χ n x).2.2))
-    (hc : ∀ n, ContDiffOn ℝ ∞ (χ n) s.domain)
-    (hmap : ∀ n, MapsTo (fun x => (χ n x).1) s.domain (U.carrier n))
-    (hT : SignedWaveUpdate.FrozenAlong d.angular T)
-    (hm : SignedWaveUpdate.FrozenAlong d.angular mask)
-    (hcut : SignedWaveUpdate.FrozenAlong d.angular cutoff)
-    (hprofile : CopyAngularInvariance.Invariant d.angular d.radialProfile) :
-    let a := PrimaryMaterialDefect.coefficients (F j) b χ 0 0 frequency
-    let ψ := pulseCoordinates (F j) χ
-    SignedWaveUpdate.AngularInputs s d a (SignedWaveUpdate.phaseMatrix F pref ψ) T
-      (fun n x => (2 : ℝ) • T n x) mask (SignedWaveUpdate.phaseFundamental F ψ j)
-      (fun n x => (F j).phase.velocity n ((χ n x).1, (χ n x).2.2))
-      (fun n => physicalAction (a.radius n) (a.frequencyBase n) (a.axialBase n) (d.radialField n))
-      cutoff (F j).phase.p := by
-  let a := PrimaryMaterialDefect.coefficients (F j) b χ 0 0 frequency
-  have hi (n : ℕ) (f : PhaseCalculus.Slow → ℝ) :
-      CopyAngularInvariance.Invariant d.angular (fun x => f (χ n x).1) := by
-    intro x t
-    simp only [hangle]
-  have hr (n : ℕ) : CopyAngularInvariance.Invariant d.angular (a.radius n) := by
-    intro x t
-    simp only [a, PrimaryMaterialDefect.coefficients, hangle]
-  have hVr (n : ℕ) : CopyAngularInvariance.Invariant d.angular (d.radialField n) := by
-    intro x t
-    simp only [GraphDirections.radialField, hprofile x t]
-  refine {
-    radius := hr
-    radial_base := fun n => hi n (b n)
-    frequency_base := fun n => hi n ((F j).phase.F n)
-    axial_base := fun n => hi n ((F j).phase.G n)
-    radial_profile := hprofile
-    phase := ?_
-    phase_smooth := ?_
-    matrix := ?_
-    primary_target := hT
-    signed_target := fun n x t => congrArg (fun v : SmoothCovariance.Vec2 => (2 : ℝ) • v) (hT n x t)
-    mask := hm
-    fundamental := ?_
-    normal_motion := ?_
-    action := fun n => physicalAction_invariant (hr n) (hi n ((F j).phase.F n))
-      (hi n ((F j).phase.G n)) (hVr n)
-    cutoff := hcut }
-  · intro n x t
-    simp only [PrimaryMaterialDefect.coefficients, PrimaryMaterialDefect.pulledPhase,
-      PhaseCalculus.phase, hangle]
-    ring
-  · intro n
-    have hF := ((F j).baseF.smooth n).comp (hc n).fst (hmap n)
-    have hG := ((F j).baseG.smooth n).comp (hc n).fst (hmap n)
-    exact (((contDiffOn_const.mul (hc n).snd.fst).add
-      (contDiffOn_const.mul (hc n).fst.snd.fst)).add
-      (contDiffOn_const.mul (hc n).fst.fst)).sub
-      ((hc n).snd.snd.mul ((contDiffOn_const.mul hF).add (contDiffOn_const.mul hG)))
-  · intro n x t
-    simp only [SignedWaveUpdate.phaseMatrix, PrimaryPulseBounds.chartCovariance,
-      pulseCoordinates, hangle]
-  · intro n x t
-    simp only [SignedWaveUpdate.phaseFundamental, pulseCoordinates, hangle]
-  · intro n x t
-    simp only [hangle]
 
 section NativePair
 
@@ -981,43 +183,6 @@ open PartitionedCovariance
 
 variable {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
   {d h : ℝ} {vr vt : Plane}
-
-/-- Both physical columns are constructed from the same native primary
-frames used above; continuity and kinematics are proved rather than stored
-as fresh assumptions. -/
-noncomputable def sourcePair (F : Fin 2 → PrimaryPulseBounds.PhaseConstruction U)
-    (sys : SlotSystem d h vr vt) (label : UnsignedLabel) (n : ℕ)
-    (q : PhaseCalculus.Slow) (hq : q ∈ U.carrier n)
-    (stretch : Vec2) (hci : ∀ j, 0 < stretch j)
-    (hfits : ∀ j, (F j).L n ≤ 2 * sys.radius / stretch j)
-    (mode : Fin 2 → ℤ) (hmode : ∀ j, mode j ≠ 0) (phase : Fin 2 → Plane → ℝ) :
-    PrimaryFieldAssembly.SourcePair PhaseCalculus.Slow sys label where
-  domain := U.carrier n
-  point := q
-  point_mem := hq
-  frame j := (F j).frame n
-  lam j := (F j).lam n
-  rate j := (F j).u n
-  length j := (F j).L n
-  length_pos j := (F j).L_pos n
-  coefficient_continuous j := frame_coefficient_continuous (F j) n
-  kinematics j := frame_kinematics (F j) n hq
-  stretch := stretch
-  stretch_pos := hci
-  fits := hfits
-  mode := mode
-  mode_ne := hmode
-  phase := phase
-
-theorem sourcePair_matrix (F : Fin 2 → PrimaryPulseBounds.PhaseConstruction U)
-    (sys : SlotSystem d h vr vt) (label : UnsignedLabel) (n : ℕ)
-    (q : PhaseCalculus.Slow) (hq : q ∈ U.carrier n)
-    (stretch : Vec2) (hci : ∀ j, 0 < stretch j)
-    (hfits : ∀ j, (F j).L n ≤ 2 * sys.radius / stretch j)
-    (mode : Fin 2 → ℤ) (hmode : ∀ j, mode j ≠ 0) (phase : Fin 2 → Plane → ℝ) :
-    (sourcePair F sys label n q hq stretch hci hfits mode hmode phase).sourceMatrix =
-      PrimaryPulseBounds.phaseCovariance F
-        (fun j m => nativePrefactor vr vt sys.radius * stretch j * (F j).L m) n q := rfl
 
 end NativePair
 
@@ -1111,12 +276,6 @@ noncomputable def bandSeed (labels : ℕ → Finset ι) (pieces : ι → Primary
   oscillatoryPressure := fun n p => ∑ l ∈ labels n, (pieces l).pressure n p
   errors := ⟨baseError, LabelSumBounds.fieldSum labels (fun l => (pieces l).excluded), 0⟩
 
-theorem bandSeed_covariance (labels : ℕ → Finset ι) (pieces : ι → PrimaryPiece (D × ℝ))
-    (baseError : Oscillation D) (i j : Fin 3) :
-    (bandSeed labels pieces baseError).covariance i j =
-      bilinearCovariance (LabelSumBounds.fieldSum labels (fun l => (pieces l).velocity))
-        (LabelSumBounds.fieldSum labels (fun l => (pieces l).velocity)) i j := rfl
-
 variable {S : Type} [NormedAddCommGroup S] [NormedSpace ℝ S] [FiniteDimensional ℝ S]
 
 noncomputable def primaryStage (p : ReconstructionData) (c : Context (Lift S))
@@ -1129,127 +288,6 @@ noncomputable def afterTemporal (p : ReconstructionData) (h : ℝ)
     (labels : Finset ι) (pieces : ι → PrimaryPiece (Lift S × ℝ))
     (baseError : Oscillation (Lift S)) : State (Lift S) :=
   temporalStage p h axial c (primaryStage p c labels pieces baseError)
-
-noncomputable def afterRank (p : ReconstructionData) (r : RankData S) (h : ℝ)
-    (axial : S × PressureStream.Plane) (c : Context (Lift S))
-    (labels : Finset ι) (pieces : ι → PrimaryPiece (Lift S × ℝ))
-    (baseError : Oscillation (Lift S)) : State (Lift S) :=
-  rankStage p r axial c (afterTemporal p h axial c labels pieces baseError)
-
-/-- The current pressure alias is retained once, after the final pressure
-reconstruction.  Earlier obsolete pressure aliases are not accumulated. -/
-noncomputable def retainPressureAlias (p : ReconstructionData) (c : Context (Lift S))
-    (u : State (Lift S)) : State (Lift S) :=
-  { u with errors := ⟨u.errors.base, u.errors.gaussian,
-      u.errors.aliasError + pressureAlias p c u⟩ }
-
-noncomputable def initialized (p : ReconstructionData) (r : RankData S) (h : ℝ)
-    (axial : S × PressureStream.Plane) (c : Context (Lift S))
-    (labels : Finset ι) (pieces : ι → PrimaryPiece (Lift S × ℝ))
-    (baseError : Oscillation (Lift S)) : State (Lift S) :=
-  retainPressureAlias p c (afterRank p r h axial c labels pieces baseError)
-
-omit [FiniteDimensional ℝ S] in
-theorem initialized_oscillation (p : ReconstructionData) (r : RankData S) (h : ℝ)
-    (axial : S × PressureStream.Plane) (c : Context (Lift S))
-    (labels : Finset ι) (pieces : ι → PrimaryPiece (Lift S × ℝ))
-    (baseError : Oscillation (Lift S)) :
-    (initialized p r h axial c labels pieces baseError).oscillation =
-      ∑ l ∈ labels, (pieces l).velocity := by
-  simp [initialized, retainPressureAlias, afterRank, afterTemporal, primaryStage, seed,
-    rankStage, temporalStage, reconstructPressure, State.addIncrement]
-
-omit [FiniteDimensional ℝ S] in
-theorem initialized_errors (p : ReconstructionData) (r : RankData S) (h : ℝ)
-    (axial : S × PressureStream.Plane) (c : Context (Lift S))
-    (labels : Finset ι) (pieces : ι → PrimaryPiece (Lift S × ℝ))
-    (baseError : Oscillation (Lift S)) :
-    (initialized p r h axial c labels pieces baseError).errors.total =
-      baseError + (∑ l ∈ labels, (pieces l).excluded) +
-        temporalAlias p h c (primaryStage p c labels pieces baseError) +
-        pressureAlias p c (afterRank p r h axial c labels pieces baseError) := by
-  simp only [initialized, retainPressureAlias, ExcludedErrors.total]
-  simp only [afterRank, rankStage, reconstructPressure, State.addIncrement,
-    ExcludedErrors.add, ExcludedErrors.zero, afterTemporal, temporalStage,
-    primaryStage, seed, add_zero, zero_add]
-  abel
-
-omit [FiniteDimensional ℝ S] in
-theorem initialized_error_components (p : ReconstructionData) (r : RankData S) (h : ℝ)
-    (axial : S × PressureStream.Plane) (c : Context (Lift S))
-    (labels : Finset ι) (pieces : ι → PrimaryPiece (Lift S × ℝ))
-    (baseError : Oscillation (Lift S)) :
-    (initialized p r h axial c labels pieces baseError).errors.base = baseError ∧
-    (initialized p r h axial c labels pieces baseError).errors.gaussian =
-      ∑ l ∈ labels, (pieces l).excluded ∧
-    (initialized p r h axial c labels pieces baseError).errors.aliasError =
-      temporalAlias p h c (primaryStage p c labels pieces baseError) +
-        pressureAlias p c (afterRank p r h axial c labels pieces baseError) := by
-  simp [initialized, retainPressureAlias, afterRank, afterTemporal, primaryStage, seed,
-    rankStage, temporalStage, reconstructPressure, State.addIncrement, ExcludedErrors.add,
-    ExcludedErrors.zero]
-
-omit [FiniteDimensional ℝ S] in
-theorem initialized_reconstructed (p : ReconstructionData) (r : RankData S) (h : ℝ)
-    (axial : S × PressureStream.Plane) (c : Context (Lift S))
-    (labels : Finset ι) (pieces : ι → PrimaryPiece (Lift S × ℝ))
-    (baseError : Oscillation (Lift S)) :
-    reconstructPressure p c (initialized p r h axial c labels pieces baseError) =
-      initialized p r h axial c labels pieces baseError := rfl
-
-/-- The two actual integrated masses remain zero through both updates. -/
-theorem initialized_zeroMasses (p : ReconstructionData) (r : RankData S) (h : ℝ)
-    (axial : S × PressureStream.Plane) (c : Context (Lift S))
-    (labels : Finset ι) (pieces : ι → PrimaryPiece (Lift S × ℝ))
-    (baseError : Oscillation (Lift S))
-    (ha : 0 < p.inner) (hd : 0 < p.exponent)
-    (hθ : ∀ n, ContDiff ℝ ∞ ((primaryStage p c labels pieces baseError).thetaResidual c n))
-    (hz : ∀ n, ContDiff ℝ ∞ ((primaryStage p c labels pieces baseError).axialResidual c n))
-    (hpθ : ∀ n, PressureStream.TorusPeriodicLift
-      ((primaryStage p c labels pieces baseError).thetaResidual c n))
-    (hpz : ∀ n, PressureStream.TorusPeriodicLift
-      ((primaryStage p c labels pieces baseError).axialResidual c n))
-    (hsz : ∀ n, RadialAlias.RadiallySupported p.inner p.outer
-      ((primaryStage p c labels pieces baseError).axialResidual c n))
-    (hg : DefectIncrementBounds.RankGeometry p r c (afterTemporal p h axial c labels pieces baseError))
-    (hm : DefectIncrementBounds.ShellTriple p.inner p.outer
-      (afterTemporal p h axial c labels pieces baseError).mean)
-    (hi : DefectIncrementBounds.ShellTriple p.inner p.outer
-      (rankIncrement p r axial c (afterTemporal p h axial c labels pieces baseError))) :
-    ZeroMasses (initialized p r h axial c labels pieces baseError) := by
-  have hzero : ZeroMasses (primaryStage p c labels pieces baseError) := by
-    constructor <;> funext n x <;>
-      simp [primaryStage, reconstructPressure, seed, radialMoment, PressureStream.pressureMass,
-        PressureStream.torusAverage, PressureStream.torusInner]
-  obtain ⟨hθm, hzm⟩ := CorrectionStep.temporalStage_preserve_masses p h axial c
-    (primaryStage p c labels pieces baseError) ha hd (fun _ => continuous_const)
-    (fun _ => continuous_const) hθ hz hpθ hpz hsz
-  have ht : ZeroMasses (afterTemporal p h axial c labels pieces baseError) :=
-    ⟨hθm.trans hzero.1, hzm.trans hzero.2⟩
-  exact hg.zeroMasses axial hm hi ht
-
-omit [FiniteDimensional ℝ S] in
-/-- The actual current pressure reconstruction controls the radial residual
-by the computed pressure defect, with its exact alias retained. -/
-theorem initialized_radial_residual (p : ReconstructionData) (r : RankData S) (h : ℝ)
-    (axial : S × PressureStream.Plane) (c : Context (Lift S))
-    (labels : Finset ι) (pieces : ι → PrimaryPiece (Lift S × ℝ))
-    (baseError : Oscillation (Lift S)) (ha : 0 < p.inner) (hd : 0 < p.exponent)
-    (hoperator : ∀ f : ScalarField (Lift S), ∀ n x, c.operators.dr f n x =
-      PressureStream.graphDr (PressureStream.physicalSpeed p.exponent (p.frequency n))
-        (0, p.radialDirection) (f n) x)
-    (hsmooth : ∀ n, ContDiff ℝ ∞ ((initialized p r h axial c labels pieces baseError).gr c n))
-    (hsupport : ∀ n, RadialAlias.RadiallySupported p.inner p.outer
-      ((initialized p r h axial c labels pieces baseError).gr c n))
-    (n : ℕ) (x : Lift S) :
-    (initialized p r h axial c labels pieces baseError).radialResidual c n x -
-      pressureAlias p c (afterRank p r h axial c labels pieces baseError) n (x, 0) 0 =
-      -PressureStream.rho p.inner p.outer p.inner_lt_outer x.1 *
-        pressureDefect c (initialized p r h axial c labels pieces baseError) n x.2.1 := by
-  have he := CorrectionStep.reconstructed_radial_minus_alias p ha hd c
-    (initialized p r h axial c labels pieces baseError) hoperator hsmooth hsupport n x
-  rw [initialized_reconstructed] at he
-  exact he
 
 end Construction
 
@@ -1272,64 +310,10 @@ noncomputable def afterTemporal (g : GaugeData S) (h : ℝ) (index : ℕ → ℕ
     (baseError : Oscillation (PressureStream.Lift S)) : State (PressureStream.Lift S) :=
   temporalStageState g h index axial c (primaryStage g c labels pieces baseError)
 
-noncomputable def afterRank (g : GaugeData S) (r : RankData S) (h : ℝ) (index : ℕ → ℕ)
-    (axial : S × PressureStream.Plane) (c : Context (PressureStream.Lift S))
-    (labels : Finset ι) (pieces : ι → PrimaryPiece (PressureStream.Lift S × ℝ))
-    (baseError : Oscillation (PressureStream.Lift S)) : State (PressureStream.Lift S) :=
-  rankStageState g r axial c (afterTemporal g h index axial c labels pieces baseError)
-
 noncomputable def retainPressureAlias (g : GaugeData S) (c : Context (PressureStream.Lift S))
     (u : State (PressureStream.Lift S)) : State (PressureStream.Lift S) :=
   { u with errors := ⟨u.errors.base, u.errors.gaussian,
       u.errors.aliasError + pressureAliasState g c u⟩ }
-
-noncomputable def initialized (g : GaugeData S) (r : RankData S) (h : ℝ) (index : ℕ → ℕ)
-    (axial : S × PressureStream.Plane) (c : Context (PressureStream.Lift S))
-    (labels : Finset ι) (pieces : ι → PrimaryPiece (PressureStream.Lift S × ℝ))
-    (baseError : Oscillation (PressureStream.Lift S)) : State (PressureStream.Lift S) :=
-  retainPressureAlias g c (afterRank g r h index axial c labels pieces baseError)
-
-theorem initialized_oscillation (g : GaugeData S) (r : RankData S) (h : ℝ) (index : ℕ → ℕ)
-    (axial : S × PressureStream.Plane) (c : Context (PressureStream.Lift S))
-    (labels : Finset ι) (pieces : ι → PrimaryPiece (PressureStream.Lift S × ℝ))
-    (baseError : Oscillation (PressureStream.Lift S)) :
-    (initialized g r h index axial c labels pieces baseError).oscillation =
-      ∑ l ∈ labels, (pieces l).velocity := by
-  simp [initialized, retainPressureAlias, afterRank, afterTemporal, primaryStage, seed,
-    rankStageState, temporalStageState, reconstructState, State.addIncrement]
-
-theorem initialized_error_components (g : GaugeData S) (r : RankData S) (h : ℝ) (index : ℕ → ℕ)
-    (axial : S × PressureStream.Plane) (c : Context (PressureStream.Lift S))
-    (labels : Finset ι) (pieces : ι → PrimaryPiece (PressureStream.Lift S × ℝ))
-    (baseError : Oscillation (PressureStream.Lift S)) :
-    (initialized g r h index axial c labels pieces baseError).errors.base = baseError ∧
-    (initialized g r h index axial c labels pieces baseError).errors.gaussian =
-      ∑ l ∈ labels, (pieces l).excluded ∧
-    (initialized g r h index axial c labels pieces baseError).errors.aliasError =
-      temporalAliasState g h index c (primaryStage g c labels pieces baseError) +
-        pressureAliasState g c (afterRank g r h index axial c labels pieces baseError) := by
-  simp [initialized, retainPressureAlias, afterRank, afterTemporal, primaryStage, seed,
-    rankStageState, temporalStageState, reconstructState, State.addIncrement,
-    ExcludedErrors.add, ExcludedErrors.zero]
-
-theorem initialized_errors (g : GaugeData S) (r : RankData S) (h : ℝ) (index : ℕ → ℕ)
-    (axial : S × PressureStream.Plane) (c : Context (PressureStream.Lift S))
-    (labels : Finset ι) (pieces : ι → PrimaryPiece (PressureStream.Lift S × ℝ))
-    (baseError : Oscillation (PressureStream.Lift S)) :
-    (initialized g r h index axial c labels pieces baseError).errors.total =
-      baseError + (∑ l ∈ labels, (pieces l).excluded) +
-        temporalAliasState g h index c (primaryStage g c labels pieces baseError) +
-        pressureAliasState g c (afterRank g r h index axial c labels pieces baseError) := by
-  obtain ⟨hb, hgauss, ha⟩ := initialized_error_components g r h index axial c labels pieces baseError
-  simp only [ExcludedErrors.total, hb, hgauss, ha]
-  abel
-
-theorem initialized_reconstructed (g : GaugeData S) (r : RankData S) (h : ℝ) (index : ℕ → ℕ)
-    (axial : S × PressureStream.Plane) (c : Context (PressureStream.Lift S))
-    (labels : Finset ι) (pieces : ι → PrimaryPiece (PressureStream.Lift S × ℝ))
-    (baseError : Oscillation (PressureStream.Lift S)) :
-    reconstructState g c (initialized g r h index axial c labels pieces baseError) =
-      initialized g r h index axial c labels pieces baseError := rfl
 
 end GaugeInitialization
 
@@ -1385,84 +369,13 @@ theorem initializedBands_error_components (g : GaugeData S) (r : RankData S) (h 
     rankStageState, temporalStageState, reconstructState, State.addIncrement,
     ExcludedErrors.add, ExcludedErrors.zero]
 
-theorem initializedBands_errors (g : GaugeData S) (r : RankData S) (h : ℝ) (index : ℕ → ℕ)
-    (axial : S × PressureStream.Plane) (c : Context (PressureStream.Lift S))
-    (labels : ℕ → Finset ι) (pieces : ι → PrimaryPiece (PressureStream.Lift S × ℝ))
-    (baseError : Oscillation (PressureStream.Lift S)) :
-    (initializedBands g r h index axial c labels pieces baseError).errors.total =
-      baseError + LabelSumBounds.fieldSum labels (fun l => (pieces l).excluded) +
-        temporalAliasState g h index c (primaryBands g c labels pieces baseError) +
-        pressureAliasState g c (rankBands g r h index axial c labels pieces baseError) := by
-  obtain ⟨hb, hgauss, ha⟩ := initializedBands_error_components g r h index axial c labels pieces baseError
-  simp only [ExcludedErrors.total, hb, hgauss, ha]
-  abel
-
-theorem initializedBands_reconstructed (g : GaugeData S) (r : RankData S) (h : ℝ) (index : ℕ → ℕ)
-    (axial : S × PressureStream.Plane) (c : Context (PressureStream.Lift S))
-    (labels : ℕ → Finset ι) (pieces : ι → PrimaryPiece (PressureStream.Lift S × ℝ))
-    (baseError : Oscillation (PressureStream.Lift S)) :
-    reconstructState g c (initializedBands g r h index axial c labels pieces baseError) =
-      initializedBands g r h index axial c labels pieces baseError := rfl
-
 end GaugeInitialization
 
 section InitializedExcludedMean
 
 variable {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D] {ι : Type}
 
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem angularMeanVector_sum (labels : Finset ι) (f : ι → Oscillation D)
-    (hc : ∀ l ∈ labels, CorrectionStep.AngularContinuous (f l)) :
-    CorrectionStep.angularMeanVector (∑ l ∈ labels, f l) =
-      ∑ l ∈ labels, CorrectionStep.angularMeanVector (f l) := by
-  funext n x i
-  simpa only [CorrectionStep.angularMeanVector, angularAverage,
-    HarmonicResidual.realAngularMean, HarmonicFields.period, Finset.sum_apply] using
-    HarmonicResidual.realAngularMean_sum labels (fun l θ => f l n (x, θ) i)
-      (fun l hl => hc l hl n x i)
-
 variable {S : Type} [NormedAddCommGroup S] [NormedSpace ℝ S]
-
-/-- The stored base error cancels once. The primary Gaussian means vanish,
-and the two literal alias fields remain with their actual signs. -/
-theorem initialized_meanGood (p : ReconstructionData) (r : RankData S) (h : ℝ)
-    (axial : S × PressureStream.Plane) (c : Context (Lift S))
-    (labels : Finset ι) (pieces : ι → PrimaryPiece (Lift S × ℝ))
-    (baseError : Oscillation (Lift S))
-    (hb : CorrectionStep.AngularContinuous baseError)
-    (hg : ∀ l ∈ labels, CorrectionStep.AngularContinuous (pieces l).excluded)
-    (hz : ∀ l ∈ labels, CorrectionStep.angularMeanVector (pieces l).excluded = 0) :
-    (initialized p r h axial c labels pieces baseError).meanGoodResidual c =
-      (initialized p r h axial c labels pieces baseError).reducedMeanResidual c -
-        (fun n x => temporalAlias p h c (primaryStage p c labels pieces baseError) n (x, 0) +
-          pressureAlias p c (afterRank p r h axial c labels pieces baseError) n (x, 0)) := by
-  let u := initialized p r h axial c labels pieces baseError
-  obtain ⟨hb', hg', ha'⟩ := initialized_error_components p r h axial c labels pieces baseError
-  have hgc : CorrectionStep.AngularContinuous u.errors.gaussian := by
-    rw [show u.errors.gaussian = ∑ l ∈ labels, (pieces l).excluded from hg']
-    intro n x i
-    simpa only [Finset.sum_apply] using
-      continuous_finsetSum labels (fun l hl => hg l hl n x i)
-  have hac : CorrectionStep.AngularContinuous u.errors.aliasError := by
-    rw [show u.errors.aliasError = _ from ha']
-    intro n x i
-    change Continuous (fun _ : ℝ =>
-      temporalAlias p h c (primaryStage p c labels pieces baseError) n (x, 0) i +
-        pressureAlias p c (afterRank p r h axial c labels pieces baseError) n (x, 0) i)
-    exact continuous_const
-  have hgz : CorrectionStep.angularMeanVector u.errors.gaussian = 0 := by
-    rw [show u.errors.gaussian = ∑ l ∈ labels, (pieces l).excluded from hg',
-      angularMeanVector_sum labels (fun l => (pieces l).excluded) hg]
-    exact Finset.sum_eq_zero hz
-  have hbc : CorrectionStep.AngularContinuous u.errors.base := by rwa [show u.errors.base = _ from hb']
-  rw [CorrectionStep.meanGoodResidual_exact_errors c u hbc hgc hac, hgz, sub_zero]
-  congr 1
-  funext n x i
-  rw [show u.errors.aliasError = _ from ha']
-  change HarmonicResidual.realAngularMean (fun _ : ℝ =>
-    temporalAlias p h c (primaryStage p c labels pieces baseError) n (x, 0) i +
-      pressureAlias p c (afterRank p r h axial c labels pieces baseError) n (x, 0) i) = _
-  exact HarmonicResidual.realAngularMean_const _
 
 end InitializedExcludedMean
 
@@ -1487,84 +400,6 @@ open VariableGaugeMean
 
 variable {S : Type} [NormedAddCommGroup S] [NormedSpace ℝ S]
 
-/-- The band-dependent physical-gauge construction retains exactly the two
-current aliases. The base error cancels once and each primary Gaussian has
-zero actual angular mean. -/
-theorem initializedBands_meanGood (g : GaugeData S) (r : RankData S) (h : ℝ)
-    (index : ℕ → ℕ) (axial : S × PressureStream.Plane) (c : Context (Lift S))
-    (labels : ℕ → Finset ι) (pieces : ι → PrimaryPiece (Lift S × ℝ))
-    (baseError : Oscillation (Lift S))
-    (hb : CorrectionStep.AngularContinuous baseError)
-    (hg : ∀ n l, l ∈ labels n → ∀ x i,
-      Continuous (fun θ : ℝ => (pieces l).excluded n (x, θ) i))
-    (hz : ∀ n l, l ∈ labels n → ∀ x,
-      CorrectionStep.angularMeanVector (pieces l).excluded n x = 0) :
-    (initializedBands g r h index axial c labels pieces baseError).meanGoodResidual c =
-      (initializedBands g r h index axial c labels pieces baseError).reducedMeanResidual c -
-        (fun n x => temporalAliasState g h index c (primaryBands g c labels pieces baseError) n (x, 0) +
-          pressureAliasState g c (rankBands g r h index axial c labels pieces baseError) n (x, 0)) := by
-  let u := initializedBands g r h index axial c labels pieces baseError
-  obtain ⟨hb', hg', ha'⟩ := initializedBands_error_components g r h index axial c labels pieces baseError
-  have hgc : CorrectionStep.AngularContinuous u.errors.gaussian := by
-    rw [show u.errors.gaussian = _ from hg']
-    intro n x i
-    exact continuous_finsetSum (labels n) (fun l hl => hg n l hl x i)
-  have hac : CorrectionStep.AngularContinuous u.errors.aliasError := by
-    rw [show u.errors.aliasError = _ from ha']
-    intro n x i
-    change Continuous (fun _ : ℝ =>
-      temporalAliasState g h index c (primaryBands g c labels pieces baseError) n (x, 0) i +
-        pressureAliasState g c (rankBands g r h index axial c labels pieces baseError) n (x, 0) i)
-    exact continuous_const
-  have hgz : CorrectionStep.angularMeanVector u.errors.gaussian = 0 := by
-    rw [show u.errors.gaussian = _ from hg',
-      angularMeanVector_fieldSum labels (fun l => (pieces l).excluded) hg]
-    funext n x i
-    exact Finset.sum_eq_zero (fun l hl => congrFun (hz n l hl x) i)
-  have hbc : CorrectionStep.AngularContinuous u.errors.base := by
-    rwa [show u.errors.base = _ from hb']
-  rw [CorrectionStep.meanGoodResidual_exact_errors c u hbc hgc hac, hgz, sub_zero]
-  congr 1
-  funext n x i
-  rw [show u.errors.aliasError = _ from ha']
-  change HarmonicResidual.realAngularMean (fun _ : ℝ =>
-    temporalAliasState g h index c (primaryBands g c labels pieces baseError) n (x, 0) i +
-      pressureAliasState g c (rankBands g r h index axial c labels pieces baseError) n (x, 0) i) = _
-  exact HarmonicResidual.realAngularMean_const _
-
-/-- Bookkeeping for the two tangential estimates after the actual rank
-stage: no class estimate on either excluded alias is inserted. -/
-theorem initializedBands_meanResidualBounds
-    (g : GaugeData S) (r : RankData S) (h : ℝ) (index : ℕ → ℕ)
-    (axial : S × PressureStream.Plane) (c : Context (Lift S))
-    (labels : ℕ → Finset ι) (pieces : ι → PrimaryPiece (Lift S × ℝ))
-    (baseError : Oscillation (Lift S))
-    (hb : CorrectionStep.AngularContinuous baseError)
-    (hg : ∀ n l, l ∈ labels n → ∀ x i,
-      Continuous (fun θ : ℝ => (pieces l).excluded n (x, θ) i))
-    (hz : ∀ n l, l ∈ labels n → ∀ x,
-      CorrectionStep.angularMeanVector (pieces l).excluded n x = 0)
-    {s : WeightedClasses.StripData (Lift S)} {σ : ℝ}
-    (hθ : WeightedClasses.MeanClass s (1 + σ)
-      ((rankBands g r h index axial c labels pieces baseError).thetaResidual c))
-    (hz' : WeightedClasses.MeanClass s (1 + σ) (fun n x =>
-      (rankBands g r h index axial c labels pieces baseError).axialResidual c n x -
-        temporalAliasState g h index c (primaryBands g c labels pieces baseError) n (x, 0) 2)) :
-    MeanResidualBounds s σ c (initializedBands g r h index axial c labels pieces baseError) := by
-  have he := initializedBands_meanGood g r h index axial c labels pieces baseError hb hg hz
-  constructor
-  · apply MeanIncrementBounds.class_congr hθ
-    intro n x hx
-    rw [he]
-    simp [State.reducedMeanResidual, temporalAliasState, pressureAliasState,
-      initializedBands, retainPressureAlias]
-    rfl
-  · apply MeanIncrementBounds.class_congr hz'
-    intro n x hx
-    rw [he]
-    simp [State.reducedMeanResidual, pressureAliasState, initializedBands, retainPressureAlias]
-    rfl
-
 end GaugeInitialization
 
 end BandExcludedMean
@@ -1581,11 +416,6 @@ noncomputable def insert : D →L[ℝ] D × ℝ :=
 
 @[simp] theorem insert_apply (x : D) : insert x = (x, 0) := rfl
 
-theorem norm_insert_le : ‖insert (D := D)‖ ≤ 1 := by
-  apply ContinuousLinearMap.opNorm_le_bound _ (by norm_num)
-  intro x
-  simp [Prod.norm_def]
-
 /-- The actual coefficient domain on the angular slice. -/
 noncomputable def strip (s : StripData (D × ℝ)) : StripData D where
   domain := {x | (x, 0) ∈ s.domain}
@@ -1600,30 +430,6 @@ noncomputable def strip (s : StripData (D × ℝ)) : StripData D where
   zeta := fun x => s.zeta (x, 0)
   zeta_smooth := s.zeta_smooth.comp (insert (D := D)).contDiff.contDiffOn (fun _ hx => hx)
   zeta_nonneg := fun x hx => s.zeta_nonneg (x, 0) hx
-
-/-- Restriction is a genuine linear pullback of every jet, with norm one. -/
-theorem class_restrict {s : StripData (D × ℝ)} {w : ℕ → D × ℝ → ℝ} {α : ℝ}
-    {f : ℕ → D × ℝ → E} (hf : MemClass s w α f) :
-    MemClass (strip s) (fun n x => w n (x, 0)) α (fun n x => f n (x, 0)) := by
-  refine ⟨fun n x hx => hf.weight_nonneg n (x, 0) hx,
-    fun n => (hf.smooth n).comp (insert (D := D)).contDiff.contDiffOn (fun _ hx => hx), ?_⟩
-  intro m
-  obtain ⟨C, hC, p, hb⟩ := hf.bounds m
-  refine ⟨C, hC, p, ?_⟩
-  intro n x hx j hj
-  have hl := PhysicalGraphBounds.norm_jet_comp_linear s.isOpen_domain (hf.smooth n)
-    (insert (D := D)) hx j
-  calc
-    ‖iteratedFDeriv ℝ j (fun x => f n (x, 0)) x‖ ≤
-        ‖iteratedFDeriv ℝ j (f n) (x, 0)‖ * ‖insert (D := D)‖ ^ j := hl
-    _ ≤ ‖iteratedFDeriv ℝ j (f n) (x, 0)‖ :=
-      mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) norm_insert_le)
-    _ ≤ _ := hb n (x, 0) hx j hj
-
-theorem waveClass_restrict {s : StripData (D × ℝ)} {P : ℕ → D × ℝ → ℝ} {α : ℝ}
-    {f : ℕ → D × ℝ → E} (hf : WaveClass s P α f) :
-    WaveClass (strip s) (fun n x => P n (x, 0)) α (fun n x => f n (x, 0)) :=
-  class_restrict hf
 
 end AngularRestriction
 
@@ -1647,40 +453,6 @@ theorem block_band (a : LinearWaveBounds.WaveCoefficients (D × ℝ))
     (Φ : ℕ → D → ℝ) (kp : ℕ → ℤ) : (block a Φ kp).BandLimited 1 :=
   ⟨fun _ _ => ErrorHarmonics.band_conjugatePair 1 _,
     fun _ => ErrorHarmonics.band_conjugatePair 1 _⟩
-
-theorem conjugatePair_class {s : StripData D} {P : ℕ → D → ℝ} {α : ℝ}
-    (a : ℕ → D → ℂ) (ha : WaveClass s P α a) (j m : ℤ) :
-    WaveClass s P α (fun n x => ErrorHarmonics.conjugatePair j (a n) m x) := by
-  classical
-  have hhalf : WaveClass s P α (fun n x => a n x / 2) := by
-    apply WaveInteractionBounds.class_congr (WaveInteractionBounds.class_const_cmul ha (2 : ℂ)⁻¹)
-    intro n x _
-    simp only [div_eq_mul_inv, mul_comm]
-  have hs (k : ℤ) : WaveClass s P α (fun n x =>
-      (AddMonoidAlgebra.single j (fun x => a n x / 2) : Coefficients D) k x) := by
-    change WaveClass s P α (fun n x => Finsupp.single j (fun x => a n x / 2) k x)
-    by_cases hk : j = k
-    · simpa [Finsupp.single_apply, hk] using hhalf
-    · simpa [Finsupp.single_apply, hk] using
-        (MemClass.zero ha.weight_nonneg : WaveClass s P α (fun _ _ => (0 : ℂ)))
-  apply WaveInteractionBounds.class_congr ((hs m).add (WaveInteractionBounds.class_conj (hs (-m))))
-  intro n x _
-  rfl
-
-theorem block_coefficient_class {s : StripData (D × ℝ)} {P : ℕ → D × ℝ → ℝ} {α : ℝ}
-    (a : LinearWaveBounds.WaveCoefficients (D × ℝ))
-    (Φ : ℕ → D → ℝ) (kp : ℕ → ℤ)
-    (ha : ∀ i, WaveClass s P α (fun n x => a.amplitude n x i)) (i : Fin 3) (j : ℤ) :
-    WaveClass (AngularRestriction.strip s) (fun n x => P n (x, 0)) α
-      (fun n x => (block a Φ kp).velocity n i j x) :=
-  conjugatePair_class _ (AngularRestriction.waveClass_restrict (ha i)) 1 j
-
-theorem block_pressure_class {s : StripData (D × ℝ)} {P : ℕ → D × ℝ → ℝ} {α : ℝ}
-    (a : LinearWaveBounds.WaveCoefficients (D × ℝ))
-    (Φ : ℕ → D → ℝ) (kp : ℕ → ℤ) (ha : WaveClass s P α a.pressure) (j : ℤ) :
-    WaveClass (AngularRestriction.strip s) (fun n x => P n (x, 0)) α
-      (fun n x => (block a Φ kp).pressure n j x) :=
-  conjugatePair_class _ (AngularRestriction.waveClass_restrict ha) 1 j
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
 theorem block_velocity_represents (a : LinearWaveBounds.WaveCoefficients (D × ℝ))
@@ -1771,29 +543,6 @@ theorem differenceBlock_represents (p : PrimaryPiece (D × ℝ))
     PrimaryHarmonics.block_velocity_represents p.differenceCoefficients Φ kp hd hphase n x i]
   simp [differenceCoefficients, velocity, tangentVelocity, vectorMode, mode, sub_mul]
 
-/-- The cumulative bounds belong to the actual finite harmonic blocks
-representing the cutoff curl and its difference from the primary tangent. -/
-theorem harmonic_cumulative_bounds (p : PrimaryPiece (D × ℝ))
-    (Φ : ℕ → D → ℝ) (kp : ℕ → ℤ) {P : ℕ → D × ℝ → ℝ}
-    (hp : InputBounds p.strip P (1 / 2) ChartScales.kappa p.directions p.coefficients)
-    (hcut : UnweightedClass p.strip 0 p.cutoff) {R : D × ℝ → ℝ}
-    (hR : p.coefficients.radius = fun _ => R)
-    (hN : PhaseJetBounds.PolynomialJets (CurlClassBounds.phaseDomain p.strip)
-      (p.coefficients.normal p.strip p.directions)) {b M : ℝ} (hb : 0 < b)
-    (hlo : ∀ n x, x ∈ p.strip.domain → b ≤ ‖p.coefficients.normal p.strip p.directions n x‖)
-    (hhi : ∀ n x, x ∈ p.strip.domain → ‖p.coefficients.normal p.strip p.directions n x‖ ≤ M)
-    (hK : BandBound p.strip (1 / 2) (fun n => 1 / p.coefficients.frequency n)) :
-    let s := AngularRestriction.strip p.strip
-    let P0 := fun n x => P n (x, 0)
-    (∀ i j, WaveClass s P0 (1 / 2) (fun n x => (p.harmonicBlock Φ kp).velocity n i j x)) ∧
-    (∀ i j, WaveClass s P0 (17 / 25) (fun n x => (p.differenceBlock Φ kp).velocity n i j x)) ∧
-    (∀ j, WaveClass s P0 1 (fun n x => (p.harmonicBlock Φ kp).pressure n j x)) := by
-  obtain ⟨hamp, hdiff, hpressure⟩ := p.cumulative_bounds hp hcut hR hN hb hlo hhi hK
-  exact ⟨fun i j => PrimaryHarmonics.block_coefficient_class p.exactCoefficients Φ kp hamp i j,
-    fun i j => PrimaryHarmonics.block_coefficient_class p.differenceCoefficients Φ kp
-      (fun i => CurlClassBounds.class_component hdiff i) i j,
-    fun j => PrimaryHarmonics.block_pressure_class p.exactCoefficients Φ kp hpressure j⟩
-
 end PrimaryPiece
 
 end PrimaryBlocks
@@ -1880,101 +629,6 @@ open MeanIncrementBounds WeightedClasses WeightedRadialPrimitive
 
 variable {S : Type} [NormedAddCommGroup S] [NormedSpace ℝ S]
 
-theorem zeroMean_gr_shell {a b : ℝ} (ha : 0 < a)
-    (c : Context (Lift S)) (u : State (Lift S))
-    (ho : DefectIncrementBounds.PositiveOperators c.operators)
-    (hm : u.mean = ⟨0, 0, 0⟩)
-    (hW : ∀ i j, DefectIncrementBounds.Shell a b (u.covariance i j)) :
-    DefectIncrementBounds.Shell a b (u.gr c) := by
-  rw [zeroMean_gr c u hm]
-  exact (((hW 0 0).radialDiv ha ho 1).add ((hW 2 0).dz c.operators)).sub
-    ((hW 1 1).inv_mul ha ho) |>.neg
-
-omit [NormedAddCommGroup S] [NormedSpace ℝ S] in
-theorem zeroMean_thetaDefect (c : Context (Lift S)) (u : State (Lift S))
-    (hm : u.mean = ⟨0, 0, 0⟩) :
-    thetaDefect c u = radialMoment 2 (u.covariance 2 1) := by
-  simp [thetaDefect, hm, thetaAxial]
-
-theorem zeroMean_axialDefect (c : Context (Lift S)) (u : State (Lift S))
-    (hm : u.mean = ⟨0, 0, 0⟩) :
-    axialDefect c u = radialMoment 1 (u.covariance 2 2) -
-      (1 / 2 : ℝ) • radialMoment 2 (u.gr c) := by
-  simp [axialDefect, hm, axialAxial]
-
-/-- Before the temporal update, the pressure is the actual compact
-primitive of the radial equation. Its class is derived from the covariance. -/
-theorem zeroMean_reconstructed_bounds [FiniteDimensional ℝ S]
-    (r : ReconstructionData) (ha : 0 < r.inner) (hd : 0 < r.exponent)
-    {cL cR : ℝ} (hcL : 0 < cL) (hcR : 0 < cR)
-    (ε L : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1) (hL : ∀ n, 1 ≤ L n)
-    (c : Context (Lift S)) (u : State (Lift S))
-    (ho : OperatorBounds (logStripData r.inner r.outer cL cR ha hcL hcR ε L hε hεone hL)
-      c.operators ChartScales.kappa)
-    (hop : DefectIncrementBounds.PositiveOperators c.operators)
-    (hm : u.mean = ⟨0, 0, 0⟩)
-    (hW : ∀ i j, MeanClass (logStripData r.inner r.outer cL cR ha hcL hcR ε L hε hεone hL)
-      1 (u.covariance i j))
-    (hWs : ∀ i j, DefectIncrementBounds.Shell r.inner r.outer (u.covariance i j))
-    (hθ : MeanClass (logStripData r.inner r.outer cL cR ha hcL hcR ε L hε hεone hL)
-      1 c.virtualTheta)
-    (hz : MeanClass (logStripData r.inner r.outer cL cR ha hcL hcR ε L hε hεone hL)
-      1 c.virtualAxial) :
-    let s := logStripData r.inner r.outer cL cR ha hcL hcR ε L hε hεone hL
-    MeanClass s (1 - ChartScales.kappa) ((reconstructPressure r c u).gr c) ∧
-    MeanClass s (1 - ChartScales.kappa) (reconstructPressure r c u).pressure ∧
-    MeanClass s (1 - ChartScales.kappa) ((reconstructPressure r c u).thetaResidual c) ∧
-    MeanClass s (1 - ChartScales.kappa) ((reconstructPressure r c u).axialResidual c) ∧
-    CorrectionState.CumulativeBounds s (reconstructPressure r c u) := by
-  dsimp only
-  have hg := zeroMean_gr_mem c u ho hm hW
-  have hgs := zeroMean_gr_shell ha c u hop hm hWs
-  have hp := meanClass_meanPressure ha r.inner_lt_outer hd hcL hcR ε L hε hεone hL
-    hgs.smooth hgs.supported hg r.frequency (fun _ => r.radialDirection)
-  have hm' : (reconstructPressure r c u).mean = ⟨0, 0, 0⟩ := hm
-  refine ⟨hg, hp, zeroMean_theta_mem c (reconstructPressure r c u) ho hm' hW hθ,
-    zeroMean_axial_mem c (reconstructPressure r c u) ho hm' hW hz hp, ?_⟩
-  refine ⟨?_, hp.mono_exponent (by norm_num [ChartScales.kappa])⟩
-  rw [hm']
-  have hw := (logStripData (E := S × PressureStream.Plane)
-    r.inner r.outer cL cR ha hcL hcR ε L hε hεone hL).zeta_nonneg
-  exact ⟨MemClass.zero (fun _ => hw), MemClass.zero (fun _ => hw), MemClass.zero (fun _ => hw)⟩
-
-/-- All three incoming debts are actual radial moments. No defect bound
-is an input to this initial estimate. -/
-theorem zeroMean_debt_mem
-    {a b cL cR : ℝ} (ha : 0 < a) (hab : a < b) (hcL : 0 < cL) (hcR : 0 < cR)
-    (ε L : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1) (hL : ∀ n, 1 ≤ L n)
-    (c : Context (Lift S)) (u : State (Lift S))
-    (ho : OperatorBounds (logStripData a b cL cR ha hcL hcR ε L hε hεone hL)
-      c.operators ChartScales.kappa)
-    (hop : DefectIncrementBounds.PositiveOperators c.operators)
-    (hm : u.mean = ⟨0, 0, 0⟩)
-    (hW : ∀ i j, MeanClass (logStripData a b cL cR ha hcL hcR ε L hε hεone hL)
-      1 (u.covariance i j))
-    (hWs : ∀ i j, DefectIncrementBounds.Shell a b (u.covariance i j)) (i : Fin 3) :
-    UnweightedClass (MeanMomentBounds.slowStripData (D := S) ε L hε hεone hL)
-      (1 - ChartScales.kappa) (fun n x => debt c u n x i) := by
-  have hg := zeroMean_gr_mem c u ho hm hW
-  have hgs := zeroMean_gr_shell ha c u hop hm hWs
-  have hP := DefectIncrementBounds.barMoment_mem ha hab hcL hcR ε L hε hεone hL hgs hg 0
-  have hP2 := DefectIncrementBounds.barMoment_mem ha hab hcL hcR ε L hε hεone hL hgs hg 2
-  have hθ := (DefectIncrementBounds.barMoment_mem ha hab hcL hcR ε L hε hεone hL
-    (hWs 2 1) (hW 2 1) 2).mono_exponent
-      (show 1 - ChartScales.kappa ≤ 1 by norm_num [ChartScales.kappa])
-  have hz := (DefectIncrementBounds.barMoment_mem ha hab hcL hcR ε L hε hεone hL
-    (hWs 2 2) (hW 2 2) 1).mono_exponent
-      (show 1 - ChartScales.kappa ≤ 1 by norm_num [ChartScales.kappa])
-  fin_cases i
-  · exact hP
-  · simpa only [debt, Matrix.cons_val_one, Matrix.cons_val_zero, Matrix.cons_val_zero', Matrix.cons_val_succ',
-      zeroMean_thetaDefect c u hm, DefectIncrementBounds.barMoment] using hθ
-  · have h := Class.sub hz (Class.smul hP2 (1 / 2))
-    simp only [debt,
-      Matrix.cons_val_zero', Matrix.cons_val_succ', zeroMean_axialDefect c u hm,
-      DefectIncrementBounds.barMoment] at h ⊢
-    exact h
-
 end InitialMeanBounds
 
 namespace AuxiliaryAverage
@@ -1984,83 +638,6 @@ open StateMomentBalances.AuxiliaryAverage
 open MeanIncrementBounds WeightedClasses WeightedRadialPrimitive
 
 variable {S : Type} [NormedAddCommGroup S] [NormedSpace ℝ S] [FiniteDimensional ℝ S]
-
-omit [NormedAddCommGroup S] [NormedSpace ℝ S] [FiniteDimensional ℝ S] in
-theorem periodic_sub {f g : Lift S → ℝ} (hf : PressureStream.TorusPeriodicLift f)
-    (hg : PressureStream.TorusPeriodicLift g) : PressureStream.TorusPeriodicLift (f - g) := by
-  intro r s Y k
-  change f (r, (s, Y + _)) - g (r, (s, Y + _)) = f (r, (s, Y)) - g (r, (s, Y))
-  exact congrArg₂ (fun x y : ℝ => x - y) (hf r s Y k) (hg r s Y k)
-
-/-- The actual torus average preserves the flat mean class. -/
-theorem meanBar_mem {a b cL cR : ℝ} (ha : 0 < a) (hcL : 0 < cL) (hcR : 0 < cR)
-    (ε L : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1) (hL : ∀ n, 1 ≤ L n)
-    {α : ℝ} {f : ScalarField (Lift S)}
-    (hf : MeanClass (logStripData a b cL cR ha hcL hcR ε L hε hεone hL) α f)
-    (hfc : ∀ n, ContDiff ℝ ∞ (f n)) (hp : ∀ n, PressureStream.TorusPeriodicLift (f n)) :
-    MeanClass (logStripData a b cL cR ha hcL hcR ε L hε hεone hL) α (StateMomentBalances.meanBar f) := by
-  have hc := TemporalMeanUpdate.meanClass_centered ha hcL hcR ε L hε hεone hL hf hfc hp
-  apply MeanIncrementBounds.class_congr (Class.sub hf hc)
-  intro n x _
-  simp [StateMomentBalances.meanBar, MeanMomentBounds.liftedTorusAverage, TemporalMeanUpdate.centered]
-
-/-- Exact leading covariance cancellation transfers the curl-product and
-higher-virtual-flux orders to the actual averaged radial flux. -/
-theorem matched_flux_mem {a b cL cR : ℝ} (ha : 0 < a) (hcL : 0 < cL) (hcR : 0 < cR)
-    (ε L : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1) (hL : ∀ n, 1 ≤ L n)
-    (R R0 T T0 : ScalarField (Lift S))
-    (hR : ∀ n, ContDiff ℝ ∞ (R n)) (hR0 : ∀ n, ContDiff ℝ ∞ (R0 n))
-    (hT : ∀ n, ContDiff ℝ ∞ (T n)) (hT0 : ∀ n, ContDiff ℝ ∞ (T0 n))
-    (hpR : ∀ n, PressureStream.TorusPeriodicLift (R n))
-    (hpR0 : ∀ n, PressureStream.TorusPeriodicLift (R0 n))
-    (hpT : ∀ n, PressureStream.TorusPeriodicLift (T n))
-    (hpT0 : ∀ n, PressureStream.TorusPeriodicLift (T0 n))
-    (hcurl : MeanClass (logStripData a b cL cR ha hcL hcR ε L hε hεone hL)
-      (3 / 2 - ChartScales.kappa) (R - R0))
-    (hvirtual : MeanClass (logStripData a b cL cR ha hcL hcR ε L hε hεone hL) 2 (T - T0))
-    (hmatch : Agree (logStripData a b cL cR ha hcL hcR ε L hε hεone hL).domain
-      (StateMomentBalances.meanBar R0) (StateMomentBalances.meanBar T0)) :
-    MeanClass (logStripData a b cL cR ha hcL hcR ε L hε hεone hL)
-      (3 / 2 - ChartScales.kappa) (StateMomentBalances.meanBar R - StateMomentBalances.meanBar T) := by
-  have hRc := meanBar_mem ha hcL hcR ε L hε hεone hL hcurl
-    (fun n => (hR n).sub (hR0 n)) (fun n => periodic_sub (hpR n) (hpR0 n))
-  have hTc := (meanBar_mem ha hcL hcR ε L hε hεone hL hvirtual
-    (fun n => (hT n).sub (hT0 n)) (fun n => periodic_sub (hpT n) (hpT0 n))).mono_exponent
-      (show 3 / 2 - ChartScales.kappa ≤ (2 : ℝ) by norm_num [ChartScales.kappa])
-  apply MeanIncrementBounds.class_congr (Class.sub hRc hTc)
-  intro n x hx
-  have hr := congrFun (congrFun (meanBar_sub R R0 hR hR0) n) x
-  have ht := congrFun (congrFun (meanBar_sub T T0 hT hT0) n) x
-  have hm := hmatch n hx
-  simp only [Pi.sub_apply] at *
-  linarith
-
-/-- The initial bar exponent `1.49` follows from the actual averaged
-flux balance, a curl covariance error, and the axial derivative gain. -/
-theorem fluxBalance_mem {a b cL cR : ℝ} (ha : 0 < a) (hcL : 0 < cL) (hcR : 0 < cR)
-    (ε L : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1) (hL : ∀ n, 1 ≤ L n)
-    (o : Operators (Lift S)) (hop : DefectIncrementBounds.PositiveOperators o)
-    (ho : OperatorBounds (logStripData a b cL cR ha hcL hcR ε L hε hεone hL)
-      o ChartScales.kappa)
-    (hprofile : ∀ R z Y, o.radialProfile (R, (z, Y)) = o.radialProfile (R, (z, 0)))
-    (R A T : ScalarField (Lift S)) (c : ℝ)
-    (hR : DefectIncrementBounds.Shell a b R) (hA : DefectIncrementBounds.Shell a b A)
-    (hT : DefectIncrementBounds.Shell a b T)
-    (hpR : ∀ n, PressureStream.TorusPeriodicLift (R n))
-    (hpA : ∀ n, PressureStream.TorusPeriodicLift (A n))
-    (hpT : ∀ n, PressureStream.TorusPeriodicLift (T n))
-    (hflux : MeanClass (logStripData a b cL cR ha hcL hcR ε L hε hεone hL)
-      (3 / 2 - ChartScales.kappa) (StateMomentBalances.meanBar R - StateMomentBalances.meanBar T))
-    (haxial : MeanClass (logStripData a b cL cR ha hcL hcR ε L hε hεone hL)
-      (1 - ChartScales.kappa) A) :
-    MeanClass (logStripData a b cL cR ha hcL hcR ε L hε hεone hL) (149 / 100)
-      (StateMomentBalances.meanBar (o.radialDiv c R + o.dz A - o.radialDiv c T)) := by
-  rw [meanBar_fluxBalance ha o hop hprofile R A T c hR hA hT hpR hpA hpT]
-  have hrad := (ho.radialDiv hflux c).mono_exponent
-    (show (149 / 100 : ℝ) ≤ 3 / 2 - ChartScales.kappa - ChartScales.kappa by norm_num [ChartScales.kappa])
-  have hax := (ho.dz (meanBar_mem ha hcL hcR ε L hε hεone hL haxial hA.smooth hpA)).mono_exponent
-    (show (149 / 100 : ℝ) ≤ 1 - ChartScales.kappa + 1 by norm_num [ChartScales.kappa])
-  exact hrad.add hax
 
 end AuxiliaryAverage
 
@@ -2180,44 +757,6 @@ variable {coord a b cL cR : ℝ} (U : SlowRegion coord)
 
 include hab
 
-/-- All three incoming debts are measured from the same initial fields.
-There is no assumed debt bound and no change to the moving edge weight. -/
-theorem zeroMean_debt_mem (c : Context Point) (u : State Point)
-    (ho : OperatorBounds (movingStripData U a b cL cR ha hcL hcR ε L hε hεone hL)
-      c.operators ChartScales.kappa)
-    (hop : LocalRankDefect.LocalOperators U.carrier c.operators)
-    (hm : u.mean = ⟨0, 0, 0⟩)
-    (hW : ∀ i j, MeanClass (movingStripData U a b cL cR ha hcL hcR ε L hε hεone hL)
-      1 (u.covariance i j))
-    (hWc : ∀ i j n, ContDiffOn ℝ ∞ (u.covariance i j n)
-      (PhysicalMeanDomain.slowDomain U.carrier))
-    (hWs : ∀ i j n, SupportedGauge a b (qLength coord) U.carrier (u.covariance i j n))
-    (i : Fin 3) :
-    UnweightedClass
-      (PhysicalMeanDomain.localSlowStripData U.carrier U.isOpen ε L hε hεone hL)
-      (1 - ChartScales.kappa) (fun n x => debt c u n x i) := by
-  have hgr := zeroMean_gr_mem c u ho hm hW
-  have hgc := zeroMean_gr_smooth U ha hab c u hop hm hWc hWs
-  have hgauge := zeroMean_gr_supportedGauge U.isOpen
-    (((qLength_contDiffOn U.coord_pos U.coord_lt_one).mono
-      (fun s hs => U.time_pos s hs)).continuousOn) c u hm hWs
-  have hP := radialMoment_mem U ha hab hcL hcR ε L hε hεone hL hgc hgauge hgr 0
-  have hP2 := radialMoment_mem U ha hab hcL hcR ε L hε hεone hL hgc hgauge hgr 2
-  have hθ := (radialMoment_mem U ha hab hcL hcR ε L hε hεone hL
-    (hWc 2 1) (hWs 2 1) (hW 2 1) 2).mono_exponent
-      (show 1 - ChartScales.kappa ≤ 1 by norm_num [ChartScales.kappa])
-  have hz := (radialMoment_mem U ha hab hcL hcR ε L hε hεone hL
-    (hWc 2 2) (hWs 2 2) (hW 2 2) 1).mono_exponent
-      (show 1 - ChartScales.kappa ≤ 1 by norm_num [ChartScales.kappa])
-  fin_cases i
-  · exact hP
-  · simpa only [debt, Matrix.cons_val_one, Matrix.cons_val_zero, Matrix.cons_val_zero', Matrix.cons_val_succ',
-      zeroMean_thetaDefect c u hm] using hθ
-  · have h := Class.sub hz (Class.smul hP2 (1 / 2))
-    simp only [debt,
-      Matrix.cons_val_zero', Matrix.cons_val_succ', zeroMean_axialDefect c u hm] at h ⊢
-    exact h
-
 end MovingMoments
 
 namespace LocalAverage
@@ -2233,22 +772,6 @@ theorem continuous_slice {f : PressureStream.Lift S → ℝ}
     Continuous (fun Y : PressureStream.Plane => f (x.1, (x.2.1, Y))) :=
   hf.comp_continuous (continuous_const.prodMk (continuous_const.prodMk continuous_id))
     (fun _ => hx)
-
-omit [NormedSpace ℝ S] in
-theorem meanBar_add_on (f g : ScalarField (PressureStream.Lift S))
-    (hf : ∀ n, ContinuousOn (f n) (slowDomain V))
-    (hg : ∀ n, ContinuousOn (g n) (slowDomain V)) :
-    Agree (slowDomain V) (meanBar (f + g)) (meanBar f + meanBar g) := by
-  intro n x hx
-  exact FourierAlias.torusMean_add (continuous_slice (hf n) hx) (continuous_slice (hg n) hx)
-
-omit [NormedSpace ℝ S] in
-theorem meanBar_sub_on (f g : ScalarField (PressureStream.Lift S))
-    (hf : ∀ n, ContinuousOn (f n) (slowDomain V))
-    (hg : ∀ n, ContinuousOn (g n) (slowDomain V)) :
-    Agree (slowDomain V) (meanBar (f - g)) (meanBar f - meanBar g) := by
-  intro n x hx
-  exact FourierAlias.torusMean_sub (continuous_slice (hf n) hx) (continuous_slice (hg n) hx)
 
 variable [FiniteDimensional ℝ S]
 
@@ -2403,40 +926,6 @@ variable {coord a b cL cR : ℝ} (U : SlowRegion coord)
     (ha : 0 < a) (hcL : 0 < cL) (hcR : 0 < cR)
     (ε L : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1) (hL : ∀ n, 1 ≤ L n)
 
-/-- Exact leading covariance cancellation combines with the actual curl
-covariance error and the higher virtual stress on the moving profile strip. -/
-theorem matched_flux_mem (R R₀ T T₀ : ScalarField Point)
-    (hR : ∀ n, ContDiffOn ℝ ∞ (R n) (PhysicalMeanDomain.slowDomain U.carrier))
-    (hR₀ : ∀ n, ContDiffOn ℝ ∞ (R₀ n) (PhysicalMeanDomain.slowDomain U.carrier))
-    (hT : ∀ n, ContDiffOn ℝ ∞ (T n) (PhysicalMeanDomain.slowDomain U.carrier))
-    (hT₀ : ∀ n, ContDiffOn ℝ ∞ (T₀ n) (PhysicalMeanDomain.slowDomain U.carrier))
-    (hcurl : MeanClass (movingStripData U a b cL cR ha hcL hcR ε L hε hεone hL)
-      (3 / 2 - ChartScales.kappa) (R - R₀))
-    (hvirtual : MeanClass (movingStripData U a b cL cR ha hcL hcR ε L hε hεone hL)
-      2 (T - T₀))
-    (hmatch : Agree (movingStripData U a b cL cR ha hcL hcR ε L hε hεone hL).domain
-      (meanBar R₀) (meanBar T₀)) :
-    MeanClass (movingStripData U a b cL cR ha hcL hcR ε L hε hεone hL)
-      (3 / 2 - ChartScales.kappa) (meanBar R - meanBar T) := by
-  have hRc := meanClass_liftedTorusAverage U a b cL cR ha hcL hcR ε L hε hεone hL
-    (fun n => (hR n).sub (hR₀ n)) hcurl
-  have hTc := (meanClass_liftedTorusAverage U a b cL cR ha hcL hcR ε L hε hεone hL
-    (fun n => (hT n).sub (hT₀ n)) hvirtual).mono_exponent
-      (show 3 / 2 - ChartScales.kappa ≤ (2 : ℝ) by norm_num [ChartScales.kappa])
-  apply class_congr (Class.sub hRc hTc)
-  intro n x hx
-  have hslow := ((movingStrip_domain U a b cL cR ha hcL hcR ε L hε hεone hL x).mp hx).1
-  have hr := LocalAverage.meanBar_sub_on R R₀ (fun n => (hR n).continuousOn)
-    (fun n => (hR₀ n).continuousOn) n hslow
-  have ht := LocalAverage.meanBar_sub_on T T₀ (fun n => (hT n).continuousOn)
-    (fun n => (hT₀ n).continuousOn) n hslow
-  have hm := hmatch n hx
-  change meanBar (R - R₀) n x = _ at hr
-  change meanBar (T - T₀) n x = _ at ht
-  change (meanBar R - meanBar T) n x = (meanBar (R - R₀) - meanBar (T - T₀)) n x
-  simp only [Pi.sub_apply] at *
-  linarith
-
 theorem fluxBalance_mem (o : Operators Point)
     (ho : OperatorBounds (movingStripData U a b cL cR ha hcL hcR ε L hε hεone hL)
       o ChartScales.kappa)
@@ -2522,21 +1011,6 @@ open WeightedClasses LinearWaveBounds PrimaryConstruction
 variable {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
     {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow}
 
-noncomputable def piece (F : Fin 2 → PrimaryPulseBounds.PhaseConstruction U)
-    (pref : Fin 2 → ℕ → ℝ) (s : StripData D) (c : Context D)
-    (χ : ℕ → D × ℝ → PhaseCalculus.Slot) (b : ℕ → PhaseCalculus.Slow → ℝ)
-    (frequency : ℕ → ℝ) (T : ℕ → D × ℝ → SmoothCovariance.Vec2)
-    (mask cutoff : ℕ → D × ℝ → ℝ) (j : Fin 2) : PrimaryPiece (D × ℝ) where
-  strip := HarmonicWaveInteraction.productStrip s
-  directions := PrimaryResidualClass.directions c
-  coefficients := nativeCoefficients F pref (HarmonicWaveInteraction.productStrip s)
-    (PrimaryResidualClass.directions c) χ b frequency T mask j
-  cutoff := cutoff
-
-noncomputable def envelope (F : Fin 2 → PrimaryPulseBounds.PhaseConstruction U)
-    (χ : ℕ → D × ℝ → PhaseCalculus.Slot) (j : Fin 2) : ℕ → D → ℝ :=
-  fun n x => SignedWaveUpdate.phaseEnvelope F (pulseCoordinates (F j) χ) j n (x, 0)
-
 /-- Native geometric and coefficient data. The principal equation, wave
 amplitude bounds, homogeneous pressure bounds and nonlinear residual bound
 are derived below rather than stored in this record. -/
@@ -2598,115 +1072,6 @@ variable {F : Fin 2 → PrimaryPulseBounds.PhaseConstruction U} {pref : Fin 2 �
     (C : Control F pref s c χ b frequency T mask cutoff j kp)
 
 include C
-
-theorem frequency_ne (n : ℕ) : frequency n ≠ 0 := by
-  intro hz
-  have h := C.angular_frequency n
-  rw [hz, zero_mul] at h
-  exact C.angular_ne n (by exact_mod_cast h.symm)
-
-theorem envelope_eq : SignedWaveUpdate.phaseEnvelope F (pulseCoordinates (F j) χ) j =
-    fun n p => envelope F χ j n p.1 := by
-  funext n p
-  have hi : CopyAngularInvariance.Invariant ((0 : D), 1)
-      (SignedWaveUpdate.phaseEnvelope F (pulseCoordinates (F j) χ) j n) := by
-    intro x t
-    simp only [SignedWaveUpdate.phaseEnvelope, pulseCoordinates, C.angle]
-  exact CopyAngularInvariance.invariant_eq_zeroSlice hi p.1 p.2
-
-theorem inputBounds : InputBounds (HarmonicWaveInteraction.productStrip s)
-    (fun n p => envelope F χ j n p.1) (1 / 2) ChartScales.kappa
-    (PrimaryResidualClass.directions c) (piece F pref s c χ b frequency T mask cutoff j).coefficients := by
-  have he := native_inputBounds F pref (HarmonicWaveInteraction.productStrip s)
-    (PrimaryResidualClass.directions c) χ b frequency T mask j C.coordinates C.scale C.native_jets
-    C.normalized_jets C.chart_range C.epsilon C.radius_pos
-    (fun x hx => C.operators.weight_le_one x.1 hx) C.radial_base C.radial_base_smooth
-    C.operators.kappa_nonneg (HarmonicWaveInteraction.class_lift C.operators.radialProfile)
-    C.operators.radialFrequency C.operators.fastCoefficient C.frequency_bound C.inverse_frequency
-    C.covariance C.mask_bound
-  rw [C.envelope_eq] at he
-  exact he
-
-theorem inputs : PrimaryResidualClass.Inputs s (envelope F χ j) ChartScales.kappa c
-    (piece F pref s c χ b frequency T mask cutoff j).coefficients cutoff kp := by
-  let st := HarmonicWaveInteraction.productStrip s
-  let dirs := PrimaryResidualClass.directions c
-  let a := PrimaryMaterialDefect.coefficients (F j) b χ 0 0 frequency
-  have hV (n : ℕ) (x : D × ℝ) (hx : x.1 ∈ s.domain) :
-      (χ n x).1 ∈ U.carrier n ∧ (χ n x).2.2 ∈ (F j).V n :=
-    ⟨(C.chart_range n x hx).1, (F j).interval n
-      ⟨(C.chart_range n x hx).2.1.le, (C.chart_range n x hx).2.2.le⟩⟩
-  have ha := native_angularInputs F pref st dirs χ b frequency T mask cutoff j C.angle
-    C.chart_smooth (fun n x hx => (C.chart_range n x hx).1) C.target_angle C.mask_angle
-    C.cutoff_angle (PrimaryResidualClass.invariant_fst c.operators.radialProfile)
-  have hn := native_normal_jets (F j) st dirs χ b 0 0 frequency C.coordinates C.native_jets C.scale hV C.epsilon
-  have hsolve := native_principal_zero F pref st dirs χ b frequency T mask j C.coordinates C.scale
-    C.normalized_jets C.chart_range C.epsilon C.viscosity C.covariance C.mask_bound C.slow_frozen
-    C.target_frozen C.mask_frozen C.clock C.frequency_ne
-  refine {
-    matching := ⟨C.matching.epsilon, C.matching.radius, C.matching.base⟩
-    operators := C.operators
-    loss_le := by norm_num [ChartScales.kappa]
-    coefficients := C.inputBounds
-    cutoff := C.cutoff_bound
-    angular := {
-      radius := ha.radius
-      radialBase := ha.radial_base
-      frequencyBase := ha.frequency_base
-      axialBase := ha.axial_base
-      phase := fun n => ⟨(F j).phase.p n, ha.phase n⟩
-      amplitude := ha.amplitude j
-      pressure := ha.pressure j
-      cutoff := C.cutoff_angle }
-    phase_smooth := ha.phase_smooth
-    phase_split := ?_
-    frequency_ne := C.frequency_ne
-    angular_ne := C.angular_ne
-    normal_jets := hn
-    normal_bounds := ⟨(F j).b, (F j).M ^ 2 + 3 * (F j).M, (F j).b_pos, ?_, ?_⟩
-    inverse_frequency := C.inverse_frequency
-    geometry := C.geometry
-    tangent := ?_
-    principal_zero := fun n x hx _ => hsolve n x hx
-    profile_nonneg := ?_
-    profile_le_one := ?_
-    radius_pos := ?_ }
-  · intro n x θ
-    have hh := CopyAngularInvariance.affinePhase_eq_zeroSlice (ha.phase n) x θ
-    change frequency n * a.phase n (x, θ) = frequency n * a.phase n (x, 0) + _
-    rw [hh, mul_add, ← mul_assoc, C.angular_frequency n]
-  · intro n x hx
-    exact (native_normal_range (F j) st dirs χ b 0 0 frequency C.coordinates hV C.epsilon n hx).1
-  · intro n x hx
-    exact (native_normal_range (F j) st dirs χ b 0 0 frequency C.coordinates hV C.epsilon n hx).2
-  · intro n x hx
-    exact native_tangent F pref st dirs χ b frequency T mask j C.coordinates hV C.epsilon n hx
-  · intro n x hx
-    exact (PrimaryPulseBounds.referenceP_pos _ _ _ _).le
-  · intro n x hx
-    change PrimaryPulseBounds.referenceP _ _ _ ((F j).L n * (pulseCoordinates (F j) χ n (x, 0)).2) ≤ 1
-    rw [pulseCoordinates_scaled]
-    exact PrimaryPulseBounds.referenceP_le_one ((F j).lam_pos n) ((F j).u_pos n) ((F j).L_pos n)
-      ⟨(C.chart_range n (x, 0) hx).2.1.le, (C.chart_range n (x, 0) hx).2.2.le⟩
-  · intro x hx
-    have hr := congrArg (fun f : ℕ → D × ℝ → ℝ => f 0 (x, 0)) C.matching.radius
-    change (χ 0 (x, 0)).1.1 = c.operators.radius x at hr
-    rw [← hr]
-    exact C.radius_pos 0 (x, 0) hx
-
-/-- The nonlinear good residual belongs to the actual primary cutoff curl,
-with its actual Gaussian error and any retained zero-mode alias. -/
-theorem residual_bounds (u : State D) (hmean : u.mean = ⟨0, 0, 0⟩)
-    (A : HarmonicResidual.BlockCoefficients D)
-    (hA : ∀ n i, HarmonicFields.BandLimited (A n i) 0) :
-    let p := piece F pref s c χ b frequency T mask cutoff j
-    let Φ := fun n x => p.coefficients.phase n (x, 0)
-    (HarmonicResidual.residualBlock c u (p.harmonicBlock Φ kp)
-      (p.excludedBlock Φ kp).velocity A).WaveBounds s (envelope F χ j) (7 / 10) ∧
-    (HarmonicResidual.residualBlock c u (p.harmonicBlock Φ kp)
-      (p.excludedBlock Φ kp).velocity A).BandLimited 2 := by
-  exact ⟨C.inputs.initial_residual_class_of_zero_mode u hmean A hA,
-    PrimaryResidualClass.Inputs.initial_residual_band u A hA⟩
 
 end Control
 
@@ -3336,60 +1701,6 @@ variable {coord A B cL cR : ℝ} (U : SlowRegion coord)
     (ha : 0 < g.radial.inner) (hcL : 0 < cL) (hcR : 0 < cR)
     (ε L : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1) (hL : ∀ n, 1 ≤ L n)
 
-/-- The first rank correction is obtained from the measured debt of the
-actual temporal stage. Its velocity bound is derived through the five-row
-inverse and the moving-support stream estimate. -/
-theorem temporal_rank_increment_bounds
-    (h : ℝ) (index : ℕ → ℕ) (axial : PressureStream.Plane × PressureStream.Plane)
-    (c : Context Point) (u : State Point) {H : ℝ} (hH : 9 / 10 ≤ H)
-    (ho : OperatorBounds (movingStripData U g.radial.inner g.radial.outer cL cR ha hcL hcR ε L hε hεone hL)
-      c.operators ChartScales.kappa)
-    (hb : BaseBounds (movingStripData U g.radial.inner g.radial.outer cL cR ha hcL hcR ε L hε hεone hL) c.base)
-    (hm : u.mean = ⟨0, 0, 0⟩)
-    (hi : IncrementBounds (movingStripData U g.radial.inner g.radial.outer cL cR ha hcL hcR ε L hε hεone hL)
-      H (temporalIncrementState g h index axial c u))
-    (hgr : MeanClass (movingStripData U g.radial.inner g.radial.outer cL cR ha hcL hcR ε L hε hεone hL)
-      H (u.gr c))
-    (hop : LocalRankDefect.LocalOperators U.carrier c.operators)
-    (hbc : SmoothTriple (LocalRankDefect.positiveDomain U.carrier) c.base)
-    (hic : SmoothTriple (PhysicalMeanDomain.slowDomain U.carrier)
-      (temporalIncrementState g h index axial c u))
-    (his : CorrectionStep.GaugeSupportedTriple g.radial.inner g.radial.outer (qLength coord) U.carrier
-      (temporalIncrementState g h index axial c u))
-    (hW : ∀ i j, MeanClass (movingStripData U g.radial.inner g.radial.outer cL cR ha hcL hcR ε L hε hεone hL)
-      H (u.covariance i j))
-    (hWc : ∀ i j, SmoothOn (PhysicalMeanDomain.slowDomain U.carrier) (u.covariance i j))
-    (hWs : ∀ i j, CorrectionStep.GaugeSupported g.radial.inner g.radial.outer (qLength coord)
-      U.carrier (u.covariance i j))
-    (hg : LocalRankDefect.RankGeometry g r U.carrier c (temporalStageState g h index axial c u))
-    (hparam : RankStateBounds.NormalizedParameters coord A B r U.carrier) (hB : B ≠ 0)
-    (hleft : g.radial.inner < r.inner) (hright : r.outer < g.radial.outer) :
-    IncrementBounds (movingStripData U g.radial.inner g.radial.outer cL cR ha hcL hcR ε L hε hεone hL)
-      H (rankIncrementState g r axial c (temporalStageState g h index axial c u)) := by
-  let st := movingStripData U g.radial.inner g.radial.outer cL cR ha hcL hcR ε L hε hεone hL
-  let v := temporalStageState g h index axial c u
-  have hmean : v.mean = temporalIncrementState g h index axial c u := by
-    change updated u.mean (temporalIncrementState g h index axial c u) = _
-    rw [hm]
-    simp only [updated, zero_add]
-  have hcov : v.covariance = u.covariance := CorrectionStep.gaugeTemporalStage_covariance g h index axial c u
-  have hm0 : MeanIncrementBounds.CumulativeBounds st u.mean := by
-    rw [hm]
-    exact ⟨MemClass.zero (fun _ => st.zeta_nonneg), MemClass.zero (fun _ => st.zeta_nonneg),
-      MemClass.zero (fun _ => st.zeta_nonneg)⟩
-  have hgv := temporal_gr_mem g h index axial c u ho hb hm0 hi hH
-    (by norm_num [ChartScales.kappa]) (fun i j => (hW i j).smooth) hgr
-  have hdebt := state_debt_mem U ha g.radial.inner_lt_outer hcL hcR ε L hε hεone hL
-    c v (by linarith : 0 ≤ H) ho hb (by simpa only [hmean] using hi) hgv hop hbc
-    (by simpa only [hmean] using hic) (by simpa only [hmean] using his)
-    (by simpa only [hcov] using hW) (by simpa only [hcov] using hWc)
-    (by simpa only [hcov] using hWs)
-  have heps : BandBound st 1 c.operators.epsilon := by
-    rw [ho.epsilon_eq]
-    simpa only [Real.rpow_one] using bandBound_rpow st 1
-  exact RankStateBounds.rankIncrementState_bounds_of_components U g r ha hcL hcR ε L hε hεone hL
-    c v hg hparam hB hleft hright axial heps hdebt
-
 end InitialRank
 
 end MovingInitialization
@@ -3711,41 +2022,6 @@ variable {coord cL cR : ℝ} (U : SlowRegion coord) (g : GaugeData PressureStrea
 local notation "st" => movingStripData U g.radial.inner g.radial.outer cL cR ha hcL hcR ε L hε hεone hL
 local notation "slowSt" => PhysicalMeanDomain.localSlowStripData U.carrier U.isOpen ε L hε hεone hL
 
-include d in
-/-- The actual pressure, temporal, rank, and alias-retention stages meet
-all mean and defect bounds at sigma=1/5, from primitive primary mean data. -/
-theorem initializedBands_mean_defects {h A B : ℝ} (hh : 0 ≤ h)
-    (hscale : ∀ n, ChartScales.S n ≤ L n) (index : ℕ → ℕ) (D : ℕ)
-    (hgap : ∀ n, ChartScales.nativeIndex h n ≤ index n + D)
-    (axial : PressureStream.Plane × PressureStream.Plane)
-    (hv : c.operators.vT = (0, (0, TorusInverse.vector .temporal)))
-    (hfast : ∀ n, c.operators.fastCoefficient n = ChartScales.Tg ^ index n * ChartScales.Q n ^ (1 + h))
-    (hθmatch : MeanClass st (3 / 2 - ChartScales.kappa)
-      (StateMomentBalances.meanBar ((bandSeed labels pieces baseError).covariance 0 1) -
-        StateMomentBalances.meanBar c.virtualTheta))
-    (hzmatch : MeanClass st (3 / 2 - ChartScales.kappa)
-      (StateMomentBalances.meanBar ((bandSeed labels pieces baseError).covariance 0 2) -
-        StateMomentBalances.meanBar c.virtualAxial))
-    (hrank : LocalRankDefect.RankGeometry g r U.carrier c
-      (GaugeInitialization.temporalBands g h index axial c labels pieces baseError))
-    (hparam : RankStateBounds.NormalizedParameters coord A B r U.carrier) (hB : B ≠ 0)
-    (hleft : g.radial.inner < r.inner) (hright : r.outer < g.radial.outer)
-    (hV : LocalRankDefect.IsSlowOn U.carrier c.base.angular)
-    (hG : LocalRankDefect.IsSlowOn U.carrier c.base.axial)
-    (hb : CorrectionStep.AngularContinuous baseError)
-    (hg : ∀ n l, l ∈ labels n → ∀ x i, Continuous (fun θ : ℝ => (pieces l).excluded n (x, θ) i))
-    (hz : ∀ n l, l ∈ labels n → ∀ x, CorrectionStep.angularMeanVector (pieces l).excluded n x = 0) :
-    CorrectionState.CumulativeBounds st (GaugeInitialization.initializedBands g r h index axial c labels pieces baseError) ∧
-    MeanResidualBounds st (1 / 5) c (GaugeInitialization.initializedBands g r h index axial c labels pieces baseError) ∧
-    DefectBounds slowSt (1 / 5) c (GaugeInitialization.initializedBands g r h index axial c labels pieces baseError) ∧
-    GaugeMassPreservation.ZeroMassesOn U.carrier (GaugeInitialization.initializedBands g r h index axial c labels pieces baseError) := by
-  have ht := d.temporal_bounds hh hscale index D hgap axial hv hfast hθmatch hzmatch
-  have hr := d.rank_bounds ht r hrank hparam hB hleft hright hv hV hG
-  have hmean := GaugeInitialization.initializedBands_meanResidualBounds g r h index axial c labels pieces baseError
-    hb hg hz (hr.theta.mono_exponent (by norm_num : (1 : ℝ) + 1 / 5 ≤ 149 / 100))
-    (hr.axial_residual.mono_exponent (by norm_num : (1 : ℝ) + 1 / 5 ≤ 149 / 100))
-  exact ⟨⟨hr.cumulative.velocity, hr.cumulative.pressure⟩, hmean, hr.defects, d.rank_zeroMasses ht r hrank⟩
-
 end InitialMeanConclusion
 
 end MovingInitialization
@@ -3821,13 +2097,6 @@ theorem active_level_mem {D q : ℝ} {n : ℕ} {L : SlotColoring.Label}
     exact_mod_cast he
   apply Finset.mem_insert_of_mem
   exact Finset.mem_Icc.mpr ⟨max_le hL (by omega), hmn⟩
-
-theorem index_le_active {h D q : ℝ} {n : ℕ} {L : SlotColoring.Label}
-    (hq : 0 < q) (hlo : ChartScales.Q n / 2 ≤ q) (hhi : q ≤ 2 * ChartScales.Q n)
-    (hL : 1 ≤ L.1) {x : SlotColoring.Position}
-    (hs : (q, x) ∈ PhysicalWaveSum.labelRegion D L) :
-    index h n ≤ ChartScales.nativeIndex h L.1 :=
-  index_le (active_level_mem hq hlo hhi hL hs)
 
 noncomputable def gridRadius (D M : ℝ) (m : ℕ) (j : Fin 3) : ℤ :=
   ⌈M / SlotColoring.width D j m + 2⌉
@@ -3949,9 +2218,6 @@ theorem covariance_eq_integral (B N0 : ℕ) : covariance B N0 =
   exact PrimaryTargetBounds.preparedCovariance_eq_construction certificate modulation (choice B N0).prepared
     radialVector temporalVector slots.radius_pos
 
-noncomputable def nativeContext (B : ℕ) : CorrectionState.Context LocalSignedRequest.Point :=
-  BaseContextAssembly.nativeContext certificate modulation upper B
-
 noncomputable def gauge : VariableGaugeMean.GaugeData TorusInverse.Plane where
   radial := BaseContextAssembly.reconstruction h (PrimaryTargetBounds.leftRadius nominal)
     (PrimaryTargetBounds.rightRadius nominal) (PrimaryTargetBounds.radii_ordered nominal)
@@ -4029,10 +2295,6 @@ noncomputable def rawPressure (j : Fin 2) (L : Label B N0) :
       ((phases B N0 j).phase.shear L (phasePoint L x)) (rawVelocity j L x))
     (fun _ => 0)
 
-noncomputable def cutPressure (j : Fin 2) (L : Label B N0)
-    (x : PhaseCalculus.Slow × TorusInverse.Plane) : ℂ :=
-  gaussian L x • rawPressure j L x
-
 noncomputable def geometry (j : Fin 2) (L : Label B N0) : CommonCoverSolve.Geometry where
   gap := ChartScales.nativeIndex h (BaseChartJets.cellBand L)
   basis := (TorusAverages.transverseChart (ChartScales.timeCoefficient h (BaseChartJets.cellBand L))
@@ -4056,23 +2318,9 @@ noncomputable def periodicPhase (j : Fin 2) (L : Label B N0)
         ((phases B N0 j).phase.p L * (phases B N0 j).phase.F L p +
           (phases B N0 j).phase.pz L * (phases B N0 j).phase.G L p)
 
-noncomputable def commonVelocity (j : Fin 2) (L : Label B N0)
-    (p : PhaseCalculus.Slow) (Y : TorusInverse.Plane) : ProblemStatement.Space :=
-  ∑' k : TorusInverse.Frequency, cutVelocity j L (p, (geometry j L).coordinates k Y)
-
-noncomputable def commonPressure (j : Fin 2) (L : Label B N0)
-    (p : PhaseCalculus.Slow) (Y : TorusInverse.Plane) : ℂ :=
-  ∑' k : TorusInverse.Frequency, cutPressure j L (p, (geometry j L).coordinates k Y)
-
 /-- Both signs use the identical physical slot length. -/
 theorem length_sign (j : Fin 2) (L : Label B N0) :
     (phases B N0 j).L L = (phases B N0 0).L L := rfl
-
-/-- The Gaussian cutoff is present exactly once in the common coefficient. -/
-theorem commonVelocity_eq (j : Fin 2) (L : Label B N0) (p : PhaseCalculus.Slow) (Y : TorusInverse.Plane) :
-    commonVelocity j L p Y = ∑' k : TorusInverse.Frequency,
-      gaussian L (p, (geometry j L).coordinates k Y) • rawVelocity j L (p, (geometry j L).coordinates k Y) := by
-  rfl
 
 end NativeFields
 
@@ -4157,32 +2405,6 @@ theorem coordinates_eq (j : Fin 2) (L : Label B N0) (k : TorusInverse.Frequency)
   simp only [zero_smul, zero_add]
   dsimp only [geometry]
   abel
-
-theorem periodicPhase_periodic (j : Fin 2) (L : Label B N0) (p : PhaseCalculus.Slow)
-    (Y : TorusInverse.Plane) (k : TorusInverse.Frequency) :
-    periodicPhase j L p (Y + TorusAverages.latticePoint k) = periodicPhase j L p Y := by
-  unfold periodicPhase
-  rw [PeriodicPhaseAssembly.periodicClock_periodic]
-
-theorem commonVelocity_periodic (j : Fin 2) (L : Label B N0) (p : PhaseCalculus.Slow)
-    (Y : TorusInverse.Plane) (k : TorusInverse.Frequency) :
-    commonVelocity j L p (Y + TorusAverages.latticePoint k) = commonVelocity j L p Y := by
-  change PeriodizedWaveBounds.copySum (fun l (Z : TorusInverse.Plane) => cutVelocity j L (p, (geometry j L).coordinates l Z)) (Y + TorusAverages.latticePoint k) =
-    PeriodizedWaveBounds.copySum (fun l (Z : TorusInverse.Plane) => cutVelocity j L (p, (geometry j L).coordinates l Z)) Y
-  apply PeriodizedWaveBounds.copySum_translate _ (fun Z => Z + TorusAverages.latticePoint k)
-    (Equiv.addRight (CommonCoverSolve.coverIndex (geometry j L).gap k))
-  intro l Z
-  exact congrArg (fun z => cutVelocity j L (p, z)) ((geometry j L).coordinates_deck l k Z)
-
-theorem commonPressure_periodic (j : Fin 2) (L : Label B N0) (p : PhaseCalculus.Slow)
-    (Y : TorusInverse.Plane) (k : TorusInverse.Frequency) :
-    commonPressure j L p (Y + TorusAverages.latticePoint k) = commonPressure j L p Y := by
-  change PeriodizedWaveBounds.copySum (fun l (Z : TorusInverse.Plane) => cutPressure j L (p, (geometry j L).coordinates l Z)) (Y + TorusAverages.latticePoint k) =
-    PeriodizedWaveBounds.copySum (fun l (Z : TorusInverse.Plane) => cutPressure j L (p, (geometry j L).coordinates l Z)) Y
-  apply PeriodizedWaveBounds.copySum_translate _ (fun Z => Z + TorusAverages.latticePoint k)
-    (Equiv.addRight (CommonCoverSolve.coverIndex (geometry j L).gap k))
-  intro l Z
-  exact congrArg (fun z => cutPressure j L (p, z)) ((geometry j L).coordinates_deck l k Z)
 
 end Coordinates
 
@@ -4572,23 +2794,6 @@ theorem rawPressure_jets (B N0 : ℕ) (j : Fin 2) :
   rw [he] at hp
   exact hp.congr (fun L x _ => phasePressure_eq_raw B N0 j L x)
 
-theorem gaussian_jets (B N0 : ℕ) :
-    PolynomialJets (nativeChart B N0).native.toDomain (fun L => gaussian L) :=
-  (nativeReferenceBounds B N0).cutoff_jets
-
-theorem cutVelocity_jets (B N0 : ℕ) (j : Fin 2) :
-    PrimaryCopyBounds.NativeJets (nativeChart B N0).native
-      (fun L x => Real.sqrt (ChartScales.epsilon h (BaseChartJets.cellBand L)) * nativeEnvelope B N0 j L x)
-      (fun L => cutVelocity j L) :=
-  (rawVelocity_jets B N0 j).polynomial_smul (gaussian_jets B N0)
-
-theorem cutPressure_jets (B N0 : ℕ) (j : Fin 2) :
-    PrimaryCopyBounds.NativeJets (nativeChart B N0).native
-      (fun L x => ChartScales.epsilon h (BaseChartJets.cellBand L) * nativeEnvelope B N0 j L x)
-      (fun L => cutPressure j L) :=
-  (rawPressure_jets B N0 j).polynomial_smul (gaussian_jets B N0)
-
-
 end ChosenNativeBounds
 
 section ActualTangentCovariance
@@ -4663,47 +2868,6 @@ theorem physicalTangentMode_diagonal_covariance (L : Label B N0) (p : PhaseCalcu
   simp_rw [doubleAverage_const_mul]
   rw [← Finset.mul_sum, tangentMode_diagonal_covariance L p hp hK hw i]
   ring
-
-theorem tangentMode_pair_covariance (L : Label B N0) (p : PhaseCalculus.Slow)
-    (hp : p ∈ (PrimaryGeometryAssembly.domain nominal (choice B N0).prepared.N).carrier L)
-    (hK : p ∈ PositiveRepresentatives.positivePart (PrimaryGeometryAssembly.referenceSet nominal))
-    (hw : 0 < PrimaryTargetBounds.movingWeight nominal p) (i : Fin 2) :
-    doubleAverage (fun Y theta =>
-      (∑ j : Fin 2, tangentMode j L p Y theta 0) *
-      (∑ j : Fin 2, tangentMode j L p Y theta i.succ)) =
-      ChartScales.epsilon h (BaseChartJets.cellBand L) * spatialMask L p ^ 2 *
-        PrimaryTargetBounds.actualTarget modulation p i := by
-  let P := (sourcePair L p hp).pairData
-  have hq : 0 < similarityScale L p := by
-    apply mul_pos (ChartScales.Q_pos _)
-    exact (SimilarityCoordinates.coordinateQ_spec
-      (show 0 < 2*h by linarith [outgoing.data.h_pos])
-      (show 2*h < 1 by linarith [outgoing.data.h_lt_half]) (p := (p.2.2,p.2.1)) hK.2).1
-  have hv := slots.finite_wave_covariance (Finset.univ : Finset (Fin 2))
-    (signedLabel (PrimaryGeometryAssembly.label nominal L))
-    (signedLabel_injective _).injOn (fun _ _ => L.val.property.1)
-    (P.rawRadial vectors_det) (fun j => P.rawTangent vectors_det j i)
-    (fun j _ => P.rawRadial_support vectors_det j)
-    (fun j _ => P.rawTangent_support vectors_det j i)
-    (fun j _ => P.rawRadial_continuous vectors_det j)
-    (fun j _ => P.rawRadial_compact vectors_det j)
-    (fun j _ => P.rawTangent_continuous vectors_det j i)
-    (fun j _ => P.rawTangent_compact vectors_det j i)
-    P.modes (fun j _ => P.modes_ne j) P.phases
-    (fun j => (1 : ℝ) * Real.sqrt (ChartScales.epsilon h (BaseChartJets.cellBand L)) *
-      SmoothCovariance.amplitudes P.matrix (fun k => PrimaryTargetBounds.actualTarget modulation p k) j)
-    hq (position L p)
-  have hdiag : doubleAverage (fun Y theta =>
-      (∑ j : Fin 2, tangentMode j L p Y theta 0) *
-      (∑ j : Fin 2, tangentMode j L p Y theta i.succ)) =
-      ∑ j : Fin 2, doubleAverage (fun Y theta =>
-        tangentMode j L p Y theta 0 * tangentMode j L p Y theta i.succ) := by
-    simp_rw [tangentMode_eq_source _ L p hp, SourcePair.actualVelocity_eq,
-      slotVelocity_zero, slotVelocity_succ]
-    simp only [P, PairData.radialWave, PairData.tangentWave, amplitude,
-      physicalMask_signedLabel, mul_assoc] at hv ⊢
-    exact hv
-  rw [hdiag, tangentMode_diagonal_covariance L p hp hK hw i]
 
 theorem physical_covariance_factor (L : Label B N0) (p : PhaseCalculus.Slow)
     (hT : 0 < p.2.2) (i : Fin 2) :
@@ -4829,24 +2993,6 @@ theorem periodicGaussian_smooth (j : Fin 2) (L : Label B N0) :
   GaussianTailFlat.profile_contDiff.comp
     ((PeriodicPhaseAssembly.periodicClock_contDiff (geometry j L) (clockWindow L)).div_const _)
 
-theorem periodicGaussian_periodic (j : Fin 2) (L : Label B N0) (Y : TorusInverse.Plane)
-    (k : TorusInverse.Frequency) :
-    periodicGaussian j L (Y + TorusAverages.latticePoint k) = periodicGaussian j L Y := by
-  unfold periodicGaussian
-  rw [PeriodicPhaseAssembly.periodicClock_periodic]
-
-theorem uncutAmplitude_periodic (j : Fin 2) (L : Label B N0) (p : PhaseCalculus.Slow)
-    (Y : TorusInverse.Plane) (k : TorusInverse.Frequency) :
-    uncutAmplitude j L p (Y + TorusAverages.latticePoint k) = uncutAmplitude j L p Y := by
-  change PeriodizedWaveBounds.copySum
-    (fun l (Z : TorusInverse.Plane) => CurlClassBounds.complexify (attachedRawVelocity j L (p, (geometry j L).coordinates l Z)))
-    (Y + TorusAverages.latticePoint k) = _
-  apply PeriodizedWaveBounds.copySum_translate _ (fun Z => Z + TorusAverages.latticePoint k)
-    (Equiv.addRight (CommonCoverSolve.coverIndex (geometry j L).gap k))
-  intro l Z
-  exact congrArg (fun z => CurlClassBounds.complexify (attachedRawVelocity j L (p, z)))
-    ((geometry j L).coordinates_deck l k Z)
-
 theorem clockWindow_injective (j : Fin 2) (L : Label B N0) :
     InjOn TorusAverages.quotientPoint
       ((fun z => (geometry j L).center + (geometry j L).basis z) '' (clockWindow L).outer) := by
@@ -4954,34 +3100,6 @@ theorem outerRawPressure_core (j : Fin 2) (L : Label B N0) (x : ActualSignedGeom
     exact hx (by simp [outerRawPressure, hz])
   exact outerRawVelocity_core j L x (smul_ne_zero ho hu)
 
-theorem cutPressure_eq_outer (j : Fin 2) (L : Label B N0) (x : ActualSignedGeometry.Native) :
-    cutPressure j L x = gaussian L x • outerRawPressure j L x := by
-  simp only [cutPressure, gaussian, outerRawPressure, smul_smul,
-    PrimaryCopyBounds.profile_mul_outerCutoff]
-
-theorem periodicGaussian_outerPressure (j : Fin 2) (L : Label B N0) (p : PhaseCalculus.Slow)
-    (Y : TorusInverse.Plane) (k : TorusInverse.Frequency) :
-    periodicGaussian j L Y • outerRawPressure j L (p, (geometry j L).coordinates k Y) =
-      cutPressure j L (p, (geometry j L).coordinates k Y) := by
-  rw [cutPressure_eq_outer]
-  by_cases hz : outerRawPressure j L (p, (geometry j L).coordinates k Y) = 0
-  · simp [hz]
-  · rw [periodicGaussian_eq_on_core j L p Y k
-      (outerRawPressure_core (B := B) (N0 := N0) j L (p, (geometry j L).coordinates k Y) hz)]
-
-theorem periodic_cutoff_pressure (j : Fin 2) (L : Label B N0) (p : PhaseCalculus.Slow)
-    (hp : PrimaryTargetBounds.profileRadius h p ∈
-      Ioo (PrimaryTargetBounds.leftRadius nominal) (PrimaryTargetBounds.rightRadius nominal))
-    (Y : TorusInverse.Plane) :
-    periodicGaussian j L Y • uncutPressure j L p Y = commonPressure j L p Y := by
-  unfold uncutPressure commonPressure
-  rw [← tsum_const_smul'']
-  apply tsum_congr
-  intro k
-  rw [attachedRawPressure, WaveEdgeExtension.nativeExtension_inside _ _ hp,
-    periodicGaussian_outerPressure]
-
-
 noncomputable def closedMargins (B N0 : ℕ) :
     NativeBandExtension.ClosedMargins certificate modulation (choice B N0).prepared radialVector temporalVector where
   gap := (choice B N0).detGap
@@ -5075,18 +3193,6 @@ theorem attachedRawPressure_smooth (B N0 : ℕ) (j : Fin 2) (L : Label B N0) :
     ContDiffOn ℝ ∞ (attachedRawPressure j L) WaveEdgeExtension.nativeSlowDomain :=
   (attachedPair_regular B N0 j L).2.smooth
 
-theorem attachedPair_band_edge_jets (j : Fin 2) (L : Label B N0) {x : ActualSignedGeometry.Native}
-    (hT : 0 < x.1.2.2)
-    (he : SimilarityCoordinates.coordinateQ (2 * h) (x.1.2.2, x.1.2.1) = 1 / 2 ∨
-      SimilarityCoordinates.coordinateQ (2 * h) (x.1.2.2, x.1.2.1) = 2) (n : ℕ) :
-    iteratedFDeriv ℝ n (attachedRawVelocity j L) x = 0 ∧
-      iteratedFDeriv ℝ n (attachedRawPressure j L) x = 0 := by
-  have hr := NativeBandExtension.attached_pair_band_edge_jets certificate modulation
-    (choice B N0).prepared slots.radius_pos radialVector temporalVector (closedMargins B N0) j
-    (preOuterVelocity_jets B N0 j) (preOuterPressure_jets B N0 j) L hT he n
-  simpa only [bandVelocity_eq, bandPressure_eq, attachedRawVelocity, attachedRawPressure] using hr
-
-
 theorem attachedRawVelocity_core (j : Fin 2) (L : Label B N0) (x : ActualSignedGeometry.Native)
     (hx : attachedRawVelocity j L x ≠ 0) : x.2 ∈ (clockWindow L).core := by
   apply outerRawVelocity_core j L x
@@ -5146,17 +3252,6 @@ theorem uncutPressure_smooth (j : Fin 2) (L : Label B N0) :
       WaveEdgeExtension.nativeSlowDomain :=
   nativeCopySum_smooth j L (attachedRawPressure j L) (attachedRawPressure_smooth B N0 j L)
     (attachedRawPressure_core j L)
-
-theorem uncutPressure_periodic (j : Fin 2) (L : Label B N0) (p : PhaseCalculus.Slow)
-    (Y : TorusInverse.Plane) (k : TorusInverse.Frequency) :
-    uncutPressure j L p (Y + TorusAverages.latticePoint k) = uncutPressure j L p Y := by
-  change PeriodizedWaveBounds.copySum
-    (fun l (Z : TorusInverse.Plane) => attachedRawPressure j L (p, (geometry j L).coordinates l Z))
-    (Y + TorusAverages.latticePoint k) = _
-  apply PeriodizedWaveBounds.copySum_translate _ (fun Z => Z + TorusAverages.latticePoint k)
-    (Equiv.addRight (CommonCoverSolve.coverIndex (geometry j L).gap k))
-  intro l Z
-  exact congrArg (fun z => attachedRawPressure j L (p, z)) ((geometry j L).coordinates_deck l k Z)
 
 end ActualPeriodization
 
@@ -5310,15 +3405,6 @@ theorem chartCoefficients_phase (j : Fin 2) (L : Label B N0) (n : ℕ) (x : Full
     (chartCoefficients j L).frequency n * (chartCoefficients j L).phase n x =
       absolutePhase j L (toAbsolute n x.1, x.2) := by
   exact mul_div_cancel₀ _ (chartCoefficients_frequency_pos j L n).ne'
-
-theorem chartCoefficients_matches (U : LocalSignedRequest.SlowRegion (2 * h))
-    (j : Fin 2) (L : Label B N0) :
-    PrimaryResidualClass.Matches (BaseContextAssembly.nativeStrip nominal U) (commonContext B)
-      (chartCoefficients j L) := by
-  refine ⟨rfl, rfl, ?_⟩
-  intro n
-  funext x i
-  fin_cases i <;> rfl
 
 theorem chartCoefficients_angular (j : Fin 2) (L : Label B N0) :
     PrimaryResidualClass.AngularData (chartCoefficients j L) (chartCutoff j L) := by
@@ -5529,31 +3615,6 @@ section SharedFactorization
 open Set Function
 open scoped BigOperators
 variable {B N0 : ℕ}
-
-/-- The same periodic cutoff identity applies to a primary or signed native
-coefficient; only the actual native support is used. -/
-theorem periodic_cutoff_sum {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (j : Fin 2) (L : Label B N0) (p : PhaseCalculus.Slow) (Y : TorusInverse.Plane)
-    (f : TorusInverse.Frequency → E)
-    (hs : ∀ k, f k ≠ 0 → (geometry j L).coordinates k Y ∈ (clockWindow L).core) :
-    periodicGaussian j L Y • (∑' k, f k) =
-      ∑' k, gaussian L (p, (geometry j L).coordinates k Y) • f k := by
-  rw [← tsum_const_smul'']
-  apply tsum_congr
-  intro k
-  by_cases hz : f k = 0
-  · simp only [hz, smul_zero]
-  · rw [periodicGaussian_eq_on_core j L p Y k (hs k hz)]
-
-/-- A shared signed scalar stays outside the genuine lattice sum. It may
-be the current-state request evaluated at the common chart point. -/
-theorem periodic_cutoff_scalar_sum {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (j : Fin 2) (L : Label B N0) (p : PhaseCalculus.Slow) (Y : TorusInverse.Plane)
-    (a : ℝ) (f : TorusInverse.Frequency → E)
-    (hs : ∀ k, f k ≠ 0 → (geometry j L).coordinates k Y ∈ (clockWindow L).core) :
-    periodicGaussian j L Y • (a • (∑' k, f k)) =
-      ∑' k, a • (gaussian L (p, (geometry j L).coordinates k Y) • f k) := by
-  rw [smul_comm, periodic_cutoff_sum j L p Y f hs, ← tsum_const_smul'']
 
 end SharedFactorization
 

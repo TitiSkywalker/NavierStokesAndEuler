@@ -45,9 +45,6 @@ theorem rho_integrable (a b : ℝ) (hab : a < b) : Integrable (rho a b hab) :=
 theorem rho_integral (a b : ℝ) (hab : a < b) : (∫ r, rho a b hab r) = 1 :=
   (meanBump a b hab).integral_normed
 
-theorem rho_nonneg (a b : ℝ) (hab : a < b) (r : ℝ) : 0 ≤ rho a b hab r :=
-  (meanBump a b hab).nonneg_normed r
-
 theorem rho_support (a b : ℝ) (hab : a < b) : support (rho a b hab) ⊆ Icc a b := by
   intro r hr
   rw [rho, ContDiffBump.support_normed_eq] at hr
@@ -205,15 +202,6 @@ noncomputable def graphDr (k : ℝ → ℝ) (v : E) (f : ℝ × E → ℝ) (p : 
 noncomputable def graphDz (w : E) (f : ℝ × E → ℝ) (p : ℝ × E) : ℝ :=
   fderiv ℝ f p (0, w)
 
-theorem graphDz_contDiff {f : ℝ × E → ℝ} (hf : ContDiff ℝ ∞ f) (w : E) :
-    ContDiff ℝ ∞ (graphDz w f) := fixedDeriv_contDiff hf (0, w)
-
-theorem graphDr_contDiff {f : ℝ × E → ℝ} {k : ℝ → ℝ}
-    (hf : ContDiff ℝ ∞ f) (hk : ContDiff ℝ ∞ k) (v : E) :
-    ContDiff ℝ ∞ (graphDr k v f) :=
-  (hf.fderiv_right (by simp)).clm_apply
-    (contDiff_const.prodMk ((hk.comp contDiff_fst).smul contDiff_const))
-
 theorem radialVector_hasFDerivAt {k : ℝ → ℝ} (v : E) {p : ℝ × E}
     (hk : DifferentiableAt ℝ k p.1) :
     HasFDerivAt (radialVector k v)
@@ -342,11 +330,6 @@ theorem graphDr_supported {a b : ℝ} {f : ℝ × E → ℝ}
   intro hd
   exact hp (by simp [graphDr, hd])
 
-theorem graphDz_supported {a b : ℝ} {f : ℝ × E → ℝ}
-    (hs : RadialAlias.RadiallySupported a b f) (w : E) :
-    RadialAlias.RadiallySupported a b (graphDz w f) :=
-  fixedDeriv_supported hs (0, w)
-
 theorem graphDr_contDiff_of_support {a b : ℝ} (ha : 0 < a)
     {f : ℝ × E → ℝ} {k : ℝ → ℝ} (hf : ContDiff ℝ ∞ f)
     (hs : RadialAlias.RadiallySupported a b f)
@@ -402,18 +385,6 @@ theorem meanPressure_supported {d a b M : ℝ} (ha : 0 < a) (hab : a < b) (hd : 
   RadialPullback.physicalCompact_supported ha hab hd
     (pressureSource_contDiff hab hf hs) (pressureSource_supported hab hs) M (0, v)
 
-/-- The pressure residual retains the entire cutoff alias with its minus sign. -/
-theorem meanPressure_radial_residual {d a b M : ℝ} (ha : 0 < a) (hab : a < b)
-    (hd : 0 < d) (v : Plane) {f : Lift S → ℝ} (hf : ContDiff ℝ ∞ f)
-    (hs : RadialAlias.RadiallySupported a b f) (p : Lift S) (hp : a ≤ p.1) :
-    graphDr (physicalSpeed d M) (0, v) (meanPressure d a b M hab v f) p - f p =
-      -rho a b hab p.1 * pressureMass f p.2.1 - pressureAlias d a b M hab v f p := by
-  rw [graphDr_eq_physical, meanPressure,
-    RadialPullback.physicalGraphDeriv_physicalCompact ha hab hd
-      (pressureSource_contDiff hab hf hs) (pressureSource_supported hab hs) M (0, v) p hp]
-  unfold pressureAlias pressureSource
-  ring
-
 end Pressure
 
 section Stream
@@ -456,12 +427,6 @@ theorem streamPotential_supported {d a b M : ℝ} (ha : 0 < a) (hab : a < b) (hd
     (RadialPullback.physicalCompact_supported ha hab hd (weightedSource_contDiff hγ)
       (weightedSource_supported hs) M v)
 
-theorem streamBeta_contDiff {d a b M : ℝ} (ha : 0 < a) (hab : a < b) (hd : 0 < d)
-    (v w : E) {γd : ℝ × E → ℝ} (hγ : ContDiff ℝ ∞ γd)
-    (hs : RadialAlias.RadiallySupported a b γd) :
-    ContDiff ℝ ∞ (streamBeta w (streamPotential d a b M v γd)) :=
-  (graphDz_contDiff (streamPotential_contDiff ha hab hd v hγ hs) w).neg
-
 theorem streamGamma_contDiff {d a b M : ℝ} (ha : 0 < a) (hab : a < b) (hd : 0 < d)
     (v : E) {γd : ℝ × E → ℝ} (hγ : ContDiff ℝ ∞ γd)
     (hs : RadialAlias.RadiallySupported a b γd) :
@@ -490,17 +455,6 @@ theorem streamGamma_eq_desired_sub_alias {d a b M : ℝ} (ha : 0 < a) (hab : a <
       (weightedSource_supported hs) M v p hp]
   unfold weightedSource
   field_simp
-
-theorem reconstructed_divergence_zero_of_ne {d a b M : ℝ} (ha : 0 < a) (hab : a < b)
-    (hd : 0 < d) (v w : E) {γd : ℝ × E → ℝ} (hγ : ContDiff ℝ ∞ γd)
-    (hs : RadialAlias.RadiallySupported a b γd) (p : ℝ × E) (hp : p.1 ≠ 0) :
-    graphDivergence (physicalSpeed d M) v w
-      (streamBeta w (streamPotential d a b M v γd))
-      (streamGamma (physicalSpeed d M) v (streamPotential d a b M v γd)) p = 0 :=
-  stream_divergence_zero v w
-    ((streamPotential_contDiff ha hab hd v hγ hs).contDiffAt.of_le
-      (ENat.natCast_lt_of_coe_top_le_withTop le_rfl 2).le)
-    ((physicalSpeed_smooth d M hp).differentiableAt (by simp)) hp
 
 end Stream
 
@@ -569,21 +523,6 @@ theorem torusMean_shifted_integral {a b : ℝ} (hab : a ≤ b)
   intro r _
   exact FourierAlias.torusMean_translate (hp r s) (φ r • v)
 
-theorem physicalAlias_slice_continuous {d a b M : ℝ}
-    (ha : 0 < a) (hab : a < b) (hd : 0 < d) (v : Plane)
-    {f : Lift S → ℝ} (hf : ContDiff ℝ ∞ f) (hs : RadialAlias.RadiallySupported a b f)
-    (p : ℝ × S) :
-    Continuous (fun Y => RadialPullback.physicalAlias d a b M (0, v) f (p.1, (p.2, Y))) := by
-  change Continuous (fun Y => (RadialPullback.radialJacobian d p.1 *
-    deriv (interiorCutoff (a ^ d) (b ^ d)) (RadialPullback.powerChart d a p.1)) *
-    totalIntegral M ((0 : S), v) (RadialPullback.normalizeSource d a f)
-      (RadialPullback.powerChart d a p.1, (p.2, Y)))
-  exact continuous_const.mul
-    ((totalIntegral_contDiff (M := M) (v := ((0 : S), v))
-      (RadialPullback.normalizeSource_contDiff ha hd hf)
-      (RadialPullback.normalizeSource_supported ha hab hd hs)).continuous.comp
-        (continuous_const.prodMk (continuous_const.prodMk continuous_id)))
-
 /-- The exact alias mean is the radial mean mass times its cutoff derivative.
 The source need not have zero torus mean at each radius. -/
 theorem torusAverage_physicalAlias {d a b M : ℝ}
@@ -612,16 +551,6 @@ theorem torusAverage_physicalAlias {d a b M : ℝ}
     (continuous_const.fun_mul ((Real.continuous_rpow_const hd.le).fun_sub continuous_const)) v p.2,
     ← pressureMass_eq_interval hf hs p.2]
   rfl
-
-theorem pressureAlias_mean_zero {d a b M : ℝ}
-    (ha : 0 < a) (hab : a < b) (hd : 0 < d) (v : Plane)
-    {f : Lift S → ℝ} (hf : ContDiff ℝ ∞ f) (hs : RadialAlias.RadiallySupported a b f)
-    (hp : TorusPeriodicLift f) (p : ℝ × S) :
-    torusAverage (pressureAlias d a b M hab v f) p = 0 := by
-  unfold pressureAlias
-  rw [torusAverage_physicalAlias ha hab hd v (pressureSource_contDiff hab hf hs)
-    (pressureSource_supported hab hs) (pressureSource_periodic hab hp),
-    pressureSource_mass_zero hab hf hs, mul_zero]
 
 /-- Taking the torus mean of the physical compact primitive gives the
 ordinary radial compact primitive, with its exact mean-mass term. -/
@@ -715,14 +644,6 @@ section GlobalStream
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-theorem streamBeta_supported {a b : ℝ} {Ψ : ℝ × E → ℝ}
-    (hs : RadialAlias.RadiallySupported a b Ψ) (w : E) :
-    RadialAlias.RadiallySupported a b (streamBeta w Ψ) := by
-  intro p hp
-  apply graphDz_supported hs w
-  intro hz
-  exact hp (by simp [streamBeta, hz])
-
 theorem streamGamma_supported {a b : ℝ} {Ψ : ℝ × E → ℝ}
     (hs : RadialAlias.RadiallySupported a b Ψ) (k : ℝ → ℝ) (v : E) :
     RadialAlias.RadiallySupported a b (streamGamma k v Ψ) := by
@@ -735,26 +656,6 @@ theorem streamGamma_supported {a b : ℝ} {Ψ : ℝ × E → ℝ}
     by_contra hne
     exact hn (divideRadius_supported hs hne)
   exact hp (by simp [streamGamma, hR, hQ])
-
-/-- The support proof handles the axis as well as the positive annulus. -/
-theorem reconstructed_divergence_zero {d a b M : ℝ} (ha : 0 < a) (hab : a < b)
-    (hd : 0 < d) (v w : E) {γd : ℝ × E → ℝ} (hγ : ContDiff ℝ ∞ γd)
-    (hs : RadialAlias.RadiallySupported a b γd) (p : ℝ × E) :
-    graphDivergence (physicalSpeed d M) v w
-      (streamBeta w (streamPotential d a b M v γd))
-      (streamGamma (physicalSpeed d M) v (streamPotential d a b M v γd)) p = 0 := by
-  by_cases hp : p.1 ≠ 0
-  · exact reconstructed_divergence_zero_of_ne ha hab hd v w hγ hs p hp
-  · have hp₀ : p.1 = 0 := not_ne_iff.mp hp
-    have hpa : p.1 < a := by simpa [hp₀] using ha
-    have hΨs := streamPotential_supported (M := M) ha hab hd v hγ hs
-    have hβs := streamBeta_supported hΨs w
-    have hγs := streamGamma_supported hΨs (physicalSpeed d M) v
-    have hβ := radial_zero_of_lt hβs hpa
-    have hDβ := radial_zero_of_lt (radialSupport_fderiv hβs) hpa
-    have hDγ := radial_zero_of_lt (radialSupport_fderiv hγs) hpa
-    simp only [graphDivergence, graphDr, graphDz, hβ, hDβ, hDγ,
-      _root_.zero_apply, zero_div, add_zero]
 
 theorem streamGamma_eq_desired_sub_alias_global {d a b M : ℝ}
     (ha : 0 < a) (hab : a < b) (hd : 0 < d) (v : E)
@@ -803,19 +704,6 @@ theorem meanPressure_radial_residual_global {d a b M : ℝ} (ha : 0 < a) (hab : 
       (pressureSource_contDiff hab hf hs) (pressureSource_supported hab hs) M (0, v) p]
   unfold pressureAlias pressureSource
   ring
-
-/-- Formula (33), with the physical cutoff derivative and total primitive
-fully displayed. No radial-cutoff commutator is discarded. -/
-theorem meanPressure_radial_residual_cutoff {d a b M : ℝ} (ha : 0 < a) (hab : a < b)
-    (hd : 0 < d) (v : Plane) {f : Lift S → ℝ} (hf : ContDiff ℝ ∞ f)
-    (hs : RadialAlias.RadiallySupported a b f) (p : Lift S) :
-    graphDr (physicalSpeed d M) (0, v) (meanPressure d a b M hab v f) p - f p =
-      -rho a b hab p.1 * pressureMass f p.2.1 -
-        deriv (RadialPullback.physicalCutoff d a b) p.1 *
-          physicalTotal d a M (0, v) (pressureSource a b hab f) p := by
-  rw [meanPressure_radial_residual_global ha hab hd v hf hs]
-  rw [pressureAlias, RadialPullback.physicalAlias_eq_cutoff_derivative_global ha hab hd]
-  rfl
 
 omit [NormedSpace ℝ S] in
 theorem torusAverage_sub {f g : Lift S → ℝ} (hf : Continuous f) (hg : Continuous g)

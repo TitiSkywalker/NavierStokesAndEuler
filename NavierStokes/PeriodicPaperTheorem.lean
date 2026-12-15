@@ -72,20 +72,6 @@ theorem CandidateProperties.no_global_solution {ν : ℝ} {u f : VelocityField}
     v.velocity_smooth v.pressure_smooth v.velocity_periodic v.pressure_periodic
     v.zero_initial_velocity v.divergence_free v.navier_stokes
 
-/-- Every order of the ordinary spacetime derivative of the prescribed force
-has arbitrary polynomial decay, as asserted in the periodic corollary proof. -/
-theorem CandidateProperties.force_derivative_decay {ν : ℝ} {u f : VelocityField}
-    {p : PressureField} {K : Set Space} (h : CandidateProperties ν u p f K)
-    (m : ℕ) (N : ℝ) (hN : 0 ≤ N) :
-    ∃ C : ℝ, 0 < C ∧ ∀ t : ℝ, 0 ≤ t → ∀ x : Space,
-      ‖iteratedFDeriv ℝ m f (t, x)‖ ≤ C * (1 + t) ^ (-N) := by
-  obtain ⟨C, hC, hbound⟩ := CandidateConsequences.futureJet_decay
-    h.force_smooth.contDiffOn h.force_periodic h.force_time_support m N hN
-  refine ⟨C, hC, ?_⟩
-  intro t ht x
-  rw [← CandidateConsequences.futureJet_eq_full ht x m h.force_smooth.contDiffAt]
-  exact hbound t ht x
-
 /-- Periodize a compact whole-space candidate after its supports have been
 compressed into the central quarter cube. The arbitrary post-one extensions
 are discarded before forming the lattice sum. -/

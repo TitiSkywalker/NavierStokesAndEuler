@@ -42,12 +42,6 @@ theorem gradeRadius_guards (hC : 0 ≤ C) (R' : ℝ)
   refine ⟨hb.1.trans hR, ?_⟩
   exact ⟨hC,hb.2.1.trans hR,hb.2.2.1.trans hR,hb.2.2.2.1.trans hR,hb.2.2.2.2.trans hR⟩
 
-theorem exists_grade_radius (hC : 0 ≤ C) (extra : ℝ) :
-    ∃ R' : ℝ, extra ≤ R' ∧ ∃ h : L.R ≤ R',
-      GradeGuards (P := P) (L.enlargeRadius R' h) (N.enlargeRadius R' h) C :=
-  ⟨max extra (L.gradeRadius (P := P) N C),le_max_left _ _,
-    L.gradeRadius_guards N C hC _ (le_max_right _ _)⟩
-
 end EulerTransversePacketForward.Budget
 
 namespace EulerPacketForwardCommonRadius
@@ -105,16 +99,5 @@ theorem commonRadius_guards (hC : 0 ≤ terminalCost) (R' : ℝ)
   obtain ⟨_,wp⟩ := L.gradeRadius_guards (P := P) N terminalCost hC R' (hlp.trans hR)
   exact ⟨hm.trans hR,hl.trans hR,⟨hmv.trans hR,hmt.trans hR,hmp.trans hR⟩,
     wf,wp,hc.trans hR,hrc.trans hR,he.trans hR⟩
-
-theorem exists_common_radius (hC : 0 ≤ terminalCost) :
-    ∃ (R' : ℝ) (hM : Rm ≤ R') (hL : L.R ≤ R'),
-      EulerMeanPacketProvider.Budget.GradeGuards (M.enlargeRadius R' hM) ∧
-      EulerTransversePacketForward.Budget.GradeGuards (P := P)
-        (L.enlargeRadius R' hL) (N.enlargeRadius R' hL) 1 ∧
-      EulerTransversePacketForward.Budget.GradeGuards (P := P)
-        (L.enlargeRadius R' hL) (N.enlargeRadius R' hL) terminalCost ∧
-      CB.termCost ≤ R' ∧ sobolevCoefficientRadius (Fin 4) CB.Rc ≤ R' ∧ extra ≤ R' :=
-  ⟨commonRadius M L N CB terminalCost extra,
-    commonRadius_guards M L N CB terminalCost extra hC _ le_rfl⟩
 
 end EulerPacketForwardCommonRadius

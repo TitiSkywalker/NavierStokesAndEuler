@@ -140,25 +140,6 @@ theorem temporalStage_primitive (H : PrimitiveData U g.radial.inner g.radial.out
   rw [GaugeDebtIncrement.temporalStage_covariance]
   exact H.covariance i j
 
-theorem temporalStage_reconstructed (g : VariableGaugeMean.GaugeData Plane)
-    (c : Context Point) (u : State Point) (h : ℝ) (index : ℕ → ℕ) (axial : Plane × Plane) :
-    VariableGaugeMean.reconstructState g c (VariableGaugeMean.temporalStageState g h index axial c u) =
-      VariableGaugeMean.temporalStageState g h index axial c u := rfl
-
-/-- The primitive invariant and actual pressure reconstruction are both
-available for the next stage. -/
-theorem temporalStage_preserves (H : PrimitiveData U g.radial.inner g.radial.outer c u)
-    (ha : 0 < g.radial.inner) (hd : 0 < g.radial.exponent)
-    (hell : ∀ n, g.length n = VariableGaugeMean.qLength coord)
-    (hfixed : (VariableGaugeMean.reconstructState g c u).pressure = u.pressure)
-    (h : ℝ) (index : ℕ → ℕ) (axial : Plane × Plane) :
-    PrimitiveData U g.radial.inner g.radial.outer c
-        (VariableGaugeMean.temporalStageState g h index axial c u) ∧
-      VariableGaugeMean.reconstructState g c (VariableGaugeMean.temporalStageState g h index axial c u) =
-        VariableGaugeMean.temporalStageState g h index axial c u :=
-  ⟨temporalStage_primitive H ha hd hell hfixed h index axial,
-    temporalStage_reconstructed g c u h index axial⟩
-
 end Temporal
 
 /-! ## The measured debt remains an actual smooth input to rank repair -/
@@ -264,53 +245,7 @@ theorem rankStage_primitive (H : PrimitiveData U g.radial.inner g.radial.outer c
   rw [LocalRankDefect.rankStage_covariance]
   exact H.covariance i j
 
-theorem rankStage_reconstructed (g : VariableGaugeMean.GaugeData Plane) (r : RankData Plane)
-    (c : Context Point) (u : State Point) (axial : Plane × Plane) :
-    VariableGaugeMean.reconstructState g c (VariableGaugeMean.rankStageState g r axial c u) =
-      VariableGaugeMean.rankStageState g r axial c u := rfl
-
-theorem rankStage_preserves (H : PrimitiveData U g.radial.inner g.radial.outer c u)
-    (hg : LocalRankDefect.RankGeometry g r U.carrier c u)
-    (hell : ∀ n, g.length n = VariableGaugeMean.qLength coord) (axial : Plane × Plane) :
-    PrimitiveData U g.radial.inner g.radial.outer c
-        (VariableGaugeMean.rankStageState g r axial c u) ∧
-      VariableGaugeMean.reconstructState g c (VariableGaugeMean.rankStageState g r axial c u) =
-        VariableGaugeMean.rankStageState g r axial c u :=
-  ⟨rankStage_primitive H hg hell axial, rankStage_reconstructed g r c u axial⟩
-
-/-- An earlier geometric certificate suffices.  The new state's debt is
-computed and its smoothness is derived before performing rank repair. -/
-theorem rankStage_from_geometry {v : State Point}
-    (H : PrimitiveData U g.radial.inner g.radial.outer c u)
-    (hg : LocalRankDefect.RankGeometry g r U.carrier c v)
-    (hell : ∀ n, g.length n = VariableGaugeMean.qLength coord) (axial : Plane × Plane) :
-    PrimitiveData U g.radial.inner g.radial.outer c
-        (VariableGaugeMean.rankStageState g r axial c u) ∧
-      VariableGaugeMean.reconstructState g c (VariableGaugeMean.rankStageState g r axial c u) =
-        VariableGaugeMean.rankStageState g r axial c u :=
-  rankStage_preserves H
-    (rankGeometry_for_state H hg.primitive_inner_pos g.radial.inner_lt_outer hg) hell axial
-
 end Rank
-
-/-- The two literal mean stages preserve the same primitive invariant.
-The rank geometry is refreshed from the actual temporal output before
-the rank correction is formed. -/
-theorem temporal_rank_preserves {coord : ℝ} {U : SlowRegion coord}
-    {g : VariableGaugeMean.GaugeData Plane} {r : RankData Plane}
-    {c : Context Point} {u v : State Point}
-    (H : PrimitiveData U g.radial.inner g.radial.outer c u)
-    (hg : LocalRankDefect.RankGeometry g r U.carrier c v)
-    (hell : ∀ n, g.length n = VariableGaugeMean.qLength coord)
-    (hfixed : (VariableGaugeMean.reconstructState g c u).pressure = u.pressure)
-    (h : ℝ) (index : ℕ → ℕ) (axialTime axialRank : Plane × Plane) :
-    let next := VariableGaugeMean.rankStageState g r axialRank c
-      (VariableGaugeMean.temporalStageState g h index axialTime c u)
-    PrimitiveData U g.radial.inner g.radial.outer c next ∧
-      VariableGaugeMean.reconstructState g c next = next :=
-  rankStage_from_geometry
-    (temporalStage_primitive H hg.primitive_inner_pos hg.exponent_pos hell hfixed h index axialTime)
-    hg hell axialRank
 
 end
 

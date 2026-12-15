@@ -92,89 +92,11 @@ private theorem baseResidual_local_rate (B m : ℕ) (r : ℝ) (w : SpaceTime) :
     filter_upwards [nhdsWithin_le_nhds hn,self_mem_nhdsWithin] with y hy hyS
     exact False.elim (not_lt_of_ge hy.le hyS.1)
 
-/-- Every exterior base residual jet has every power bound on the whole
-unit sublevel. Its constant may depend on the order and power, but its
-domain does not. -/
-theorem base_exterior_bound (B m : ℕ) (r : ℝ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ preterminal, physicalQ h w ≤ 1 → w ∉ active →
-      ‖iteratedFDeriv ℝ m (baseResidual B) w‖ ≤ C * physicalQ h w ^ r := by
-  let R := max (BaseExterior.nominalExteriorRadius nominal) 0
-  have hR : 0 ≤ R := le_max_right _ _
-  obtain ⟨C,hC,hb⟩ := bound_of_local_rates_and_zero
-    (S := exteriorDomain) (K := Metric.closedBall (0 : SpaceTime) (R+2))
-    (isCompact_closedBall _ _)
-    (fun w hw => physicalQ_pos outgoing.data.h_pos outgoing.data.h_lt_half hw.1)
-    (fun w _ => baseResidual_local_rate B m r w) (by
-      intro w hw hn
-      have hX : R < (SlowBorelBase.cartesianChart h w).2.1 := by
-        by_contra hX
-        exact hn (in_compact_of_radial_bound outgoing.data.h_pos outgoing.data.h_lt_half
-          hR hw.1 hw.2.1 (le_of_not_gt hX))
-      exact FinalSlowBase.exterior_residual_jets_zero certificate modulation upper B m
-        ⟨hw.1, (le_max_left _ _).trans_lt hX⟩)
-  exact ⟨C,hC,fun w hw hq ha => hb w ⟨hw,hq,ha⟩⟩
-
 end BaseResidual
 
 section ResidualAssembly
 
 open ActualCycleResidualBounds PhysicalResidualJetBounds CorrectionInitialization
-
-/-- Annular estimates and exterior germs give a bound at every point of
-the same sublevel. This is an actual pointwise bound, not a filter rate. -/
-theorem selected_residual_bound {a b h gain β : ℝ} {N Δ : ℕ} {gap : ℕ → ℕ}
-    {U V : Set ActualCycleResidualBounds.Cylinder} {S : Set SpaceTime}
-    {c : CorrectionState.Context ActualCycleResidualBounds.Point}
-    {s : CorrectionState.State ActualCycleResidualBounds.Point}
-    {p₀ : ℕ → ActualCycleResidualBounds.Cylinder → ℝ} {u u₀ : VelocityField} {P P₀ : PressureField}
-    (r : StateRealization h N gap U c s p₀ u P)
-    (g : SelectedGeometry a b h N Δ gap U V S)
-    (hh : 0 < h) (hh1 : h < 1/2) (ha : 0 < a) (hN : 4 ≤ N)
-    (hf : NativeBounds N V gain (fun m => β * m)
-      (fun (_ : Unit) => LiftedMeanResidual.fullResidual c s))
-    (houtside : ∀ w, w ∈ preterminal → physicalQ h w < ChartScales.Q N → w ∉ S →
-      u =ᶠ[𝓝 w] u₀ ∧ P =ᶠ[𝓝 w] P₀) (m : ℕ)
-    (hbase : ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ preterminal, physicalQ h w ≤ 1 → w ∉ S →
-      ‖iteratedFDeriv ℝ m (residual u₀ P₀) w‖ ≤
-        C * physicalQ h w ^ (gain - physicalLoss h β m)) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel h (ChartScales.Q N),
-      physicalQ h w ≤ 1 → ‖iteratedFDeriv ℝ m (residual u P) w‖ ≤
-        C * physicalQ h w ^ (gain - physicalLoss h β m) := by
-  obtain ⟨C,hC,hb⟩ := selected_residual_jet_bound r g hh hh1 ha hN hf m
-  obtain ⟨B,hB,hbase⟩ := hbase
-  refine ⟨B+C,add_nonneg hB hC,?_⟩
-  intro w hw hq
-  have hq0 := physicalQ_pos hh hh1 hw.1
-  by_cases hs : w ∈ S
-  · exact (hb w hw.1 (PhysicalStageBounds.abs_time_le_one hh hh1 hw.1 hq) hw.2.le hs).trans
-      (mul_le_mul_of_nonneg_right (le_add_of_nonneg_left hB) (Real.rpow_nonneg hq0.le _))
-  · obtain ⟨hu,hp⟩ := houtside w hw.1 hw.2 hs
-    have he : residual u P =ᶠ[𝓝 w] residual u₀ P₀ :=
-      ResidualRegularity.residual_eventuallyEq hu hp
-    rw [iteratedFDeriv_eq_of_eventuallyEq he m]
-    exact (hbase w hw.1 hq hs).trans
-      (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right hC) (Real.rpow_nonneg hq0.le _))
-
-/-- The actual invariant controls the complete residual on a whole fixed
-sublevel, including points outside the perturbation annulus. -/
-theorem invariant_residual_bound {B N0 N : ℕ} {σ : ℝ}
-    {x : CorrectionStep.CycleState (ActualCycleResidualBounds.Index B N0)}
-    (H : ActualCycleResidualBounds.Invariant σ x) {u : VelocityField} {P : PressureField}
-    (hGeom : ActualCarrierGeometry.geometricThreshold ≤ N0) (hN : 4 ≤ N)
-    (hbase : x.state.errors.base = ActualInitialization.baseError B)
-    (d : PhysicalData B N x.state u P) (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ w ∈ CutStageEstimates.physicalSublevel ActualPrimary.h (ChartScales.Q N),
-      physicalQ ActualPrimary.h w ≤ 1 →
-      ‖iteratedFDeriv ℝ m (residual u P) w‖ ≤
-        C * physicalQ ActualPrimary.h w ^ (ActualPrimary.h * (1/2+σ) - fixedLoss m) := by
-  have hr := H.stateRealization ActualPolarCoverage.nativeDomain_open
-    (fun z hz => ActualPolarCoverage.nativeDomain_radius_pos hz)
-    (fun z hz => hz.1.1) hbase d
-  exact selected_residual_bound hr (actual_selectedGeometry N)
-    ActualPrimary.outgoing.data.h_pos ActualPrimary.outgoing.data.h_lt_half
-    ActualPolarCoverage.inner_pos hN
-    (native_restrict (H.native_residual hGeom hbase) hN (Subset.refl _))
-    (fun _ hw hq hout => d.exterior_germs hw hq hout) m (base_exterior_bound B m _)
 
 end ResidualAssembly
 

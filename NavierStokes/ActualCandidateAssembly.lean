@@ -42,18 +42,6 @@ noncomputable def initialPressure (B N0 : ℕ) : PressureField :=
 noncomputable def initialDirect (B N0 : ℕ) : VelocityField :=
   ActualCandidateConstruction.angularMeanStages B N0 0
 
-noncomputable def initialDirectData (B N0 : ℕ) :
-    DirectAngularDiagonal.AngularData
-      (LocalAngularDiagonal.localSlowDomain h (ActualCandidateConstruction.qbig B N0)) :=
-  ActualMeanStageData.initialAngularData B N0 (ActualCandidateConstruction.firstBand B N0)
-    (ActualCandidateConstruction.qbig B N0) le_rfl
-
-theorem initialDirectData_field (B N0 : ℕ) :
-    DirectAngularDiagonal.angularField (initialDirectData B N0).scalar = initialDirect B N0 := by
-  exact (ActualMeanStageData.initialAngularData_field B N0
-    (ActualCandidateConstruction.firstBand B N0) (ActualCandidateConstruction.qbig B N0) le_rfl).trans
-      (ActualCandidateConstruction.angularMeanStages_zero B N0).symm
-
 theorem initialPotential_eq_stage (B N0 : ℕ) :
     initialPotential B N0 =
       (ActualCandidateConstruction.initialPotentialStage B N0
@@ -92,18 +80,6 @@ theorem initialPotential_smooth (B N0 : ℕ) :
   exact ActualPhysicalStageBounds.initialIncrement_smooth _ _ _
     outgoing.data.h_pos outgoing.data.h_lt_half le_rfl le_rfl
 
-theorem initialPressure_smooth (B N0 : ℕ) :
-    ContDiffOn ℝ ∞ (initialPressure B N0) (ActualCandidateConstruction.physicalDomain B N0) := by
-  rw [initialPressure_eq_increment]
-  exact ActualPhysicalStageBounds.initialPressureIncrement_smooth _ _
-    outgoing.data.h_pos outgoing.data.h_lt_half le_rfl
-
-theorem initialDirect_smooth (B N0 : ℕ) :
-    ContDiffOn ℝ ∞ (initialDirect B N0) (ActualCandidateConstruction.physicalDomain B N0) := by
-  rw [← initialDirectData_field]
-  exact (initialDirectData B N0).field_smooth
-    (LocalAngularDiagonal.localSlowDomain_open outgoing.data.h_pos outgoing.data.h_lt_half _)
-
 theorem initialPotential_support (B N0 : ℕ) :
     MixedDiagonalExtensions.SublevelShrinkingSupport h PhysicalStageSupport.actualOuterConstant
       (ActualCandidateConstruction.qbig B N0) (initialPotential B N0) := by
@@ -131,15 +107,6 @@ theorem initialPressure_support (B N0 : ℕ) :
     (qbig := ActualCandidateConstruction.qbig B N0) le_rfl).1
   rw [initialPressure, ActualCandidateConstruction.pressureMeanStages_zero]
   exact PhysicalStageSupport.support_add hw hm
-
-theorem initialDirect_support (B N0 : ℕ) :
-    MixedDiagonalExtensions.SublevelShrinkingSupport h PhysicalStageSupport.actualOuterConstant
-      (ActualCandidateConstruction.qbig B N0) (initialDirect B N0) := by
-  have hm := (ActualMeanStageData.initial_shrinkingSupport B N0
-    (ActualCandidateConstruction.firstBand B N0) (ActualCandidateConstruction.qbig B N0) le_rfl).1
-  erw [ActualMeanStageData.initialAngularSupport_field] at hm
-  simp only [initialDirect, ActualCandidateConstruction.angularMeanStages_zero]
-  exact hm
 
 theorem initialPotential_axisZeroOn (B N0 : ℕ) :
     GermCandidateAssembly.AxisZeroOn
@@ -216,16 +183,6 @@ theorem zerothPotential_eq_initialPotential (B N0 : ℕ) :
         (ActualCandidateConstruction.firstBand B N0) (ActualCandidateConstruction.firstBand_four B N0)) := by
   rw [zerothPotential, initialPotential_eq_increment]
   rfl
-
-theorem zerothPotential_smooth (B N0 : ℕ) :
-    ContDiffOn ℝ ∞ (zerothPotential B N0) (ActualCandidateConstruction.physicalDomain B N0) := by
-  rw [zerothPotential_eq_initialPotential]
-  exact ActualPhysicalStageBounds.initialPotential_smooth certificate modulation upper B _ _ _ le_rfl le_rfl
-
-theorem zerothPressure_smooth (B N0 : ℕ) :
-    ContDiffOn ℝ ∞ (zerothPressure B N0) (ActualCandidateConstruction.physicalDomain B N0) :=
-  ((FinalSlowBase.pressure_smooth certificate modulation upper B).mono
-    (fun _ hw => ⟨hw.1, mem_univ _⟩)).add (initialPressure_smooth B N0)
 
 /-! ## The particular fields come from the same current state
 
@@ -859,13 +816,6 @@ theorem signedPotential_smooth (B N0 : ℕ)
     outgoing.data.h_pos outgoing.data.h_lt_half).congr
       (fun _ hw => (signedPotential_eq_native B N0 hN j hw).symm)
 
-theorem signedPressure_smooth (B N0 : ℕ)
-    (hN : ActualCarrierGeometry.geometricThreshold ≤ N0) (j : ℕ) :
-    ContDiffOn ℝ ∞ (signedPressure B N0 hN j) PhysicalWaveSum.preterminal :=
-  (((ActualSignedWaveData.signedInputs B N0 hN).pressure j).pressure_smooth
-    outgoing.data.h_pos outgoing.data.h_lt_half).congr
-      (fun _ hw => (signedPressure_eq_native B N0 hN j hw).symm)
-
 theorem representations (B N0 : ℕ)
     (hN : ActualCarrierGeometry.geometricThreshold ≤ N0) :
     GluedStageEstimates.ActualRepresentations (runData B N0 hN) (meanCycleInput B N0 hN)
@@ -1179,9 +1129,5 @@ theorem selected_witness :
       ActualCandidateConstruction.selectedThreshold_geometry :=
   witness ActualCandidateConstruction.selectedBudget ActualCandidateConstruction.selectedThreshold
     ActualCandidateConstruction.selectedThreshold_geometry
-
-theorem selected_candidate : ProblemStatement.candidateStatement := by
-  obtain ⟨a, _, ea, eb, ep, forcing, hc, _⟩ := selected_witness
-  exact ⟨_, _, forcing, hc⟩
 
 end NavierStokes.ActualCandidateAssembly

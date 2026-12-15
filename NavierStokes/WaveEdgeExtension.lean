@@ -462,10 +462,6 @@ noncomputable def nativeExtension {F : OutgoingProfile.Profile} (W : NominalProf
     (f : NativePoint → E) : NativePoint → E :=
   extension (nativeRadius F.data.h) (PrimaryTargetBounds.leftRadius W) (PrimaryTargetBounds.rightRadius W) f
 
-theorem native_flatWeight {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F) (x : NativePoint) :
-    flatWeight (nativeRadius F.data.h) (PrimaryTargetBounds.leftRadius W) (PrimaryTargetBounds.rightRadius W)
-      (FinalSlowBase.edgeExponent W / 4) 1 x = PrimaryTargetBounds.movingWeight W x.1 := rfl
-
 omit [NormedSpace ℝ E] in
 theorem nativeExtension_inside {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F)
     (f : NativePoint → E) {x : NativePoint}
@@ -477,16 +473,6 @@ theorem nativeExtension_outside {F : OutgoingProfile.Profile} (W : NominalProfil
     (f : NativePoint → E) {x : NativePoint}
     (hx : nativeRadius F.data.h x ∉ Ioo (PrimaryTargetBounds.leftRadius W) (PrimaryTargetBounds.rightRadius W)) :
     nativeExtension W f x = 0 := extension_outside _ _ _ _ hx
-
-omit [NormedSpace ℝ E] in
-/-- The literal extension is zero on all nonpositive physical radii. -/
-theorem nativeExtension_nonpositive {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F)
-    (f : NativePoint → E) {x : NativePoint} (hR : x.1.1 ≤ 0) : nativeExtension W f x = 0 := by
-  apply nativeExtension_outside W f
-  intro hx
-  have hnonpos : nativeRadius F.data.h x ≤ 0 :=
-    div_nonpos_of_nonpos_of_nonneg hR (Real.sqrt_nonneg _)
-  exact (not_lt_of_ge hnonpos) ((PrimaryTargetBounds.leftRadius_pos W).trans hx.1)
 
 /-- Direct adapter for the exact moving weight used by the primary and
 signed constructions, in the native `(R,Z,T,u,v)` variable ordering. -/
@@ -520,74 +506,6 @@ theorem NativeJets.native_zero_extension {F : OutgoingProfile.Profile} (W : Nomi
 
 /-! ## Exact comparison with the inner-coordinate edge distance -/
 
-theorem inner_edgeDistance_eq {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F)
-    {r : ℝ} (hr : 0 < r) (η : ℝ) :
-    FinalSlowBase.edgeDistance W (r ^ 2 / 2, η) =
-      min 1 (min (2 * WeightedRadialPrimitive.logPosition (PrimaryTargetBounds.leftRadius W) r)
-        (2 * (WeightedRadialPrimitive.logLength (PrimaryTargetBounds.leftRadius W)
-          (PrimaryTargetBounds.rightRadius W) -
-            WeightedRadialPrimitive.logPosition (PrimaryTargetBounds.leftRadius W) r))) := by
-  have ha := PrimaryTargetBounds.leftRadius_pos W
-  have hb := PrimaryTargetBounds.rightRadius_pos W
-  have hasq : (PrimaryTargetBounds.leftRadius W) ^ 2 / 2 = NominalConeAssembly.activeLeft W := by
-    rw [PrimaryTargetBounds.leftRadius,
-      Real.sq_sqrt (mul_nonneg (by norm_num) (NominalConeAssembly.activeLeft_pos W).le)]
-    ring
-  have hbsq : (PrimaryTargetBounds.rightRadius W) ^ 2 / 2 = NominalConeAssembly.activeRight W := by
-    rw [PrimaryTargetBounds.rightRadius,
-      Real.sq_sqrt (mul_nonneg (by norm_num) (LeadingStressWeights.activeRight_pos W).le)]
-    ring
-  have halog := PrimaryTargetBounds.log_square_half ha
-  have hblog := PrimaryTargetBounds.log_square_half hb
-  rw [hasq] at halog
-  rw [hbsq] at hblog
-  have hl : Real.log (r ^ 2 / 2) - FinalSlowBase.logLeft W =
-      2 * WeightedRadialPrimitive.logPosition (PrimaryTargetBounds.leftRadius W) r := by
-    rw [FinalSlowBase.logLeft, WeightedRadialPrimitive.logPosition,
-      Real.log_div hr.ne' ha.ne', PrimaryTargetBounds.log_square_half hr, halog]
-    ring
-  have hh : FinalSlowBase.logRight W - Real.log (r ^ 2 / 2) =
-      2 * (WeightedRadialPrimitive.logLength (PrimaryTargetBounds.leftRadius W)
-        (PrimaryTargetBounds.rightRadius W) -
-          WeightedRadialPrimitive.logPosition (PrimaryTargetBounds.leftRadius W) r) := by
-    rw [FinalSlowBase.logRight, WeightedRadialPrimitive.logLength,
-      WeightedRadialPrimitive.logPosition, Real.log_div hb.ne' ha.ne',
-      Real.log_div hr.ne' ha.ne', PrimaryTargetBounds.log_square_half hr, hblog]
-    ring
-  change min 1 (min (Real.log (r ^ 2 / 2) - FinalSlowBase.logLeft W)
-    (FinalSlowBase.logRight W - Real.log (r ^ 2 / 2))) = _
-  rw [hl, hh]
-
-/-- The inverse edge factor in the actual inner-coordinate estimates is
-bounded by the radial logarithmic factor, with constant exactly one. -/
-theorem inner_edgeGrowth_le_native {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F)
-    {x : NativePoint} (hT : x ∈ nativeSlowDomain)
-    (hx : nativeRadius F.data.h x ∈ Ioo (PrimaryTargetBounds.leftRadius W)
-      (PrimaryTargetBounds.rightRadius W)) :
-    max 1 (FinalSlowBase.edgeDistance W
-      (BaseChartJets.normalizedCoordinates F.data.h x.1).2)⁻¹ ≤
-        edgeGrowth (nativeRadius F.data.h) (PrimaryTargetBounds.leftRadius W)
-          (PrimaryTargetBounds.rightRadius W) x := by
-  have hr : 0 < nativeRadius F.data.h x := (PrimaryTargetBounds.leftRadius_pos W).trans hx.1
-  have hpair : (BaseChartJets.normalizedCoordinates F.data.h x.1).2 =
-      ((nativeRadius F.data.h x) ^ 2 / 2,
-        (BaseChartJets.normalizedCoordinates F.data.h x.1).2.2) :=
-    Prod.ext (PrimaryTargetBounds.profileRadius_sq hT).symm rfl
-  rw [hpair, inner_edgeDistance_eq W hr]
-  have ht := WeightedRadialPrimitive.logPosition_mem (PrimaryTargetBounds.leftRadius_pos W) hx
-  have hd := WeightedRadialPrimitive.delta_pos ht
-  have hcomp : WeightedRadialPrimitive.delta
-      (WeightedRadialPrimitive.logLength (PrimaryTargetBounds.leftRadius W) (PrimaryTargetBounds.rightRadius W))
-      (WeightedRadialPrimitive.logPosition (PrimaryTargetBounds.leftRadius W) (nativeRadius F.data.h x)) ≤
-      min 1 (min
-        (2 * WeightedRadialPrimitive.logPosition (PrimaryTargetBounds.leftRadius W) (nativeRadius F.data.h x))
-        (2 * (WeightedRadialPrimitive.logLength (PrimaryTargetBounds.leftRadius W) (PrimaryTargetBounds.rightRadius W) -
-          WeightedRadialPrimitive.logPosition (PrimaryTargetBounds.leftRadius W) (nativeRadius F.data.h x)))) := by
-    apply min_le_min le_rfl
-    apply min_le_min <;> linarith [ht.1, ht.2]
-  apply max_le_max le_rfl
-  simpa only [one_div, logCoordinate] using one_div_le_one_div_of_le hd hcomp
-
 /-- Regularity of the literal native extension, including its exact
 full-tensor values at both moving edges. -/
 structure NativeRegularity {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F)
@@ -600,46 +518,6 @@ structure NativeRegularity {F : OutgoingProfile.Profile} (W : NominalProfile.Wit
       nativeRadius F.data.h x = PrimaryTargetBounds.rightRadius W) →
     iteratedFDeriv ℝ n (nativeExtension W f) x = 0
 
-theorem NativeRegularity.jet_inside {F : OutgoingProfile.Profile} {W : NominalProfile.Witness F}
-    {f : NativePoint → E} (h : NativeRegularity W f) (n : ℕ) {x : NativePoint}
-    (hx : x ∈ nativeSlowDomain)
-    (hi : nativeRadius F.data.h x ∈ Ioo (PrimaryTargetBounds.leftRadius W) (PrimaryTargetBounds.rightRadius W)) :
-    iteratedFDeriv ℝ n (nativeExtension W f) x = iteratedFDeriv ℝ n f x := by
-  rw [h.jets n x hx, nativeExtension_inside W _ hi]
-
-theorem NativeRegularity.jet_outside {F : OutgoingProfile.Profile} {W : NominalProfile.Witness F}
-    {f : NativePoint → E} (h : NativeRegularity W f) (n : ℕ) {x : NativePoint}
-    (hx : x ∈ nativeSlowDomain)
-    (hi : nativeRadius F.data.h x ∉ Ioo (PrimaryTargetBounds.leftRadius W) (PrimaryTargetBounds.rightRadius W)) :
-    iteratedFDeriv ℝ n (nativeExtension W f) x = 0 := by
-  rw [h.jets n x hx, nativeExtension_outside W _ hi]
-
-theorem NativeJets.native_regular_of_inner_growth {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F)
-    {ι : Type*} {V : JetDomain ι NativePoint} {A S : ι → ℝ}
-    {P : ι → NativePoint → ℝ} {f : ι → NativePoint → E}
-    (hf : NativeJets V (fun i x => A i * Real.sqrt (PrimaryTargetBounds.movingWeight W x.1) * P i x) f)
-    (hA : ∀ i, 0 ≤ A i) (hS : ∀ i, 1 ≤ S i)
-    (hP : ∀ i, ContinuousOn (P i) nativeSlowDomain)
-    (hP0 : ∀ i x, x ∈ nativeSlowDomain → 0 ≤ P i x)
-    (hdom : ∀ i, windowDomain nativeSlowDomain (nativeRadius F.data.h)
-      (PrimaryTargetBounds.leftRadius W) (PrimaryTargetBounds.rightRadius W) ⊆ V.carrier i)
-    (q : ℕ) (hG : ∀ i x, x ∈ windowDomain nativeSlowDomain (nativeRadius F.data.h)
-      (PrimaryTargetBounds.leftRadius W) (PrimaryTargetBounds.rightRadius W) →
-      V.growth i x ≤ S i * (max 1 (FinalSlowBase.edgeDistance W
-        (BaseChartJets.normalizedCoordinates F.data.h x.1).2)⁻¹) ^ q) :
-    ∀ i, NativeRegularity W (f i) := by
-  have hG' : ∀ i x, x ∈ windowDomain nativeSlowDomain (nativeRadius F.data.h)
-      (PrimaryTargetBounds.leftRadius W) (PrimaryTargetBounds.rightRadius W) →
-      V.growth i x ≤ S i * edgeGrowth (nativeRadius F.data.h)
-        (PrimaryTargetBounds.leftRadius W) (PrimaryTargetBounds.rightRadius W) x ^ q := by
-    intro i x hx
-    exact (hG i x hx).trans (mul_le_mul_of_nonneg_left
-      (pow_le_pow_left₀ (zero_le_one.trans (le_max_left _ _))
-        (inner_edgeGrowth_le_native W hx.1 hx.2) q) (zero_le_one.trans (hS i)))
-  intro i
-  obtain ⟨hs, hj, he⟩ := NativeJets.native_zero_extension W hf hA hS hP hP0 hdom q hG' i
-  exact ⟨hs, hj, he⟩
-
 /-! ## The constructed primary pulse and its actual envelope -/
 
 theorem pulseEnvelope_continuousOn {ι : Type*} {U : PhaseJetBounds.Domain ι PhaseCalculus.Slow}
@@ -651,251 +529,14 @@ theorem pulseEnvelope_continuousOn {ι : Type*} {U : PhaseJetBounds.Domain ι Ph
     continuous_iff_continuousAt.mpr (fun t => (PrimaryPulseBounds.referenceP_hasDerivAt _ _ _ t).continuousAt)
   exact hc.comp_continuousOn (continuousOn_const.mul (hχ i))
 
-theorem pulseEnvelope_nonneg {ι : Type*} {U : PhaseJetBounds.Domain ι PhaseCalculus.Slow}
-    (F : Fin 2 → PrimaryPulseBounds.PhaseConstruction U)
-    (χ : ι → NativePoint → PhaseCalculus.Slow × ℝ) (j : Fin 2) (i : ι) (x : NativePoint) :
-    0 ≤ pulseEnvelope F χ j i x := (PrimaryPulseBounds.referenceP_pos _ _ _ _).le
-
-/-- Apply the extension construction directly to the actual Cramer-scaled
-homogeneous pulse. The only raw regularity premise is its already-derived
-native interior jet estimate. -/
-theorem primaryVelocity_native_regular {F₀ : OutgoingProfile.Profile} (W : NominalProfile.Witness F₀)
-    {ι : Type*} {U : PhaseJetBounds.Domain ι PhaseCalculus.Slow}
-    (F : Fin 2 → PrimaryPulseBounds.PhaseConstruction U)
-    (pref : Fin 2 → ι → ℝ) (χ : ι → NativePoint → PhaseCalculus.Slow × ℝ)
-    (ε : ι → ℝ) (T : ι → NativePoint → SmoothCovariance.Vec2) (mask : ι → NativePoint → ℝ)
-    {V : JetDomain ι NativePoint} (j : Fin 2)
-    (hf : NativeJets V (fun i x => Real.sqrt (ε i) *
-      (Real.sqrt (PrimaryTargetBounds.movingWeight W x.1) * pulseEnvelope F χ j i x))
-      (primaryVelocity F pref χ ε T mask j))
-    {S : ι → ℝ} (hS : ∀ i, 1 ≤ S i)
-    (hχ : ∀ i, ContinuousOn (fun x => (χ i x).2) nativeSlowDomain)
-    (hdom : ∀ i, windowDomain nativeSlowDomain (nativeRadius F₀.data.h)
-      (PrimaryTargetBounds.leftRadius W) (PrimaryTargetBounds.rightRadius W) ⊆ V.carrier i)
-    (q : ℕ) (hG : ∀ i x, x ∈ windowDomain nativeSlowDomain (nativeRadius F₀.data.h)
-      (PrimaryTargetBounds.leftRadius W) (PrimaryTargetBounds.rightRadius W) →
-      V.growth i x ≤ S i * (max 1 (FinalSlowBase.edgeDistance W
-        (BaseChartJets.normalizedCoordinates F₀.data.h x.1).2)⁻¹) ^ q) :
-    ∀ i, NativeRegularity W (primaryVelocity F pref χ ε T mask j i) := by
-  apply NativeJets.native_regular_of_inner_growth W (by simpa only [mul_assoc] using hf)
-    (fun i => Real.sqrt_nonneg (ε i)) hS
-    (pulseEnvelope_continuousOn F χ hχ j) (fun i x _ => pulseEnvelope_nonneg F χ j i x) hdom q hG
-
 /-! ## Localization before radial extension -/
 
 section ZeroGermCover
 
 variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X] {ι : Type*}
 
-/-- Enlarge only the domain of an already localized coefficient. The same
-constants bound every derivative; outside the native chart its actual zero
-germ supplies all zero tensors. -/
-theorem NativeJets.on_zero_germ_cover {V V' : JetDomain ι X}
-    {w : ι → X → ℝ} {f : ι → X → E} (hf : NativeJets V w f)
-    (hcover : ∀ i x, x ∈ V'.carrier i →
-      x ∈ V.carrier i ∨ f i =ᶠ[𝓝 x] fun _ => 0)
-    (hw : ∀ i x, x ∈ V'.carrier i → 0 ≤ w i x)
-    (hG : ∀ i x, x ∈ V'.carrier i → x ∈ V.carrier i →
-      V.growth i x ≤ V'.growth i x) : NativeJets V' w f := by
-  refine ⟨hw, ?_, ?_⟩
-  · intro i x hx
-    rcases hcover i x hx with hi | hz
-    · exact ((hf.smooth i).contDiffAt ((V.isOpen i).mem_nhds hi)).contDiffWithinAt
-    · exact (contDiffAt_const.congr_of_eventuallyEq hz).contDiffWithinAt
-  · intro m
-    obtain ⟨C, hC, p, hb⟩ := hf.bound m
-    refine ⟨C, hC, p, ?_⟩
-    intro i x hx j hj
-    rcases hcover i x hx with hi | hz
-    · exact (hb i x hi j hj).trans (mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_left
-          (pow_le_pow_left₀ (zero_le_one.trans (V.one_le_growth i hi)) (hG i x hx hi) p)
-          (zero_le_one.trans hC)) (hw i x hx))
-    · rw [PhysicalWaveSum.iteratedFDeriv_eq_of_eventuallyEq hz j, iteratedFDeriv_fun_zero]
-      simp only [Pi.zero_apply, norm_zero]
-      exact mul_nonneg (mul_nonneg (zero_le_one.trans hC)
-        (pow_nonneg (zero_le_one.trans (V'.one_le_growth i hx)) _)) (hw i x hx)
-
 end ZeroGermCover
 
-/-- A domain for the literal localized field over the full open native
-annulus. Its growth allows the source chart scale and the given slow factor. -/
-noncomputable def nativeDomain {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F)
-    {ι : Type*} (V : JetDomain ι NativePoint) (S : ι → ℝ) (q : ℕ) : JetDomain ι NativePoint where
-  scale := V.scale
-  carrier := fun _ => windowDomain nativeSlowDomain (nativeRadius F.data.h)
-    (PrimaryTargetBounds.leftRadius W) (PrimaryTargetBounds.rightRadius W)
-  isOpen := fun _ => windowDomain_open nativeSlowDomain_open
-    (nativeRadius_smooth F.data.h_pos F.data.h_lt_half).continuousOn _ _
-  one_le_scale := V.one_le_scale
-  growth := fun i x => max (V.scale i) (S i) * edgeGrowth (nativeRadius F.data.h)
-    (PrimaryTargetBounds.leftRadius W) (PrimaryTargetBounds.rightRadius W) x ^ q
-  scale_le_growth := by
-    intro i x _
-    exact (le_max_left _ _).trans (le_mul_of_one_le_right
-      (zero_le_one.trans ((V.one_le_scale i).trans (le_max_left _ _)))
-      (one_le_pow₀ (edgeGrowth_one_le _ _ _ _)))
-
-/-- The source chart need only cover points where the actual localized
-formula has a nonzero germ. This permits slow-cell and outer-slot localization
-before taking the radial zero extension. -/
-theorem NativeJets.native_regular_of_zero_germ_cover
-    {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F)
-    {ι : Type*} {V : JetDomain ι NativePoint} {A S : ι → ℝ}
-    {P : ι → NativePoint → ℝ} {f : ι → NativePoint → E}
-    (hf : NativeJets V (fun i x => A i * Real.sqrt (PrimaryTargetBounds.movingWeight W x.1) * P i x) f)
-    (hA : ∀ i, 0 ≤ A i)
-    (hP : ∀ i, ContinuousOn (P i) nativeSlowDomain)
-    (hP0 : ∀ i x, x ∈ nativeSlowDomain → 0 ≤ P i x)
-    (hcover : ∀ i x, x ∈ windowDomain nativeSlowDomain (nativeRadius F.data.h)
-      (PrimaryTargetBounds.leftRadius W) (PrimaryTargetBounds.rightRadius W) →
-      x ∈ V.carrier i ∨ f i =ᶠ[𝓝 x] fun _ => 0)
-    (q : ℕ) (hG : ∀ i x, x ∈ windowDomain nativeSlowDomain (nativeRadius F.data.h)
-      (PrimaryTargetBounds.leftRadius W) (PrimaryTargetBounds.rightRadius W) →
-      x ∈ V.carrier i → V.growth i x ≤ S i * (max 1 (FinalSlowBase.edgeDistance W
-        (BaseChartJets.normalizedCoordinates F.data.h x.1).2)⁻¹) ^ q) :
-    ∀ i, NativeRegularity W (f i) := by
-  have hG' : ∀ i x, x ∈ (nativeDomain W V S q).carrier i → x ∈ V.carrier i →
-      V.growth i x ≤ (nativeDomain W V S q).growth i x := by
-    intro i x hx hi
-    calc
-      _ ≤ S i * (max 1 (FinalSlowBase.edgeDistance W
-          (BaseChartJets.normalizedCoordinates F.data.h x.1).2)⁻¹) ^ q := hG i x hx hi
-      _ ≤ max (V.scale i) (S i) * (max 1 (FinalSlowBase.edgeDistance W
-          (BaseChartJets.normalizedCoordinates F.data.h x.1).2)⁻¹) ^ q :=
-        mul_le_mul_of_nonneg_right (le_max_right _ _) (pow_nonneg (zero_le_one.trans (le_max_left _ _)) _)
-      _ ≤ _ := mul_le_mul_of_nonneg_left
-        (pow_le_pow_left₀ (zero_le_one.trans (le_max_left _ _))
-          (inner_edgeGrowth_le_native W hx.1 hx.2) q)
-        (zero_le_one.trans ((V.one_le_scale i).trans (le_max_left _ _)))
-  have hfull := NativeJets.on_zero_germ_cover (V' := nativeDomain W V S q) hf hcover
-    (fun i x hx => mul_nonneg (mul_nonneg (hA i) (Real.sqrt_nonneg _)) (hP0 i x hx.1)) hG'
-  intro i
-  obtain ⟨hs, hj, he⟩ := NativeJets.native_zero_extension W hfull hA
-    (fun i => (V.one_le_scale i).trans (le_max_left _ _)) hP hP0 (fun _ => Subset.rfl)
-    q (fun _ _ _ => le_rfl) i
-  exact ⟨hs, hj, he⟩
-
-theorem primaryVelocity_native_regular_of_zero_germ_cover
-    {F₀ : OutgoingProfile.Profile} (W : NominalProfile.Witness F₀)
-    {ι : Type*} {U : PhaseJetBounds.Domain ι PhaseCalculus.Slow}
-    (F : Fin 2 → PrimaryPulseBounds.PhaseConstruction U)
-    (pref : Fin 2 → ι → ℝ) (χ : ι → NativePoint → PhaseCalculus.Slow × ℝ)
-    (ε : ι → ℝ) (T : ι → NativePoint → SmoothCovariance.Vec2) (mask : ι → NativePoint → ℝ)
-    {V : JetDomain ι NativePoint} (j : Fin 2)
-    (hf : NativeJets V (fun i x => Real.sqrt (ε i) *
-      (Real.sqrt (PrimaryTargetBounds.movingWeight W x.1) * pulseEnvelope F χ j i x))
-      (primaryVelocity F pref χ ε T mask j))
-    {S : ι → ℝ} (hχ : ∀ i, ContinuousOn (fun x => (χ i x).2) nativeSlowDomain)
-    (hcover : ∀ i x, x ∈ windowDomain nativeSlowDomain (nativeRadius F₀.data.h)
-      (PrimaryTargetBounds.leftRadius W) (PrimaryTargetBounds.rightRadius W) →
-      x ∈ V.carrier i ∨ primaryVelocity F pref χ ε T mask j i =ᶠ[𝓝 x] fun _ => 0)
-    (q : ℕ) (hG : ∀ i x, x ∈ windowDomain nativeSlowDomain (nativeRadius F₀.data.h)
-      (PrimaryTargetBounds.leftRadius W) (PrimaryTargetBounds.rightRadius W) →
-      x ∈ V.carrier i → V.growth i x ≤ S i * (max 1 (FinalSlowBase.edgeDistance W
-        (BaseChartJets.normalizedCoordinates F₀.data.h x.1).2)⁻¹) ^ q) :
-    ∀ i, NativeRegularity W (primaryVelocity F pref χ ε T mask j i) := by
-  exact NativeJets.native_regular_of_zero_germ_cover W (by simpa only [mul_assoc] using hf)
-    (fun i => Real.sqrt_nonneg (ε i)) (pulseEnvelope_continuousOn F χ hχ j)
-    (fun i x _ => pulseEnvelope_nonneg F χ j i x) hcover q hG
-
-/-- Extending by zero does not enlarge an interior tensor bound. This
-pointwise form keeps any constants already uniform in the external labels. -/
-theorem NativeRegularity.jet_bound {F : OutgoingProfile.Profile} {W : NominalProfile.Witness F}
-    {f : NativePoint → E} (h : NativeRegularity W f) (n : ℕ) {x : NativePoint}
-    (hx : x ∈ nativeSlowDomain) {B : ℝ} (hB : 0 ≤ B)
-    (hb : nativeRadius F.data.h x ∈ Ioo (PrimaryTargetBounds.leftRadius W)
-      (PrimaryTargetBounds.rightRadius W) → ‖iteratedFDeriv ℝ n f x‖ ≤ B) :
-    ‖iteratedFDeriv ℝ n (nativeExtension W f) x‖ ≤ B := by
-  by_cases hi : nativeRadius F.data.h x ∈ Ioo (PrimaryTargetBounds.leftRadius W)
-      (PrimaryTargetBounds.rightRadius W)
-  · rw [h.jet_inside n hx hi]
-    exact hb hi
-  · rw [h.jet_outside n hx hi, norm_zero]
-    exact hB
-
-/-- Every pre-existing uniform native constant and polynomial degree is
-unchanged by the literal extension. The regularity at the new radial boundary
-is supplied by the construction above. -/
-theorem NativeJets.nativeExtension_jets {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F)
-    {ι : Type*} {V : JetDomain ι NativePoint} {w : ι → NativePoint → ℝ}
-    {f : ι → NativePoint → E} (hf : NativeJets V w f)
-    (hreg : ∀ i, NativeRegularity W (f i))
-    (hslow : ∀ i, V.carrier i ⊆ nativeSlowDomain) :
-    NativeJets V w (fun i => nativeExtension W (f i)) := by
-  refine ⟨hf.nonneg, fun i => (hreg i).smooth.mono (hslow i), ?_⟩
-  intro m
-  obtain ⟨C, hC, p, hb⟩ := hf.bound m
-  refine ⟨C, hC, p, ?_⟩
-  intro i x hx j hj
-  exact (hreg i).jet_bound j (hslow i hx)
-    (mul_nonneg (mul_nonneg (zero_le_one.trans hC)
-      (pow_nonneg (zero_le_one.trans (V.one_le_growth i hx)) _)) (hf.nonneg i x hx))
-    (fun _ => hb i x hx j hj)
-
 /-! ## The same extension in the mean-field variable ordering -/
-
-/-- The actual permutation from `(R,((T,Z),Y))` to `((R,(Z,T)),Y)`. -/
-noncomputable def meanNative : LocalSignedRequest.Point ≃ₗᵢ[ℝ] NativePoint where
-  toLinearEquiv := {
-    toFun := fun x => ((x.1, (x.2.1.2, x.2.1.1)), x.2.2)
-    invFun := fun x => (x.1.1, ((x.1.2.2, x.1.2.1), x.2))
-    left_inv := fun _ => rfl
-    right_inv := fun _ => rfl
-    map_add' := fun _ _ => rfl
-    map_smul' := fun _ _ => rfl }
-  norm_map' := by
-    intro x
-    change max (max ‖x.1‖ (max ‖x.2.1.2‖ ‖x.2.1.1‖)) ‖x.2.2‖ =
-      max ‖x.1‖ (max (max ‖x.2.1.1‖ ‖x.2.1.2‖) ‖x.2.2‖)
-    rw [max_comm ‖x.2.1.2‖ ‖x.2.1.1‖, max_assoc]
-
-theorem meanNative_apply (x : LocalSignedRequest.Point) :
-    meanNative x = (PrimaryTargetBounds.meanPoint x, x.2.2) := rfl
-
-theorem nativeRadius_meanNative {F : OutgoingProfile.Profile} (x : LocalSignedRequest.Point) :
-    nativeRadius F.data.h (meanNative x) = (LocalSignedRequest.profileMap (2 * F.data.h) x).1 := by
-  unfold nativeRadius PrimaryTargetBounds.profileRadius
-  rw [meanNative_apply, PrimaryTargetBounds.meanPoint_scalar]
-  rfl
-
-noncomputable def meanExtension {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F)
-    (f : NativePoint → E) (x : LocalSignedRequest.Point) : E := nativeExtension W f (meanNative x)
-
-omit [NormedSpace ℝ E] in
-theorem meanExtension_inside {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F)
-    (f : NativePoint → E) {x : LocalSignedRequest.Point}
-    (hx : (LocalSignedRequest.profileMap (2 * F.data.h) x).1 ∈
-      Ioo (PrimaryTargetBounds.leftRadius W) (PrimaryTargetBounds.rightRadius W)) :
-    meanExtension W f x = f (meanNative x) :=
-  nativeExtension_inside W f (by rwa [nativeRadius_meanNative])
-
-omit [NormedSpace ℝ E] in
-theorem meanExtension_outside {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F)
-    (f : NativePoint → E) {x : LocalSignedRequest.Point}
-    (hx : (LocalSignedRequest.profileMap (2 * F.data.h) x).1 ∉
-      Ioo (PrimaryTargetBounds.leftRadius W) (PrimaryTargetBounds.rightRadius W)) :
-    meanExtension W f x = 0 := nativeExtension_outside W f (by rwa [nativeRadius_meanNative])
-
-theorem NativeRegularity.mean_smooth {F : OutgoingProfile.Profile} {W : NominalProfile.Witness F}
-    {f : NativePoint → E} (h : NativeRegularity W f) :
-    ContDiffOn ℝ ∞ (meanExtension W f) {x : LocalSignedRequest.Point | 0 < x.2.1.1} :=
-  h.smooth.comp meanNative.contDiff.contDiffOn (fun _ hx => hx)
-
-/-- Reordering the coordinates preserves the norm of every full tensor. -/
-theorem meanExtension_jet_norm {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F)
-    (f : NativePoint → E) (n : ℕ) (x : LocalSignedRequest.Point) :
-    ‖iteratedFDeriv ℝ n (meanExtension W f) x‖ =
-      ‖iteratedFDeriv ℝ n (nativeExtension W f) (meanNative x)‖ :=
-  meanNative.norm_iteratedFDeriv_comp_right (nativeExtension W f) x n
-
-theorem NativeRegularity.mean_edge {F : OutgoingProfile.Profile} {W : NominalProfile.Witness F}
-    {f : NativePoint → E} (h : NativeRegularity W f) (n : ℕ) {x : LocalSignedRequest.Point}
-    (hx : 0 < x.2.1.1)
-    (he : (LocalSignedRequest.profileMap (2 * F.data.h) x).1 = PrimaryTargetBounds.leftRadius W ∨
-      (LocalSignedRequest.profileMap (2 * F.data.h) x).1 = PrimaryTargetBounds.rightRadius W) :
-    iteratedFDeriv ℝ n (meanExtension W f) x = 0 := by
-  apply norm_eq_zero.mp
-  rw [meanExtension_jet_norm, h.edge n (meanNative x) hx (by rwa [nativeRadius_meanNative]), norm_zero]
 
 end NavierStokes.WaveEdgeExtension

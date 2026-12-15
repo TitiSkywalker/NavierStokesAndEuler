@@ -32,10 +32,6 @@ theorem sourceGrowthProfile_amplitude (t : Icc (0 : ℝ) D.T) :
     G.primaryAmplitude hball*G.sourceGrowthProfile hball t ≤ 8*Real.exp 6*G.δ*G.hchild :=
   (G.halfBall_controlledGrowth hball).choose_spec.2.2.2 t
 
-theorem primaryAmplitude_bound : G.primaryAmplitude hball ≤ 8*Real.exp 6*G.δ*G.hchild := by
-  have h := G.sourceGrowthProfile_amplitude hball ⟨0,le_rfl,D.T_pos.le⟩
-  simpa only [G.sourceGrowthProfile_initial hball,mul_one] using h
-
 omit [CompleteSpace U] in
 include G in
 theorem growth_constant_pos : 0 < 560*P.horizon^10/P.epsilon := by
@@ -80,9 +76,5 @@ def geometryForwardInputs (Ti : ℝ) (hT1 : A.T ≤ 1) (hTi : A.T⁻¹ ≤ Ti) :
     linear := V.enlargeRadius Rc (le_max_left _ _)
     normal := N.enlargeRadius Rc ((le_max_left Rn Rm).trans (le_max_right _ _))
     mean := M.enlargeRadius Rc ((le_max_right Rn Rm).trans (le_max_right _ _)) }
-
-theorem geometryForwardInputs_growth (Ti : ℝ) (hT1 : A.T ≤ 1) (hTi : A.T⁻¹ ≤ Ti) :
-    (L.geometryForwardInputs H m hm J support hSupport P G hball Ω hΩ hΩo hsub hΩball
-      Ti hT1 hTi).linear.g=G.sourceGrowthProfile hball := rfl
 
 end EulerParentPacketFrames.LabelData

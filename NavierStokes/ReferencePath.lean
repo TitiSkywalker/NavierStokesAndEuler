@@ -335,16 +335,6 @@ def rampLimit : ℝ := Real.log (41 / 40 : ℝ)
 
 theorem rampLimit_pos : 0 < rampLimit := Real.log_pos (by norm_num)
 
-theorem exists_small_length {ε : ℝ} (hε : 0 < ε) :
-    ∃ δ : ℝ, 0 < δ ∧ 2 * δ < rampLimit ∧ δ < ε := by
-  have hT := rampLimit_pos
-  refine ⟨min (rampLimit / 4) (ε / 2), lt_min (by positivity) (by positivity), ?_, ?_⟩
-  · have := min_le_left (rampLimit / 4) (ε / 2)
-    have := rampLimit_pos
-    linarith
-  · have := min_le_right (rampLimit / 4) (ε / 2)
-    linarith
-
 /-- Only the proved natural-profile regularity and positivity are used in
 constructing REF. The natural ODE is not replaced by a surrogate assumption. -/
 structure Input where
@@ -582,22 +572,6 @@ theorem refU_smooth {δ : ℝ} (hδ : 0 < δ) (hδT : 2 * δ < rampLimit) :
       exact N.refU_eq_natural_initial δ hq.le
     exact (hs.congr_of_eventuallyEq heq).contDiffWithinAt
 
-theorem refF_frozen {δ : ℝ} (hδ : 0 < δ) (hδT : 2 * δ < rampLimit)
-    {p : Point} (hη : p.2 ∈ parameterInterval) (hX : N.endpoint * Real.exp (2 * δ) ≤ p.1) :
-    N.refF δ p = Real.exp (continuation δ N.logF (2 * δ, p.2)) := by
-  have hp : 0 < p.1 := (mul_pos N.endpoint_pos (Real.exp_pos _)).trans_le hX
-  rw [N.refF_eq_logtime hδ hδT hη hp,
-    continuation_frozen rampLimit_pos hδ hδT parameterInterval_open N.logF_smooth
-      (p := (N.logTime p.1, p.2)) hη ((N.le_logTime_iff hp).2 hX)]
-
-theorem refU_frozen {δ : ℝ} (hδ : 0 < δ) (hδT : 2 * δ < rampLimit)
-    {p : Point} (hη : p.2 ∈ parameterInterval) (hX : N.endpoint * Real.exp (2 * δ) ≤ p.1) :
-    N.refU δ p = continuation δ N.logU (2 * δ, p.2) := by
-  have hp : 0 < p.1 := (mul_pos N.endpoint_pos (Real.exp_pos _)).trans_le hX
-  rw [N.refU_eq_logtime hδ hδT hη hp,
-    continuation_frozen rampLimit_pos hδ hδT parameterInterval_open N.logU_smooth
-      (p := (N.logTime p.1, p.2)) hη ((N.le_logTime_iff hp).2 hX)]
-
 /-- Actual pressure, moments, and lag variables are recomputed from REF. -/
 def histories {δ : ℝ} (hδ : 0 < δ) (hδT : 2 * δ < rampLimit)
     (P0 : ℝ → ℝ) (hP0 : ContDiff ℝ ∞ P0) : ProfileHistories.Profiles N.radialDomain where
@@ -802,8 +776,6 @@ theorem ref_field_error_jet_close {K : Set ℝ} (hK : IsCompact K)
   exact hb
 
 def Xbig : ℝ := 100
-def Xi : ℝ := 110
-
 theorem freeze_before_Xbig (hscale : 1 ≤ N.scale) {δ : ℝ} (hδT : 2 * δ < rampLimit) :
     N.endpoint * Real.exp (2 * δ) < Xbig := by
   have he : Real.exp (2 * δ) < 41 / 40 := by
@@ -815,15 +787,6 @@ theorem freeze_before_Xbig (hscale : 1 ≤ N.scale) {δ : ℝ} (hδT : 2 * δ < 
   have hm := mul_le_mul_of_nonneg_right hb (Real.exp_pos (2 * δ)).le
   dsimp [Xbig]
   linarith
-
-/-- In particular the reference is already frozen throughout [100,110]. -/
-theorem frozen_through_Xi (hscale : 1 ≤ N.scale) {δ : ℝ} (hδ : 0 < δ)
-    (hδT : 2 * δ < rampLimit) {p : Point} (hη : p.2 ∈ parameterInterval)
-    (hX : p.1 ∈ Icc Xbig Xi) :
-    N.refF δ p = Real.exp (continuation δ N.logF (2 * δ, p.2)) ∧
-      N.refU δ p = continuation δ N.logU (2 * δ, p.2) := by
-  have hfreeze := (N.freeze_before_Xbig hscale hδT).le.trans hX.1
-  exact ⟨N.refF_frozen hδ hδT hη hfreeze, N.refU_frozen hδ hδT hη hfreeze⟩
 
 end Input
 

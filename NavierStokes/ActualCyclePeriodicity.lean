@@ -99,33 +99,6 @@ theorem nonconstant (ha : CoefficientsTranslation U v a) :
   rw [nonconstant_eq_sub]
   exact ha.sub (constant (ha 0))
 
-omit [NormedSpace ℝ D] in
-theorem sum {ι : Type} (s : Finset ι) (f : ι → HarmonicFields.Coefficients D)
-    (hf : ∀ i ∈ s, CoefficientsTranslation U v (f i)) :
-    CoefficientsTranslation U v (∑ i ∈ s, f i) := by
-  classical
-  revert hf
-  induction s using Finset.induction_on with
-  | empty =>
-      intro _
-      simpa only [Finset.sum_empty] using
-        (zero : CoefficientsTranslation U v (0 : HarmonicFields.Coefficients D))
-  | @insert i s hi ih =>
-      intro hf
-      rw [Finset.sum_insert hi]
-      exact (hf i (Finset.mem_insert_self _ _)).add
-        (ih (fun j hj => hf j (Finset.mem_insert_of_mem hj)))
-
-omit [NormedSpace ℝ D] in
-theorem field (ha : CoefficientsTranslation U v a) {Φ : D → ℝ}
-    (hΦ : TranslationOn U v Φ) (k : ℝ) (kp : ℤ) (θ : ℝ) :
-    TranslationOn U v (fun x => HarmonicFields.field a k Φ kp (x, θ)) := by
-  intro x hx
-  simp only [HarmonicFields.field_expansion]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [ha j x hx, hΦ x hx]
-
 end CoefficientsTranslation
 
 structure FrameTranslation (U : Set D) (v : D) (g : Frame D) : Prop where
@@ -352,28 +325,6 @@ theorem state_phase_translation (l : Index B N0) (n : ℕ)
     (ActualPrimary.chartCoefficients l.2 l.1).phase n (z, 0)
   simpa only [ActualPrimaryCoherence.chartDeck, pointDeck, Prod.add_def, add_zero] using
     ActualPrimaryCoherence.chart_phase_periodic l.2 l.1 n hn k (z, 0)
-
-include H in
-/-- The per-label real velocity, pressure, and retained Gaussian field
-have the same periods as their literal coefficients. -/
-theorem fields_ordered (h : Periodic x) (l : Index B N0) (n : ℕ)
-    (hn : ActualWaveRegularityData.Ordered l n) (k : TorusInverse.Frequency) (θ : ℝ) :
-    TranslationOn ActualInitialization.geometry.domain (pointDeck k)
-      (fun z => (x.coefficients.blocks l).oscillation n (z, θ)) ∧
-    TranslationOn ActualInitialization.geometry.domain (pointDeck k)
-      (fun z => (x.coefficients.blocks l).oscillatoryPressure n (z, θ)) ∧
-    TranslationOn ActualInitialization.geometry.domain (pointDeck k)
-      (fun z => coefficientField (x.coefficients.blocks l) (x.coefficients.gaussian l) n (z, θ)) := by
-  have hΦ := state_phase_translation H l n hn k
-  refine ⟨?_, ?_, ?_⟩
-  · intro z hz
-    funext i
-    exact congrArg Complex.re ((h.velocity l n hn k i).field hΦ _ _ θ z hz)
-  · intro z hz
-    exact congrArg Complex.re ((h.pressure l n hn k).field hΦ _ _ θ z hz)
-  · intro z hz
-    funext i
-    exact congrArg Complex.re ((h.gaussian l n hn k i).field hΦ _ _ θ z hz)
 
 include H in
 /-- Every actual residual coefficient has the common periods on an ordered band.

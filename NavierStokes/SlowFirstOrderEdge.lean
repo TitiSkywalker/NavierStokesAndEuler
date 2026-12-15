@@ -108,13 +108,6 @@ theorem profileSource_factorization (C : ℝ) (d : TailData) (y0 : ℝ) (y : ℝ
   · simp [hx]
   · field_simp [hx]
 
-theorem profileSource_contDiff (C : ℝ) (d : TailData) (y0 : ℝ) :
-    ContDiff ℝ ∞ (profileSource C d y0) := by
-  have he : profileSource C d y0 = EdgeWeightJets.weighted 4 6 (sourceFactor C d y0) :=
-    funext (profileSource_factorization C d y0)
-  rw [he]
-  exact EdgeWeightJets.weighted_contDiff (by norm_num) 6 (sourceFactor_contDiff C d y0)
-
 noncomputable def primitiveCoefficient (C : ℝ) (d : TailData) (y0 : ℝ)
     (y : ℝ × ℝ) : ℝ :=
   (profileRadius y0 y.2 ^ 3 / 2) * sourceFactor C d y0 y
@@ -175,16 +168,6 @@ theorem radialSource_weight (C : ℝ) (d : TailData) (y0 η : ℝ) {R : ℝ} (hR
   · simp [hx]
   · field_simp [hR.ne', hx]
 
-theorem radialSource_weight_integrable (C : ℝ) (d : TailData) (y0 η : ℝ)
-    {R : ℝ} (hR : 0 < R) :
-    IntegrableOn (fun u => u ^ 2 * radialSource C d y0 η u) (Ioi R) := by
-  apply (radialFlatDensity_integrable (by norm_num : (0 : ℝ) < 4)
-    (profileRadius_pos y0 0) hR 6
-    ((ParametricFlatFactor.coefficient_slice_contDiff
-      (primitiveCoefficient_contDiff C d y0) η).continuous)).congr
-  filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
-  exact (radialSource_weight C d y0 η (hR.trans hu)).symm
-
 theorem radialStress_eq_primitive (C : ℝ) (d : TailData) (y0 η : ℝ)
     {R : ℝ} (hR : 0 < R) :
     radialStress C d y0 η R =
@@ -226,14 +209,6 @@ theorem profileStress_contDiff (C : ℝ) (d : TailData) (y0 : ℝ) :
 theorem profileStress_zero_of_nonpos (C : ℝ) (d : TailData) (y0 : ℝ)
     {y : ℝ × ℝ} (hy : y.2 ≤ 0) : profileStress C d y0 y = 0 := by
   rw [profileStress_factorization, FlatCutoff.edge_of_nonpos 4 hy, zero_div, zero_mul]
-
-theorem profileStress_edge_jets (C : ℝ) (d : TailData) (y0 η : ℝ) (n : ℕ) :
-    iteratedFDeriv ℝ n (profileStress C d y0) (η, 0) = 0 := by
-  have he : profileStress C d y0 = EdgeWeightJets.weighted 4 3 (stressFactor C d y0) :=
-    funext (profileStress_factorization C d y0)
-  rw [he]
-  exact EdgeWeightJets.weighted_iteratedFDeriv_zero (by norm_num) 3
-    (stressFactor_contDiff C d y0) n η
 
 /-- All full joint derivative tensors, uniformly including both parameter endpoints. -/
 theorem profileStress_jets (C : ℝ) (d : TailData) (y0 : ℝ) (n : ℕ)
@@ -597,157 +572,5 @@ theorem physicalSource_radial_scaled (C : ℝ) (d : TailData) (y0 : ℝ)
   rw [edgeCoordinate_eq_log y0 (div_pos hr (Real.sqrt_pos.mpr (physicalScale_pos d ht))),
     scaledRadius_identity (physicalScale_pos d ht)]
   rfl
-
-/-- Backward radial integration contributes exactly one half power of `q`. -/
-theorem backwardStress_scale (b : ℝ) {Q r : ℝ} (hQ : 0 < Q) (hr : 0 < r) (g : ℝ → ℝ) :
-    backwardStress (fun u => Q ^ b * g (u / Real.sqrt Q)) r =
-      Q ^ (b + 1 / 2) * backwardStress g (r / Real.sqrt Q) := by
-  have hf : (fun u => u ^ 2 * (Q ^ b * g (u / Real.sqrt Q))) =
-      fun u => (Q * Q ^ b) * ((u / Real.sqrt Q) ^ 2 * g (u / Real.sqrt Q)) := by
-    funext u
-    rw [div_pow, Real.sq_sqrt hQ.le]
-    field_simp [hQ.ne']
-  unfold backwardStress
-  rw [hf, integral_const_mul]
-  have hs := integral_comp_mul_right_Ioi (fun R => R ^ 2 * g R) r
-    (inv_pos.mpr (Real.sqrt_pos.mpr hQ))
-  simp only [inv_inv, smul_eq_mul, ← div_eq_mul_inv] at hs
-  rw [hs]
-  have hp : Q * Q ^ b * Real.sqrt Q = Q * Q ^ (b + 1 / 2) := by
-    rw [Real.sqrt_eq_rpow, Real.rpow_add hQ]
-    ring
-  rw [← mul_assoc, hp, div_pow, Real.sq_sqrt hQ.le]
-  field_simp [hQ.ne', hr.ne']
-
-noncomputable def physicalStress (C : ℝ) (d : TailData) (y0 t z r : ℝ) : ℝ :=
-  backwardStress (fun u => physicalSource C d y0 (radiusPoint t u z)) r
-
-theorem physicalStress_scaled_radial (C : ℝ) (d : TailData) (y0 : ℝ)
-    {t r z : ℝ} (ht : t < 1) (hr : 0 < r) :
-    physicalStress C d y0 t z r =
-      physicalScale d t z ^ (-CoordinateAlgebra.A d.h - 1 / 2 + 2 * d.h) *
-        radialStress C d y0 (physicalEta d t z) (r / Real.sqrt (physicalScale d t z)) := by
-  have hi : physicalStress C d y0 t z r =
-      backwardStress (fun u => physicalScale d t z ^ (-CoordinateAlgebra.A d.h - 1 + 2 * d.h) *
-        radialSource C d y0 (physicalEta d t z) (u / Real.sqrt (physicalScale d t z))) r := by
-    unfold physicalStress backwardStress
-    congr 1
-    apply setIntegral_congr_fun measurableSet_Ioi
-    intro u hu
-    dsimp only
-    rw [physicalSource_radial_scaled C d y0 ht (hr.trans hu)]
-  rw [hi, backwardStress_scale _ (physicalScale_pos d ht) hr]
-  rw [show -CoordinateAlgebra.A d.h - 1 + 2 * d.h + 1 / 2 =
-    -CoordinateAlgebra.A d.h - 1 / 2 + 2 * d.h by ring]
-  rfl
-
-/-- Identification of the actual physical backward primitive with the first-order
-profile coefficient, using the manuscript's exact tensor power. -/
-theorem physicalStress_scaled (C : ℝ) (d : TailData) (y0 : ℝ)
-    {t r z : ℝ} (ht : t < 1) (hr : 0 < r) :
-    physicalStress C d y0 t z r =
-      physicalScale d t z ^ (-CoordinateAlgebra.A d.h - 1 / 2 + 2 * d.h) *
-        stressX C d y0 ((r ^ 2 / 2) / physicalScale d t z, physicalEta d t z) := by
-  have hX : 0 < (r ^ 2 / 2) / physicalScale d t z :=
-    div_pos (by positivity) (physicalScale_pos d ht)
-  rw [physicalStress_scaled_radial C d y0 ht hr,
-    stressX_eq_radialStress C d y0 hX]
-  have he : Real.sqrt (2 * ((r ^ 2 / 2) / physicalScale d t z)) =
-      r / Real.sqrt (physicalScale d t z) := by
-    rw [← scaledRadius_identity (physicalScale_pos d ht)]
-    rw [show 2 * ((r / Real.sqrt (physicalScale d t z)) ^ 2 / 2) =
-      (r / Real.sqrt (physicalScale d t z)) ^ 2 by ring]
-    exact Real.sqrt_sq (div_pos hr (Real.sqrt_pos.mpr (physicalScale_pos d ht))).le
-  rw [he]
-
-/-- Global moment closure is supplied by the separate renormalized-moment and
-slow-order moment theorems.  Only agreement on the exterior ray is needed here. -/
-theorem forward_eq_physicalStress (C : ℝ) (d : TailData) (y0 t z : ℝ)
-    {F : ℝ → ℝ} {r : ℝ} (hr : 0 < r)
-    (hi : IntegrableOn (fun u => u ^ 2 * F u) (Ioi 0))
-    (hzero : (∫ u in Ioi (0 : ℝ), u ^ 2 * F u) = 0)
-    (hmatch : ∀ u, r ≤ u → F u = physicalSource C d y0 (radiusPoint t u z)) :
-    forwardStress F r = physicalStress C d y0 t z r := by
-  rw [(forward_eq_backward_iff hr hi).mpr hzero]
-  unfold physicalStress backwardStress
-  congr 1
-  apply setIntegral_congr_fun measurableSet_Ioi
-  intro u hu
-  dsimp only
-  rw [hmatch u hu.le]
-
-theorem stressX_edge_jets (C : ℝ) (d : TailData) (y0 η : ℝ) (n : ℕ) :
-    iteratedFDeriv ℝ n (stressX C d y0) (Real.exp (y0 + 3), η) = 0 := by
-  let w : ℝ × ℝ := (Real.exp (y0 + 3), η)
-  have hS : IsOpen {w : ℝ × ℝ | 0 < w.1} := isOpen_lt continuous_const continuous_fst
-  have hw : w ∈ {w : ℝ × ℝ | 0 < w.1} := Real.exp_pos _
-  obtain ⟨D, hD, hchart⟩ := compact_jets_bound_on hS (xChart_contDiffOn y0)
-    (isCompact_singleton (x := w)) (singleton_subset_iff.mpr hw) n
-  have he : xChart y0 w = (η, 0) := by simp [xChart, w]
-  have hc := norm_iteratedFDerivWithin_comp_le (profileStress_contDiff C d y0).contDiffOn
-    (xChart_contDiffOn y0) (EdgeWeightJets.nat_le_infty n) uniqueDiffOn_univ hS.uniqueDiffOn
-    (mapsTo_univ _ _) hw (C := 0) (D := D)
-    (by
-      intro i hi
-      rw [iteratedFDerivWithin_univ, he, profileStress_edge_jets, norm_zero])
-    (by
-      intro i hi hin
-      rw [iteratedFDerivWithin_of_isOpen i hS hw]
-      exact (hchart i hin w (mem_singleton w)).trans
-        (by simpa only [pow_one] using pow_le_pow_right₀ hD hi))
-  rw [iteratedFDerivWithin_of_isOpen n hS hw] at hc
-  apply norm_le_zero_iff.mp
-  simp only [mul_zero, zero_mul] at hc
-  exact hc
-
-theorem physicalSource_weight_integrable (C : ℝ) (d : TailData) (y0 : ℝ)
-    {t r z : ℝ} (ht : t < 1) (hr : 0 < r) :
-    IntegrableOn (fun u => u ^ 2 * physicalSource C d y0 (radiusPoint t u z)) (Ioi r) := by
-  let Q := physicalScale d t z
-  let g : ℝ → ℝ := fun R => R ^ 2 * radialSource C d y0 (physicalEta d t z) R
-  have hQ : 0 < Q := physicalScale_pos d ht
-  have hs : 0 < Real.sqrt Q := Real.sqrt_pos.mpr hQ
-  have hg : IntegrableOn g (Ioi (r / Real.sqrt Q)) :=
-    radialSource_weight_integrable C d y0 (physicalEta d t z) (div_pos hr hs)
-  have hi : IntegrableOn (fun u => g (u / Real.sqrt Q)) (Ioi r) := by
-    have hh := (integrableOn_Ioi_comp_mul_right_iff g r (inv_pos.mpr hs)).mpr
-      (by simpa only [div_eq_mul_inv] using hg)
-    simpa only [div_eq_mul_inv] using hh
-  apply (hi.const_mul (Q * Q ^ (-CoordinateAlgebra.A d.h - 1 + 2 * d.h))).congr
-  filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
-  rw [physicalSource_radial_scaled C d y0 ht (hr.trans hu)]
-  dsimp only [g]
-  change Q * Q ^ (-CoordinateAlgebra.A d.h - 1 + 2 * d.h) *
-      ((u / Real.sqrt Q) ^ 2 * radialSource C d y0 (physicalEta d t z) (u / Real.sqrt Q)) =
-    u ^ 2 * (Q ^ (-CoordinateAlgebra.A d.h - 1 + 2 * d.h) *
-      radialSource C d y0 (physicalEta d t z) (u / Real.sqrt Q))
-  rw [div_pow, Real.sq_sqrt hQ.le]
-  field_simp [hQ.ne']
-
-/-- The literal terminal velocity is the actual fully switched heat edit from
-the outgoing schedule, with its original amplitude and log origin. -/
-theorem editedAngular_eq_physicalAngular (d : TailData) {K : ℝ} (hK : 0 < K)
-    {p : PhysicalPoint} (ht : p.1 < 1) (hs : 0 < p.2.1)
-    (hfull : 1 / 2 ≤ Real.log (X d.h p / K) + 1 / 5) :
-    PhysicalHeatCoordinates.editedAngular d K p =
-      physicalAngular (PhysicalHeatCoordinates.normalization d K) d (Real.log K - 1 / 5) p := by
-  rw [PhysicalHeatCoordinates.editedAngular_eq_heat d hK d.h_lt_half ht hs hfull]
-  unfold physicalAngular physicalTaper flattening PhysicalHeatCoordinates.shape
-  congr 2
-  ring
-
-theorem forward_eq_radialStress (C : ℝ) (d : TailData) (y0 η : ℝ)
-    {F : ℝ → ℝ} {R : ℝ} (hR : 0 < R)
-    (hi : IntegrableOn (fun u => u ^ 2 * F u) (Ioi 0))
-    (hzero : (∫ u in Ioi (0 : ℝ), u ^ 2 * F u) = 0)
-    (hmatch : ∀ u, R ≤ u → F u = radialSource C d y0 η u) :
-    forwardStress F R = radialStress C d y0 η R := by
-  rw [(forward_eq_backward_iff hR hi).mpr hzero]
-  unfold radialStress backwardStress
-  congr 1
-  apply setIntegral_congr_fun measurableSet_Ioi
-  intro u hu
-  dsimp only
-  rw [hmatch u hu.le]
 
 end NavierStokes.SlowFirstOrderEdge

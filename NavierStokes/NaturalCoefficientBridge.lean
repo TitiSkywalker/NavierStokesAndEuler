@@ -196,20 +196,6 @@ theorem naturalFlux_eq_radialFlux {h j Λ : ℝ} {P0 a0 : ℝ → ℝ} {f U V P 
   simp only [naturalFlux, SlowDivergence.radialFlux, he.eq_of_nhds, hd, add_zero]
   ring
 
-/-- The same unscaled pressure solves the normalized slow pressure equation;
-the `C⁻²` in that equation cancels the square of `C*f`. -/
-theorem natural_pressure_zero {h j Λ C : ℝ} {P0 a0 : ℝ → ℝ} {f U V P : InnerProfile}
-    (hs : NaturalProfile.IsNaturalSolution h j Λ P0 a0 f U V P)
-    (hC : C ≠ 0) {w : InnerPoint} (hw : w ∈ NaturalProfile.domain Λ) :
-    pressureCoefficient h C (naturalProfiles h C f U V P) 0 w = 0 := by
-  have hp := hs.pressure_smooth.contDiffAt ((NaturalProfile.domain_isOpen Λ).mem_nhds hw)
-  have hd : partialX P w = f w ^ 2 :=
-    (partialX_eq_slice (hp.differentiableAt (by simp))).trans (hs.pressure_equation w hw)
-  simp only [pressureCoefficient, naturalProfiles, zeroSequence, ↓reduceIte,
-    convolution, Finset.Nat.antidiagonal_zero, Finset.sum_singleton, previous_zero,
-    zero_div, add_zero, hd]
-  field_simp ; ring
-
 /-- Germ transfer to any actual slow sequence. Higher coefficients are
 irrelevant at order zero. No order-zero residual equation is a hypothesis. -/
 theorem zero_of_natural_germs {h j Λ C : ℝ} {P0 a0 : ℝ → ℝ} {f U V P : InnerProfile}
@@ -361,24 +347,6 @@ theorem zero_of_initial_profiles (hsmall : NaturalAxisData.SmallParameters h j)
 
 end ConstructedFamily
 
-/-- The order-zero profile sequence formed from genuine histories.  The
-stored radial component is beta; `ofBeta` inserts its required factor `X`. -/
-noncomputable def historiesProfiles {D : ProfileHistories.RadialDomain}
-    (h C : ℝ) (Q : ProfileHistories.Profiles D) : SlowProfiles :=
-  SlowResidualMatching.ofBeta (zeroSequence (fun p => C * Q.f p))
-    (zeroSequence Q.U)
-    (zeroSequence (fun p => SlowDivergence.radialFlux h 0 Q.U p / p.1))
-    (zeroSequence Q.pressure)
-
-theorem historiesProfiles_flux {D : ProfileHistories.RadialDomain}
-    (h C : ℝ) (Q : ProfileHistories.Profiles D) :
-    (historiesProfiles h C Q).flux 0 = SlowDivergence.radialFlux h 0 Q.U := by
-  funext p
-  change p.1 * (SlowDivergence.radialFlux h 0 Q.U p / p.1) = _
-  by_cases hp : p.1 = 0
-  · simp [SlowDivergence.radialFlux, hp]
-  · rw [mul_comm, div_mul_cancel₀ _ hp]
-
 section Transition
 
 variable {h j σ Λ C : ℝ} {P0 : ℝ → ℝ}
@@ -389,35 +357,6 @@ variable {T δ κ w₁ w₂ : ℝ} (hδ : 0 < δ) (hδT : 2 * δ < ReferencePath
 variable (hP0 : ContDiff ℝ ∞ P0) (hT : 0 < T)
 variable (hb : δ ≤ (TransitionRamp.ofNatural F hΛ hsmall hδ hδT hP0).bigTime)
 variable (hw₁ : 0 < w₁) (hw₂ : 0 < w₂)
-
-/-- Concrete matching for the exact stock continuation later used by the
-nominal profile. -/
-theorem transition_initial_fields :
-    let Q := TransitionRamp.physicalProfiles F hΛ hsmall hδ hδT hP0
-      (κ := κ) hT hb hw₁ hw₂
-    EqOn Q.f F.f (initialBand Λ) ∧ EqOn Q.U F.U (initialBand Λ) := by
-  constructor
-  · intro p hp
-    exact (TransitionRamp.physical_fields_natural F hΛ hsmall hδ hδT hP0
-      T κ w₁ w₂ hp.1.2).1
-  · intro p hp
-    exact (TransitionRamp.physical_fields_natural F hΛ hsmall hδ hδT hP0
-      T κ w₁ w₂ hp.1.2).2
-
-theorem transition_coefficients_zero {p : InnerPoint} (hp : p ∈ initialCore Λ) :
-    let Q := TransitionRamp.physicalProfiles F hΛ hsmall hδ hδT hP0
-      (κ := κ) hT hb hw₁ hw₂
-    angularCoefficient h (historiesProfiles h C Q) 0 p = 0 ∧
-      axialCoefficient h (historiesProfiles h C Q) 0 p = 0 := by
-  let Q := TransitionRamp.physicalProfiles F hΛ hsmall hδ hδT hP0
-    (κ := κ) hT hb hw₁ hw₂
-  obtain ⟨hf, hu⟩ := transition_initial_fields F hΛ hsmall hδ hδT hP0
-    (κ := κ) hT hb hw₁ hw₂
-  apply zero_of_initial_profiles F hΛ hP0 hsmall Q rfl hf hu hp
-  · exact Filter.EventuallyEq.rfl
-  · exact Filter.EventuallyEq.rfl
-  · rw [historiesProfiles_flux]
-  · exact Filter.EventuallyEq.rfl
 
 end Transition
 
@@ -459,48 +398,6 @@ variable (hzero : ∀ p ∈ Ioo (0 : ℝ) r ×ˢ S,
   angularCoefficient h f 0 p = 0 ∧ axialCoefficient h f 0 p = 0)
 
 include ha hzero
-
-theorem radial_densities_zero {R η : ℝ} (hR : R ∈ Icc (0 : ℝ) a) (hη : η ∈ S) :
-    SlowResidualMatching.thetaDensity h C f 0 (R, η) = 0 ∧
-      SlowResidualMatching.zDensity h f 0 (R, η) = 0 := by
-  by_cases hz : R = 0
-  · subst R
-    simp [SlowResidualMatching.thetaDensity, SlowResidualMatching.zDensity]
-  · have hp : 0 < R := lt_of_le_of_ne hR.1 (Ne.symm hz)
-    have hsum : 0 ≤ a + R := by linarith [hR.2]
-    have hsq : R ^ 2 / 2 < r := by
-      nlinarith [mul_nonneg (sub_nonneg.mpr hR.2) hsum]
-    have he := hzero (R ^ 2 / 2, η) ⟨⟨by positivity, hsq⟩, hη⟩
-    simp only [SlowResidualMatching.thetaDensity, SlowResidualMatching.zDensity,
-      SlowResidualMatching.radiusPoint, he.1, he.2, mul_zero, and_self]
-
-/-- Both defining radial integrals vanish. This proves the integration
-constants are zero, rather than only proving a derivative equation. -/
-theorem radial_primitives_zero {R η : ℝ} (hR : R ∈ Icc (0 : ℝ) a) (hη : η ∈ S) :
-    ProfileHistories.primitive (SlowResidualMatching.thetaDensity h C f 0) (R, η) = 0 ∧
-      ProfileHistories.primitive (SlowResidualMatching.zDensity h f 0) (R, η) = 0 := by
-  have hint (F : InnerProfile) (hF : ∀ ρ ∈ Icc (0 : ℝ) a, F (ρ, η) = 0) :
-      ProfileHistories.primitive F (R, η) = 0 := by
-    change (∫ ρ in (0 : ℝ)..R, F (ρ, η)) = 0
-    calc
-      _ = ∫ _ρ in (0 : ℝ)..R, (0 : ℝ) := by
-        apply intervalIntegral.integral_congr
-        intro ρ hρ
-        rw [uIcc_of_le hR.1] at hρ
-        exact hF ρ ⟨hρ.1, hρ.2.trans hR.2⟩
-      _ = 0 := by simp
-  exact ⟨hint _ (fun ρ hρ => (radial_densities_zero (C := C) ha hzero hρ hη).1),
-    hint _ (fun ρ hρ => (radial_densities_zero (C := C) ha hzero hρ hη).2)⟩
-
-/-- The canonical negative stress primitives are zero on the entire inner
-half-line, including their defined zero extension across the axis. -/
-theorem radial_stresses_zero {R η : ℝ} (hR : R ≤ a) (hη : η ∈ S) :
-    SlowStressSupport.stress 2 (SlowResidualMatching.thetaDensity h C f 0) (R, η) = 0 ∧
-      SlowStressSupport.stress 1 (SlowResidualMatching.zDensity h f 0) (R, η) = 0 := by
-  exact ⟨SlowStressSupport.stress_inner 2
-      (fun η hη R hR => (radial_densities_zero (C := C) ha hzero hR hη).1) hR hη,
-    SlowStressSupport.stress_inner 1
-      (fun η hη R hR => (radial_densities_zero (C := C) ha hzero hR hη).2) hR hη⟩
 
 end RadialPrimitives
 
@@ -576,38 +473,6 @@ theorem fromNatural_coefficients_zero {p : InnerPoint} (hp0 : p ∈ initialCore 
   · filter_upwards [hn] with q hq
     exact (ActualSlowAxis.fromNatural_base_values hp hP0 F hΛ hsmall hσ
       hT hδ hδT κ hq.1.1.le hq.2).2.2.2
-
-/-- For the same constructed natural/ACT hierarchy, the defining integrals
-and both canonical stresses vanish on a fixed positive neighborhood of the
-axis. The radius here is strictly inside the natural coefficient core. -/
-theorem fromNatural_primitives_and_stresses_zero {R η : ℝ}
-    (hR : R ∈ Icc (0 : ℝ) (Real.sqrt (4 / Λ)))
-    (hη : (η : ℂ) ∈ ActualSlowAxis.parameterDomain
-      (AxisHolomorphic.parameterTube ActivationHolomorphic.parameterWindow
-        (ActualSlowAxis.tubeWidth hp hP0 F hΛ hsmall hσ))) :
-    let A := ActualSlowAxis.fromNatural hp hP0 F hΛ hsmall hσ hT hδ hδT κ
-    let f := SlowResidualMatching.hierarchyProfiles A
-    ProfileHistories.primitive (SlowResidualMatching.thetaDensity h C f 0) (R, η) = 0 ∧
-      ProfileHistories.primitive (SlowResidualMatching.zDensity h f 0) (R, η) = 0 ∧
-      SlowStressSupport.stress 2 (SlowResidualMatching.thetaDensity h C f 0) (R, η) = 0 ∧
-      SlowStressSupport.stress 1 (SlowResidualMatching.zDensity h f 0) (R, η) = 0 := by
-  let A := ActualSlowAxis.fromNatural hp hP0 F hΛ hsmall hσ hT hδ hδT κ
-  let f := SlowResidualMatching.hierarchyProfiles A
-  let S : Set ℝ := {η | (η : ℂ) ∈ ActualSlowAxis.parameterDomain
-    (AxisHolomorphic.parameterTube ActivationHolomorphic.parameterWindow
-      (ActualSlowAxis.tubeWidth hp hP0 F hΛ hsmall hσ))}
-  have hz : ∀ p ∈ Ioo (0 : ℝ) (4 / Λ) ×ˢ S,
-      angularCoefficient h f 0 p = 0 ∧ axialCoefficient h f 0 p = 0 := by
-    intro p hp'
-    exact fromNatural_coefficients_zero hp hP0 F hΛ hsmall hσ hT hδ hδT κ
-      ⟨hp'.1, ActualSlowAxis.parameterDomain_real_interval hp'.2⟩ hp'.2
-  have hpos : 0 < (4 : ℝ) / Λ := div_pos (by norm_num) hΛ
-  have ha : Real.sqrt (4 / Λ) ^ 2 / 2 < 4 / Λ := by
-    rw [Real.sq_sqrt hpos.le]
-    linarith
-  obtain ⟨hθ, hz'⟩ := radial_primitives_zero (C := C) ha hz hR hη
-  obtain ⟨hsθ, hsz⟩ := radial_stresses_zero (C := C) ha hz hR.2 hη
-  exact ⟨hθ, hz', hsθ, hsz⟩
 
 end ActualNatural
 

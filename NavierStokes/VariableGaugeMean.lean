@@ -107,16 +107,6 @@ theorem density_eq_scaled {a b : ℝ} (hab : a < b) (ell : S → ℝ)
   rw [mul_div_cancel₀ _ hl.ne'] at h
   exact h.symm
 
-omit [NormedAddCommGroup S] [NormedSpace ℝ S] in
-theorem density_integral {a b : ℝ} (hab : a < b) (ell : S → ℝ) (s : S)
-    (hl : 0 < ell s) (Y : PressureStream.Plane) :
-    (∫ r, density a b hab ell (r, (s, Y))) = 1 := by
-  have he : (fun r => density a b hab ell (r, (s, Y))) =
-      PressureStream.rho (ell s * a) (ell s * b) (mul_lt_mul_of_pos_left hab hl) :=
-    funext fun r => density_eq_scaled hab ell (r, (s, Y)) hl
-  rw [he]
-  exact PressureStream.rho_integral _ _ _
-
 theorem radialRatio_contDiffOn {ell : S → ℝ} {U : Set S}
     (hl : ContDiffOn ℝ ∞ ell U) (hp : ∀ s ∈ U, 0 < ell s) :
     ContDiffOn ℝ ∞ (radialRatio ell) (PhysicalMeanDomain.slowDomain U) :=
@@ -152,16 +142,6 @@ theorem pressureSource_supported {a b : ℝ} (hab : a < b) {ell : S → ℝ} {U 
     exact hnot (density_supported hab ell U hl z hz he)
   exact hn (by simp [pressureSource, hf0, hd0])
 
-omit [NormedAddCommGroup S] [NormedSpace ℝ S] in
-theorem supportedGauge_containing {a b c e l L : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (hleft : c ≤ l * a) (hright : L * b ≤ e) {ell : S → ℝ} {U : Set S}
-    (hl : ∀ s ∈ U, ell s ∈ Icc l L) {f : PressureStream.Lift S → ℝ}
-    (hf : SupportedGauge a b ell U f) : PhysicalMeanDomain.SupportedOn c e U f := by
-  intro z hz hn
-  have hs := hf z hz hn
-  exact ⟨hleft.trans ((mul_le_mul_of_nonneg_right (hl _ hz).1 ha).trans hs.1),
-    hs.2.trans ((mul_le_mul_of_nonneg_right (hl _ hz).2 hb).trans hright)⟩
-
 end Gauge
 
 section ActualQ
@@ -181,58 +161,6 @@ theorem qLength_contDiffOn {coord : ℝ} (hc : 0 < coord) (hc1 : coord < 1) :
   intro s hs
   exact ((SimilarityCoordinates.coordinateQ_smooth hc hc1 hs).sqrt
     (SimilarityCoordinates.coordinateQ_spec hc hc1 hs).1.ne').contDiffWithinAt
-
-noncomputable def cutoffModel (d a b : ℝ) (y : MeanRankUpdate.ModelPoint) : ℝ :=
-  RadialPullback.physicalCutoff d a b (y.2.1 / Real.sqrt y.1)
-
-noncomputable def densityModel (a b : ℝ) (hab : a < b) (y : MeanRankUpdate.ModelPoint) : ℝ :=
-  (Real.sqrt y.1)⁻¹ * PressureStream.rho a b hab (y.2.1 / Real.sqrt y.1)
-
-theorem cutoffModel_contDiffOn {a : ℝ} (ha : 0 < a) (d b : ℝ) :
-    ContDiffOn ℝ ∞ (cutoffModel d a b) PhysicalCoordinateBounds.positiveTime := by
-  intro y hy
-  exact ((RadialPullback.physicalCutoff_contDiff ha d b).contDiffAt.comp y
-    (contDiffAt_snd.fst.div (contDiffAt_fst.sqrt (ne_of_gt hy))
-      (Real.sqrt_pos.mpr hy).ne')).contDiffWithinAt
-
-theorem densityModel_contDiffOn {a b : ℝ} (hab : a < b) :
-    ContDiffOn ℝ ∞ (densityModel a b hab) PhysicalCoordinateBounds.positiveTime := by
-  intro y hy
-  have hs : ContDiffAt ℝ ∞ (fun y : MeanRankUpdate.ModelPoint => Real.sqrt y.1) y :=
-    contDiffAt_fst.sqrt (ne_of_gt hy)
-  exact ((hs.inv (Real.sqrt_pos.mpr hy).ne').mul
-    ((PressureStream.rho_contDiff a b hab).contDiffAt.comp y
-      (contDiffAt_snd.fst.div hs (Real.sqrt_pos.mpr hy).ne'))).contDiffWithinAt
-
-theorem cutoff_q_eq_kernel (coord d a b : ℝ) :
-    cutoff d a b (qLength coord) = MeanRankUpdate.chartKernel coord (cutoffModel d a b) := rfl
-
-theorem density_q_eq_kernel (coord a b : ℝ) (hab : a < b) :
-    density a b hab (qLength coord) = MeanRankUpdate.chartKernel coord (densityModel a b hab) := rfl
-
-/-- All joint cutoff jets, including actual derivatives of `q`, are derived
-from the inverse-coordinate jet theorem on its compact model box. -/
-theorem cutoff_q_finiteJets {coord qlo qhi rlo rhi a : ℝ}
-    (hc : 0 < coord) (hc1 : coord < 1) (hqlo : 0 < qlo) (ha : 0 < a) (d b : ℝ)
-    {U : Set MeanRankUpdate.ChartPoint}
-    (hT : ∀ p ∈ U, MeanRankUpdate.chartInput p ∈ PhysicalCoordinateBounds.positiveTime)
-    (hq : ∀ p ∈ U, MeanRankUpdate.chartQ coord p ∈ Icc qlo qhi)
-    (hR : ∀ p ∈ U, p.1 ∈ Icc rlo rhi) (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ JetBounds.FiniteJetBound m (cutoff d a b (qLength coord)) U C := by
-  rw [cutoff_q_eq_kernel]
-  exact MeanRankUpdate.chartKernel_finiteJetBounds hc hc1 hqlo hT hq hR
-    (cutoffModel_contDiffOn ha d b) m
-
-theorem density_q_finiteJets {coord qlo qhi rlo rhi a b : ℝ}
-    (hc : 0 < coord) (hc1 : coord < 1) (hqlo : 0 < qlo) (hab : a < b)
-    {U : Set MeanRankUpdate.ChartPoint}
-    (hT : ∀ p ∈ U, MeanRankUpdate.chartInput p ∈ PhysicalCoordinateBounds.positiveTime)
-    (hq : ∀ p ∈ U, MeanRankUpdate.chartQ coord p ∈ Icc qlo qhi)
-    (hR : ∀ p ∈ U, p.1 ∈ Icc rlo rhi) (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ JetBounds.FiniteJetBound m (density a b hab (qLength coord)) U C := by
-  rw [density_q_eq_kernel]
-  exact MeanRankUpdate.chartKernel_finiteJetBounds hc hc1 hqlo hT hq hR
-    (densityModel_contDiffOn hab) m
 
 end ActualQ
 
@@ -811,44 +739,6 @@ theorem compactPrimitive_supportedGauge {a b d M : ℝ} (ha : 0 < a) (hab : a < 
     ((0 : S), v) f z ≠ 0 at hn
   exact fun hzero => hn (he.symm.trans hzero)
 
-/-- Full Leibniz control with an explicit cutoff-jet bound.  The integration
-constant is chosen before the domain, scale function, frequency and source. -/
-theorem compactPrimitive_finiteJets_local {c e d a b : ℝ} (hc : 0 < c) (hce : c < e)
-    (ha : 0 < a) (hab : a < b) (hd : 0 < d) (rlo rhi : ℝ) (m : ℕ) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ (U : Set S), IsOpen U → ∀ (ell : S → ℝ), ContDiffOn ℝ ∞ ell U →
-      (∀ s ∈ U, 0 < ell s) → (∀ s ∈ U, c ≤ ell s * a) → (∀ s ∈ U, ell s * b ≤ e) →
-      ∀ (M : ℝ) (v : PressureStream.Plane) (f : PressureStream.Lift S → ℝ),
-      ContDiffOn ℝ ∞ f (PhysicalMeanDomain.slowDomain U) → SupportedGauge a b ell U f →
-      ∀ A B : ℝ, 0 ≤ A → 0 ≤ B → ∀ z : PressureStream.Lift S,
-      z.2.1 ∈ U → z.1 ∈ Icc rlo rhi →
-      (∀ j ≤ m, ∀ R ∈ Ioo c e, ∀ Y : PressureStream.Plane,
-        ‖iteratedFDeriv ℝ j f (R, (z.2.1, Y))‖ ≤ A) →
-      (∀ j ≤ m, ‖iteratedFDeriv ℝ j (cutoff d a b ell) z‖ ≤ B) → ∀ j ≤ m,
-        ‖iteratedFDeriv ℝ j (compactPrimitive d a b M ell v f) z‖ ≤ K * (1 + (2 : ℝ) ^ m * B) * A := by
-  obtain ⟨K, hK, hb⟩ := physicalIntegrals_finiteJets_local (S := S) hc hce hd rlo rhi m
-  refine ⟨K, hK, ?_⟩
-  intro U hU ell hell hl hleft hright M v f hf hs A B hA hB z hz hR hin hcut j hj
-  have hsup : PhysicalMeanDomain.SupportedOn c e U f := fun p hp hn =>
-    ⟨(hleft _ hp).trans (hs p hp hn).1, (hs p hp hn).2.trans (hright _ hp)⟩
-  have hI := physicalPast_contDiffOn (M := M) hc hce hd v hU hf hsup
-  have hJ := physicalTotal_contDiffOn (M := M) hc hce hd v hU hf hsup
-  have hC := cutoff_contDiffOn ha d b hell hl
-  have he : compactPrimitive d a b M ell v f =ᶠ[𝓝 z]
-      (fun p => physicalPast d c M ((0 : S), v) f p -
-        cutoff d a b ell p * PressureStream.physicalTotal d c M ((0 : S), v) f p) := by
-    filter_upwards [(PhysicalMeanDomain.slowDomain_open hU).mem_nhds hz] with p hp
-    exact compactPrimitive_reference hc ha hab hd ell v hU hl hleft hf hs p hp
-  rw [MeanRankUpdate.iteratedFDeriv_congr_germ he j]
-  have hprod := product_jet_bound (PhysicalMeanDomain.slowDomain_open hU) hC hJ hz hj hB
-    (mul_nonneg hK hA) hcut (fun i hi => (hb U hU M v f hf hsup A hA z hz hR hin i hi).2)
-  calc
-    _ ≤ ‖iteratedFDeriv ℝ j (physicalPast d c M ((0 : S), v) f) z‖ +
-        ‖iteratedFDeriv ℝ j (fun p => cutoff d a b ell p * PressureStream.physicalTotal d c M ((0 : S), v) f p) z‖ :=
-      sub_jet_norm_le (PhysicalMeanDomain.slowDomain_open hU) hI (hC.mul hJ) hz j
-    _ ≤ K * A + (2 : ℝ) ^ m * B * (K * A) :=
-      add_le_add (hb U hU M v f hf hsup A hA z hz hR hin j hj).1 hprod
-    _ = K * (1 + (2 : ℝ) ^ m * B) * A := by ring
-
 end LocalQuantitative
 
 section ActualChart
@@ -860,106 +750,9 @@ noncomputable def slowToChartTZ (h : ℝ) (n : ℕ) : Plane →L[ℝ] Plane :=
   (ChartScales.Q n ^ (-1 : ℝ) • ContinuousLinearMap.fst ℝ ℝ ℝ).prod
     (ChartScales.Q n ^ (-CoordinateAlgebra.D h) • ContinuousLinearMap.snd ℝ ℝ ℝ)
 
-noncomputable def swapSlow : PressureStream.Lift Plane →L[ℝ] PressureStream.Lift Plane :=
-  (ContinuousLinearMap.id ℝ ℝ).prodMap
-    ((ContinuousLinearEquiv.prodComm ℝ ℝ ℝ).toContinuousLinearMap.prodMap
-      (ContinuousLinearMap.id ℝ Plane))
-
 noncomputable def physicalToChartTZ (h : ℝ) (n i : ℕ) :
     PressureStream.Lift Plane →L[ℝ] PressureStream.Lift Plane :=
   chartLinear (chartScale n) ((slowToChartTZ h n).prodMap (TemporalMeanUpdate.coverMap i))
-
-theorem physicalToChartTZ_swap (h : ℝ) (n i : ℕ) (z : PressureStream.Lift Plane) :
-    physicalToChartTZ h n i (swapSlow z) = swapSlow (physicalToChart h n i z) := rfl
-
-noncomputable def fieldOnPhysicalTZ (h : ℝ) (n i : ℕ) (a : ℝ)
-    (f : PressureStream.Lift Plane → ℝ) : PressureStream.Lift Plane → ℝ :=
-  coverPull (chartScale n) (slowToChartTZ h n) i (ChartScales.Q n ^ (-a)) f
-
-theorem qLength_chart {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    (n : ℕ) {s : Plane} (hs : 0 < s.1) :
-    qLength (2 * h) (slowToChartTZ h n s) = chartScale n * qLength (2 * h) s := by
-  have he := SimilarityHomogeneity.coordinateQ_scale_h (z := s.2) hh hh1
-    (inv_pos.mpr (ChartScales.Q_pos n)) hs
-  have hp : ChartScales.Q n ^ (-CoordinateAlgebra.D h) =
-      (ChartScales.Q n)⁻¹ ^ CoordinateAlgebra.D h := by
-    rw [Real.rpow_neg (ChartScales.Q_pos n).le, Real.inv_rpow (ChartScales.Q_pos n).le]
-  change Real.sqrt (SimilarityCoordinates.coordinateQ (2 * h)
-    (ChartScales.Q n ^ (-1 : ℝ) * s.1, ChartScales.Q n ^ (-CoordinateAlgebra.D h) * s.2)) = _
-  rw [Real.rpow_neg_one, hp, he, Real.sqrt_mul (inv_pos.mpr (ChartScales.Q_pos n)).le]
-  have hroot : Real.sqrt (ChartScales.Q n)⁻¹ = chartScale n := by
-    rw [Real.sqrt_eq_rpow, Real.inv_rpow (ChartScales.Q_pos n).le, chartScale,
-      Real.rpow_neg (ChartScales.Q_pos n).le]
-  rw [hroot]
-  rfl
-
-theorem cutoff_chart {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    (n i : ℕ) (d a b : ℝ) {z : PressureStream.Lift Plane} (hz : 0 < z.2.1.1) :
-    cutoff d a b (qLength (2 * h)) (physicalToChartTZ h n i z) =
-      cutoff d a b (qLength (2 * h)) z := by
-  change RadialPullback.physicalCutoff d a b
-    (chartScale n * z.1 / qLength (2 * h) (slowToChartTZ h n z.2.1)) = _
-  rw [qLength_chart hh hh1 n hz, mul_div_mul_left _ _ (chartScale_pos n).ne']
-  rfl
-
-theorem density_chart {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    (n i : ℕ) {a b : ℝ} (hab : a < b) {z : PressureStream.Lift Plane} (hz : 0 < z.2.1.1) :
-    density a b hab (qLength (2 * h)) (physicalToChartTZ h n i z) =
-      (chartScale n)⁻¹ * density a b hab (qLength (2 * h)) z := by
-  change (qLength (2 * h) (slowToChartTZ h n z.2.1))⁻¹ * PressureStream.rho a b hab
-    (chartScale n * z.1 / qLength (2 * h) (slowToChartTZ h n z.2.1)) = _
-  rw [qLength_chart hh hh1 n hz, mul_div_mul_left _ _ (chartScale_pos n).ne', mul_inv_rev]
-  unfold density radialRatio
-  ring
-
-/-- The actual variable-gauge chart pressures are the same physical
-operator, with the exact pressure and momentum units. -/
-theorem physicalMeanPressure_naturality {h d a b : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    (ha : 0 < a) (hab : a < b) (hd : 0 < d) (n i : ℕ) (M : ℝ)
-    {U : Set Plane} (hU : IsOpen U) {f : PressureStream.Lift Plane → ℝ}
-    (hf : ContDiffOn ℝ ∞ f (PhysicalMeanDomain.slowDomain U))
-    (hp : PhysicalMeanDomain.PeriodicOn U f) (hs : SupportedGauge a b (qLength (2 * h)) U f)
-    (z : PressureStream.Lift Plane) (hz : 0 < z.2.1.1) (hzU : slowToChartTZ h n z.2.1 ∈ U) :
-    meanPressure d a b M hab (qLength (2 * h)) (vector .radial)
-      (fieldOnPhysicalTZ h n i (2 * CoordinateAlgebra.A h + 1 / 2) f) z =
-    fieldOnPhysicalTZ h n i (2 * CoordinateAlgebra.A h)
-      (meanPressure d a b (radialFrequency h n i d M) hab (qLength (2 * h)) (vector .radial) f) z := by
-  have hc : 0 < 2 * h := by linarith
-  have hc1 : 2 * h < 1 := by linarith
-  have he := meanPressure_coverPull (chartScale_pos n) ha hab hd (slowToChartTZ h n) i M
-    (radialFrequency h n i d M) (ChartScales.Q n ^ (-(2 * CoordinateAlgebra.A h + 1 / 2)))
-    (vector .radial) (vector .radial) (radialFrequency_shift h n i d M)
-    (qLength (2 * h)) (qLength (2 * h)) hU hf hp hs z hzU
-    (qLength_pos hc hc1 hz) (qLength_chart hh hh1 n hz)
-  rw [pressure_unit_factor] at he
-  exact he
-
-theorem stream_unit_factor (h : ℝ) (n : ℕ) :
-    ChartScales.Q n ^ (-CoordinateAlgebra.A h) / chartScale n =
-      ChartScales.Q n ^ (-(CoordinateAlgebra.A h - 1 / 2)) := by
-  rw [chartScale, ← Real.rpow_sub (ChartScales.Q_pos n)]
-  congr 1
-  ring
-
-theorem physicalStreamPotential_naturality {h d a b : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    (ha : 0 < a) (hab : a < b) (hd : 0 < d) (n i : ℕ) (M : ℝ)
-    {U : Set Plane} (hU : IsOpen U) {f : PressureStream.Lift Plane → ℝ}
-    (hf : ContDiffOn ℝ ∞ f (PhysicalMeanDomain.slowDomain U))
-    (hs : SupportedGauge a b (qLength (2 * h)) U f)
-    (z : PressureStream.Lift Plane) (hz : 0 < z.2.1.1) (hzU : slowToChartTZ h n z.2.1 ∈ U) :
-    streamPotential d a b M (qLength (2 * h)) (vector .radial)
-      (fieldOnPhysicalTZ h n i (CoordinateAlgebra.A h) f) z =
-    fieldOnPhysicalTZ h n i (CoordinateAlgebra.A h - 1 / 2)
-      (streamPotential d a b (radialFrequency h n i d M) (qLength (2 * h)) (vector .radial) f) z := by
-  have hc : 0 < 2 * h := by linarith
-  have hc1 : 2 * h < 1 := by linarith
-  have he := streamPotential_coverPull (chartScale_pos n) ha hab hd (slowToChartTZ h n) i M
-    (radialFrequency h n i d M) (ChartScales.Q n ^ (-CoordinateAlgebra.A h))
-    (vector .radial) (vector .radial) (radialFrequency_shift h n i d M)
-    (qLength (2 * h)) (qLength (2 * h)) hU hf hs z hzU
-    (qLength_pos hc hc1 hz) (qLength_chart hh hh1 n hz)
-  rw [stream_unit_factor] at he
-  exact he
 
 end ActualChart
 
@@ -2554,21 +2347,6 @@ theorem temporalAtIndex_contDiffOn (h : ℝ) (n i : ℕ) {U : Set S} (hU : IsOpe
   (temporalAtIndex_fiberLocal h n i).contDiffOn_of_periodic
     (fun _ hf hp => MeanChartCompatibility.temporalAtIndex_smooth h n i hf hp) hU hf hp
 
-theorem temporalAtIndex_fast_cancellation_on (h : ℝ) (n i : ℕ) {U : Set S} (hU : IsOpen U)
-    {f : PressureStream.Lift S → ℝ}
-    (hf : ContDiffOn ℝ ∞ f (PhysicalMeanDomain.slowDomain U))
-    (hp : PhysicalMeanDomain.PeriodicOn U f) {z : PressureStream.Lift S} (hz : z.2.1 ∈ U) :
-    MeanChartCompatibility.fastAtIndex h n i (MeanChartCompatibility.temporalAtIndex h n i f) z =
-      -TemporalMeanUpdate.centered f z := by
-  obtain ⟨c, _, hcs, hcf, he⟩ := PhysicalMeanDomain.exists_fiber_localization hU hz hf
-  have hD : fderiv ℝ (MeanChartCompatibility.temporalAtIndex h n i (PhysicalMeanDomain.localize c f)) z =
-      fderiv ℝ (MeanChartCompatibility.temporalAtIndex h n i f) z :=
-    (((temporalAtIndex_fiberLocal h n i).germ he).eventuallyEq z.1 z.2.2).fderiv_eq
-  have hC := ((PhysicalMeanDomain.centered_fiberLocal.germ he).eventuallyEq z.1 z.2.2).self_of_nhds
-  have hout := MeanChartCompatibility.temporalAtIndex_fast_cancellation h n i hcf
-    (PhysicalMeanDomain.localize_periodic hcs hp) z
-  simpa only [MeanChartCompatibility.fastAtIndex, PressureStream.graphDz, hD, hC] using hout
-
 end TemporalLocal
 
 section AliasClass
@@ -2806,18 +2584,6 @@ variable {coord cL cR : ℝ} (U : SlowRegion coord) (g : GaugeData PressureStrea
     (hell : ∀ n, g.length n = qLength coord)
 
 include hd hell
-
-theorem reconstructState_pressure_class
-    (c : CorrectionState.Context Point) (u : CorrectionState.State Point) {α : ℝ}
-    (hf : ∀ n, ContDiffOn ℝ ∞ (u.gr c n) (PhysicalMeanDomain.slowDomain U.carrier))
-    (hs : ∀ n, SupportedGauge g.radial.inner g.radial.outer (qLength coord) U.carrier (u.gr c n))
-    (hclass : MeanClass (movingStripData U g.radial.inner g.radial.outer cL cR ha hcL hcR ε L hε hεone hL)
-      α (u.gr c)) :
-    MeanClass (movingStripData U g.radial.inner g.radial.outer cL cR ha hcL hcR ε L hε hεone hL)
-      α (reconstructState g c u).pressure := by
-  simpa only [reconstructState, hell] using
-    meanClass_meanPressure U ha hcL hcR ε L hε hεone hL g.radial.inner_lt_outer hd hf hs hclass
-      g.radial.frequency (fun _ => g.radial.radialDirection)
 
 theorem reconstructState_pressure_change_class
     (c : CorrectionState.Context Point) (u v : CorrectionState.State Point) {α : ℝ}

@@ -317,29 +317,6 @@ def referenceRemainder {h j σ : ℝ} {P0 : ℝ → ℝ} (v : CoefficientFamily 
     (p : entranceSet) : ℝ :=
   sourceRemainder h j σ p 0 (sourceJets v.epsilon_pos (referencePair v) p)
 
-theorem reference_phi_value {h j σ : ℝ} {P0 : ℝ → ℝ} (v : CoefficientFamily h j σ P0)
-    (p : entranceSet) :
-    sourceJets v.epsilon_pos (referencePair v) p 0 =
-      AxisSeries.profile (NaturalAxisData.chi h j σ p.val.2) p.val.1 := by
-  have hη : p.val.2 ∈ window.interval :=
-    ⟨(original_interval_interior p.property.2).1.le, (original_interval_interior p.property.2).2.le⟩
-  change AxisEvaluation.mixedSeries window v.epsilon (referencePair v).1 0 0 p.val = _
-  rw [AxisEvaluation.mixedSeries_zero]
-  change AxisEvaluation.profile window v.epsilon
-    (referenceCoefficients window v.epsilon_pos (v.elements .chi) v.axisData).1
-      (p.val.1, p.val.2) = _
-  rw [AxisReference.referenceCoefficients_profile_eq_series window v.epsilon_pos
-    (v.elements .chi) v.axisData v.compatible hη]
-  rw [v.value .chi hη]
-  rfl
-
-theorem reference_phi_lower {h j σ : ℝ} {P0 : ℝ → ℝ} (v : CoefficientFamily h j σ P0)
-    (hσ : 0 < σ) (p : entranceSet) :
-    1 / 4 < sourceJets v.epsilon_pos (referencePair v) p 0 := by
-  rw [reference_phi_value v p]
-  exact AxisSeries.profile_gt_quarter _ _ (NaturalAxisData.chi_bounds h j hσ _).1
-    (NaturalAxisData.chi_bounds h j hσ _).2.le p.property.1.1 p.property.1.2
-
 theorem reference_phiY_zero {h j σ : ℝ} {P0 : ℝ → ℝ} (v : CoefficientFamily h j σ P0)
     (p : entranceSet) (hchi : NaturalAxisData.chi h j σ p.val.2 = 0) :
     sourceJets v.epsilon_pos (referencePair v) p 1 = 0 := by
@@ -1155,23 +1132,6 @@ theorem exists_entranceProfile {h j σ δ : ℝ} {P0 : ℝ → ℝ}
   exact F.cone_at_four hsmall hδ hΛone hΛN hC hcut hη
     (ha (4 / Λ, η) hpoint (by positivity))
 
-/-- Ideal-prefix pressure data produce the actual initial stress-free
-cone test in the prescribed order: cutoff, common analytic radius, scale,
-and only then normalization. -/
-theorem ideal_prefix_entranceProfile {h j : ℝ}
-    (hsmall : NaturalAxisRange.Parameters h j)
-    {g a : ℝ → ℝ} {cap B : ℝ}
-    (hp : PressureDatum.Admissible g a cap) (hB : 2 ≤ B)
-    (hg : ∀ y ≤ 0, g y = B ^ 2 * Real.exp ((1 / 5 : ℝ) * y))
-    (ha : ∀ y ≤ 0, a y = 1) :
-    ∃ δ σ : ℝ, 0 < δ ∧ 0 < σ ∧
-      ∃ d : AnalyticInputs h j σ (PressureDatum.pressure g a),
-        ∃ M : ℝ, 0 < M ∧ ∀ Λ : ℝ, M ≤ Λ → ∀ C : ℝ,
-          entranceNormalization d Λ δ ≤ C → Nonempty (EntranceProfile d Λ C) := by
-  obtain ⟨δ, σ, hδ, hσ, hcut, ⟨d⟩⟩ := ideal_prefix_analytic_inputs hsmall hp hB hg ha
-  exact ⟨δ, σ, hδ, hσ, d,
-    exists_entranceProfile d hsmall hσ (PressureDatum.pressure_contDiff hp) hδ hcut⟩
-
 private theorem first_two_derivatives_continuous {g : ℝ → ℝ} {x : ℝ}
     (hg : ContDiffAt ℝ 2 g x) :
     ContinuousAt (deriv g) x ∧ ContinuousAt (deriv (deriv g)) x := by
@@ -1334,56 +1294,6 @@ theorem ns_eq_scaled_regularAxialLag {h j Λ : ℝ} {P0 a : ℝ → ℝ}
   rw [regularAxialLag_eq hs hΛ hp hX]
   unfold ns
   field_simp
-
-/-- The constructed entrance coordinates are the dimensionless stocks
-of the actual regular angular and axial primitives. -/
-theorem EntranceProfile.regular_lag_coordinates {h j σ Λ C : ℝ} {P0 : ℝ → ℝ}
-    {d : AnalyticInputs h j σ P0} (F : EntranceProfile d Λ C)
-    (hsmall : NaturalAxisRange.Parameters h j) (hΛ : 0 < Λ)
-    {p : ℝ × ℝ} (hp : rescalePoint Λ p ∈ entranceSet) (hX : 0 < p.1) :
-    p1 F.profile.family.f p = p.1 * regularAngularLag h F.profile.family.f
-        F.profile.family.U F.profile.family.Ubar p / NaturalAxisData.L h p.2 ∧
-      p2 F.profile.family.f F.profile.family.U p =
-        p.1 * regularAxialLag h F.profile.family.U F.profile.family.Ubar F.profile.family.Pi p /
-          (NaturalAxisData.L h p.2 * angularVelocity F.profile.family.f p) := by
-  have hL : NaturalAxisData.L h p.2 ≠ 0 := (NaturalAxisRange.L_pos hsmall hp.2).ne'
-  have hdom : p ∈ domain Λ := entrance_mem_strip hp
-  have hf : ∀ x ∈ uIcc (0 : ℝ) p.1, F.profile.family.f (x, p.2) ≠ 0 := by
-    intro x hx
-    have hx' : x ∈ Icc (0 : ℝ) p.1 := by simpa only [uIcc_of_le hX.le] using hx
-    exact (F.profile.family.positive (x, p.2) (domain_segment hΛ hdom hx)
-      (mul_nonneg hΛ.le hx'.1) ((mul_le_mul_of_nonneg_left hx'.2 hΛ.le).trans hp.1.2)).ne'
-  refine ⟨p1_eq_scaled_regularAngularLag F.profile.family.natural hΛ hdom hX.ne' hL hf, ?_⟩
-  have hn : ns F.profile.family.U p =
-      regularAxialLag h F.profile.family.U F.profile.family.Ubar F.profile.family.Pi p /
-        NaturalAxisData.L h p.2 :=
-    ns_eq_scaled_regularAxialLag F.profile.family.natural hΛ hdom hX.ne' hL
-  unfold p2
-  rw [hn, ← mul_div_assoc, div_div]
-
-/-- The strict entrance inequality also holds when written entirely in
-terms of the source-integral stocks, with no independent stock hypotheses. -/
-theorem EntranceProfile.regular_cone_at_four {h j σ Λ C : ℝ} {P0 : ℝ → ℝ}
-    {d : AnalyticInputs h j σ P0} (F : EntranceProfile d Λ C)
-    (hsmall : NaturalAxisRange.Parameters h j) (hΛ : 0 < Λ)
-    {η : ℝ} (hη : η ∈ Icc (-1 : ℝ) 1) :
-    let p : ℝ × ℝ := (4 / Λ, η)
-    let q := p.1 * regularAngularLag h F.profile.family.f F.profile.family.U
-      F.profile.family.Ubar p / NaturalAxisData.L h η
-    let n := p.1 * regularAxialLag h F.profile.family.U F.profile.family.Ubar
-      F.profile.family.Pi p / (NaturalAxisData.L h η * angularVelocity F.profile.family.f p)
-    9 / 4 < q + n ^ 2 / q := by
-  dsimp only
-  have hpoint : rescalePoint Λ (4 / Λ, η) ∈ entranceSet := by
-    have heq : Λ * (4 / Λ) = 4 := by field_simp
-    change (Λ * (4 / Λ), η) ∈ entranceSet
-    rw [heq]
-    exact ⟨by norm_num, hη⟩
-  obtain ⟨hq, hn⟩ := F.regular_lag_coordinates hsmall hΛ hpoint (by positivity)
-  change p1 F.profile.family.f (4 / Λ, η) = _ at hq
-  change p2 F.profile.family.f F.profile.family.U (4 / Λ, η) = _ at hn
-  rw [← hq, ← hn]
-  exact F.cone_margin η hη
 
 end NavierStokes.NaturalEntrance
 

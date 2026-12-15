@@ -46,29 +46,4 @@ theorem fundamental_pointwise_derivative (t : ℝ) (ht : t ∈ Icc (0 : ℝ) T) 
   convert hd using 1
   all_goals rfl
 
-/-- A genuine supported-L² evolution constructed from the original bounded coefficient. -/
-def constructedSupportedEvolution (μ : Measure α) (S : Set α) (hS : MeasurableSet S) :
-    Evolution T hT (operatorPath μ S hS T B) :=
-  liftEvolution μ S hS T hT B (fundamentalPath T hT B).forward (fundamentalPath T hT B).backward
-    (fun t x _ => congrArg (fun A : Field (α := α) (V := V) => A x)
-      ((fundamentalPath T hT B).forward_backward t))
-    (fun t x _ => congrArg (fun A : Field (α := α) (V := V) => A x)
-      ((fundamentalPath T hT B).backward_forward t))
-    (fundamental_pointwise_derivative T hT B)
-
-/-- The actual supported-L² propagator retains the exact localized H3 bound. -/
-theorem constructedSupportedEvolution_propagator_norm
-    (μ : Measure α) (S : Set α) (hS : MeasurableSet S)
-    (g : Icc (0 : ℝ) T → ℝ) (hg : ∀ t, 0 < g t) (C : ℝ) (hC : 0 ≤ C)
-    (hprop : ∀ t s : Icc (0 : ℝ) T, s ≤ t → ∀ x ∈ S,
-      ‖((fundamentalPath T hT B).forward t x).comp ((fundamentalPath T hT B).backward s x)‖ ≤
-        C*g t/g s)
-    (t s : Icc (0 : ℝ) T) (hst : s ≤ t) :
-    ‖(constructedSupportedEvolution T hT B μ S hS).propagator t s‖ ≤ C*g t/g s := by
-  change ‖(operator μ S hS ((fundamentalPath T hT B).forward t)).comp
-    (operator μ S hS ((fundamentalPath T hT B).backward s))‖ ≤ _
-  rw [← operator_mul]
-  exact operator_norm_le μ S hS _ (C*g t/g s)
-    (div_nonneg (mul_nonneg hC (hg t).le) (hg s).le) (hprop t s hst)
-
 end EulerLpSupportedConstructedEvolution

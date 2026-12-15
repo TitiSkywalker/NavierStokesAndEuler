@@ -184,13 +184,6 @@ theorem halfPlaneExtension_eq {g : Plane → E}
   rw [SpacetimeGluing.smoothExtension_eqOn_past (halfPlaneLift_contDiffOn hg) hmem]
   simp [halfPlaneLift, ProblemStatement.coordinateVector]
 
-omit [CompleteSpace E] in
-theorem halfPlaneExtension_zero {g : Plane → E}
-    (hg : ContDiffOn ℝ ∞ g (Ici 0 ×ˢ (univ : Set ℝ))) {p : Plane} (hp : p.1 ≤ -1) :
-    halfPlaneExtension g hg p = 0 := by
-  apply SpacetimeGluing.smoothExtension_zero_from
-  linarith
-
 /-- The global smooth extension.  The outer parameter cutoff and the
 negative radial support bound are independent of the input profile. -/
 noncomputable def extension {S : Set ℝ} (w : ParameterWindow S) (F : Plane → E)
@@ -213,38 +206,11 @@ theorem extension_eq {S : Set ℝ} (w : ParameterWindow S) {F : Plane → E}
   rw [extension, halfPlaneExtension_eq _ hX, w.bump_one heta, one_smul]
   simp only [descent, regularize, w.parameterMap_eq heta]
 
-theorem extension_zero_negative {S : Set ℝ} (w : ParameterWindow S) {F : Plane → E}
-    (hF : ContDiffOn ℝ ∞ F (univ ×ˢ S))
-    (he : ∀ eta ∈ S, ∀ r, F (-r, eta) = F (r, eta))
-    {p : Plane} (hX : p.1 ≤ -1) : extension w F hF he p = 0 := by
-  rw [extension, halfPlaneExtension_zero _ hX, smul_zero]
-
 theorem extension_zero_parameter {S : Set ℝ} (w : ParameterWindow S) {F : Plane → E}
     (hF : ContDiffOn ℝ ∞ F (univ ×ˢ S))
     (he : ∀ eta ∈ S, ∀ r, F (-r, eta) = F (r, eta))
     {p : Plane} (heta : w.outer ≤ |p.2|) : extension w F hF he p = 0 := by
   rw [extension, w.bump_zero heta, zero_smul]
-
-theorem extension_eqOn {S : Set ℝ} (w : ParameterWindow S) {F : Plane → E}
-    (hF : ContDiffOn ℝ ∞ F (univ ×ˢ S))
-    (he : ∀ eta ∈ S, ∀ r, F (-r, eta) = F (r, eta)) :
-    EqOn (extension w F hF he) (descent F) (Ici 0 ×ˢ Ioo (-w.inner) w.inner) := by
-  intro p hp
-  exact extension_eq w hF he hp.1 (abs_lt.mpr hp.2).le
-
-/-- Every full mixed derivative of the extension, including at the axis,
-is the genuine derivative within the physical closed half-plane. -/
-theorem extension_mixed_jets {S : Set ℝ} (w : ParameterWindow S) {F : Plane → E}
-    (hF : ContDiffOn ℝ ∞ F (univ ×ˢ S))
-    (he : ∀ eta ∈ S, ∀ r, F (-r, eta) = F (r, eta))
-    (n : ℕ) {p : Plane} (hp : p ∈ Ici 0 ×ˢ Ioo (-w.inner) w.inner) :
-    iteratedFDeriv ℝ n (extension w F hF he) p =
-      iteratedFDerivWithin ℝ n (descent F) (Ici 0 ×ˢ Ioo (-w.inner) w.inner) p := by
-  have hu : UniqueDiffOn ℝ (Ici 0 ×ˢ Ioo (-w.inner) w.inner : Set Plane) :=
-    (uniqueDiffOn_Ici 0).prod isOpen_Ioo.uniqueDiffOn
-  rw [← iteratedFDerivWithin_eq_iteratedFDeriv hu
-    ((extension_contDiff w hF he).of_le (nat_le_infty n)).contDiffAt hp]
-  exact iteratedFDerivWithin_congr (extension_eqOn w hF he) hp n
 
 /-- Exact recovery on the signed radius.  This also covers the axis. -/
 theorem extension_pullback {S : Set ℝ} (w : ParameterWindow S) {F : Plane → E}
@@ -258,65 +224,6 @@ theorem extension_pullback {S : Set ℝ} (w : ParameterWindow S) {F : Plane → 
   · rw [abs_of_nonneg hr]
   · rw [abs_of_neg (lt_of_not_ge hr)]
     exact he eta (w.outer_subset (abs_lt.mp (heta.trans_lt w.inner_lt_outer))) r
-
-/-- Exact right jets of the literal descended radial profile. -/
-theorem extension_radial_jets {S : Set ℝ} (w : ParameterWindow S) {F : Plane → E}
-    (hF : ContDiffOn ℝ ∞ F (univ ×ˢ S))
-    (he : ∀ eta ∈ S, ∀ r, F (-r, eta) = F (r, eta))
-    (n : ℕ) {X eta : ℝ} (hX : 0 ≤ X) (heta : |eta| ≤ w.inner) :
-    iteratedDeriv n (fun Y => extension w F hF he (Y, eta)) X =
-      iteratedDerivWithin n (fun Y => F (Real.sqrt (2 * Y), eta)) (Ici 0) X := by
-  have hg : ContDiff ℝ ∞ (fun Y => extension w F hF he (Y, eta)) :=
-    (extension_contDiff w hF he).comp (contDiff_id.prodMk contDiff_const)
-  have hwithin : iteratedDerivWithin n (fun Y => extension w F hF he (Y, eta)) (Ici 0) X =
-      iteratedDeriv n (fun Y => extension w F hF he (Y, eta)) X := by
-    rw [iteratedDerivWithin_eq_iteratedFDerivWithin, iteratedDeriv_eq_iteratedFDeriv,
-      iteratedFDerivWithin_eq_iteratedFDeriv (uniqueDiffOn_Ici 0)
-        (hg.of_le (nat_le_infty n)).contDiffAt hX]
-  rw [← hwithin]
-  exact iteratedDerivWithin_congr (fun Y hY => extension_eq w hF he hY heta) hX
-
-/-- Identification with the actual Hadamard derivative chain from
-`BoundaryAxisJets`; the factor `2^n` comes from `X = R^2/2`. -/
-theorem extension_radialJet {S : Set ℝ} (w : ParameterWindow S) {F : Plane → E}
-    (hF : ContDiffOn ℝ ∞ F (univ ×ˢ S))
-    (he : ∀ eta ∈ S, ∀ r, F (-r, eta) = F (r, eta))
-    (n : ℕ) {X eta : ℝ} (hX : 0 ≤ X) (heta : |eta| ≤ w.inner) :
-    iteratedDeriv n (fun Y => extension w F hF he (Y, eta)) X =
-      (2 : ℝ) ^ n • BoundaryAxisJets.axisJet F n (2 * X, eta) := by
-  have hetaS : eta ∈ S :=
-    w.outer_subset (abs_lt.mp (heta.trans_lt w.inner_lt_outer))
-  have hs : ContDiff ℝ ∞ (fun r => F (r, eta)) :=
-    hF.comp_contDiff (contDiff_id.prodMk contDiff_const)
-      (fun _ => ⟨mem_univ _, hetaS⟩)
-  have heven : Function.Even (fun r => F (r, eta)) := he eta hetaS
-  have hd := EvenSmoothDescent.contDiffOn_descent hs heven
-  rw [extension_radial_jets w hF he n hX heta]
-  calc
-    _ = (2 : ℝ) ^ n • iteratedDerivWithin n
-        (fun Y => F (Real.sqrt Y, eta)) (Ici 0) (2 * X) :=
-      iteratedDerivWithin_comp_const_smul hX (uniqueDiffOn_Ici 0)
-        (hd.of_le (nat_le_infty n)) 2
-        (fun Y hY => mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hY)
-    _ = _ := congrArg ((2 : ℝ) ^ n • ·)
-      (BoundaryAxisJets.axisJet_eq_iteratedDerivWithin hs heven n
-        (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hX)).symm
-
-/-- The axis constants and every higher radial jet are preserved exactly. -/
-theorem extension_axis_jets {S : Set ℝ} (w : ParameterWindow S) {F : Plane → E}
-    (hF : ContDiffOn ℝ ∞ F (univ ×ˢ S))
-    (he : ∀ eta ∈ S, ∀ r, F (-r, eta) = F (r, eta))
-    (n : ℕ) {eta : ℝ} (heta : |eta| ≤ w.inner) :
-    iteratedDeriv n (fun Y => extension w F hF he (Y, eta)) 0 =
-      ((2 : ℝ) ^ n * ((n.factorial : ℝ) / ((2 * n).factorial : ℝ))) •
-        iteratedDeriv (2 * n) (fun r => F (r, eta)) 0 := by
-  have hetaS : eta ∈ S :=
-    w.outer_subset (abs_lt.mp (heta.trans_lt w.inner_lt_outer))
-  have hs : ContDiff ℝ ∞ (fun r => F (r, eta)) :=
-    hF.comp_contDiff (contDiff_id.prodMk contDiff_const)
-      (fun _ => ⟨mem_univ _, hetaS⟩)
-  rw [extension_radialJet w hF he n le_rfl heta, mul_zero,
-    BoundaryAxisJets.axisJet_zero hs, smul_smul]
 
 /-- Exterior support is inherited globally in the parameter, not only on
 the interval where exact agreement with the input is required. -/
@@ -333,32 +240,5 @@ theorem extension_zero_exterior {S : Set ℝ} (w : ParameterWindow S) {F : Plane
   rw [extension, halfPlaneExtension_eq _ hX0]
   change w.bump p.2 • F (Real.sqrt (2 * p.1), w.parameterMap p.2) = 0
   rw [hzero _ (w.parameterMap_mem p.2) _ hsqrt, smul_zero]
-
-/-- A uniform support rectangle for all profiles with the same exterior
-radius.  The negative extension occupies at most the fixed interval [-1,0]. -/
-theorem extension_tsupport {S : Set ℝ} (w : ParameterWindow S) {F : Plane → E}
-    (hF : ContDiffOn ℝ ∞ F (univ ×ˢ S))
-    (he : ∀ eta ∈ S, ∀ r, F (-r, eta) = F (r, eta))
-    {B : ℝ} (hB : 0 ≤ B)
-    (hzero : ∀ eta ∈ S, ∀ r, B ≤ r → F (r, eta) = 0) :
-    tsupport (extension w F hF he) ⊆
-      Icc (-1 : ℝ) (B ^ 2 / 2) ×ˢ Icc (-w.outer) w.outer := by
-  apply closure_minimal _ (isClosed_Icc.prod isClosed_Icc)
-  intro p hp
-  have hlo : -1 < p.1 := lt_of_not_ge fun h => hp (extension_zero_negative w hF he h)
-  have hhi : p.1 < B ^ 2 / 2 :=
-    lt_of_not_ge fun h => hp (extension_zero_exterior w hF he hB hzero h)
-  have heta : |p.2| < w.outer :=
-    lt_of_not_ge fun h => hp (extension_zero_parameter w hF he h)
-  exact ⟨⟨hlo.le, hhi.le⟩, abs_le.mp heta.le⟩
-
-theorem extension_hasCompactSupport {S : Set ℝ} (w : ParameterWindow S) {F : Plane → E}
-    (hF : ContDiffOn ℝ ∞ F (univ ×ˢ S))
-    (he : ∀ eta ∈ S, ∀ r, F (-r, eta) = F (r, eta))
-    {B : ℝ} (hB : 0 ≤ B)
-    (hzero : ∀ eta ∈ S, ∀ r, B ≤ r → F (r, eta) = 0) :
-    HasCompactSupport (extension w F hF he) :=
-  (isCompact_Icc.prod isCompact_Icc).of_isClosed_subset isClosed_closure
-    (extension_tsupport w hF he hB hzero)
 
 end NavierStokes.ParametricRadialExtension

@@ -22,14 +22,8 @@ variable {P : ℝ} [Fact (0 < P)]
   {U : Type*} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
   {D : Data U} (B : HistoryData D) (Y : InitialData P D)
 
-def displacementPath : C(Icc (0 : ℝ) D.T,CylinderL2 P U) :=
-  B.coefficients.endpointDisplacement P (Y.value : CylinderL2 P U)
-
 def coordinatePath : C(Icc (0 : ℝ) D.T,CylinderL2 P U) :=
   B.coefficients.endpointCoordinate P (Y.value : CylinderL2 P U)
-
-def coordinateDerivativePath : C(Icc (0 : ℝ) D.T,CylinderL2 P U) :=
-  B.coefficients.endpointAcceleration P (Y.value : CylinderL2 P U)
 
 def velocityPath : C(Icc (0 : ℝ) D.T,CylinderL2 P Space) :=
   B.coefficients.endpointVelocity P (Y.value : CylinderL2 P U)
@@ -37,20 +31,9 @@ def velocityPath : C(Icc (0 : ℝ) D.T,CylinderL2 P Space) :=
 def derivativePath : C(Icc (0 : ℝ) D.T,CylinderL2 P Space) :=
   B.coefficients.endpointDerivative P (Y.value : CylinderL2 P U)
 
-theorem displacement_initial : displacementPath B Y ⟨0,le_rfl,D.T_pos.le⟩ = 0 :=
-  B.coefficients.endpointDisplacement_initial P Y.value
-
-theorem displacement_terminal : displacementPath B Y ⟨D.T,D.T_pos.le,le_rfl⟩ = Y.value :=
-  B.coefficients.endpointDisplacement_terminal P Y.value
-
 theorem coordinatePath_orbit :
     ContDiff ℝ ∞ (fun a => pathTranslate P a (coordinatePath B Y)) :=
   B.coefficients.endpointCoordinate_orbit_contDiff P D.frame.translation_contDiff
-    D.frameDerivative.translation_contDiff B.H.translation_contDiff Y.value Y.orbit
-
-theorem coordinateDerivativePath_orbit :
-    ContDiff ℝ ∞ (fun a => pathTranslate P a (coordinateDerivativePath B Y)) :=
-  B.coefficients.endpointAcceleration_orbit_contDiff P D.frame.translation_contDiff
     D.frameDerivative.translation_contDiff B.H.translation_contDiff Y.value Y.orbit
 
 theorem velocityPath_orbit :
@@ -62,16 +45,6 @@ theorem derivativePath_orbit :
     ContDiff ℝ ∞ (fun a => pathTranslate P a (derivativePath B Y)) :=
   B.coefficients.endpointDerivative_orbit_contDiff P D.frame.translation_contDiff
     D.frameDerivative.translation_contDiff B.H.translation_contDiff Y.value Y.orbit
-
-theorem displacementPath_time (t : Icc (0 : ℝ) D.T) :
-    HasDerivWithinAt (extendPath D.T D.T_pos.le (displacementPath B Y))
-      (coordinatePath B Y t) (Icc (0 : ℝ) D.T) t :=
-  B.coefficients.endpointDisplacement_hasDerivWithinAt P Y.value t
-
-theorem coordinatePath_time (t : Icc (0 : ℝ) D.T) :
-    HasDerivWithinAt (extendPath D.T D.T_pos.le (coordinatePath B Y))
-      (coordinateDerivativePath B Y t) (Icc (0 : ℝ) D.T) t :=
-  B.coefficients.endpointCoordinate_hasDerivWithinAt P Y.value t
 
 theorem velocityPath_time (t : Icc (0 : ℝ) D.T) :
     HasDerivWithinAt (extendPath D.T D.T_pos.le (velocityPath B Y))
@@ -88,11 +61,6 @@ theorem velocityPath_supported (t : Icc (0 : ℝ) D.T) :
   B.coefficients.endpointVelocity_supported P D.support D.support_measurable
     Y.value Y.value.property t
 
-theorem derivativePath_supported (t : Icc (0 : ℝ) D.T) :
-    derivativePath B Y t ∈ Supported P Space D.support D.support_measurable :=
-  B.coefficients.endpointDerivative_supported P D.support D.support_measurable
-    Y.value Y.value.property t
-
 theorem coordinatePath_mean_zero (t : Icc (0 : ℝ) D.T) :
     average P (coordinatePath B Y t) = 0 :=
   B.coefficients.endpointCoordinate_mean_zero P Y.value Y.mean_zero t
@@ -100,10 +68,6 @@ theorem coordinatePath_mean_zero (t : Icc (0 : ℝ) D.T) :
 theorem velocityPath_mean_zero (t : Icc (0 : ℝ) D.T) :
     average P (velocityPath B Y t) = 0 :=
   B.coefficients.endpointVelocity_mean_zero P Y.value Y.mean_zero t
-
-theorem derivativePath_mean_zero (t : Icc (0 : ℝ) D.T) :
-    average P (derivativePath B Y t) = 0 :=
-  B.coefficients.endpointDerivative_mean_zero P Y.value Y.mean_zero t
 
 def terminalInitial : InitialData P D where
   value := ⟨coordinatePath B Y ⟨D.T,D.T_pos.le,le_rfl⟩,

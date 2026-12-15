@@ -91,25 +91,6 @@ theorem spatialDivergence_spatialCurl (A : VelocityField) (t : ℝ) (x : Space)
     (fderiv ℝ (curl (fun y : Space => A (t, y))) x (coordinateVector i)) i) = 0
   exact divergence_curl hA
 
-/-- One derivative of regularity is sufficient for taking the curl. -/
-theorem contDiffAt_curl {A : Space → Space} {x : Space} {m n : WithTop ℕ∞}
-    (hA : ContDiffAt ℝ n A x) (hmn : m + 1 ≤ n) : ContDiffAt ℝ m (curl A) x :=
-  curlLinear.contDiff.comp_contDiffAt x (hA.fderiv_right hmn)
-
-theorem contDiff_curl {A : Space → Space} {m n : WithTop ℕ∞}
-    (hA : ContDiff ℝ n A) (hmn : m + 1 ≤ n) : ContDiff ℝ m (curl A) :=
-  curlLinear.contDiff.comp (hA.fderiv_right hmn)
-
-/-- Joint spacetime smoothness is preserved, with loss of one derivative. -/
-theorem contDiff_spatialCurl {A : VelocityField} {m n : WithTop ℕ∞}
-    (hA : ContDiff ℝ n A) (hmn : m + 1 ≤ n) : ContDiff ℝ m (spatialCurl A) := by
-  have hp : ContDiff ℝ n (fun p : SpaceTime × Space => A (p.1.1, p.2)) :=
-    hA.comp (contDiff_fst.fst.prodMk contDiff_snd)
-  have hd : ContDiff ℝ m
-      (fun z : SpaceTime => fderiv ℝ (fun y : Space => A (z.1, y)) z.2) :=
-    hp.fderiv contDiff_snd hmn
-  exact curlLinear.contDiff.comp hd
-
 theorem contDiffAt_spatialCurl {A : VelocityField} {z : SpaceTime} {m n : WithTop ℕ∞}
     (hA : ContDiffAt ℝ n A z) (hmn : m + 1 ≤ n) :
     ContDiffAt ℝ m (spatialCurl A) z := by
@@ -161,10 +142,6 @@ theorem curl_eq_of_eventuallyEq {A B : Space → Space} {x : Space}
   unfold curl
   rw [h.fderiv_eq]
 
-theorem curl_eventuallyEq {A B : Space → Space} {x : Space}
-    (h : A =ᶠ[𝓝 x] B) : curl A =ᶠ[𝓝 x] curl B :=
-  h.fderiv.mono fun _ h' => congrArg curlLinear h'
-
 /-- A periodic potential gives a periodic curl; the identity also holds for
 the totalized derivative at points without differentiability. -/
 theorem curl_periodic {A : Space → Space} {a : Space}
@@ -183,17 +160,6 @@ theorem spatialCurl_periodic {A : VelocityField} {times : Set ℝ}
 @[simp] theorem curl_zero (x : Space) : curl (fun _ => (0 : Space)) x = 0 := by
   simp [curl]
 
-theorem spatialCurl_eq_zero_of_timeSlice {A : VelocityField} {t : ℝ}
-    (hA : ∀ x : Space, A (t, x) = 0) (x : Space) : spatialCurl A (t, x) = 0 := by
-  change curl (fun y : Space => A (t, y)) x = 0
-  rw [funext hA]
-  exact curl_zero x
-
-theorem compactFutureTimeSupport_spatialCurl {A : VelocityField}
-    (hA : CompactFutureTimeSupport A) : CompactFutureTimeSupport (spatialCurl A) := by
-  obtain ⟨T, hT, hzero⟩ := hA
-  exact ⟨T, hT, fun t ht x => spatialCurl_eq_zero_of_timeSlice (hzero t ht) x⟩
-
 theorem curl_eq_zero_of_not_mem_tsupport {A : Space → Space} {x : Space}
     (hx : x ∉ tsupport A) : curl A x = 0 := by
   simp [curl, fderiv_of_notMem_tsupport ℝ hx]
@@ -205,30 +171,8 @@ theorem tsupport_curl_subset (A : Space → Space) : tsupport (curl A) ⊆ tsupp
   by_contra h
   exact hx (curl_eq_zero_of_not_mem_tsupport h)
 
-theorem hasCompactSupport_curl {A : Space → Space} (hA : HasCompactSupport A) :
-    HasCompactSupport (curl A) :=
-  hA.fderiv ℝ |>.comp_left (g := curlLinear) (map_zero curlLinear)
-
 theorem tsupport_curl_cutoff_subset (χ : Space → ℝ) (A : Space → Space) :
     tsupport (curl (fun y => χ y • A y)) ⊆ tsupport χ :=
   (tsupport_curl_subset _).trans (tsupport_smul_subset_left χ A)
-
-theorem hasCompactSupport_curl_cutoff {χ : Space → ℝ} (hχ : HasCompactSupport χ)
-    (A : Space → Space) : HasCompactSupport (curl (fun y => χ y • A y)) :=
-  hasCompactSupport_curl hχ.smul_right
-
-/-- Multiplying the potential by a spatial cutoff and then taking its curl
-gives a genuinely divergence-free field. -/
-theorem divergence_curl_cutoff {χ : Space → ℝ} {A : Space → Space} {x : Space}
-    (hχ : ContDiffAt ℝ 2 χ x) (hA : ContDiffAt ℝ 2 A x) :
-    (∑ i : Fin 3, (fderiv ℝ (curl (fun y => χ y • A y)) x (coordinateVector i)) i) = 0 :=
-  divergence_curl (hχ.smul hA)
-
-/-- A cutoff equal to one near a point preserves the original curl there. -/
-theorem curl_cutoff_eq {χ : Space → ℝ} {A : Space → Space} {x : Space}
-    (hχ : ∀ᶠ y in 𝓝 x, χ y = 1) : curl (fun y => χ y • A y) x = curl A x := by
-  apply curl_eq_of_eventuallyEq
-  filter_upwards [hχ] with y hy
-  simp [hy]
 
 end NavierStokes.SpatialCurl

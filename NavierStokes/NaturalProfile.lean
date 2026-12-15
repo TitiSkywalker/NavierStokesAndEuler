@@ -79,15 +79,6 @@ theorem pullback_hasDerivAt_Y {F : ℝ × ℝ → ℝ}
   simp only [Function.comp_def, mul_one] at hd
   convert! hd using 1 ; simp only [rescalePoint, partialY, mul_comm]
 
-theorem pullback_partialY {F : ℝ × ℝ → ℝ}
-    (hF : ContDiffOn ℝ ∞ F (AxisEvaluation.strip window 20))
-    (Λ : ℝ) {p : ℝ × ℝ} (hp : p ∈ domain Λ) :
-    partialY (pullback Λ F) p = Λ * partialY F (rescalePoint Λ p) :=
-  (pullback_hasDerivAt_Y hF Λ hp).deriv
-
-theorem pullback_partialEta (Λ : ℝ) (F : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
-    partialEta (pullback Λ F) p = partialEta F (rescalePoint Λ p) := rfl
-
 theorem pullback_second_Y {F : ℝ × ℝ → ℝ}
     (hF : ContDiffOn ℝ ∞ F (AxisEvaluation.strip window 20))
     (Λ : ℝ) {p : ℝ × ℝ} (hp : p ∈ domain Λ) :
@@ -110,16 +101,6 @@ theorem pullback_second_Y {F : ℝ × ℝ → ℝ}
   rw [iteratedDeriv_succ, iteratedDeriv_one, heq.deriv_eq]
   convert! hd.deriv using 1
   simp only [iteratedDeriv_succ, iteratedDeriv_zero]
-  ring
-
-theorem pullback_radialDifferential {F : ℝ × ℝ → ℝ}
-    (hF : ContDiffOn ℝ ∞ F (AxisEvaluation.strip window 20))
-    (Λ : ℝ) (r : ℕ) {p : ℝ × ℝ} (hp : p ∈ domain Λ) :
-    radialDifferential r (pullback Λ F) p =
-      Λ * radialDifferential r F (rescalePoint Λ p) := by
-  unfold radialDifferential
-  rw [pullback_second_Y hF Λ hp, pullback_partialY hF Λ hp]
-  dsimp [rescalePoint]
   ring
 
 theorem affineProfile_partialY {F : ℝ × ℝ → ℝ}
@@ -597,97 +578,6 @@ def ProfileFamily.Ubar {h j σ Λ C : ℝ} {P0 : ℝ → ℝ} {d : AnalyticInput
 def ProfileFamily.Pi {h j σ Λ C : ℝ} {P0 : ℝ → ℝ} {d : AnalyticInputs h j σ P0}
     (F : ProfileFamily d Λ C) : ℝ × ℝ → ℝ :=
   affineProfile P0 (1 / Λ) Λ F.pressure
-
-/-- The scale threshold is uniform over every normalization above the actual
-compact-domain exponential threshold. -/
-theorem exists_profileFamily {h j σ : ℝ} {P0 : ℝ → ℝ}
-    (d : AnalyticInputs h j σ P0) (hsmall : NaturalAxisRange.Parameters h j)
-    (hσ : 0 < σ) (hP0 : ContDiff ℝ ∞ P0) :
-    ∃ Λ₀ : ℝ, 0 < Λ₀ ∧ ∀ Λ : ℝ, Λ₀ ≤ Λ →
-      ∀ C : ℝ, d.normalizationThreshold Λ ≤ C → Nonempty (ProfileFamily d Λ C) := by
-  have hchi : ∀ η ∈ window.interval,
-      0 ≤ inputValue window d.coefficients.epsilon (d.coefficients.elements .chi) η ∧
-        inputValue window d.coefficients.epsilon (d.coefficients.elements .chi) η ≤ 1 := by
-    intro η hη
-    rw [d.coefficients.value .chi hη]
-    exact ⟨(NaturalAxisData.chi_bounds h j hσ η).1, (NaturalAxisData.chi_bounds h j hσ η).2.le⟩
-  obtain ⟨Λ₀, hΛ₀, hexists⟩ := AxisReference.exists_positive_scaled_profiles window
-    d.coefficients.epsilon_pos (d.coefficients.elements .chi) d.coefficients.axisData
-    d.coefficients.compatible hchi d.amplitudeBound d.amplitudeBound_nonneg
-  refine ⟨Λ₀, hΛ₀, ?_⟩
-  intro Λ hΛ C hC
-  have hΛpos : 0 < Λ := hΛ₀.trans_le hΛ
-  have hCpos : 0 < C := (Real.exp_pos _).trans_le hC
-  obtain ⟨a, ha, harad, havalue⟩ := d.uniformAmplitude Λ hΛpos.le C hC
-  obtain ⟨Φ, u, B, P, hs, herr, hpositive, hslope⟩ := hexists Λ hΛ a ha harad
-  have hs' := materialize_scaled d.coefficients a havalue hs
-  refine ⟨{
-    phi := Φ
-    u := u
-    average := B
-    pressure := P
-    natural := reconstruct_solution hsmall hΛpos hP0 (amplitude_smooth d Λ C)
-      (fun η hη => d.realAmplitude_hasDerivAt Λ C ⟨hη.1.le, hη.2.le⟩) hs'
-    mixed_error := herr
-    positive := ?_
-    slope := ?_
-  }⟩
-  · intro p hp hY0 hY1
-    exact mul_pos (realAmplitude_pos h j σ Λ hCpos p.2)
-      (lt_trans (by norm_num) (hpositive (Λ * p.1) ⟨hY0, hY1⟩ p.2 hp.2))
-  · intro η hη hchiη
-    rw [angularProfile_log_slope_at_four hΛpos hs.phi_smooth hη
-      (realAmplitude_pos h j σ Λ hCpos η)
-      (lt_trans (by norm_num) (hpositive 4 (by norm_num) η hη))]
-    apply hslope η hη
-    rw [d.coefficients.value .chi ⟨hη.1.le, hη.2.le⟩]
-    exact hchiη
-
-/-- The pressure integral and ideal prefix yield actual unscaled natural
-profiles after selecting the cutoff and common analytic coefficient radius. -/
-theorem ideal_prefix_profileFamily {h j : ℝ}
-    (hsmall : NaturalAxisRange.Parameters h j)
-    {g a : ℝ → ℝ} {cap B : ℝ}
-    (hp : PressureDatum.Admissible g a cap) (hB : 2 ≤ B)
-    (hg : ∀ y ≤ 0, g y = B ^ 2 * Real.exp ((1 / 5 : ℝ) * y))
-    (ha : ∀ y ≤ 0, a y = 1) :
-    ∃ δ σ : ℝ, 0 < δ ∧ 0 < σ ∧
-      (∀ η ∈ Icc (-1 : ℝ) 1,
-        |NaturalAxisData.Z h j (PressureDatum.pressure g a) η| ≤ δ →
-          99 / 100 < NaturalAxisData.chi h j σ η) ∧
-      ∃ d : AnalyticInputs h j σ (PressureDatum.pressure g a),
-        ∃ Λ₀ : ℝ, 0 < Λ₀ ∧ ∀ Λ : ℝ, Λ₀ ≤ Λ →
-          ∀ C : ℝ, d.normalizationThreshold Λ ≤ C → Nonempty (ProfileFamily d Λ C) := by
-  obtain ⟨δ, σ, hδ, hσ, hcut, ⟨d⟩⟩ :=
-    ideal_prefix_analytic_inputs hsmall hp hB hg ha
-  refine ⟨δ, σ, hδ, hσ, hcut, d, ?_⟩
-  exact exists_profileFamily d hsmall hσ (PressureDatum.pressure_contDiff hp)
-
-/-- A direct existence theorem for the unscaled real functions. The cutoff,
-analytic input family, large scale, and normalization are all constructed
-from the stated pressure assumptions. -/
-theorem exists_natural_profiles {h j : ℝ}
-    (hsmall : NaturalAxisRange.Parameters h j)
-    {g a : ℝ → ℝ} {cap B : ℝ}
-    (hp : PressureDatum.Admissible g a cap) (hB : 2 ≤ B)
-    (hg : ∀ y ≤ 0, g y = B ^ 2 * Real.exp ((1 / 5 : ℝ) * y))
-    (ha : ∀ y ≤ 0, a y = 1) :
-    ∃ δ σ Λ C : ℝ, 0 < δ ∧ 0 < σ ∧ 0 < Λ ∧ 0 < C ∧
-      ∃ f U V Pr : ℝ × ℝ → ℝ,
-        IsNaturalSolution h j Λ (PressureDatum.pressure g a)
-          (realAmplitude h j σ Λ C) f U V Pr ∧
-        (∀ p ∈ domain Λ, 0 ≤ Λ * p.1 → Λ * p.1 ≤ 41 / 10 → 0 < f p) ∧
-        (∀ η ∈ Icc (-1 : ℝ) 1,
-          |NaturalAxisData.Z h j (PressureDatum.pressure g a) η| ≤ δ →
-            23 / 10 < -2 * (4 / Λ) * partialY f (4 / Λ, η) / f (4 / Λ, η)) := by
-  obtain ⟨δ, σ, hδ, hσ, hcut, d, Λ, hΛ, hexists⟩ :=
-    ideal_prefix_profileFamily hsmall hp hB hg ha
-  let C := d.normalizationThreshold Λ
-  obtain ⟨F⟩ := hexists Λ le_rfl C le_rfl
-  refine ⟨δ, σ, Λ, C, hδ, hσ, hΛ, Real.exp_pos _,
-    F.f, F.U, F.Ubar, F.Pi, F.natural, F.positive, ?_⟩
-  intro η hη hZ
-  exact F.slope η (original_interval_interior hη) (hcut η hη hZ).le
 
 end NavierStokes.NaturalProfile
 

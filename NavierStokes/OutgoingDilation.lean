@@ -105,23 +105,12 @@ theorem M_scaling (F : Profile) (XR eta X : ℝ) (hXR : 0 < XR) :
     M F XR eta X = XR * F.M eta (X / XR) :=
   integral_dilate_Ioc (fun u => F.U (u, eta)) XR X hXR
 
-theorem I_scaling (F : Profile) (XR eta X : ℝ) (hXR : 0 < XR) :
-    I F XR eta X = (XR * Real.sqrt XR) * ∫ u in Ioc 0 (X / XR), F.H (u, eta) := by
-  unfold I
-  simp_rw [H_scaling F XR hXR]
-  rw [integral_const_mul, integral_dilate_Ioc (fun u => F.H (u, eta)) XR X hXR]
-  ring
-
 theorem J_scaling (F : Profile) (XR eta X : ℝ) (hXR : 0 < XR) :
     J F XR eta X = (XR * Real.sqrt XR) * F.J eta (X / XR) := by
   unfold J Profile.J
   simp_rw [H_scaling F XR hXR, U, mul_assoc]
   rw [integral_const_mul, integral_dilate_Ioc (fun u => F.H (u, eta) * F.U (u, eta)) XR X hXR]
   ring
-
-theorem S_scaling (F : Profile) (XR eta X : ℝ) (hXR : 0 < XR) :
-    S F XR eta X = XR * ∫ u in Ioc 0 (X / XR), F.energyDensity eta u :=
-  integral_dilate_Ioc (F.energyDensity eta) XR X hXR
 
 theorem totalS_scaling (F : Profile) (XR eta : ℝ) (hXR : 0 < XR) :
     totalS F XR eta = XR * F.totalS eta := by
@@ -152,42 +141,8 @@ theorem E_contDiffOn (F : Profile) (XR : ℝ) (hXR : 0 < XR) : ContDiffOn ℝ �
 theorem U_contDiffOn (F : Profile) (XR : ℝ) (hXR : 0 < XR) : ContDiffOn ℝ ∞ (U F XR) domain :=
   F.U_contDiffOn.comp (dilation_contDiffOn XR) (dilation_mapsTo XR hXR)
 
-theorem H_contDiffOn (F : Profile) (XR : ℝ) (hXR : 0 < XR) : ContDiffOn ℝ ∞ (H F XR) domain :=
-  ((contDiffOn_const.mul contDiffOn_fst).sqrt
-    (fun _ hp => ne_of_gt (mul_pos (by norm_num) hp.1))).mul (E_contDiffOn F XR hXR)
-
 theorem Pi_contDiffOn (F : Profile) (XR : ℝ) (hXR : 0 < XR) : ContDiffOn ℝ ∞ (Pi F XR) domain :=
   F.Pi_contDiffOn.comp (dilation_contDiffOn XR) (dilation_mapsTo XR hXR)
-
-def familyDomain : Set (ℝ × (ℝ × ℝ)) := Ioi 0 ×ˢ domain
-
-theorem dilation_family_contDiffOn :
-    ContDiffOn ℝ ∞ (fun z : ℝ × (ℝ × ℝ) => (z.2.1 / z.1, z.2.2)) familyDomain :=
-  (contDiff_snd.fst.contDiffOn.div contDiff_fst.contDiffOn
-    (fun _ hz => ne_of_gt hz.1)).prodMk contDiff_snd.snd.contDiffOn
-
-theorem dilation_family_mapsTo :
-    MapsTo (fun z : ℝ × (ℝ × ℝ) => (z.2.1 / z.1, z.2.2)) familyDomain domain := by
-  intro z hz
-  change 0 < z.2.1 / z.1 ∧ z.2.2 ∈ (univ : Set ℝ)
-  exact ⟨div_pos hz.2.1 hz.1, mem_univ _⟩
-
-theorem E_family_contDiffOn (F : Profile) :
-    ContDiffOn ℝ ∞ (fun z : ℝ × (ℝ × ℝ) => E F z.1 z.2) familyDomain :=
-  F.E_contDiffOn.comp dilation_family_contDiffOn dilation_family_mapsTo
-
-theorem U_family_contDiffOn (F : Profile) :
-    ContDiffOn ℝ ∞ (fun z : ℝ × (ℝ × ℝ) => U F z.1 z.2) familyDomain :=
-  F.U_contDiffOn.comp dilation_family_contDiffOn dilation_family_mapsTo
-
-theorem H_family_contDiffOn (F : Profile) :
-    ContDiffOn ℝ ∞ (fun z : ℝ × (ℝ × ℝ) => H F z.1 z.2) familyDomain :=
-  ((contDiffOn_const.mul contDiff_snd.fst.contDiffOn).sqrt
-    (fun _ hz => ne_of_gt (mul_pos (by norm_num) hz.2.1))).mul (E_family_contDiffOn F)
-
-theorem Pi_family_contDiffOn (F : Profile) :
-    ContDiffOn ℝ ∞ (fun z : ℝ × (ℝ × ℝ) => Pi F z.1 z.2) familyDomain :=
-  F.Pi_contDiffOn.comp dilation_family_contDiffOn dilation_family_mapsTo
 
 theorem mass_integrable (F : Profile) (XR eta : ℝ) (hXR : 0 < XR) :
     IntegrableOn (fun X => U F XR (X, eta)) (Ioi 0) := by
@@ -279,18 +234,6 @@ theorem axisDatum_unchanged (F : Profile) (XR : ℝ) (hXR : 0 < XR) : axisDatum 
   funext eta
   rw [axisDatum, canonicalKernel_integral F XR eta 0 hXR, zero_div, ← normalized_axisDatum_integral]
 
-theorem Pi_tendsto_axis (F : Profile) (XR eta : ℝ) (hXR : 0 < XR) :
-    Tendsto (fun X => Pi F XR (X, eta)) (𝓝[>] (0 : ℝ)) (𝓝 (axisDatum F XR eta)) := by
-  rw [axisDatum_unchanged F XR hXR]
-  apply (F.Pi_tendsto_axis eta).comp
-  apply tendsto_nhdsWithin_iff.mpr
-  constructor
-  · have ht : Tendsto (fun X : ℝ => X / XR) (𝓝 (0 : ℝ)) (𝓝 (0 / XR)) :=
-      (continuous_id.div_const XR).tendsto 0
-    simpa only [zero_div] using ht.mono_left nhdsWithin_le_nhds
-  · filter_upwards [self_mem_nhdsWithin] with X hX
-    exact div_pos hX hXR
-
 def clock (XR X : ℝ) : ℝ := Real.log (X / XR)
 def radius (XR y : ℝ) : ℝ := XR * Real.exp y
 
@@ -332,19 +275,6 @@ theorem switchRadius_eq (F : Profile) (XR : ℝ) :
 theorem switchRadius_pos (F : Profile) (XR : ℝ) (hXR : 0 < XR) : 0 < switchRadius F XR :=
   radius_pos XR _ hXR
 
-theorem carrierAmplitude_pos (F : Profile) : 0 < carrierAmplitude F :=
-  HeatTailEdit.outgoingAmplitude_pos F.data
-
-theorem ideal_prefix (F : Profile) (XR eta X : ℝ) (hXR : 0 < XR) (hX : 0 < X) (hX' : X ≤ XR) :
-    E F XR (X, eta) = F.data.core.P * OutgoingSchedule.shape eta * (X / XR) ^ (1 / 10 : ℝ) ∧
-    U F XR (X, eta) = 4 * eta ∧
-    Pi F XR (X, eta) = axisDatum F XR eta +
-      (5 / 2) * F.data.core.P ^ 2 * OutgoingSchedule.shape eta ^ 2 * (X / XR) ^ (1 / 5 : ℝ) := by
-  have hx := div_pos hX hXR
-  have hx' := (div_le_one hXR).mpr hX'
-  rw [axisDatum_unchanged F XR hXR]
-  exact ⟨F.E_ideal eta hx hx', F.U_ideal eta hx hx', F.Pi_ideal eta hx hx'⟩
-
 theorem after_pulse (F : Profile) (XR eta X : ℝ) (hXR : 0 < XR) (hX : 0 < X)
     (hfar : pulseEndRadius F XR ≤ X) :
     U F XR (X, eta) = 0 ∧ M F XR eta X = 0 ∧ J F XR eta X = 0 := by
@@ -357,16 +287,6 @@ theorem powerE_coefficient (F : Profile) (XR X : ℝ) (hXR : 0 < XR) (hX : 0 < X
     powerE F XR X = (powerConstant F.data * XR ^ (1 / 2 + F.data.h)) * X ^ (-(1 / 2 + F.data.h)) := by
   rw [powerE, Profile.powerE, Real.div_rpow hX.le hXR.le, Real.rpow_neg hXR.le, div_inv_eq_mul]
   ring
-
-theorem eventual_power (F : Profile) (XR eta X : ℝ) (hXR : 0 < XR) (hX : 0 < X)
-    (hfar : tailRadius F XR ≤ X) :
-    U F XR (X, eta) = 0 ∧ E F XR (X, eta) = powerE F XR X ∧
-      I F XR eta X = X * H F XR (X, eta) / (1 - F.data.h) := by
-  have hy := (radius_le_iff XR X (tailEnd F.data) hXR hX).mp hfar
-  refine ⟨F.U_after eta (F.tailEnd_after_endpoint.trans hy), F.E_eventual eta (div_pos hX hXR) hy, ?_⟩
-  rw [I_scaling F XR eta X hXR, F.angular_history_eventual eta (div_pos hX hXR) hy,
-    H_scaling F XR hXR]
-  field_simp [hXR.ne', F.data.one_sub_h_pos.ne']
 
 theorem E_eq_clean_switch_profile (F : Profile) (XR eta X : ℝ) (hXR : 0 < XR)
     (hX : switchRadius F XR ≤ X) :
@@ -384,23 +304,6 @@ theorem E_eq_clean_switch_profile (F : Profile) (XR eta X : ℝ) (hXR : 0 < XR)
     finalAngular F.data (HeatTailEdit.switchStart F.data + Real.log (X / switchRadius F XR), eta)
   rw [UniformAngularReset.correctedAngular_unchanged F.data F.reset.coefficients eta hout]
   rw [switchRadius, clock_center XR X (HeatTailEdit.switchStart F.data) hXR hp]
-
-theorem E_tail_factorization (F : Profile) (XR eta X : ℝ) (hXR : 0 < XR)
-    (hX : switchRadius F XR ≤ X) :
-    E F XR (X, eta) = HeatTailEdit.powerTail F.data.h (carrierAmplitude F)
-      (switchRadius F XR) (HeatTailEdit.outgoingShape F.data) X := by
-  rw [E_eq_clean_switch_profile F XR eta X hXR hX,
-    HeatTailEdit.outgoingProfile_eq_powerTail F.data (switchRadius_pos F XR hXR) hX]
-  rfl
-
-theorem E_at_switch (F : Profile) (XR eta : ℝ) (hXR : 0 < XR) :
-    E F XR (switchRadius F XR, eta) = carrierAmplitude F * (1 - F.data.rho) := by
-  rw [E_eq_clean_switch_profile F XR eta (switchRadius F XR) hXR le_rfl,
-    HeatTailEdit.outgoingProfile_at_switch F.data (switchRadius_pos F XR hXR)]
-  rfl
-
-theorem switchRadius_tendsto (F : Profile) : Tendsto (switchRadius F) atTop atTop := by
-  exact tendsto_id.atTop_mul_const (Real.exp_pos (HeatTailEdit.switchStart F.data))
 
 /-! ## The actual second reserved shaped-wait patch -/
 
@@ -478,14 +381,6 @@ theorem patch_before_switch (F : Profile) (XR : ℝ) (hXR : 0 < XR) :
     _ < _ := by simpa only [one_mul] using
       mul_lt_mul_of_pos_right (patchRatio_right_lt_one F) (switchRadius_pos F XR hXR)
 
-theorem patch_switch_disjoint (F : Profile) (XR : ℝ) (hXR : 0 < XR) :
-    Disjoint (Icc (patchRadius F XR) (patchRadius F XR * compensationPatch.right))
-      (Ici (switchRadius F XR)) := by
-  apply Set.disjoint_left.mpr
-  intro X hX hK
-  have h := patch_before_switch F XR hXR
-  exact (not_lt_of_ge hK) (hX.2.trans_lt h)
-
 theorem patch_log_bounds {x : ℝ} (hx : x ∈ Icc compensationPatch.left compensationPatch.right) :
     0 < x ∧ 0 ≤ Real.log x ∧ Real.log x ≤ 5 := by
   have hp : 0 < x := compensationPatch.left_pos.trans_le hx.1
@@ -523,15 +418,6 @@ theorem E_on_patch (F : Profile) (XR eta x : ℝ) (hXR : 0 < XR)
   rw [hex]
   unfold shapedPatchAmplitude patchAmplitude
   ring
-
-/-- The actual second reserved patch has the exact shaped power used by
-the terminal compensation solver, and the axial field is zero there. -/
-theorem patch_fields (F : Profile) (XR eta x : ℝ) (hXR : 0 < XR)
-    (hx : x ∈ Icc compensationPatch.left compensationPatch.right) :
-    U F XR (patchRadius F XR * x, eta) = 0 ∧
-      E F XR (patchRadius F XR * x, eta) =
-        shapedPatchAmplitude F eta * x ^ (-(1 / 2 + F.data.core.lam)) :=
-  ⟨U_on_patch F XR eta x hXR hx, E_on_patch F XR eta x hXR hx⟩
 
 theorem patch_model (F : Profile) (XR eta X : ℝ) (hXR : 0 < XR)
     (hX : X / patchRadius F XR ∈ Icc compensationPatch.left compensationPatch.right) :
@@ -605,56 +491,5 @@ structure DilatedSpecification (F : Profile) (XR : ℝ) : Prop where
       shapedPatchAmplitude F eta * x ^ (-(1 / 2 + F.data.core.lam))
   patch_disjoint : Disjoint (Icc (patchRadius F XR) (patchRadius F XR * compensationPatch.right))
     (Ici (switchRadius F XR))
-
-theorem preserves_specification {F : Profile} {C : ℝ} (hF : Specification F C)
-    (XR : ℝ) (hXR : 0 < XR) : DilatedSpecification F XR where
-  angular_smooth := E_contDiffOn F XR hXR
-  axial_smooth := U_contDiffOn F XR hXR
-  momentum_smooth := H_contDiffOn F XR hXR
-  pressure_smooth := Pi_contDiffOn F XR hXR
-  angular_positive := fun p _ => positive F XR p
-  mass_integrable := fun eta => mass_integrable F XR eta hXR
-  angular_integrable := fun eta => angular_integrable F XR eta hXR
-  mass_zero := fun eta => mass_total_zero F XR eta hXR
-  angular_zero := fun eta => angular_total_zero F XR eta hXR
-  after_pulse := fun eta X hX hfar => after_pulse F XR eta X hXR hX hfar
-  energy_integrable := fun eta => energy_integrable F XR eta hXR
-  energy_zero := fun eta heta => energy_zero hF XR eta hXR heta
-  renormalized_integrable := fun eta => renormalized_integrable F XR eta hXR
-  renormalized_zero := fun eta => renormalized_zero F XR eta hXR
-  eventual_power := fun eta X hX hfar => eventual_power F XR eta X hXR hX hfar
-  ideal_prefix := fun eta X hX hX' => ideal_prefix F XR eta X hXR hX hX'
-  pressure_integrable := fun eta => canonicalKernel_integrable F XR eta hXR
-  pressure_canonical := fun eta X hX => Pi_canonical F XR eta X hXR hX
-  axis_unchanged := axisDatum_unchanged F XR hXR
-  axis_limit := fun eta => Pi_tendsto_axis F XR eta hXR
-  fixed_switch_amplitude := fun eta => E_at_switch F XR eta hXR
-  shaped_patch := fun eta x hx => patch_fields F XR eta x hXR hx
-  patch_disjoint := patch_switch_disjoint F XR hXR
-
-/-- The same reset and amplitude work simultaneously for every entrance radius.
-The schedule is chosen once, before the radius is selected. -/
-theorem exists_dilated_outgoing_profiles (P m : ℝ) (hP : 0 < P) (hm : 0 < m) :
-    ∃ lam₀ C : ℝ, 0 < lam₀ ∧ 0 < C ∧ ∀ lam : ℝ,
-      0 < lam → lam < lam₀ → ∀ h : ℝ, 0 < h → 2 * h < lam →
-      ∃ F : Profile, F.data.core.P = P ∧ F.data.core.m = m ∧
-        F.data.core.lam = lam ∧ F.data.h = h ∧ Specification F C ∧
-        ∀ XR : ℝ, 0 < XR → DilatedSpecification F XR := by
-  obtain ⟨lam₀, C, hlam₀, hC, hc⟩ := OutgoingProfile.exists_outgoing_profile P m hP hm
-  refine ⟨lam₀, C, hlam₀, hC, ?_⟩
-  intro lam hlam hlam' h hh hsmall
-  obtain ⟨F, hP', hm', hl', hh', _, hs⟩ := hc lam hlam hlam' h hh hsmall
-  exact ⟨F, hP', hm', hl', hh', hs, fun XR hXR => preserves_specification hs XR hXR⟩
-
-theorem exists_fixed_schedule (P m : ℝ) (hP : 0 < P) (hm : 0 < m) :
-    ∃ lam C : ℝ, 0 < lam ∧ 0 < C ∧ ∀ h : ℝ, 0 < h → 2 * h < lam →
-      ∃ F : Profile, F.data.core.P = P ∧ F.data.core.m = m ∧
-        F.data.core.lam = lam ∧ F.data.h = h ∧ Specification F C ∧
-        ∀ XR : ℝ, 0 < XR → DilatedSpecification F XR := by
-  obtain ⟨lam, C, hlam, hC, hc⟩ := OutgoingProfile.exists_fixed_lambda P m hP hm
-  refine ⟨lam, C, hlam, hC, ?_⟩
-  intro h hh hsmall
-  obtain ⟨F, hP', hm', hl', hh', hs⟩ := hc h hh hsmall
-  exact ⟨F, hP', hm', hl', hh', hs, fun XR hXR => preserves_specification hs XR hXR⟩
 
 end NavierStokes.OutgoingDilation

@@ -22,45 +22,6 @@ section CompactBounds
 variable {D V : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D]
   [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-/-- Pointwise local rates on a compact cover imply one bound on the whole
-covered part of the domain. No common neighborhood is assumed. -/
-theorem compact_bound_of_local_rates {K S : Set D} (hK : IsCompact K)
-    {q : D → ℝ} {f : D → V} {m : ℕ} {r : ℝ}
-    (hq : ∀ x ∈ S, 0 < q x)
-    (hloc : ∀ x ∈ K, DiagonalResidual.JetRate (𝓝[S] x) q f m r) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ x ∈ K ∩ S,
-      ‖iteratedFDeriv ℝ m f x‖ ≤ C * q x ^ r := by
-  choose C hC hb using hloc
-  let U : ∀ x ∈ K, Set D := fun x hx =>
-    {y | y ∈ S → ‖iteratedFDeriv ℝ m f y‖ ≤ C x hx * q y ^ r}
-  have hU : ∀ x (hx : x ∈ K), U x hx ∈ 𝓝 x := by
-    intro x hx
-    exact eventually_nhdsWithin_iff.mp (hb x hx)
-  obtain ⟨t, ht⟩ := hK.elim_nhds_subcover' U hU
-  refine ⟨∑ x ∈ t, C x x.2, Finset.sum_nonneg (fun x _ => hC x x.2), ?_⟩
-  intro y hy
-  obtain ⟨x, hxt, hyU⟩ := mem_iUnion₂.mp (ht hy.1)
-  have hCy : C x x.2 ≤ ∑ z ∈ t, C z z.2 :=
-    Finset.single_le_sum (f := fun z : K => C z z.2) (fun z _ => hC z z.2) hxt
-  exact (hyU hy.2).trans (mul_le_mul_of_nonneg_right hCy
-    (Real.rpow_nonneg (hq y hy.2).le r))
-
-/-- A globally supported family needs compactness only on the support.
-This keeps the bound uniform over the unbounded ambient domain. -/
-theorem bound_of_local_rates_and_zero {K S : Set D} (hK : IsCompact K)
-    {q : D → ℝ} {f : D → V} {m : ℕ} {r : ℝ}
-    (hq : ∀ x ∈ S, 0 < q x)
-    (hloc : ∀ x ∈ K, DiagonalResidual.JetRate (𝓝[S] x) q f m r)
-    (hz : ∀ x ∈ S, x ∉ K → iteratedFDeriv ℝ m f x = 0) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ x ∈ S,
-      ‖iteratedFDeriv ℝ m f x‖ ≤ C * q x ^ r := by
-  obtain ⟨C, hC, hb⟩ := compact_bound_of_local_rates hK hq hloc
-  refine ⟨C, hC, fun x hx => ?_⟩
-  by_cases hKx : x ∈ K
-  · exact hb x ⟨hKx, hx⟩
-  · rw [hz x hx hKx, norm_zero]
-    exact mul_nonneg hC (Real.rpow_nonneg (hq x hx).le r)
-
 end CompactBounds
 
 section LocalRates

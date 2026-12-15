@@ -122,13 +122,6 @@ theorem mul {U : Set D} {e : D ≃L[ℝ] E} {a b : ℝ}
   simp only [Complex.real_smul, Complex.ofReal_mul]
   ring
 
-theorem scale {U : Set D} {e : D ≃L[ℝ] E} {a : ℝ}
-    {c : Coefficients D} {d : Coefficients E} (hc : CoefficientsOn U e a c d)
-    (b : ℝ) : CoefficientsOn U e (b*a) (b • c) d := by
-  intro j x hx
-  change b • c j x = (b*a) • d j (e x)
-  rw [hc j x hx, smul_smul]
-
 theorem angular {U : Set D} {e : D ≃L[ℝ] E} {a : ℝ}
     {c : Coefficients D} {d : Coefficients E} (hc : CoefficientsOn U e a c d)
     (k : ℤ) : CoefficientsOn U e a (angularDifferentiate k c) (angularDifferentiate k d) := by
@@ -575,13 +568,6 @@ theorem weight_time {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr) (h : ℝ) :
     velocityWeight h Q Qr * ratioPower Q Qr (1/2) = clockWeight h Q Qr :=
   ratioPower_mul hQ hQr _ _
 
-theorem weight_pressure {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr) (h : ℝ) :
-    velocityWeight h Q Qr * velocityWeight h Q Qr = pressureWeight h Q Qr := by
-  unfold velocityWeight pressureWeight
-  rw [ratioPower_mul hQ hQr]
-  congr 1
-  ring
-
 theorem weight_source {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr) (h : ℝ) :
     velocityWeight h Q Qr * velocityWeight h Q Qr * ratioPower Q Qr (1/2) =
       sourceWeight h Q Qr := by
@@ -602,23 +588,6 @@ theorem weight_viscosity {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr) (h : ℝ) :
       rw [← Real.rpow_add hQr, ha]
     _ = _ := by ring
 
-theorem commonFrame_chart (h : ℝ) {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr)
-    (i gap : ℕ) :
-    FrameOn {x : Lift | 0 < x.1} (chartEquiv h hQ hQr gap)
-      (velocityWeight h Q Qr) (ratioPower Q Qr (1/2))
-      (commonFrame h Q i) (commonFrame h Qr (i+gap)) := by
-  constructor
-  · intro x hx
-    exact congrArg Prod.fst (cylinderChange_radial hQ hQr h i gap (x := (x,0)) hx)
-  · intro x hx
-    exact congrArg Prod.fst (cylinderChange_axial hQ hQr h i gap (x,0))
-  · intro x hx
-    rw [weight_time hQ hQr]
-    exact congrArg Prod.fst (cylinderChange_temporal hQ hQr h i gap (x,0))
-  · intro x hx
-    rfl
-  · exact weight_viscosity hQ hQr h
-
 /-- Association and the `(T,Z)` order used by the correction state. -/
 noncomputable def associatedToLift : Associated ≃ₗᵢ[ℝ] Lift :=
   (ParticularWaveBounds.liftAssoc TorusInverse.Plane).symm.trans PhysicalResidualTZ.swapSlow
@@ -638,39 +607,8 @@ noncomputable def associatedChart (h : ℝ) {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 <
 noncomputable def associatedFrame (h Q : ℝ) (i : ℕ) : HarmonicResidual.Frame Associated :=
   StateReindex.frame associatedToLift (commonFrame h Q i)
 
-theorem associatedFrame_chart (h : ℝ) {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr)
-    (i gap : ℕ) :
-    FrameOn {x : Associated | 0 < x.1.1} (associatedChart h hQ hQr gap)
-      (velocityWeight h Q Qr) (ratioPower Q Qr (1/2))
-      (associatedFrame h Q i) (associatedFrame h Qr (i+gap)) := by
-  have H := commonFrame_chart h hQ hQr i gap
-  constructor
-  · intro x hx
-    apply associatedToLift.injective
-    simpa only [associatedChart, associatedFrame, StateReindex.frame, StateReindex.vector,
-      ParticularWaveBounds.reindexVector, ContinuousLinearEquiv.trans_apply,
-      LinearIsometryEquiv.coe_toContinuousLinearEquiv, LinearIsometryEquiv.apply_symm_apply,
-      LinearIsometryEquiv.map_smul] using H.radial (associatedToLift x) hx
-  · intro x hx
-    apply associatedToLift.injective
-    simpa only [associatedChart, associatedFrame, StateReindex.frame, StateReindex.vector,
-      ParticularWaveBounds.reindexVector, ContinuousLinearEquiv.trans_apply,
-      LinearIsometryEquiv.coe_toContinuousLinearEquiv, LinearIsometryEquiv.apply_symm_apply,
-      LinearIsometryEquiv.map_smul] using H.axial (associatedToLift x) hx
-  · intro x hx
-    apply associatedToLift.injective
-    simpa only [associatedChart, associatedFrame, StateReindex.frame, StateReindex.vector,
-      ParticularWaveBounds.reindexVector, ContinuousLinearEquiv.trans_apply,
-      LinearIsometryEquiv.coe_toContinuousLinearEquiv, LinearIsometryEquiv.apply_symm_apply,
-      LinearIsometryEquiv.map_smul] using H.time (associatedToLift x) hx
-  · intro x hx
-    rfl
-  · exact H.viscosity
-
 /-- The positive-radius free lift.  Every auxiliary variable remains free. -/
 def positiveLift : Set Associated := {x | 0 < x.1.1}
-
-theorem positiveLift_open : IsOpen positiveLift := isOpen_lt continuous_const continuous_fst.fst
 
 /-- Concrete primitive coherence needed by a band solve.  These are field,
 phase, and explicit operator identities, never an identity of residuals or
@@ -691,24 +629,6 @@ structure BandCoherence (D : ParticularWaveAssembly.AssemblyData PhysicalParticu
     D.carrierBlock D.carrierBlock D.gaussianInput D.aliasInput D.gaussianInput D.aliasInput
     n D.reference.band
 
-theorem BandCoherence.source_on
-    {D : ParticularWaveAssembly.AssemblyData PhysicalParticularWave.Parameter}
-    {h Q Qr : ℝ} {hQ : 0 < Q} {hQr : 0 < Qr} {i gap n : ℕ}
-    (H : BandCoherence D h hQ hQr i gap n) (j : ℤ) {x : Associated} (hx : x ∈ positiveLift) :
-    ParticularWaveAssembly.residualSource D.context D.state D.carrierBlock
-      D.gaussianInput D.aliasInput j n x = transportedResidualSource D h Q Qr gap j x := by
-  have hf : FrameOn positiveLift (associatedChart h hQ hQr gap)
-      (velocityWeight h Q Qr) (ratioPower Q Qr (1/2))
-      (HarmonicResidual.contextFrame D.context n)
-      (HarmonicResidual.contextFrame D.context D.reference.band) := by
-    rw [H.targetFrame, H.referenceFrame]
-    exact associatedFrame_chart h hQ hQr i gap
-  have he := residualSource_naturality positiveLift_open (ratioPower_pos hQ hQr (1/2)).ne'
-    hf H.base H.mean H.block j hx
-  rw [weight_source hQ hQr] at he
-  rw [transportedResidualSource_apply D h hQ hQr]
-  exact he
-
 /-- Primitive support assumptions, allowing arbitrary zero-mode aliases. -/
 structure PositiveSupport (b : CorrectionState.HarmonicBlock Associated)
     (G A : HarmonicResidual.BlockCoefficients Associated) (n : ℕ) where
@@ -723,59 +643,6 @@ structure PositiveSupport (b : CorrectionState.HarmonicBlock Associated)
     (HarmonicResidual.realCoefficients (G n i))
   aliasError : ∀ i, HarmonicSourceSupport.NonzeroSupported supportSet
     (HarmonicResidual.realCoefficients (A n i))
-
-theorem PositiveSupport.source_zero
-    {b : CorrectionState.HarmonicBlock Associated}
-    {G A : HarmonicResidual.BlockCoefficients Associated} {n : ℕ}
-    (H : PositiveSupport b G A n) (C : CorrectionState.Context Associated)
-    (s : CorrectionState.State Associated) (j : ℤ) {x : Associated} (hx : x ∉ positiveLift) :
-    ParticularWaveAssembly.residualSource C s b G A j n x = 0 := by
-  have hs := HarmonicSourceSupport.residualSource_support_of_real C s b G A H.closed n
-    H.velocity H.pressure H.gaussian H.aliasError j
-  by_contra hn
-  exact hx (H.positive (hs hn))
-
-/-- Full free-variable equality, including the complement of the annular
-cells, derived from primitive field coherence and primitive support. -/
-theorem BandCoherence.source_eq
-    {D : ParticularWaveAssembly.AssemblyData PhysicalParticularWave.Parameter}
-    {h Q Qr : ℝ} {hQ : 0 < Q} {hQr : 0 < Qr} {i gap n : ℕ}
-    (H : BandCoherence D h hQ hQr i gap n)
-    (hn : PositiveSupport D.carrierBlock D.gaussianInput D.aliasInput n)
-    (hr : PositiveSupport D.carrierBlock D.gaussianInput D.aliasInput D.reference.band) (j : ℤ) :
-    ParticularWaveAssembly.residualSource D.context D.state D.carrierBlock
-      D.gaussianInput D.aliasInput j n = transportedResidualSource D h Q Qr gap j := by
-  funext x
-  by_cases hx : x ∈ positiveLift
-  · exact H.source_on j hx
-  · rw [hn.source_zero D.context D.state j hx, transportedResidualSource_apply D h hQ hQr]
-    have hyr : (parameterChange h Q Qr x.1, coverPower gap x.2) ∉ positiveLift := by
-      intro hy
-      apply hx
-      exact (mul_pos_iff_of_pos_left (ratioPower_pos hQ hQr (1/2))).mp hy
-    rw [referenceSource, hr.source_zero D.context D.state j hyr, smul_zero]
-
-/-- The actual target-source Volterra solve is the coherently transported
-one; no equality of outputs is supplied as an assumption. -/
-theorem BandCoherence.residualBandAmplitude_eq
-    {D : ParticularWaveAssembly.AssemblyData PhysicalParticularWave.Parameter}
-    {h Q Qr : ℝ} {hQ : 0 < Q} {hQr : 0 < Qr} {i gap n : ℕ}
-    (H : BandCoherence D h hQ hQr i gap n)
-    (hn : PositiveSupport D.carrierBlock D.gaussianInput D.aliasInput n)
-    (hr : PositiveSupport D.carrierBlock D.gaussianInput D.aliasInput D.reference.band)
-    (K : ℝ) (j : ℤ) :
-    residualBandAmplitude D h hQ hQr gap K j n = bandAmplitude D h hQ hQr gap K j :=
-  PhysicalParticularWave.residualBandAmplitude_eq D h hQ hQr gap K j n (H.source_eq hn hr j)
-
-theorem BandCoherence.residualBandPressure_eq
-    {D : ParticularWaveAssembly.AssemblyData PhysicalParticularWave.Parameter}
-    {h Q Qr : ℝ} {hQ : 0 < Q} {hQr : 0 < Qr} {i gap n : ℕ}
-    (H : BandCoherence D h hQ hQr i gap n)
-    (hn : PositiveSupport D.carrierBlock D.gaussianInput D.aliasInput n)
-    (hr : PositiveSupport D.carrierBlock D.gaussianInput D.aliasInput D.reference.band)
-    (K : ℝ) (j : ℤ) :
-    residualBandPressure D h hQ hQr gap K j n = bandPressure D h hQ hQr gap K j :=
-  PhysicalParticularWave.residualBandPressure_eq D h hQ hQr gap K j n (H.source_eq hn hr j)
 
 /-! ## A lift-coherence invariant preserved by actual state addition -/
 
@@ -855,34 +722,6 @@ structure StateOn (U : Set D) (e : D ≃L[ℝ] E) (c l : ℝ)
     (c*c*l) * r.errors.gaussian nr (e x,theta) i
   aliasError : ∀ x ∈ U, ∀ theta i, s.errors.aliasError n (x,theta) i =
     (c*c*l) * r.errors.aliasError nr (e x,theta) i
-
-theorem StateOn.addIncrement {U : Set D} {e : D ≃L[ℝ] E} {c l : ℝ}
-    {s v : CorrectionState.State D} {r w : CorrectionState.State E} {n nr : ℕ}
-    (hs : StateOn U e c l s r n nr) (hv : StateOn U e c l v w n nr) :
-    StateOn U e c l
-      (s.addIncrement v.mean v.pressure v.oscillation v.oscillatoryPressure v.errors)
-      (r.addIncrement w.mean w.pressure w.oscillation w.oscillatoryPressure w.errors) n nr := by
-  refine ⟨hs.mean.updated hv.mean, hs.pressure.add hv.pressure, ?_, ?_, ?_, ?_, ?_⟩
-  · intro x hx theta i
-    change s.oscillation n (x,theta) i + v.oscillation n (x,theta) i = _
-    rw [hs.oscillation x hx theta i, hv.oscillation x hx theta i]
-    exact (mul_add _ _ _).symm
-  · intro x hx theta
-    change s.oscillatoryPressure n (x,theta) + v.oscillatoryPressure n (x,theta) = _
-    rw [hs.oscillatoryPressure x hx theta, hv.oscillatoryPressure x hx theta]
-    exact (mul_add _ _ _).symm
-  · intro x hx theta i
-    change s.errors.base n (x,theta) i + v.errors.base n (x,theta) i = _
-    rw [hs.baseError x hx theta i, hv.baseError x hx theta i]
-    exact (mul_add _ _ _).symm
-  · intro x hx theta i
-    change s.errors.gaussian n (x,theta) i + v.errors.gaussian n (x,theta) i = _
-    rw [hs.gaussian x hx theta i, hv.gaussian x hx theta i]
-    exact (mul_add _ _ _).symm
-  · intro x hx theta i
-    change s.errors.aliasError n (x,theta) i + v.errors.aliasError n (x,theta) i = _
-    rw [hs.aliasError x hx theta i, hv.aliasError x hx theta i]
-    exact (mul_add _ _ _).symm
 
 theorem StateOn.covariance {U : Set D} {e : D ≃L[ℝ] E} {c l : ℝ}
     {s : CorrectionState.State D} {r : CorrectionState.State E} {n nr : ℕ}
@@ -1093,18 +932,6 @@ theorem gr (hU : IsOpen U) (hl : l ≠ 0) :
   simp only [neg_one_smul] at he
   exact he
 
-theorem radialResidual (hU : IsOpen U) (hl : l ≠ 0) :
-    ScalarOn U e (c*c*l) (s.radialResidual C n) (r.radialResidual Cr nr) :=
-  (G.frame.scalarDr hU H.pressure).sub (H.gr G hU hl)
-
-theorem reducedMeanResidual (hU : IsOpen U) (hl : l ≠ 0) (i : Fin 3) :
-    ScalarOn U e (c*c*l) (fun x => s.reducedMeanResidual C n x i)
-      (fun x => r.reducedMeanResidual Cr nr x i) := by
-  fin_cases i
-  · exact H.radialResidual G hU hl
-  · exact H.thetaResidual G hU hl
-  · exact H.axialResidual G hU hl
-
 theorem source (hU : IsOpen U) (hl : l ≠ 0)
     {b : CorrectionState.HarmonicBlock D} {br : CorrectionState.HarmonicBlock E}
     {ga al : HarmonicResidual.BlockCoefficients D} {gar alr : HarmonicResidual.BlockCoefficients E}
@@ -1115,90 +942,6 @@ theorem source (hU : IsOpen U) (hl : l ≠ 0)
 
 end StateOn
 
-theorem angularAverage_on {U : Set D} {e : D ≃L[ℝ] E} {a : ℝ}
-    {f : CorrectionState.OscillatoryScalar D} {g : CorrectionState.OscillatoryScalar E} {n nr : ℕ}
-    (hf : ∀ x ∈ U, ∀ theta, f n (x,theta) = a * g nr (e x,theta)) :
-    ScalarOn U e a (CorrectionState.angularAverage f n) (CorrectionState.angularAverage g nr) := by
-  intro x hx
-  unfold CorrectionState.angularAverage
-  rw [show (fun theta => f n (x,theta)) = (fun theta => a*g nr (e x,theta)) from funext (hf x hx),
-    intervalIntegral.integral_const_mul]
-  ring
-
-theorem StateOn.meanBaseError {U : Set D} {e : D ≃L[ℝ] E} {c l : ℝ}
-    {s : CorrectionState.State D} {r : CorrectionState.State E} {n nr : ℕ}
-    (H : StateOn U e c l s r n nr) (i : Fin 3) :
-    ScalarOn U e (c*c*l) (fun x => s.meanBaseError n x i) (fun x => r.meanBaseError nr x i) :=
-  angularAverage_on (fun x hx theta => H.baseError x hx theta i)
-
-theorem StateOn.meanExcluded {U : Set D} {e : D ≃L[ℝ] E} {c l : ℝ}
-    {s : CorrectionState.State D} {r : CorrectionState.State E} {n nr : ℕ}
-    (H : StateOn U e c l s r n nr) (i : Fin 3) :
-    ScalarOn U e (c*c*l) (fun x => s.meanExcluded n x i) (fun x => r.meanExcluded nr x i) := by
-  apply angularAverage_on
-  intro x hx theta
-  simp only [CorrectionState.ExcludedErrors.total, Pi.add_apply,
-    H.baseError x hx theta i, H.gaussian x hx theta i, H.aliasError x hx theta i]
-  ring
-
-theorem StateOn.meanResidual {U : Set D} {e : D ≃L[ℝ] E} {c l : ℝ}
-    {C : CorrectionState.Context D} {Cr : CorrectionState.Context E}
-    {s : CorrectionState.State D} {r : CorrectionState.State E} {n nr : ℕ}
-    (H : StateOn U e c l s r n nr) (G : ContextOn U e c l C Cr n nr)
-    (hU : IsOpen U) (hl : l ≠ 0) (i : Fin 3) :
-    ScalarOn U e (c*c*l) (fun x => s.meanResidual C n x i) (fun x => r.meanResidual Cr nr x i) :=
-  (H.reducedMeanResidual G hU hl i).add (H.meanBaseError i)
-
-theorem StateOn.meanGoodResidual {U : Set D} {e : D ≃L[ℝ] E} {c l : ℝ}
-    {C : CorrectionState.Context D} {Cr : CorrectionState.Context E}
-    {s : CorrectionState.State D} {r : CorrectionState.State E} {n nr : ℕ}
-    (H : StateOn U e c l s r n nr) (G : ContextOn U e c l C Cr n nr)
-    (hU : IsOpen U) (hl : l ≠ 0) (i : Fin 3) :
-    ScalarOn U e (c*c*l) (fun x => s.meanGoodResidual C n x i) (fun x => r.meanGoodResidual Cr nr x i) :=
-  (H.meanResidual G hU hl i).sub (H.meanExcluded i)
-
 /-! ## Literal reference views of one state -/
-
-/-- The state is stored once on the reference lift.  Band values are
-constructed by pullback, rather than chosen independently. -/
-noncomputable def stateView (e : ℕ → D ≃L[ℝ] E) (c l : ℕ → ℝ)
-    (r : CorrectionState.State E) (nr : ℕ) : CorrectionState.State D where
-  mean :=
-    { radial := fun n x => c n * r.mean.radial nr (e n x)
-      angular := fun n x => c n * r.mean.angular nr (e n x)
-      axial := fun n x => c n * r.mean.axial nr (e n x) }
-  pressure n x := (c n*c n) * r.pressure nr (e n x)
-  oscillation n x i := c n * r.oscillation nr (e n x.1,x.2) i
-  oscillatoryPressure n x := (c n*c n) * r.oscillatoryPressure nr (e n x.1,x.2)
-  errors :=
-    { base := fun n x i => (c n*c n*l n) * r.errors.base nr (e n x.1,x.2) i
-      gaussian := fun n x i => (c n*c n*l n) * r.errors.gaussian nr (e n x.1,x.2) i
-      aliasError := fun n x i => (c n*c n*l n) * r.errors.aliasError nr (e n x.1,x.2) i }
-
-theorem stateView_coherent (e : ℕ → D ≃L[ℝ] E) (c l : ℕ → ℝ)
-    (r : CorrectionState.State E) (nr n : ℕ) (U : Set D) :
-    StateOn U (e n) (c n) (l n) (stateView e c l r nr) r n nr := by
-  constructor
-  · exact ⟨fun _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl⟩
-  · intro x hx; rfl
-  · intro x hx theta i; rfl
-  · intro x hx theta; rfl
-  · intro x hx theta i; rfl
-  · intro x hx theta i; rfl
-  · intro x hx theta i; rfl
-
-/-- Pullback commutes with the actual additive state update. -/
-theorem stateView_addIncrement (e : ℕ → D ≃L[ℝ] E) (c l : ℕ → ℝ)
-    (r w : CorrectionState.State E) (nr : ℕ) :
-    stateView e c l
-      (r.addIncrement w.mean w.pressure w.oscillation w.oscillatoryPressure w.errors) nr =
-      (stateView e c l r nr).addIncrement (stateView e c l w nr).mean
-        (stateView e c l w nr).pressure (stateView e c l w nr).oscillation
-        (stateView e c l w nr).oscillatoryPressure (stateView e c l w nr).errors := by
-  cases r
-  cases w
-  simp only [stateView, CorrectionState.State.addIncrement, MeanIncrementBounds.updated,
-    CorrectionState.ExcludedErrors.add, Pi.add_apply, mul_add]
-  rfl
 
 end NavierStokes.PhysicalResidualNaturality

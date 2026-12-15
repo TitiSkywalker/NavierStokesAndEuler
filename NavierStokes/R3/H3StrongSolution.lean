@@ -45,43 +45,6 @@ structure StrongSolutionOnIcc (ν : ℝ) (f : VelocityField) (a b : ℝ)
       ν • weakLaplacian (fun i j x => curve.second i j (t, x)) x +
       NavierStokes.ProblemStatement.pressureGradient p t x = f (t, x)
 
-theorem weakAdvection_memLp {u : Space → Space} {du : Fin 3 → Space → Space}
-    (hu : Continuous u) {B : ℝ} (hB : 0 ≤ B) (hb : ∀ x, ‖u x‖ ≤ B)
-    (hd : ∀ i, MemLp (du i) 2 volume) : MemLp (weakAdvection u du) 2 volume := by
-  apply memLp_finsetSum
-  intro i _
-  apply ((hd i).const_smul B).mono
-  · exact ((EuclideanSpace.proj i).continuous.comp hu).aestronglyMeasurable.smul
-      (hd i).aestronglyMeasurable
-  · filter_upwards with x
-    rw [norm_smul, Pi.smul_apply, norm_smul, Real.norm_of_nonneg hB]
-    exact mul_le_mul_of_nonneg_right ((PiLp.norm_apply_le (u x) i).trans (hb x))
-      (norm_nonneg _)
-
-/-- In the ordinary H³ solution class the pressure gradient is square
-integrable because the equation expresses it as a sum of L² fields. This is
-a conclusion, not an added pressure normalization hypothesis. -/
-theorem StrongSolutionOnIcc.pressureGradient_memLp {ν a b : ℝ} {f u : VelocityField}
-    {p : PressureField} (h : StrongSolutionOnIcc ν f a b u p)
-    {t : ℝ} (ht : t ∈ Ioo a b) (hf : MemLp (fun x => f (t, x)) 2 volume) :
-    MemLp (fun x => NavierStokes.ProblemStatement.pressureGradient p t x) 2 volume := by
-  have htt : t ∈ Icc a b := Ioo_subset_Icc_self ht
-  have hd := h.curve.approximation t htt
-  have had := weakAdvection_memLp (h.curve.spatial_continuous t htt)
-    (mul_nonneg (by norm_num) (h.curve.normAt_nonneg t)) (h.curve.norm_le htt)
-    hd.derivative_memLp
-  have hla : MemLp (weakLaplacian (fun i j x => h.curve.second i j (t, x))) 2 volume := by
-    apply memLp_finsetSum
-    intro i _
-    exact hd.second_memLp i i
-  apply (hf.sub ((h.timeDerivative_memLp t ht).add had) |>.add (hla.const_smul ν)).ae_eq
-  filter_upwards [h.navier_stokes t ht] with x hx
-  change f (t, x) - (h.timeDerivative (t, x) + weakAdvection (fun x => u (t, x))
-    (fun i x => h.curve.first i (t, x)) x) +
-      ν • weakLaplacian (fun i j x => h.curve.second i j (t, x)) x = _
-  rw [← hx]
-  abel
-
 /-- A classical H³ solution on a half-open lifespan. The same velocity and
 pressure solve the equation on every shorter closed slab. -/
 structure ClassicalH3Solution (ν : ℝ) (f : VelocityField) (initial : Space → Space)

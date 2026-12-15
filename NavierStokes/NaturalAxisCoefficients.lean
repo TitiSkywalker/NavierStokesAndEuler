@@ -186,21 +186,6 @@ theorem complexField_analytic {g a : ℝ → ℝ} {cap : ℝ}
       complexZ, complexChi, complexGradient, denominator] <;>
     fun_prop (disch := assumption)
 
-/-- One compact complex neighborhood for the whole finite family. -/
-theorem exists_common_neighborhood {h j σ : ℝ}
-    (hp : NaturalAxisRange.Parameters h j) (hσ : 0 < σ) :
-    ∃ ρ : ℝ, 0 < ρ ∧ ∃ K : Set ℂ, IsCompact K ∧
-      (∀ x ∈ window.interval, closedBall (x : ℂ) ρ ⊆ K) ∧ K ⊆ regularSet h j σ := by
-  let R : Set ℂ := Complex.ofReal '' window.interval
-  have hR : IsCompact R := isCompact_Icc.image Complex.continuous_ofReal
-  have hsub : R ⊆ regularSet h j σ := by
-    rintro z ⟨x, hx, rfl⟩
-    exact real_mem_regularSet hp hσ hx
-  obtain ⟨ρ, hρ, hρU⟩ := hR.exists_cthickening_subset_open (regularSet_open h j σ) hsub
-  refine ⟨ρ, hρ, cthickening ρ R, hR.cthickening, ?_, hρU⟩
-  intro x hx
-  exact closedBall_subset_cthickening (mem_image_of_mem Complex.ofReal hx) ρ
-
 /-- A convex open outer neighborhood and compact inner neighborhood.
 The inner radius can be used for both the fixed fields and an analytic primitive. -/
 theorem exists_convex_common_neighborhood {h j σ : ℝ}
@@ -341,14 +326,6 @@ theorem exists_coefficientFamily_on_neighborhood {h j σ ρ : ℝ}
   rw [boundedAxisElement_coefficient hε hερ hB (hf k) (hb' k) n hx]
   simp only [f, complexField_ofReal hp, Complex.ofReal_re]
 
-theorem exists_coefficientFamily {h j σ : ℝ}
-    (hsmall : NaturalAxisRange.Parameters h j) (hσ : 0 < σ)
-    {g a : ℝ → ℝ} {cap : ℝ} (hp : PressureDatum.Admissible g a cap) :
-    Nonempty (CoefficientFamily h j σ (PressureDatum.pressure g a)) := by
-  obtain ⟨ρ, hρ, K, hK, hcover, hKU⟩ := exists_common_neighborhood hsmall hσ
-  obtain ⟨v, _⟩ := exists_coefficientFamily_on_neighborhood hp hρ hK hcover hKU
-  exact ⟨v⟩
-
 /-- The coefficient family and the open convex domain for its primitive
 can be chosen together, with an explicit strict gap between the two radii. -/
 theorem exists_coefficientFamily_with_convex_domain {h j σ : ℝ}
@@ -425,21 +402,6 @@ theorem CoefficientFamily.compatible {h j σ : ℝ} {P : ℝ → ℝ}
   symm
   change deriv (fun y : ℝ => 4 * y + j) x = 4
   simp
-
-theorem ideal_prefix_fixed_coefficients {h j : ℝ}
-    (hsmall : NaturalAxisRange.Parameters h j)
-    {g a : ℝ → ℝ} {cap B : ℝ}
-    (hp : PressureDatum.Admissible g a cap) (hB : 2 ≤ B)
-    (hg : ∀ y ≤ 0, g y = B ^ 2 * Real.exp ((1 / 5 : ℝ) * y))
-    (ha : ∀ y ≤ 0, a y = 1) :
-    ∃ δ σ : ℝ, 0 < δ ∧ 0 < σ ∧
-      (∀ x ∈ Icc (-1 : ℝ) 1,
-        |NaturalAxisData.Z h j (PressureDatum.pressure g a) x| ≤ δ →
-          99 / 100 < NaturalAxisData.chi h j σ x) ∧
-      Nonempty (CoefficientFamily h j σ (PressureDatum.pressure g a)) := by
-  obtain ⟨δ, σ, hδ, hσ, hcut, _⟩ :=
-    NaturalAxisRange.ideal_prefix_cutoff_parameters hsmall hp hB hg ha
-  exact ⟨δ, σ, hδ, hσ, hcut, exists_coefficientFamily hsmall hσ hp⟩
 
 /-- The actual normalized logarithmic phase, as a complex segment integral. -/
 def axisPhase (h j σ : ℝ) : ℂ → ℂ :=
@@ -519,15 +481,6 @@ theorem AnalyticInputs.realAmplitude_hasDerivAt {h j σ : ℝ} {P : ℝ → ℝ}
 theorem realAmplitude_pos (h j σ Λ : ℝ) {C : ℝ} (hC : 0 < C) (x : ℝ) :
     0 < realAmplitude h j σ Λ C x :=
   div_pos (Real.exp_pos _) hC
-
-/-- The true logarithmic derivative is the prescribed `ξ₀=Λκ`. -/
-theorem AnalyticInputs.realAmplitude_logDerivative {h j σ : ℝ} {P : ℝ → ℝ}
-    (d : AnalyticInputs h j σ P) (Λ : ℝ) {C : ℝ} (hC : 0 < C)
-    {x : ℝ} (hx : x ∈ window.interval) :
-    deriv (realAmplitude h j σ Λ C) x / realAmplitude h j σ Λ C x =
-      Λ * realGradient h j σ x := by
-  rw [(d.realAmplitude_hasDerivAt Λ C hx).deriv]
-  exact mul_div_cancel_right₀ _ (realAmplitude_pos h j σ Λ hC x).ne'
 
 def AnalyticInputs.normalizationThreshold {h j σ : ℝ} {P : ℝ → ℝ}
     (d : AnalyticInputs h j σ P) (Λ : ℝ) : ℝ :=

@@ -34,11 +34,6 @@ theorem wordBound_normalized_of_zero (G : Field P T raw)
 
 variable {G : Field P T raw} {q d : ℕ} {R A : ℝ}
 
-theorem WordBound.highPart (hG : G.WordBound q R A d) :
-    G.highPart.WordBound q R (2*A) d := by
-  have h := hG.sub hG.angleMean
-  simpa only [Field.highPart,two_mul] using h
-
 theorem WordBound.normalized_highPart (hT : 0 ≤ T)
     (g : C(Icc (0 : ℝ) T,ℝ)) (hg : ∀ t, 0 < g t)
     (hG : (G.normalized hT g hg).WordBound q R A d) :

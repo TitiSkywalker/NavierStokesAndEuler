@@ -231,13 +231,6 @@ theorem prefix_f {p : Point} (hp : p.1 ≤ W.controls.heatJoin) :
   · rw [Controls.extendedf, ite_eq_right hXi,
       W.controls.extendedE_before W.heat.coefficients hp, Controls.f, ite_eq_right hXi]
 
-theorem prefix_histories (r : HistoryRow) {X eta : ℝ} (hX : 0 ≤ X)
-    (hR : X ≤ W.controls.heatJoin) :
-    profileHistory W.profiles r (X, eta) =
-      profileHistory (W.controls.profiles W.separated) r (X, eta) :=
-  history_of_prefix W.profiles (W.controls.profiles W.separated) (J := univ) rfl
-    (fun _ _ hq => prefix_f W hq) (fun _ _ _ => rfl) r hX hR (mem_univ _)
-
 theorem prefix_coordinates {p : Point} (hp : p ∈ W.domain.carrier)
     (hX : 0 < p.1) (hR : p.1 ≤ W.controls.heatJoin)
     (hf : W.controls.f p ≠ 0) :
@@ -531,37 +524,6 @@ theorem shear_dilation_cancel {r z f : ℝ} (hr : r ≠ 0) (hz : z ≠ 0) (hf : 
     (r * z) * (f + 2 * df * X) by ring,
     mul_div_mul_left _ _ (mul_ne_zero hr hz)]
   field_simp [hf] ; ring
-
-/-- The logarithmic radial chart changes actual derivatives, not independent
-formal jets. This statement is also valid for the matching profile before
-the heat splice. -/
-theorem physical_log_shears {D : RadialDomain} (P : Profiles D) {R : ℝ}
-    (hR : 0 < R) (p : Point) (hp : chart R p ∈ D.carrier)
-    (hf : P.f (chart R p) ≠ 0) :
-    ActivationContinuation.shearA P (chart R p) =
-        1 - 2 * deriv (fun y => P.E (R * Real.exp y, p.2)) p.1 / P.E (chart R p) ∧
-      ActivationContinuation.shearB P (chart R p) =
-        -2 * deriv (fun y => P.U (R * Real.exp y, p.2)) p.1 / P.E (chart R p) := by
-  have hc := (Real.hasDerivAt_exp p.1).const_mul R
-  have hfd := (radialPartial_hasDerivAt D P.f_smooth hp).comp p.1 hc
-  have hud := (radialPartial_hasDerivAt D P.U_smooth hp).comp p.1 hc
-  have hr := (((hasDerivAt_id p.1).div_const 2).exp).const_mul (Real.sqrt (2 * R))
-  dsimp only [chart, Function.comp_def, id_eq] at hfd hud hr
-  have he : (fun y => P.E (R * Real.exp y, p.2)) =
-      (fun y => (Real.sqrt (2 * R) * Real.exp (y / 2)) * P.f (R * Real.exp y, p.2)) := by
-    funext y
-    exact congrArg (fun t => t * P.f (R * Real.exp y, p.2)) (sqrt_chart hR y)
-  constructor
-  · rw [he, (hr.fun_mul hfd).deriv]
-    change -2 * (R * Real.exp p.1) * radialPartial P.f (chart R p) / P.f (chart R p) = _
-    rw [show P.E (chart R p) = (Real.sqrt (2 * R) * Real.exp (p.1 / 2)) * P.f (chart R p) from
-      congrArg (fun t => t * P.f (chart R p)) (sqrt_chart hR p.1)]
-    exact shear_dilation_cancel (Real.sqrt_pos.2 (by positivity)).ne'
-      (Real.exp_ne_zero _) hf _ _
-  · rw [hud.deriv]
-    unfold ActivationContinuation.shearB
-    dsimp only [chart]
-    ring
 
 theorem physical_shear_cancel {r f X : ℝ} (hr : r ≠ 0) (hf : f ≠ 0)
     (hsq : r ^ 2 = 2 * X) (df : ℝ) :
@@ -989,24 +951,6 @@ noncomputable def assemble {D : ℝ} (hF : OutgoingProfile.Specification F D)
     (hs : ∀ eta ∈ HeatedOutgoing.parameterDomain, SmallDebt F c.debt eta) : NominalProfile.Witness F :=
   ⟨A, c, D, hF, G.bound, Classical.choice (G.branches c.radius hr), hsep, hs⟩
 
-theorem assemble_axis {D : ℝ} (hF : OutgoingProfile.Specification F D)
-    (A : AxisStage F) (c : Controls A) (hr : G.radiusFloor ≤ c.radius)
-    (hsep : c.separation ≤ Real.exp (-8))
-    (hs : ∀ eta ∈ HeatedOutgoing.parameterDomain, SmallDebt F c.debt eta) :
-    (G.assemble hF A c hr hsep hs).axis = A := rfl
-
-theorem assemble_controls {D : ℝ} (hF : OutgoingProfile.Specification F D)
-    (A : AxisStage F) (c : Controls A) (hr : G.radiusFloor ≤ c.radius)
-    (hsep : c.separation ≤ Real.exp (-8))
-    (hs : ∀ eta ∈ HeatedOutgoing.parameterDomain, SmallDebt F c.debt eta) :
-    (G.assemble hF A c hr hsep hs).controls = c := rfl
-
-theorem assemble_bound {D : ℝ} (hF : OutgoingProfile.Specification F D)
-    (A : AxisStage F) (c : Controls A) (hr : G.radiusFloor ≤ c.radius)
-    (hsep : c.separation ≤ Real.exp (-8))
-    (hs : ∀ eta ∈ HeatedOutgoing.parameterDomain, SmallDebt F c.debt eta) :
-    (G.assemble hF A c hr hsep hs).heatBound = G.bound := rfl
-
 theorem assemble_true_from_hold {D : ℝ} (hF : OutgoingProfile.Specification F D)
     (A : AxisStage F) (c : Controls A) (hr : G.radiusFloor ≤ c.radius)
     (hsep : c.separation ≤ Real.exp (-8))
@@ -1192,21 +1136,6 @@ theorem shearSize_eq_initial (a b : ℝ) (ha : a ≠ 0) :
   unfold ActivationContinuation.shearSize
   field_simp
 
-theorem projection_eq_initial (h X0 T κ : ℝ) (I : HistoryRow → ℝ → ℝ)
-    (L U : ProfileHistories.Field) (p : Point) :
-    ActivationContinuation.projection (ActivationCone.activatedStockOne h X0 I L U T κ p)
-      (ActivationCone.activatedStockTwo h X0 I L U T κ p)
-      (actualP1 T κ L p) (actualP2 T κ X0 L U p) =
-        ActivationCone.activatedProjection h X0 I L U T κ p := rfl
-
-theorem transverse_eq_initial (h X0 T κ : ℝ) (I : HistoryRow → ℝ → ℝ)
-    (L U : ProfileHistories.Field) (p : Point) :
-    ActivationContinuation.transverse (ActivationCone.activatedStockOne h X0 I L U T κ p)
-      (ActivationCone.activatedStockTwo h X0 I L U T κ p)
-      (actualP1 T κ L p) (actualP2 T κ X0 L U p) =
-        ActivationCone.activatedCross h X0 I L U T κ p := rfl
-
-
 /-- The actual ACT histories of the same continuation witness give the
 logarithmic stock coordinates in its initial activation certificate. -/
 theorem physical_initial_stocks {h j σ Λ C : ℝ} {P0 : ℝ → ℝ}
@@ -1367,18 +1296,6 @@ structure Certificate {F : Profile} (W : NominalProfile.Witness F) : Prop where
       IsTrue W.profiles F.data.h (chart (activeLeft W) (y, eta))
   outgoing : ∀ y eta : ℝ, F.data.core.holdStart ≤ y → y < OutgoingTail.tailEnd F.data →
     eta ∈ HeatedOutgoing.parameterDomain → IsTrue W.profiles F.data.h (chart W.controls.radius (y, eta))
-
-theorem Certificate.coordinates_smoothAt {F : Profile} {W : NominalProfile.Witness F}
-    (hW : Certificate W) {p : Point} (hl : activeLeft W < p.1) (hr : p.1 < activeRight W)
-    (heta : p.2 ∈ HeatedOutgoing.parameterDomain) :
-    ContDiffAt ℝ ∞ (ActivationContinuation.shearA W.profiles) p ∧
-      ContDiffAt ℝ ∞ (tilt W.profiles) p ∧
-      ContDiffAt ℝ ∞ (ReferenceBounds.p1 W.profiles F.data.h) p ∧
-      ContDiffAt ℝ ∞ (ReferenceBounds.p2 W.profiles F.data.h) p := by
-  have hx := (activeLeft_pos W).trans hl
-  exact cone_coordinates_smoothAt W.profiles F.data.h (W.domain_contains hx.le heta) hx
-    (Witness.f_positive W hx heta).ne' (hW.relaxed p hl hr heta).first_positive.ne'
-    (NaturalAxisData.L_pos W.axis.small heta).ne'
 
 /-- Intermediate data retain the actual continuation and its repair
 coefficients. The existence theorem below constructs every cone field in

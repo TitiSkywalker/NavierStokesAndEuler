@@ -87,10 +87,6 @@ namespace EulerMeanPacketProvider.Budget.GradeGuards
 
 variable {D : Data} {R : ℝ} {M : Budget D 6 R}
 
-theorem enlargeRadius (W : GradeGuards M) (R' : ℝ) (h : R ≤ R') :
-    GradeGuards (M.enlargeRadius R' h) :=
-  ⟨W.velocity.trans h,W.derivative.trans h,W.pressureGradient.trans h⟩
-
 end EulerMeanPacketProvider.Budget.GradeGuards
 
 namespace EulerTransversePacketJoin.Budget.GradeGuards
@@ -103,21 +99,11 @@ variable {P : ℝ}
   {B : HistoryData (D.initial τ hτ hτT.le)}
   {L : Budget D τ hτ hτT B (Fin 4) 6} {N : NormalBudget D 6 L.R}
 
-theorem enlargeRadius (W : GradeGuards (P := P) L N) (R' : ℝ) (h : L.R ≤ R') :
-    GradeGuards (P := P) (L.enlargeRadius R' h) (N.enlargeRadius R' h) :=
-  ⟨W.common.trans h,W.corrector.trans h,W.correctorTime.trans h,W.pressureGradient.trans h⟩
-
 end EulerTransversePacketJoin.Budget.GradeGuards
 
 namespace EulerPacketCylinderField.Field
 
 open EulerPacketProfileRecursion EulerGevrey EulerOperatorGevreyCalculus
-
-theorem WordBound.mono_radius {P T : ℝ} [Fact (0 < P)]
-    {raw : VectorField} {G : Field P T raw} {q d : ℕ} {R R' A : ℝ}
-    (hG : G.WordBound q R A d) (hR : 0 ≤ R) (hA : 0 ≤ A) (h : R ≤ R') :
-    G.WordBound q R' A d := fun n => (hG n).trans
-      (mul_le_mul_of_nonneg_left (majorant_radius_mono R R' hR h d n) hA)
 
 end EulerPacketCylinderField.Field
 
@@ -179,15 +165,5 @@ theorem commonRadius_guards (R' : ℝ) (h : commonRadius M L N CB ≤ R') :
   refine ⟨hm.trans h,hl.trans h,?_,?_,hc.trans h,hrc.trans h⟩
   · exact ⟨hmv.trans h,hmt.trans h,hmp.trans h⟩
   · exact ⟨hlv.trans h,hlc.trans h,hlct.trans h,hlp.trans h⟩
-
-/-- Concrete source-preserving rebudgeting at one common radius closes all
-linear grade guards and the nonlinear coefficient/finite-sum guards. -/
-theorem exists_common_radius :
-    ∃ (R' : ℝ) (hM : Rm ≤ R') (hL : L.R ≤ R'),
-      EulerMeanPacketProvider.Budget.GradeGuards (M.enlargeRadius R' hM) ∧
-      EulerTransversePacketJoin.Budget.GradeGuards (P := P)
-        (L.enlargeRadius R' hL) (N.enlargeRadius R' hL) ∧
-      CB.termCost ≤ R' ∧ sobolevCoefficientRadius (Fin 4) CB.Rc ≤ R' :=
-  ⟨commonRadius M L N CB,commonRadius_guards M L N CB _ le_rfl⟩
 
 end EulerPacketCommonRadius

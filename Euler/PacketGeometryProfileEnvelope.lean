@@ -67,14 +67,6 @@ theorem budget_fullProfile_amplitude (t : Icc (0 : ℝ) D.T) :
   exact EulerElapsedTimePathGluing.smul_profile_le D.T τ hτ.le hτT.le L.g L.initial_one
     (J.primaryAmplitude hball) _ ha hf t
 
-include hg in
-theorem budget_H0_bound {T' : ℝ} (hTime : D.T=T')
-    (hδ : 0 < J.δ) (hh : 0 < J.hchild) :
-    (Scales.ofTimeProfile L.fullProfile L.fullProfile_pos hTime (J.primaryAmplitude hball)
-      (J.primaryAmplitude_pos hball hδ hh)).H0 ≤ max 1 (8*Real.exp 6*J.δ*J.hchild*(1+L.C₀)) :=
-  Scales.ofTimeProfile_H0_le L.fullProfile L.fullProfile_pos hTime _ _ _ (le_max_left _ _)
-    (fun t => (J.budget_fullProfile_amplitude hball L hg t).trans (le_max_right _ _))
-
 end EulerPacketSourceGeometry.Guards
 
 namespace EulerPacketSourceGeometry.ForwardGuards
@@ -92,13 +84,5 @@ theorem budget_profile_amplitude (t : Icc (0 : ℝ) D.T) :
     J.primaryAmplitude hball*L.g t ≤ 8*Real.exp 6*J.δ*J.hchild := by
   rw [hg]
   exact J.sourceGrowthProfile_amplitude hball t
-
-include hg in
-theorem budget_H0_bound {T' : ℝ} (hTime : D.T=T')
-    (hδ : 0 < J.δ) (hh : 0 < J.hchild) :
-    (Scales.ofTimeProfile L.g L.positive hTime (J.primaryAmplitude hball)
-      (J.primaryAmplitude_pos hball hδ hh)).H0 ≤ max 1 (8*Real.exp 6*J.δ*J.hchild) :=
-  Scales.ofTimeProfile_H0_le L.g L.positive hTime _ _ _ (le_max_left _ _)
-    (fun t => (J.budget_profile_amplitude hball L hg t).trans (le_max_right _ _))
 
 end EulerPacketSourceGeometry.ForwardGuards

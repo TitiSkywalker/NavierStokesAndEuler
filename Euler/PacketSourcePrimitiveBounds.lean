@@ -29,13 +29,6 @@ theorem correctionCoefficients_primitive_bound (X : ℝ) (hX : 1 ≤ X)
   · exact hC1
   · exact hCI
 
-theorem correctionCoefficients_primitive_power (X : ℝ) (hX : 1 ≤ X)
-    (hLR : L.Rc ≤ X) (hNR : NB.Rc ≤ X) (hC0 : L.C₀ ≤ X)
-    (hC1 : L.C₁ ≤ X) (hCI : NB.C ≤ X) :
-    CorrectionBounds D P (L.correctionCoefficients NB P) (primitiveConstant P*X^primitivePower P) :=
-  (L.correctionCoefficients_primitive_bound NB P X hX hLR hNR hC0 hC1 hCI).mono D P
-    (primitiveEnvelope_power P X hX)
-
 end EulerTransversePacketJoin.Budget
 
 namespace EulerTransversePacketForward.Budget
@@ -58,12 +51,5 @@ theorem correctionCoefficients_primitive_bound (X : ℝ) (hX : 1 ≤ X)
   · exact hC0
   · exact hC1
   · exact hCI
-
-theorem correctionCoefficients_primitive_power (X : ℝ) (hX : 1 ≤ X)
-    (hLR : L.Rc ≤ X) (hNR : NB.Rc ≤ X) (hC0 : L.C₀ ≤ X)
-    (hC1 : L.C₁ ≤ X) (hCI : NB.C ≤ X) :
-    CorrectionBounds D P (L.correctionCoefficients NB P) (primitiveConstant P*X^primitivePower P) :=
-  (L.correctionCoefficients_primitive_bound NB P X hX hLR hNR hC0 hC1 hCI).mono D P
-    (primitiveEnvelope_power P X hX)
 
 end EulerTransversePacketForward.Budget

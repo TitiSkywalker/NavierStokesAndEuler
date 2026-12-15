@@ -120,11 +120,6 @@ theorem squareAverage_covering_iterate {f : Plane → ℂ}
   rw [← heq, squareAverage_torusLift]
   exact (integral_torusCovering_iterate g g.continuous n).trans hg.symm
 
-theorem squareAverage_covering_iterate_smooth {f : Plane → ℂ}
-    (hf : ContDiff ℝ ∞ f) (hp : UnitPeriodic f) (n : ℕ) :
-    squareAverage (fun z => f (covering^[n] z)) = squareAverage f :=
-  squareAverage_covering_iterate hf.continuous hp n
-
 /-- Real-valued form, with the same actual unit-square integral. -/
 theorem squareAverage_covering_iterate_real {f : Plane → ℝ}
     (hf : Continuous f)
@@ -156,50 +151,6 @@ theorem latticePoint_injective : Injective latticePoint := by
 theorem quotientPoint_lattice_add (k : Frequency) (z : Plane) :
     quotientPoint (latticePoint k + z) = quotientPoint z := by
   simp [quotientPoint, latticePoint, circle_int_eq_zero]
-
-/-- Each translated half-open unit square is an injective coordinate chart
-for the quotient to the torus. -/
-theorem quotientPoint_injOn_square (a : Plane) :
-    InjOn quotientPoint (Ico a.1 (a.1 + 1) ×ˢ Ico a.2 (a.2 + 1)) := by
-  intro x hx y hy hxy
-  apply Prod.ext
-  · exact (AddCircle.coe_eq_coe_iff_of_mem_Ico hx.1 hy.1).mp (congrArg Prod.fst hxy)
-  · exact (AddCircle.coe_eq_coe_iff_of_mem_Ico hx.2 hy.2).mp (congrArg Prod.snd hxy)
-
-/-- A concrete smallness criterion for the native parallelogram. The product
-norm on `Plane` is the maximum norm, so `ball 0 r` is the open native square. -/
-theorem quotientPoint_injOn_small_chart (L : Plane ≃L[ℝ] Plane) (center : Plane)
-    (r : ℝ) (hr : ‖(L : Plane →L[ℝ] Plane)‖ * r < 1 / 2) :
-    InjOn quotientPoint ((fun z => center + L z) '' Metric.ball (0 : Plane) r) := by
-  apply (quotientPoint_injOn_square (center - (1 / 2, 1 / 2))).mono
-  rintro _ ⟨z, hz, rfl⟩
-  have hz' : ‖z‖ < r := by simpa using hz
-  have hnorm : ‖L z‖ < 1 / 2 :=
-    ((L : Plane →L[ℝ] Plane).le_opNorm z).trans_lt
-      ((mul_le_mul_of_nonneg_left hz'.le (norm_nonneg _)).trans_lt hr)
-  have h1 : |(L z).1| < 1 / 2 := (norm_fst_le (L z)).trans_lt hnorm
-  have h2 : |(L z).2| < 1 / 2 := (norm_snd_le (L z)).trans_lt hnorm
-  change (center.1 + (L z).1 ∈ Ico (center.1 - 1 / 2) (center.1 - 1 / 2 + 1)) ∧
-    (center.2 + (L z).2 ∈ Ico (center.2 - 1 / 2) (center.2 - 1 / 2 + 1))
-  constructor <;> constructor
-  · linarith [(abs_lt.mp h1).1]
-  · linarith [(abs_lt.mp h1).2]
-  · linarith [(abs_lt.mp h2).1]
-  · linarith [(abs_lt.mp h2).2]
-
-/-- A positive injective native radius always exists; this proof supplies the
-explicit radius `1 / (4 * (‖L‖ + 1))`. -/
-theorem exists_injective_native_radius (L : Plane ≃L[ℝ] Plane) (center : Plane) :
-    ∃ r : ℝ, 0 < r ∧
-      InjOn quotientPoint ((fun z => center + L z) '' Metric.ball (0 : Plane) r) := by
-  let N : ℝ := ‖(L : Plane →L[ℝ] Plane)‖
-  have hN : 0 ≤ N := norm_nonneg _
-  have hpos : 0 < 4 * (N + 1) := by positivity
-  refine ⟨1 / (4 * (N + 1)), by positivity,
-    quotientPoint_injOn_small_chart L center _ ?_⟩
-  change N * (1 / (4 * (N + 1))) < 1 / 2
-  rw [mul_one_div, div_lt_iff₀ hpos]
-  nlinarith
 
 theorem latticeTranslate_unique {s : Set Plane} (hs : InjOn quotientPoint s)
     {z : Plane} {k l : Frequency} (hk : latticePoint k + z ∈ s)
@@ -304,16 +255,6 @@ theorem periodize_continuous {V : Type*} [NormedAddCommGroup V] {f : Plane → V
     continuous_finsetSum _ (fun k _ => hf.comp (continuous_const.add continuous_id))
   exact hsum.continuousAt.congr_of_eventuallyEq hs
 
-theorem periodize_contDiff {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-    {f : Plane → V} (hf : ContDiff ℝ ∞ f) (hcf : HasCompactSupport f) :
-    ContDiff ℝ ∞ (periodize f) := by
-  rw [contDiff_iff_contDiffAt]
-  intro z
-  obtain ⟨s, hs⟩ := periodize_eventually_eq_sum hcf z
-  have hsum : ContDiff ℝ ∞ (fun w => ∑ k ∈ s, f (latticePoint k + w)) :=
-    ContDiff.sum (fun k _ => hf.comp (contDiff_const.add contDiff_id))
-  exact hsum.contDiffAt.congr_of_eventuallyEq hs
-
 theorem periodize_periodic {V : Type*} [NormedAddCommGroup V]
     (f : Plane → V) (z : Plane) (k : Frequency) :
     periodize f (z + latticePoint k) = periodize f z := by
@@ -402,12 +343,6 @@ theorem squareAverage_periodize {V : Type*} [NormedAddCommGroup V] [NormedSpace 
   rw [squareAverage_eq_setIntegral (periodize_continuous hf hcf),
     integral_periodize (hf.integrable_of_hasCompactSupport hcf)]
 
-theorem squareAverage_periodize_covering {f : Plane → ℂ}
-    (hf : Continuous f) (hcf : HasCompactSupport f) (n : ℕ) :
-    squareAverage (fun z => periodize f (covering^[n] z)) = ∫ z, f z := by
-  rw [squareAverage_covering_iterate (periodize_continuous hf hcf)
-    (periodize_periodic f) n, squareAverage_periodize hf hcf]
-
 theorem squareAverage_periodize_covering_real {f : Plane → ℝ}
     (hf : Continuous f) (hcf : HasCompactSupport f) (n : ℕ) :
     squareAverage (fun z => periodize f (covering^[n] z)) = ∫ z, f z := by
@@ -424,11 +359,6 @@ theorem nativeField_continuous {V : Type*} [TopologicalSpace V]
     (L : Plane ≃L[ℝ] Plane) (center : Plane) {f : Plane → V} (hf : Continuous f) :
     Continuous (nativeField L center f) :=
   hf.comp (L.symm.continuous.comp (continuous_id.sub continuous_const))
-
-theorem nativeField_contDiff {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-    (L : Plane ≃L[ℝ] Plane) (center : Plane) {f : Plane → V} (hf : ContDiff ℝ ∞ f) :
-    ContDiff ℝ ∞ (nativeField L center f) :=
-  hf.comp (L.symm.contDiff.comp (contDiff_id.sub contDiff_const))
 
 theorem nativeField_hasCompactSupport {V : Type*} [Zero V]
     (L : Plane ≃L[ℝ] Plane) (center : Plane) {f : Plane → V} (hf : HasCompactSupport f) :
@@ -456,16 +386,6 @@ theorem integral_nativeField {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ
     LinearEquiv.det_coe_symm L.toLinearEquiv
   rw [hd, inv_inv, ENNReal.toReal_ofReal (abs_nonneg _)]
 
-/-- The native compact-slot average is obtained from periodization and a
-Jacobian theorem, with no assumed averaging identity. -/
-theorem integral_periodize_nativeField {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-    (L : Plane ≃L[ℝ] Plane) (center : Plane) {f : Plane → V}
-    (hf : Continuous f) (hcf : HasCompactSupport f) :
-    (∫ z in fundamentalSquare, periodize (nativeField L center f) z) =
-      |LinearMap.det (L : Plane →ₗ[ℝ] Plane)| • ∫ z, f z := by
-  rw [integral_periodize ((nativeField_continuous L center hf).integrable_of_hasCompactSupport
-    (nativeField_hasCompactSupport L center hcf)), integral_nativeField]
-
 /-- The linear map with the radial and longitudinal vectors as its columns. -/
 noncomputable def slotLinearMap (vr vt : Plane) : Plane →ₗ[ℝ] Plane :=
   Matrix.toLin (Module.Basis.finTwoProd ℝ) (Module.Basis.finTwoProd ℝ)
@@ -491,13 +411,6 @@ theorem slotChart_apply (vr vt : Plane) (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0)
 theorem det_slotChart (vr vt : Plane) (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0) :
     LinearMap.det (slotChart vr vt hdet : Plane →ₗ[ℝ] Plane) =
       vr.1 * vt.2 - vr.2 * vt.1 := det_slotLinearMap vr vt
-
-theorem integral_periodize_slot {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-    (vr vt center : Plane) (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0) {f : Plane → V}
-    (hf : Continuous f) (hcf : HasCompactSupport f) :
-    (∫ z in fundamentalSquare, periodize (nativeField (slotChart vr vt hdet) center f) z) =
-      |vr.1 * vt.2 - vr.2 * vt.1| • ∫ z, f z := by
-  rw [integral_periodize_nativeField _ center hf hcf, det_slotChart]
 
 /-- Rescaling the transverse coordinate by `ci`. -/
 noncomputable def transverseChart (ci : ℝ) (hci : ci ≠ 0) : Plane ≃L[ℝ] Plane :=
@@ -534,12 +447,6 @@ theorem transverseStretch_continuous {V : Type*} [TopologicalSpace V] (ci r0 : �
     Continuous (transverseStretch ci r0 f) := by
   rw [transverseStretch_eq_nativeField ci r0 hci]
   exact nativeField_continuous _ _ hf
-
-theorem transverseStretch_contDiff {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-    (ci r0 : ℝ) (hci : ci ≠ 0) {f : Plane → V} (hf : ContDiff ℝ ∞ f) :
-    ContDiff ℝ ∞ (transverseStretch ci r0 f) := by
-  rw [transverseStretch_eq_nativeField ci r0 hci]
-  exact nativeField_contDiff _ _ hf
 
 theorem transverseStretch_hasCompactSupport {V : Type*} [Zero V] (ci r0 : ℝ)
     (hci : ci ≠ 0) {f : Plane → V} (hf : HasCompactSupport f) :
@@ -672,25 +579,5 @@ theorem primary_covariance_average (vr vt center : Plane)
     squareAverage_covered_pulseColumn vr vt center hdet ci r0 hci
       hχ hψ hx ht hcχ hcψ i n]
   ring
-
-/-- The same exact prefactor with the transverse integral restricted to the
-actual pulse interval, using the already verified compact pulse support. -/
-theorem primary_covariance_average_interval (vr vt center : Plane)
-    (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0) (ci r0 : ℝ) (hci : 0 < ci)
-    {r a A b B : ℝ} {χ ψ x : ℝ → ℝ} {t : ℝ → PulseCovariance.Vec2}
-    (hp : PulseCovariance.PulseBounds r a A b B ψ x)
-    (hχ : Continuous χ) (ht : Continuous t) (hcχ : HasCompactSupport χ)
-    (i : Fin 2) (n : ℕ) (phase : Plane → ℝ) (j : ℤ) (hj : j ≠ 0) :
-    let amp := fun z => periodize
-      (nativeField (slotChart vr vt hdet) center
-        (transverseStretch ci r0 (pulseProfile χ ψ x t i)))
-      (covering^[n] z)
-    squareAverage (fun z => SmoothLoop.angularMean
-      (fun θ => amp z * Real.cos ((j : ℝ) * θ + phase z) ^ 2)) =
-      (|vr.1 * vt.2 - vr.2 * vt.1| / 2) * (∫ ξ : ℝ, χ ξ ^ 2) *
-        (ci * ∫ v in (0 : ℝ)..r ^ 2, ψ v ^ 2 * x v * t v i) := by
-  rw [← hp.actualColumn_eq_intervalIntegral ci t i]
-  exact primary_covariance_average vr vt center hdet ci r0 hci
-    hχ hp.cutoff_continuous hp.component_continuous ht hcχ hp.cutoff_compact i n phase j hj
 
 end NavierStokes.TorusAverages

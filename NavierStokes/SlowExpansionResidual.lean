@@ -220,21 +220,6 @@ theorem recurrence_truncation (N : ℕ) (w L A : ℕ → ℝ) (K : ℕ → ℕ �
   simp only [recurrence, mul_sub, mul_add, Finset.sum_sub_distrib, Finset.sum_add_distrib]
   ring
 
-/-- If the retained coefficient equations hold, the physical finite
-expansion still has these explicit omitted interactions and viscosity term. -/
-theorem recurrence_truncation_of_zero (N : ℕ) (w L A : ℕ → ℝ) (K : ℕ → ℕ → ℝ)
-    (hzero : ∀ n ≤ N, recurrence L K A n = 0) :
-    (∑ n ∈ Finset.range (N + 1), w n * L n) +
-      (∑ ij ∈ pairs N, w (ij.1 + ij.2) * K ij.1 ij.2) -
-      (∑ n ∈ Finset.range (N + 1), w (n + 1) * A n) =
-      pairTail N w K - w (N + 1) * A N := by
-  rw [recurrence_truncation]
-  have hs : (∑ n ∈ Finset.range (N + 1), w n * recurrence L K A n) = 0 := by
-    apply Finset.sum_eq_zero
-    intro n hn
-    rw [hzero n (by have := Finset.mem_range.mp hn; omega), mul_zero]
-  rw [hs, zero_add]
-
 def transportLinear (X m : ℝ) (gt gx gxx source : ℕ → ℝ) (n : ℕ) : ℝ :=
   gt n - 2 * (X * gxx n + m * gx n) + source n
 
@@ -566,8 +551,6 @@ def axialCoefficient (h : ℝ) (f : SlowProfiles) (n : ℕ) : InnerProfile :=
   transportCoefficient h (axialExponent h) 0 1 f.flux f.axial f.axial (axialPressureSource h f) n
 def omegaCoefficient (h : ℝ) (f : SlowProfiles) (n : ℕ) : InnerProfile :=
   transportCoefficient h 0 (-(1 / 2)) 0 f.flux f.axial f.flux (fun _ _ => 0) n
-def divergenceCoefficient (h : ℝ) (f : SlowProfiles) (n : ℕ) (w : InnerPoint) : ℝ :=
-  partialX (f.flux n) w + Z h (axialExponent h + slowOrder h n) (f.axial n) w
 def pressureCoefficient (h C : ℝ) (f : SlowProfiles) (n : ℕ) (w : InnerPoint) : ℝ :=
   partialX (f.pressure n) w - C⁻¹ ^ 2 * convolution (fun i j => f.phi i w * f.phi j w) n +
     previous (fun j => omegaCoefficient h f j w) n / (2 * w.1)
@@ -629,22 +612,6 @@ theorem omega_finite_expansion {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
   simpa only [finiteProfile_zero, zero_sub, slowFlux, slowAxial, axialExponent,
     omegaCoefficient] using transport_finiteProfile (e := 0) hh hh1 N (-(1 / 2)) 0
       f.flux f.axial f.flux (fun _ _ => 0) hp hs hf
-
-/-- Equation (21) is the exact divergence coefficient at every retained order. -/
-theorem divergence_finite_expansion {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    (N : ℕ) (f : SlowProfiles) {p : ProfilePoint} (hp : p.1 < 1)
-    (hv : ∀ n ≤ N, DifferentiableAt ℝ (f.flux n) (SimilarityProfile.inner h p))
-    (hu : ∀ n ≤ N, DifferentiableAt ℝ (f.axial n) (SimilarityProfile.inner h p)) :
-    partialS (slowFlux N h f) p + partialZ (slowAxial N h f) p =
-      finiteSeries N (SimilarityProfile.q h p) h (-1)
-        (fun n => divergenceCoefficient h f n (SimilarityProfile.inner h p)) := by
-  unfold slowFlux slowAxial
-  rw [partialS_finiteProfile hh hh1 N f.flux hp hv,
-    partialZ_finiteProfile hh hh1 N f.axial hp hu]
-  rw [show axialExponent h - CoordinateAlgebra.D h = -1 by
-    unfold axialExponent CoordinateAlgebra.A CoordinateAlgebra.D; ring]
-  simp only [zero_sub, finiteProfile_value, divergenceCoefficient]
-  exact (finiteSeries_add _ _ _ _ _ _).symm
 
 theorem pressure_series_identity {q X : ℝ} (hq : 0 < q) (hX : X ≠ 0)
     (N : ℕ) (h C tail : ℝ) (phi px omega : ℕ → ℝ) :
@@ -765,15 +732,6 @@ theorem pressure_finite_expansion {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     (fun n => partialX (f.pressure n) (SimilarityProfile.inner h p))
     (fun n => omegaCoefficient h f n (SimilarityProfile.inner h p))
 
-/-- The first differential equation in (21), with the actual inner derivative. -/
-theorem divergenceCoefficient_eq_zero_iff (h : ℝ) (f : SlowProfiles)
-    (n : ℕ) (w : InnerPoint) :
-    divergenceCoefficient h f n w = 0 ↔
-      partialX (f.flux n) w =
-        -Z h (axialExponent h + slowOrder h n) (f.axial n) w := by
-  unfold divergenceCoefficient
-  constructor <;> intro he <;> linarith
-
 /-- The angular row of (22). `previous` makes the missing order `-1` equal zero. -/
 theorem angularCoefficient_eq_zero_iff (h : ℝ) (f : SlowProfiles)
     (n : ℕ) (w : InnerPoint) :
@@ -825,16 +783,6 @@ theorem omegaCoefficient_eq (h : ℝ) (f : SlowProfiles) (n : ℕ) (w : InnerPoi
   rw [hk]
   ring
 
-/-- The pressure row of (22), including the preceding radial acceleration. -/
-theorem pressureCoefficient_eq_zero_iff (h C : ℝ) (f : SlowProfiles)
-    (n : ℕ) (w : InnerPoint) :
-    pressureCoefficient h C f n w = 0 ↔
-      partialX (f.pressure n) w =
-        C⁻¹ ^ 2 * convolution (fun i j => f.phi i w * f.phi j w) n -
-          previous (fun j => omegaCoefficient h f j w) n / (2 * w.1) := by
-  unfold pressureCoefficient
-  constructor <;> intro he <;> linarith
-
 /-- The angular coefficient in Cartesian coordinates has the opposite sign
 because it multiplies `(y,-x,0)` in the residual formula. -/
 theorem residualAngular_radialB (V F U : Profile) {p : ProfilePoint} (hs : p.2.1 ≠ 0) :
@@ -876,56 +824,12 @@ theorem slowVelocity_components (N : ℕ) (h C : ℝ) (f : SlowProfiles)
       AxisymmetricResidual.pack, ProblemStatement.coordinateVector,
       profilePoint] <;> ring
 
-theorem slowVelocity_radial_flux (N : ℕ) (h C : ℝ) (f : SlowProfiles)
-    (t : ℝ) (x : ProblemStatement.Space) (hs : 0 < radialEnergy x) :
-    x 0 * slowVelocity N h C f (t, x) 0 + x 1 * slowVelocity N h C f (t, x) 1 =
-      slowFlux N h f (profilePoint t x) :=
-  RadialFluxResidual.radial_flux_velocity _ _ _ _ _ hs
-
-/-- The finite field's divergence is exactly its finite divergence-coefficient
-sum. This assertion uses the actual Euclidean divergence, away from the axis. -/
-theorem divergence_slowVelocity {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    (N : ℕ) (C : ℝ) (f : SlowProfiles) {t : ℝ} {x : ProblemStatement.Space}
-    (ht : t < 1) (hs : 0 < radialEnergy x)
-    (hv : ∀ n ≤ N, DifferentiableAt ℝ (f.flux n)
-      (SimilarityProfile.inner h (profilePoint t x)))
-    (hf : ∀ n ≤ N, DifferentiableAt ℝ (f.phi n)
-      (SimilarityProfile.inner h (profilePoint t x)))
-    (hu : ∀ n ≤ N, DifferentiableAt ℝ (f.axial n)
-      (SimilarityProfile.inner h (profilePoint t x))) :
-    ProblemStatement.spatialDivergence (slowVelocity N h C f) t x =
-      finiteSeries N (SimilarityProfile.q h (profilePoint t x)) h (-1)
-        (fun n => divergenceCoefficient h f n (SimilarityProfile.inner h (profilePoint t x))) := by
-  have hV := finiteProfile_differentiableAt (e := 0) hh hh1 N f.flux ht hv
-  have hF := (finiteProfile_differentiableAt (e := angularExponent h) hh hh1 N f.phi ht hf).const_mul C⁻¹
-  have hU := finiteProfile_differentiableAt (e := axialExponent h) hh hh1 N f.axial ht hu
-  change ProblemStatement.spatialDivergence
-    (AxisymmetricResidual.velocity (RadialFluxResidual.radialB (slowFlux N h f))
-      (slowSwirl N h C f) (slowAxial N h f)) t x = _
-  exact (RadialFluxResidual.divergence_radialB hV hF hU hs).trans
-    (divergence_finite_expansion hh hh1 N f ht hv hu)
-
 theorem finiteSeries_eq_zero (N : ℕ) (q h e : ℝ) (a : ℕ → ℝ)
     (ha : ∀ n ≤ N, a n = 0) : finiteSeries N q h e a = 0 := by
   unfold finiteSeries
   apply Finset.sum_eq_zero
   intro n hn
   rw [ha n (by have := Finset.mem_range.mp hn; omega), mul_zero]
-
-theorem divergence_slowVelocity_eq_zero {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    (N : ℕ) (C : ℝ) (f : SlowProfiles) {t : ℝ} {x : ProblemStatement.Space}
-    (ht : t < 1) (hs : 0 < radialEnergy x)
-    (hv : ∀ n ≤ N, DifferentiableAt ℝ (f.flux n)
-      (SimilarityProfile.inner h (profilePoint t x)))
-    (hf : ∀ n ≤ N, DifferentiableAt ℝ (f.phi n)
-      (SimilarityProfile.inner h (profilePoint t x)))
-    (hu : ∀ n ≤ N, DifferentiableAt ℝ (f.axial n)
-      (SimilarityProfile.inner h (profilePoint t x)))
-    (hdiv : ∀ n ≤ N, divergenceCoefficient h f n
-      (SimilarityProfile.inner h (profilePoint t x)) = 0) :
-    ProblemStatement.spatialDivergence (slowVelocity N h C f) t x = 0 := by
-  rw [divergence_slowVelocity hh hh1 N C f ht hs hv hf hu]
-  exact finiteSeries_eq_zero _ _ _ _ _ hdiv
 
 noncomputable def angularExpansion (N : ℕ) (q h C : ℝ) (f : SlowProfiles)
     (w : InnerPoint) : ℝ :=
@@ -1010,30 +914,5 @@ noncomputable def truncationResidual (N : ℕ) (h C : ℝ) (f : SlowProfiles)
   let A := C⁻¹ * transportTail N q h (angularExponent h) 1 f.flux f.axial f.phi w
   let U := transportTail N q h (axialExponent h) 0 f.flux f.axial f.axial w
   AxisymmetricResidual.pack (x 0 * R - x 1 * A) (x 1 * R + x 0 * A) U
-
-/-- Solving all retained coefficient equations produces precisely the
-displayed truncation forcing; it does not make that forcing disappear. -/
-theorem navierStokesResidual_slowVelocity_of_coefficients
-    {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
-    (N : ℕ) (C : ℝ) (f : SlowProfiles) {t : ℝ} {x : ProblemStatement.Space}
-    (ht : t < 1) (hs : 0 < radialEnergy x)
-    (hv : ∀ n ≤ N, ContDiffAt ℝ 2 (f.flux n)
-      (SimilarityProfile.inner h (profilePoint t x)))
-    (hf : ∀ n ≤ N, ContDiffAt ℝ 2 (f.phi n)
-      (SimilarityProfile.inner h (profilePoint t x)))
-    (hu : ∀ n ≤ N, ContDiffAt ℝ 2 (f.axial n)
-      (SimilarityProfile.inner h (profilePoint t x)))
-    (hπ : ∀ n ≤ N, DifferentiableAt ℝ (f.pressure n)
-      (SimilarityProfile.inner h (profilePoint t x)))
-    (hA : ∀ n ≤ N, angularCoefficient h f n (SimilarityProfile.inner h (profilePoint t x)) = 0)
-    (hZ : ∀ n ≤ N, axialCoefficient h f n (SimilarityProfile.inner h (profilePoint t x)) = 0)
-    (hR : ∀ n ≤ N, pressureCoefficient h C f n (SimilarityProfile.inner h (profilePoint t x)) = 0) :
-    ProblemStatement.navierStokesResidual (slowVelocity N h C f) (slowPressureField N h f) t x =
-      truncationResidual N h C f t x := by
-  rw [navierStokesResidual_slowVelocity hh hh1 N C f ht hs hv hf hu hπ]
-  simp only [radialFluxExpansion, angularExpansion, axialExpansion,
-    finiteSeries_eq_zero _ _ _ _ _ hA, finiteSeries_eq_zero _ _ _ _ _ hZ,
-    finiteSeries_eq_zero _ _ _ _ _ hR, mul_zero, zero_add]
-  rfl
 
 end NavierStokes.SlowExpansionResidual

@@ -34,10 +34,6 @@ theorem reflection_ae (f : LiftL2 period) :
     (measurePreserving_reflection period).quasiMeasurePreserving.ae (reflection_ae period f)] with x hx hy
   rw [hx, hy, neg_neg]
 
-/-- Reflection preserves the actual L² norm. -/
-theorem reflection_norm (f : LiftL2 period) : ‖reflection period f‖ = ‖f‖ :=
-  (reflection period).norm_map f
-
 /-- Reflection reverses translations in every spatial or angular direction. -/
 theorem reflection_translation (a : LiftDomain period) (f : LiftL2 period) :
     reflection period (translation period a f) = translation period (-a) (reflection period f) := by

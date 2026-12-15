@@ -326,45 +326,6 @@ theorem exists_integer_frequency (C ε : ℝ) (hε : 0 < ε) :
   refine ⟨hn1, (div_le_iff₀ (lt_of_lt_of_le zero_lt_one hn1)).mpr ?_⟩
   nlinarith
 
-/-- Interface for combining the derived shear bound with derived stock
-estimates. The actual history construction supplies `hstock` below. -/
-theorem realized_trueCone_of_stock_bound
-    (r : TrueConeRealization a m p₁ p₂ K B) (E U : RadialParameter → ℝ)
-    (hK : IsCompact K)
-    (ha : ContDiff ℝ ∞ a) (hm : ContDiff ℝ ∞ m)
-    (hp₁ : ContDiff ℝ ∞ p₁) (hp₂ : ContDiff ℝ ∞ p₂)
-    (hE : ContDiff ℝ ∞ E) (hU : ContDiff ℝ ∞ U)
-    (haK : ∀ p ∈ K, 0 < a p) (hX : ∀ p ∈ K, p.1 ≠ 0)
-    (hE0 : ∀ p ∈ K, E p ≠ 0)
-    (haNom : ∀ p ∈ K, a p = angularShear E p)
-    (hbNom : ∀ p ∈ K, a p * m p = signedAxialShear E U p)
-    (hrelaxed : ∀ p ∈ K, TrueConeLoop.nominalSpeed (a p) (m p) <
-      ConeAlgebra.coneBound (p₁ p + p₂ p * m p) (p₂ p - p₁ p * m p))
-    (q₁ q₂ : ℝ → RadialParameter → ℝ) (Cstock : ℝ)
-    (hstock : ∀ n : ℝ, 1 ≤ n → ∀ p ∈ K,
-      |q₁ n p - p₁ p| ≤ Cstock / n ∧ |q₂ n p - p₂ p| ≤ Cstock / n) :
-    ∃ N : ℕ, 0 < N ∧ ∀ n : ℕ, N ≤ n → ∀ p ∈ K,
-      TrueConeLoop.InTrueCone (q₁ n p) (q₂ n p)
-        (angularShear (fun q => realizedE r E n q.1 q.2) p)
-        (signedAxialShear (fun q => realizedE r E n q.1 q.2)
-          (fun q => realizedU r E U n q.1 q.2) p) := by
-  obtain ⟨Cshear, _, hshear⟩ := realized_shears_uniform_bound r E U hK
-    ha hm hp₂ hE hU haK hX hE0 haNom hbNom
-  obtain ⟨ρ, hρ, hstable⟩ := realized_loop_stable r hK ha hm hp₁ hp₂ haK hrelaxed
-  obtain ⟨N, hN, hlarge⟩ := exists_integer_frequency (max Cstock Cshear) ρ hρ
-  refine ⟨N, hN, ?_⟩
-  intro n hn p hp
-  obtain ⟨hn1, hsmall⟩ := hlarge n hn
-  have hn0 : (0 : ℝ) ≤ n := by positivity
-  have hs := hstock n hn1 p hp
-  have hv := hshear n hn1 p hp
-  have hCs : Cstock / n ≤ ρ :=
-    (div_le_div_of_nonneg_right (le_max_left _ _) hn0).trans hsmall
-  have hCv : Cshear / n ≤ ρ :=
-    (div_le_div_of_nonneg_right (le_max_right _ _) hn0).trans hsmall
-  exact hstable p hp (n * Real.log p.1) _ _ _ _
-    (hs.1.trans hCs) (hs.2.trans hCs) (hv.1.trans hCv) (hv.2.trans hCv)
-
 /-- Quotient perturbations controlled by a common positive denominator. -/
 theorem quotient_perturbation_bound {μ M ε x y e f : ℝ}
     (hμ : 0 < μ) (hM : 0 ≤ M) (hε : 0 ≤ ε)
@@ -420,20 +381,6 @@ theorem shear_perturbation_bound {μ R M ε X E₀ E₁ EX₀ EX₁ UX₀ UX₁ 
       _ ≤ (2 * R) * ((1 / μ + M / (μ * μ)) * ε) :=
         mul_le_mul hrad hquotC (abs_nonneg _) (by positivity)
       _ = _ := by ring
-
-/-- Equality on an open collar includes equality of the actual shears. -/
-theorem shears_eq_on_open {E U F V : RadialParameter → ℝ} {O : Set RadialParameter}
-    (hO : IsOpen O) (hE : EqOn E F O) (hU : EqOn U V O)
-    {p : RadialParameter} (hp : p ∈ O) :
-    angularShear E p = angularShear F p ∧
-      signedAxialShear E U p = signedAxialShear F V p := by
-  have hnear : ∀ᶠ X in 𝓝 p.1, (X, p.2) ∈ O :=
-    (continuousAt_id.prodMk continuousAt_const) (hO.mem_nhds hp)
-  have hED : deriv (fun X => E (X, p.2)) p.1 = deriv (fun X => F (X, p.2)) p.1 :=
-    Filter.EventuallyEq.deriv_eq (hnear.mono (fun X hX => hE hX))
-  have hUD : deriv (fun X => U (X, p.2)) p.1 = deriv (fun X => V (X, p.2)) p.1 :=
-    Filter.EventuallyEq.deriv_eq (hnear.mono (fun X hX => hU hX))
-  simp only [angularShear, signedAxialShear, hED, hUD, hE hp, and_self]
 
 /-- The genuine derivative with the parameter held fixed. -/
 noncomputable def radialDerivative (E : RadialParameter → ℝ) (p : RadialParameter) : ℝ :=
@@ -492,23 +439,6 @@ theorem compact_shear_perturbation
     (hMU p hp).trans ((le_max_right _ _).trans (le_max_left _ _))
   exact ⟨hnew, shear_perturbation_bound hδ hR hM hε hnom hnew hrad hEd hUd
     hedit hEedit hUedit⟩
-
-/-- The primitive construction preserves a single open collar for the
-values and the genuine radial shears, at every frequency. -/
-theorem realized_profiles_boundary_shears
-    (r : TrueConeRealization a m p₁ p₂ K B) (E U : RadialParameter → ℝ)
-    (ha : ContDiff ℝ ∞ a) (hm : ContDiff ℝ ∞ m) (hBK : B ⊆ K) :
-    ∃ O : Set RadialParameter, IsOpen O ∧ B ⊆ O ∧ ∀ n : ℝ, ∀ p ∈ O,
-      realizedE r E n p.1 p.2 = E p ∧ realizedU r E U n p.1 p.2 = U p ∧
-      angularShear (fun q => realizedE r E n q.1 q.2) p = angularShear E p ∧
-      signedAxialShear (fun q => realizedE r E n q.1 q.2)
-        (fun q => realizedU r E U n q.1 q.2) p = signedAxialShear E U p := by
-  obtain ⟨O, hO, hBO, heq⟩ := realized_profiles_boundary_match r E U ha hm hBK
-  refine ⟨O, hO, hBO, ?_⟩
-  intro n p hp
-  exact ⟨(heq n p.1 p.2 hp).1, (heq n p.1 p.2 hp).2,
-    shears_eq_on_open hO (fun q hq => (heq n q.1 q.2 hq).1)
-      (fun q hq => (heq n q.1 q.2 hq).2) hp⟩
 
 /-- Local agreement along the radial variable suffices for exact shear agreement. -/
 theorem shears_eq_of_radial_eventuallyEq
@@ -666,93 +596,6 @@ theorem fields_uniform_bound (W : ModulatedHistories.Window)
       ModulatedHistories.splice, ite_eq_right hX, sub_self, abs_zero, and_self]
     exact div_nonneg (hCf.trans (le_max_left _ _)) hn0
 
-/-- Each actual localized profile history has the constructed integral
-difference; the pressure constant is retained exactly. -/
-theorem profileHistory_difference {D D' : RadialDomain}
-    (W : ModulatedHistories.Window) (r : TrueConeRealization a m p₁ p₂ K B) (f E U : Field)
-    (ha : ContDiff ℝ ∞ a) (hm : ContDiff ℝ ∞ m) (hp₂ : ContDiff ℝ ∞ p₂)
-    (hf : ContDiff ℝ ∞ f) (hE : ContDiff ℝ ∞ E) (hU : ContDiff ℝ ∞ U)
-    (n : ℝ) (P : Profiles D) (Q : Profiles D')
-    (hPf : P.f = ModulatedHistories.localizedF W r f n)
-    (hPU : P.U = ModulatedHistories.localizedU W r E U n)
-    (hQf : Q.f = f) (hQU : Q.U = U) (hP0 : P.pressure0 = Q.pressure0)
-    (row : HistoryRow) (p : Point) (hX : 0 ≤ p.1) :
-    profileHistory P row p - profileHistory Q row p =
-      ModulatedHistories.historyDifference W r f E U n p.1 p.2 (historyIndex row) := by
-  rw [profileHistory_eq_row, profileHistory_eq_row]
-  change (ModulatedHistories.profileRows P p - ModulatedHistories.profileRows Q p) (historyIndex row) = _
-  rw [ModulatedHistories.profileRows_sub P Q hP0, hPf, hPU, hQf, hQU,
-    ModulatedHistories.axisHistory_localized_sub W r f E U ha hm hp₂ hf hE hU n p.1 p.2 hX]
-
-/-- Actual localized history values and their first parameter derivatives
-have one frequency-independent `C/n` bound. -/
-theorem profileHistory_uniform_bound {D D' : RadialDomain}
-    (W : ModulatedHistories.Window) (r : TrueConeRealization a m p₁ p₂ K B) (f E U : Field)
-    (ha : ContDiff ℝ ∞ a) (hm : ContDiff ℝ ∞ m) (hp₂ : ContDiff ℝ ∞ p₂)
-    (hf : ContDiff ℝ ∞ f) (hE : ContDiff ℝ ∞ E) (hU : ContDiff ℝ ∞ U)
-    (P : ℝ → Profiles D) (Q : Profiles D')
-    (hPf : ∀ n, (P n).f = ModulatedHistories.localizedF W r f n)
-    (hPU : ∀ n, (P n).U = ModulatedHistories.localizedU W r E U n)
-    (hQf : Q.f = f) (hQU : Q.U = U) (hP0 : ∀ n, (P n).pressure0 = Q.pressure0)
-    (J : Set ℝ) (hJ : IsCompact J) :
-    ∃ C : ℝ, 0 < C ∧ ∀ n : ℝ, 1 ≤ n → ∀ p : Point, 0 ≤ p.1 → p.2 ∈ J →
-      p ∈ D.carrier → p ∈ D'.carrier → ∀ row : HistoryRow,
-      |profileHistory (P n) row p - profileHistory Q row p| ≤ C / n ∧
-      |parameterPartial (profileHistory (P n) row) p - parameterPartial (profileHistory Q row) p| ≤ C / n := by
-  obtain ⟨C, hC, hb⟩ := ModulatedHistories.historyDifference_scalar_jets
-    W r f E U ha hm hp₂ hf hE hU J hJ 1
-  refine ⟨C, hC, ?_⟩
-  intro n hn p hX hη hp hp' row
-  have heq (η : ℝ) := profileHistory_difference W r f E U ha hm hp₂ hf hE hU n (P n) Q
-    (hPf n) (hPU n) hQf hQU (hP0 n) row (p.1, η) hX
-  have heqfun : (fun η => profileHistory (P n) row (p.1, η) - profileHistory Q row (p.1, η)) =
-      (fun η => ModulatedHistories.historyDifference W r f E U n p.1 η (historyIndex row)) :=
-    funext heq
-  have hd := ((parameterPartial_hasDerivAt D (profileHistory_smooth (P n) row) hp).fun_sub
-    (parameterPartial_hasDerivAt D' (profileHistory_smooth Q row) hp')).deriv
-  rw [heqfun] at hd
-  constructor
-  · rw [heq p.2]
-    simpa only [iteratedDeriv_zero] using hb n hn p.1 p.2 hη 0 (by omega) (historyIndex row)
-  · simpa only [iteratedDeriv_one, hd] using hb n hn p.1 p.2 hη 1 le_rfl (historyIndex row)
-
-/-- The actual stocks of the localized modulation have a uniform `C/n`
-bound, derived from its actual axis-integrated histories. -/
-theorem profile_stocks_rate {D D' : RadialDomain}
-    (W : ModulatedHistories.Window) (r : TrueConeRealization a m p₁ p₂ K B) (f E U : Field)
-    (ha : ContDiff ℝ ∞ a) (hm : ContDiff ℝ ∞ m) (hp₂ : ContDiff ℝ ∞ p₂)
-    (hf : ContDiff ℝ ∞ f) (hE : ContDiff ℝ ∞ E) (hU : ContDiff ℝ ∞ U)
-    (P : ℝ → Profiles D) (Q : Profiles D')
-    (hPf : ∀ n, (P n).f = ModulatedHistories.localizedF W r f n)
-    (hPU : ∀ n, (P n).U = ModulatedHistories.localizedU W r E U n)
-    (hQf : Q.f = f) (hQU : Q.U = U) (hP0 : ∀ n, (P n).pressure0 = Q.pressure0)
-    (J : Set ℝ) (hJ : IsCompact J) (T : Set Point) (hT : IsCompact T)
-    (hTJ : ∀ p ∈ T, p.2 ∈ J) (hTD : T ⊆ D.carrier) (hTD' : T ⊆ D'.carrier)
-    (h : ℝ) (hX : ∀ p ∈ T, 0 < p.1) (hL : ∀ p ∈ T, NaturalAxisData.L h p.2 ≠ 0)
-    (hpos : ∀ p ∈ T, 0 < Q.f p) :
-    ∃ N : ℕ, ∃ C : ℝ, 0 < N ∧ 0 ≤ C ∧ ∀ n : ℝ, (N : ℝ) ≤ n → ∀ p ∈ T,
-      0 < (P n).f p ∧
-      |ActivationStocks.profileStockOne (P n) h p - ActivationStocks.profileStockOne Q h p| ≤ C / n ∧
-      |ActivationStocks.profileStockTwo (P n) h p - ActivationStocks.profileStockTwo Q h p| ≤ C / n := by
-  obtain ⟨Cf, hCf, hfb⟩ := fields_uniform_bound W r f E U ha hm hp₂ hf hE hU J hJ
-  obtain ⟨CH, hCH, hHb⟩ := profileHistory_uniform_bound W r f E U ha hm hp₂ hf hE hU P Q
-    hPf hPU hQf hQU hP0 J hJ
-  apply ModulatedStockBounds.profile_stocks_rate Q h P hT hTD' hTD hX hL hpos 1 (max Cf CH)
-    (hCf.trans (le_max_left _ _))
-  intro n _ hn p hp
-  have hn0 : 0 ≤ n := le_trans zero_le_one hn
-  have hfbound : Cf / n ≤ max Cf CH / n := div_le_div_of_nonneg_right (le_max_left _ _) hn0
-  have hHbound : CH / n ≤ max Cf CH / n := div_le_div_of_nonneg_right (le_max_right _ _) hn0
-  obtain ⟨hfv, hUv⟩ := hfb n hn p.1 p.2 (hTJ p hp)
-  refine ⟨?_, ?_, ?_⟩
-  · rw [hPf n, hQf]
-    exact hfv.trans hfbound
-  · rw [hPU n, hQU]
-    exact hUv.trans hfbound
-  · intro row
-    have hb := hHb n hn p (hX p hp).le (hTJ p hp) (hTD hp) (hTD' hp) row
-    exact ⟨hb.1.trans hHbound, hb.2.trans hHbound⟩
-
 theorem splice_eventuallyEq (W : ModulatedHistories.Window) (base actual : Field)
     {p : Point} (hp : p.1 ∈ Icc W.left W.right)
     (hleft : p.1 = W.left → actual =ᶠ[𝓝 p] base)
@@ -828,94 +671,6 @@ theorem physical_profile_germs {D : RadialDomain} (W : ModulatedHistories.Window
     rw [hPU]
     exact hraw.2
   exact ⟨hEj, hUj⟩
-
-/-- Both shears of the actual localized physical profiles equal the
-already estimated realized shears, including at the boundary collars. -/
-theorem physical_shears_match {D : RadialDomain} (W : ModulatedHistories.Window)
-    (r : TrueConeRealization a m p₁ p₂ K B) (f E U : Field)
-    (ha : ContDiff ℝ ∞ a) (hm : ContDiff ℝ ∞ m) (hBK : B ⊆ K)
-    (J : Set ℝ) (hends : ∀ η ∈ J, (W.left, η) ∈ B ∧ (W.right, η) ∈ B)
-    (n : ℝ) (P : Profiles D)
-    (hPf : P.f = ModulatedHistories.localizedF W r f n)
-    (hPU : P.U = ModulatedHistories.localizedU W r E U n)
-    {p : Point} (hp : p.1 ∈ Icc W.left W.right) (hη : p.2 ∈ J)
-    (hphys : E =ᶠ[𝓝 p] fun q => Real.sqrt (2 * q.1) * f q) :
-    angularShear P.E p = angularShear (fun q => realizedE r E n q.1 q.2) p ∧
-      signedAxialShear P.E P.U p = signedAxialShear (fun q => realizedE r E n q.1 q.2)
-        (fun q => realizedU r E U n q.1 q.2) p := by
-  obtain ⟨hEj, hUj⟩ := physical_profile_germs W r f E U ha hm hBK J hends n P hPf hPU hp hη hphys
-  have hrad : Filter.Tendsto (fun X : ℝ => (X, p.2)) (𝓝 p.1) (𝓝 p) :=
-    continuousAt_id.prodMk continuousAt_const
-  exact shears_eq_of_radial_eventuallyEq (p := p) (E := P.E) (U := P.U)
-    (F := fun q => realizedE r E n q.1 q.2) (V := fun q => realizedU r E U n q.1 q.2)
-    (hEj.comp_tendsto hrad) (hUj.comp_tendsto hrad)
-
-/-- A finite integer frequency puts the actual localized profiles, with
-their actual axis-integrated stresses, in the true cone throughout the
-closed modulation window. All error bounds are derived in this theorem. -/
-theorem profiles_trueCone {D D' : RadialDomain}
-    (W : ModulatedHistories.Window) (r : TrueConeRealization a m p₁ p₂ K B) (f E U : Field)
-    (hK : IsCompact K) (hKW : ∀ p ∈ K, p.1 ∈ Icc W.left W.right)
-    (ha : ContDiff ℝ ∞ a) (hm : ContDiff ℝ ∞ m)
-    (hp₁ : ContDiff ℝ ∞ p₁) (hp₂ : ContDiff ℝ ∞ p₂)
-    (hf : ContDiff ℝ ∞ f) (hE : ContDiff ℝ ∞ E) (hU : ContDiff ℝ ∞ U)
-    (haK : ∀ p ∈ K, 0 < a p)
-    (haNom : ∀ p ∈ K, a p = angularShear E p)
-    (hbNom : ∀ p ∈ K, a p * m p = signedAxialShear E U p)
-    (hrelaxed : ∀ p ∈ K, TrueConeLoop.nominalSpeed (a p) (m p) <
-      ConeAlgebra.coneBound (p₁ p + p₂ p * m p) (p₂ p - p₁ p * m p))
-    (P : ℝ → Profiles D) (Q : Profiles D')
-    (hPf : ∀ n, (P n).f = ModulatedHistories.localizedF W r f n)
-    (hPU : ∀ n, (P n).U = ModulatedHistories.localizedU W r E U n)
-    (hQf : Q.f = f) (hQU : Q.U = U) (hP0 : ∀ n, (P n).pressure0 = Q.pressure0)
-    (J : Set ℝ) (hJ : IsCompact J) (hKJ : ∀ p ∈ K, p.2 ∈ J)
-    (hKD : K ⊆ D.carrier) (hKD' : K ⊆ D'.carrier)
-    (h : ℝ) (hL : ∀ p ∈ K, NaturalAxisData.L h p.2 ≠ 0)
-    (hpos : ∀ p ∈ K, 0 < Q.f p)
-    (hstock₁ : ∀ p ∈ K, p₁ p = ActivationStocks.profileStockOne Q h p)
-    (hstock₂ : ∀ p ∈ K, p₂ p = ActivationStocks.profileStockTwo Q h p)
-    (hBK : B ⊆ K) (hends : ∀ η ∈ J, (W.left, η) ∈ B ∧ (W.right, η) ∈ B)
-    (hphys : ∀ p ∈ K, E =ᶠ[𝓝 p] fun q => Real.sqrt (2 * q.1) * f q) :
-    ∃ N : ℕ, 0 < N ∧ ∀ n : ℕ, N ≤ n → ∀ p ∈ K,
-      0 < (P n).f p ∧
-      TrueConeLoop.InTrueCone (ActivationStocks.profileStockOne (P n) h p)
-        (ActivationStocks.profileStockTwo (P n) h p)
-        (angularShear (P n).E p) (signedAxialShear (P n).E (P n).U p) := by
-  have hX : ∀ p ∈ K, 0 < p.1 := fun p hp => W.left_pos.trans_le (hKW p hp).1
-  have hE0 : ∀ p ∈ K, E p ≠ 0 := by
-    intro p hp
-    rw [(hphys p hp).eq_of_nhds]
-    have hfpos : 0 < f p := by rw [← hQf]; exact hpos p hp
-    exact (mul_pos (Real.sqrt_pos.mpr (mul_pos (by norm_num) (hX p hp))) hfpos).ne'
-  obtain ⟨Ns, Cs, _, _, hsb⟩ := profile_stocks_rate W r f E U ha hm hp₂ hf hE hU P Q
-    hPf hPU hQf hQU hP0 J hJ K hK hKJ hKD hKD' h hX hL hpos
-  obtain ⟨Cv, _, hvb⟩ := realized_shears_uniform_bound r E U hK ha hm hp₂ hE hU haK
-    (fun p hp => (hX p hp).ne') hE0 haNom hbNom
-  obtain ⟨ρ, hρ, hstable⟩ := realized_loop_stable r hK ha hm hp₁ hp₂ haK hrelaxed
-  obtain ⟨Nc, hNc, hlarge⟩ := exists_integer_frequency (max Cs Cv) ρ hρ
-  refine ⟨max Ns Nc, hNc.trans_le (le_max_right _ _), ?_⟩
-  intro n hn p hp
-  have hns : Ns ≤ n := (le_max_left _ _).trans hn
-  have hnc : Nc ≤ n := (le_max_right _ _).trans hn
-  obtain ⟨hn1, hsmall⟩ := hlarge n hnc
-  have hn0 : (0 : ℝ) ≤ n := by positivity
-  have hs := hsb n (by exact_mod_cast hns) p hp
-  have hv := hvb n hn1 p hp
-  have hCs : Cs / (n : ℝ) ≤ ρ :=
-    (div_le_div_of_nonneg_right (le_max_left _ _) hn0).trans hsmall
-  have hCv : Cv / (n : ℝ) ≤ ρ :=
-    (div_le_div_of_nonneg_right (le_max_right _ _) hn0).trans hsmall
-  have heq := physical_shears_match W r f E U ha hm hBK J hends n (P n)
-    (hPf n) (hPU n) (hKW p hp) (hKJ p hp) (hphys p hp)
-  refine ⟨hs.1, ?_⟩
-  rw [heq.1, heq.2]
-  apply hstable p hp (n * Real.log p.1) _ _ _ _
-  · rw [hstock₁ p hp]
-    exact hs.2.1.trans hCs
-  · rw [hstock₂ p hp]
-    exact hs.2.2.trans hCs
-  · exact hv.1.trans hCv
-  · exact hv.2.trans hCv
 
 theorem after_window_agreement (W : ModulatedHistories.Window)
     (r : TrueConeRealization a m p₁ p₂ K B) (f E U : Field)
@@ -1150,31 +905,6 @@ theorem field_C1_bound (patch : FiveProfileMoments.Patch) (J : Set ℝ) (hJ : Is
   have hd := hb c hc ε hε hjet p.2 hη 1 le_rfl 0 (by omega) p.1
   simpa only [norm_iteratedFDeriv_zero, iteratedDeriv_zero, iteratedDeriv_one,
     Real.norm_eq_abs, radialDerivative] using And.intro hv (And.intro hd.2 hd.1)
-
-/-- A later repair preserves the already realized shears on the entire
-closed modulation window, including both endpoint collars. -/
-theorem window_shears_match {D D' : RadialDomain} (W : ModulatedHistories.Window)
-    (r : TrueConeRealization a m p₁ p₂ K B) (f E U : Field)
-    (ha : ContDiff ℝ ∞ a) (hm : ContDiff ℝ ∞ m) (hBK : B ⊆ K)
-    (J : Set ℝ) (hends : ∀ η ∈ J, (W.left, η) ∈ B ∧ (W.right, η) ∈ B)
-    (n : ℝ) (Q : Profiles D) (P : Profiles D')
-    (hQf : Q.f = ModulatedHistories.localizedF W r f n)
-    (hQU : Q.U = ModulatedHistories.localizedU W r E U n)
-    (patch : FiveProfileMoments.Patch) (A : ℝ → ℝ) (c : ℝ → ModulatedHistories.Coeff)
-    (hgap : W.right < patch.left)
-    (hPf : P.f = ModulatedHistories.applyRepairF patch A c Q.f)
-    (hPU : P.U = ModulatedHistories.applyRepairU patch A c Q.U)
-    {p : Point} (hp : p.1 ∈ Icc W.left W.right) (hη : p.2 ∈ J)
-    (hphys : E =ᶠ[𝓝 p] fun q => Real.sqrt (2 * q.1) * f q) :
-    angularShear P.E p = angularShear (fun q => realizedE r E n q.1 q.2) p ∧
-      signedAxialShear P.E P.U p = signedAxialShear (fun q => realizedE r E n q.1 q.2)
-        (fun q => realizedU r E U n q.1 q.2) p := by
-  have hout : p.1 ∉ Ioo patch.left patch.right := by
-    intro hx
-    linarith [hp.2, hx.1]
-  have hr := shears_unchanged_outside P Q patch A c hPf hPU hout
-  have hm := Localized.physical_shears_match W r f E U ha hm hBK J hends n Q hQf hQU hp hη hphys
-  exact ⟨hr.2.2.1.trans hm.1, hr.2.2.2.trans hm.2⟩
 
 /-- The actual repaired profile data satisfy a uniform estimate before,
 inside, and after the repair. The two contributions are the modulation

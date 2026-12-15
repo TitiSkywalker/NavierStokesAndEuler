@@ -319,12 +319,6 @@ theorem AnalyticField.mono_radius {F : Field} {T ρ σ : ℝ} {c : ℂ}
     (h : AnalyticField F T c σ) (hρ : ρ ≤ σ) : AnalyticField F T c ρ :=
   fun r hr i => (h r hr i).mono (closedBall_subset_closedBall hρ)
 
-theorem RadialBound.mono_const {F : Field} {T ρ B C : ℝ} {c : ℂ} {k : ℕ}
-    (h : RadialBound F T c ρ B k) (hBC : B ≤ C) : RadialBound F T c ρ C k := by
-  intro r hr z hz i
-  have hr0 := hr.1
-  exact (h r hr z hz i).trans (by gcongr)
-
 /-- The exact word estimate. Holomorphy of the finite words is a regularity
 input, independently obtained by closure of holomorphic curve-valued maps.
 Neither a convergent series nor a solution is assumed. -/
@@ -529,74 +523,5 @@ theorem summable_wordLayers {a b B : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
   unfold wordMajorant
   rw [mul_pow]
   ring
-
-/-- The actual finite sum of all words of a fixed length. -/
-noncomputable def wordLayer (A₀ A₁ : Coeff) (F : Field) (k : ℕ) : Field :=
-  fun r z i => ∑ v : Fin k → Bool, word A₀ A₁ (List.ofFn v) F r z i
-
-theorem norm_wordLayer_le {A₀ A₁ : Coeff} {F : Field} {T ρ σ B M : ℝ} {c : ℂ}
-    (hB : 0 ≤ B) (hM : 0 ≤ M) (hT : 0 ≤ T) (hgap : ρ < σ)
-    (hshape : DerivativeShape A₁)
-    (hA₀ : MatrixBound A₀ T c σ M) (hA₁ : MatrixBound A₁ T c σ M)
-    (hF : RadialBound F T c σ B 0)
-    (ha : ∀ v, AnalyticField (word A₀ A₁ v F) T c σ)
-    (k : ℕ) {r : ℝ} (hr : r ∈ Icc 0 T)
-    {z : ℂ} (hz : z ∈ closedBall c ρ) (i : Fin 6) :
-    ‖wordLayer A₀ A₁ F k r z i‖ ≤
-      B * (2 : ℝ) ^ k * wordMajorant (M * T) (max 1 (σ - ρ)⁻¹) k := by
-  unfold wordLayer
-  calc
-    _ ≤ ∑ v : Fin k → Bool, ‖word A₀ A₁ (List.ofFn v) F r z i‖ := norm_sum_le _ _
-    _ ≤ ∑ _v : Fin k → Bool, B * wordMajorant (M * T) (max 1 (σ - ρ)⁻¹) k := by
-      apply Finset.sum_le_sum
-      intro v hv
-      simpa using norm_word_le hB hM hT hgap hshape hA₀ hA₁ hF ha (List.ofFn v) hr hz i
-    _ = _ := by simp [mul_assoc, mul_comm, mul_left_comm]
-
-/-- Absolute convergence of the actual Volterra-word expansion at every
-point of a smaller closed parameter disk, uniformly bounded by one summable
-sequence independent of that point. -/
-theorem summable_norm_wordLayer {A₀ A₁ : Coeff} {F : Field}
-    {T ρ σ B M : ℝ} {c : ℂ}
-    (hB : 0 ≤ B) (hM : 0 ≤ M) (hT : 0 ≤ T) (hgap : ρ < σ)
-    (hshape : DerivativeShape A₁)
-    (hA₀ : MatrixBound A₀ T c σ M) (hA₁ : MatrixBound A₁ T c σ M)
-    (hF : RadialBound F T c σ B 0)
-    (ha : ∀ v, AnalyticField (word A₀ A₁ v F) T c σ)
-    {r : ℝ} (hr : r ∈ Icc 0 T)
-    {z : ℂ} (hz : z ∈ closedBall c ρ) (i : Fin 6) :
-    Summable (fun k => ‖wordLayer A₀ A₁ F k r z i‖) :=
-  Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
-    (fun k => norm_wordLayer_le hB hM hT hgap hshape hA₀ hA₁ hF ha k hr hz i)
-    (summable_wordLayers (mul_nonneg hM hT) (zero_le_one.trans (le_max_left _ _)))
-
-theorem summable_wordLayer {A₀ A₁ : Coeff} {F : Field}
-    {T ρ σ B M : ℝ} {c : ℂ}
-    (hB : 0 ≤ B) (hM : 0 ≤ M) (hT : 0 ≤ T) (hgap : ρ < σ)
-    (hshape : DerivativeShape A₁)
-    (hA₀ : MatrixBound A₀ T c σ M) (hA₁ : MatrixBound A₁ T c σ M)
-    (hF : RadialBound F T c σ B 0)
-    (ha : ∀ v, AnalyticField (word A₀ A₁ v F) T c σ)
-    {r : ℝ} (hr : r ∈ Icc 0 T)
-    {z : ℂ} (hz : z ∈ closedBall c ρ) (i : Fin 6) :
-    Summable (fun k => wordLayer A₀ A₁ F k r z i) :=
-  (summable_norm_wordLayer hB hM hT hgap hshape hA₀ hA₁ hF ha hr hz i).of_norm
-
-/-- Uniform convergence of the actual partial sums on every smaller closed
-parameter disk and the entire fixed radial interval. -/
-theorem tendstoUniformlyOn_wordLayer {A₀ A₁ : Coeff} {F : Field}
-    {T ρ σ B M : ℝ} {c : ℂ}
-    (hB : 0 ≤ B) (hM : 0 ≤ M) (hT : 0 ≤ T) (hgap : ρ < σ)
-    (hshape : DerivativeShape A₁)
-    (hA₀ : MatrixBound A₀ T c σ M) (hA₁ : MatrixBound A₁ T c σ M)
-    (hF : RadialBound F T c σ B 0)
-    (ha : ∀ v, AnalyticField (word A₀ A₁ v F) T c σ) (i : Fin 6) :
-    TendstoUniformlyOn
-      (fun N (p : ℝ × ℂ) => ∑ k ∈ Finset.range N, wordLayer A₀ A₁ F k p.1 p.2 i)
-      (fun p => ∑' k, wordLayer A₀ A₁ F k p.1 p.2 i)
-      Filter.atTop (Icc 0 T ×ˢ closedBall c ρ) :=
-  tendstoUniformlyOn_tsum_nat
-    (summable_wordLayers (mul_nonneg hM hT) (zero_le_one.trans (le_max_left _ _)))
-    (fun k _p hp => norm_wordLayer_le hB hM hT hgap hshape hA₀ hA₁ hF ha k hp.1 hp.2 i)
 
 end NavierStokes.VolterraAnalyticBounds

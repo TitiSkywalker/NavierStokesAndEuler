@@ -281,13 +281,6 @@ theorem slice_continuous {Ω : Set ℂ} {F : CField} (hΩ : IsOpen Ω)
   exact ((hF.contDiffAt ((isOpen_univ.prod hΩ).mem_nhds ⟨mem_univ _,hz⟩)).comp x
     (contDiffAt_id.prodMk contDiffAt_const)).continuousAt
 
-theorem primitive_hasDerivAt {Ω : Set ℂ} {F : CField} (hΩ : IsOpen Ω)
-    (hF : ContDiffOn ℝ ∞ F (univ ×ˢ Ω)) {p : CPoint} (hp : p.2 ∈ Ω) :
-    HasDerivAt (fun x => primitive F (x,p.2)) (F p) p.1 := by
-  have hc := slice_continuous hΩ hF hp
-  exact intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable 0 p.1)
-    hc.aestronglyMeasurable.stronglyMeasurableAtFilter hc.continuousAt
-
 def dampedSlope (δ : ℝ) (G : CField) (p : CPoint) : ℂ :=
   (ReferencePath.slopeCutoff δ p.1 : ℂ) * radial G p
 
@@ -330,14 +323,6 @@ theorem regular_continuation {T δ : ℝ} (hT : 0 < T) (hδ : 0 < δ) (hδT : 2*
     · intro _ _
       exact hG.holomorphic 0 hT
   exact hzero.add hi
-
-theorem continuation_hasDerivAt {T δ : ℝ} (hδ : 0 < δ) (hδT : 2*δ < T)
-    {Ω : Set ℂ} (hΩ : IsOpen Ω) {G : CField} (hG : Regular (Iio T) Ω G)
-    {p : CPoint} (hp : p.2 ∈ Ω) :
-    HasDerivAt (fun x => continuation δ G (x,p.2)) (dampedSlope δ G p) p.1 := by
-  unfold continuation
-  simpa only [zero_add] using (hasDerivAt_const p.1 (G (0,p.2))).fun_add
-    (primitive_hasDerivAt hΩ (regular_dampedSlope hδ hδT hΩ hG).smooth hp)
 
 theorem continuation_eq_initial {T δ : ℝ} (_ : 0 < T) (hδ : 0 < δ) (hδT : 2*δ < T)
     {Ω : Set ℂ} (hΩ : IsOpen Ω) {G : CField} (hG : Regular (Iio T) Ω G)
@@ -548,8 +533,6 @@ theorem logU_real (t η : ℝ) : E.logU (t,(η : ℂ)) = (N.logU (t,η) : ℂ) :
 
 def refLog (δ : ℝ) : CField := continuation δ E.logF
 def refAxial (δ : ℝ) : CField := continuation δ E.logU
-def refF (δ : ℝ) : CField := attach N E.f (fun p => Complex.exp (E.refLog δ p))
-def refU (δ : ℝ) : CField := attach N E.U (E.refAxial δ)
 def actLog (T κ δ : ℝ) : CField := controlled T κ (E.refLog δ)
 def actAxial (T κ δ : ℝ) : CField := controlled T κ (E.refAxial δ)
 def actF (T κ δ : ℝ) : CField := attach N E.f (fun p => Complex.exp (E.actLog T κ δ p))
@@ -597,16 +580,6 @@ theorem axial_attach_regular (hΩ : IsOpen Ω) {G : CField} (hG : Regular univ �
   change E.U (expPoint N (logPoint N p)) = E.U p
   rw [expPoint_logPoint N hp]
 
-theorem refF_regular (hΩ : IsOpen Ω) {δ : ℝ} (hδ : 0 < δ) (hδT : 2*δ < ReferencePath.rampLimit) :
-    Regular (Ioi (-R)) Ω (E.refF δ) :=
-  E.angular_attach_regular hΩ (E.refLog_regular hΩ hδ hδT)
-    (fun _ hp ht => E.refLog_initial hΩ hδ hδT hp ht)
-
-theorem refU_regular (hΩ : IsOpen Ω) {δ : ℝ} (hδ : 0 < δ) (hδT : 2*δ < ReferencePath.rampLimit) :
-    Regular (Ioi (-R)) Ω (E.refU δ) :=
-  E.axial_attach_regular hΩ (E.refAxial_regular hΩ hδ hδT)
-    (fun _ hp ht => E.refAxial_initial hΩ hδ hδT hp ht)
-
 theorem actF_regular (hΩ : IsOpen Ω) {T δ : ℝ} (hT : 0 < T) (hδ : 0 < δ)
     (hδT : 2*δ < ReferencePath.rampLimit) (κ : ℝ) : Regular (Ioi (-R)) Ω (E.actF T κ δ) := by
   apply E.angular_attach_regular hΩ (regular_controlled T κ hΩ (E.refLog_regular hΩ hδ hδT))
@@ -649,23 +622,6 @@ theorem actAxial_real {δ : ℝ} (hδ : 0 < δ) (hδT : 2*δ < ReferencePath.ram
     (StressActivation.FromReference.refAxial_smooth N hδ hδT)
     (fun x _ hη => E.refAxial_real hδ hδT x hη) x hη
 
-theorem refF_real {δ : ℝ} (hδ : 0 < δ) (hδT : 2*δ < ReferencePath.rampLimit)
-    (x : ℝ) {η : ℝ} (hη : η ∈ ReferencePath.parameterInterval) :
-    E.refF δ (x,(η : ℂ)) = (N.refF δ (x,η) : ℂ) := by
-  by_cases hx : x ≤ N.endpoint
-  · simp only [refF,attach,ite_eq_left hx,ReferencePath.Input.refF,E.f_real]
-  · simp only [refF,attach,ite_eq_right hx,ReferencePath.Input.refF,logPoint]
-    rw [E.refLog_real hδ hδT _ hη,Complex.ofReal_exp]
-    rfl
-
-theorem refU_real {δ : ℝ} (hδ : 0 < δ) (hδT : 2*δ < ReferencePath.rampLimit)
-    (x : ℝ) {η : ℝ} (hη : η ∈ ReferencePath.parameterInterval) :
-    E.refU δ (x,(η : ℂ)) = (N.refU δ (x,η) : ℂ) := by
-  by_cases hx : x ≤ N.endpoint
-  · simp only [refU,attach,ite_eq_left hx,ReferencePath.Input.refU,E.U_real]
-  · simp only [refU,attach,ite_eq_right hx,ReferencePath.Input.refU,logPoint]
-    exact E.refAxial_real hδ hδT _ hη
-
 theorem actF_real {δ : ℝ} (hδ : 0 < δ) (hδT : 2*δ < ReferencePath.rampLimit)
     (T κ x : ℝ) {η : ℝ} (hη : η ∈ ReferencePath.parameterInterval) :
     E.actF T κ δ (x,(η : ℂ)) = (StressActivation.FromReference.f N T κ δ (x,η) : ℂ) := by
@@ -681,16 +637,6 @@ theorem actU_real {δ : ℝ} (hδ : 0 < δ) (hδT : 2*δ < ReferencePath.rampLim
   · simp only [actU,attach,ite_eq_left hx,StressActivation.FromReference.U,ReferencePath.Input.refU,E.U_real]
   · simp only [actU,attach,ite_eq_right hx,StressActivation.FromReference.U,logPoint]
     exact E.actAxial_real hδ hδT T κ _ hη
-
-theorem actF_ne_zero (T κ δ : ℝ) {p : CPoint} (hx : 0 ≤ p.1) (hz : p.2 ∈ Ω) :
-    E.actF T κ δ p ≠ 0 := by
-  by_cases he : p.1 ≤ N.endpoint
-  · have hp := E.initial_half p.1 ⟨hx,he⟩ p.2 hz
-    rw [actF,attach,ite_eq_left he]
-    intro hn
-    simp only [hn,Complex.zero_re,lt_self_iff_false] at hp
-  · simp only [actF,attach,ite_eq_right he]
-    exact Complex.exp_ne_zero _
 
 end NaturalExtension
 
@@ -926,22 +872,6 @@ theorem exists_natural_extension (hΛ : 0 < Λ) (hsmall : NaturalAxisData.SmallP
 
 end NaturalConstruction
 
-def radialJet (F : CField) (k : ℕ) (p : CPoint) : ℂ :=
-  iteratedDeriv k (fun x => F (x,p.2)) p.1
-
-theorem radialJet_succ (F : CField) (k : ℕ) : radialJet F (k+1) = radial (radialJet F k) := by
-  funext p
-  simp only [radialJet,radial,iteratedDeriv_succ]
-
-theorem Regular.radialJet {S : Set ℝ} {Ω : Set ℂ} {F : CField}
-    (hF : Regular S Ω F) (hS : IsOpen S) (hΩ : IsOpen Ω) (k : ℕ) :
-    Regular S Ω (radialJet F k) := by
-  induction k with
-  | zero =>
-    unfold ActivationHolomorphic.radialJet
-    simpa only [iteratedDeriv_zero,Prod.eta] using hF
-  | succ k ih => rw [radialJet_succ]; exact ih.radial hS hΩ
-
 theorem scale_half_interval {R : ℝ} (hR : 0 < R) {x : ℝ} (hx : x ∈ Ioi (-R))
     {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) : t*x ∈ Ioi (-R) := by
   rcases le_total x 0 with hn | hp
@@ -1037,18 +967,6 @@ theorem regular {T δ : ℝ} (hT : 0 < T) (hδ : 0 < δ)
     (fun _ hx _ ht => scale_half_interval E.natural.radius_pos hx ht),
       regular_pressure E.natural.radius_pos E.isOpen hf E.pressure0_analytic⟩
 
-/-- The width of the holomorphic domain is unchanged at every fixed radial
-derivative order. These are actual iterated derivatives of the functions. -/
-theorem all_radial_jets {T δ : ℝ} (hT : 0 < T) (hδ : 0 < δ)
-    (hδT : 2*δ < ReferencePath.rampLimit) (κ : ℝ) (k : ℕ) :
-    Regular (Ioi (-R)) Ω (radialJet (E.f T κ δ) k) ∧
-    Regular (Ioi (-R)) Ω (radialJet (E.U T κ δ) k) ∧
-    Regular (Ioi (-R)) Ω (radialJet (E.Ubar T κ δ) k) ∧
-    Regular (Ioi (-R)) Ω (radialJet (E.Pi T κ δ) k) := by
-  obtain ⟨hf,hu,hv,hp⟩ := E.regular hT hδ hδT κ
-  exact ⟨hf.radialJet isOpen_Ioi E.isOpen k,hu.radialJet isOpen_Ioi E.isOpen k,
-    hv.radialJet isOpen_Ioi E.isOpen k,hp.radialJet isOpen_Ioi E.isOpen k⟩
-
 /-- The signed-square pullbacks are smooth and holomorphic through the axis,
 and are even in the signed radius. -/
 theorem signed_regular {T δ : ℝ} (hT : 0 < T) (hδ : 0 < δ)
@@ -1060,9 +978,6 @@ theorem signed_regular {T δ : ℝ} (hT : 0 < T) (hδ : 0 < δ)
   obtain ⟨hf,hu,hv,hp⟩ := E.regular hT hδ hδT κ
   exact ⟨hf.signedSquare E.natural.radius_pos,hu.signedSquare E.natural.radius_pos,
     hv.signedSquare E.natural.radius_pos,hp.signedSquare E.natural.radius_pos⟩
-
-theorem f_ne_zero (T κ δ : ℝ) {x : ℝ} (hx : 0 ≤ x) {z : ℂ} (hz : z ∈ Ω) :
-    E.f T κ δ (x,z) ≠ 0 := E.natural.actF_ne_zero T κ δ hx hz
 
 /-- Agreement includes the literal axis-to-radius average and pressure,
 with no independently prescribed moment data. -/
@@ -1078,28 +993,6 @@ theorem real_profiles {T δ : ℝ} (hT : 0 < T) (hδ : 0 < δ)
     E.natural.actU_real hδ hδT T κ x hη,?_,?_⟩
   · exact average_ofReal (fun y => E.natural.actU_real hδ hδT T κ y hη) x
   · exact pressure_ofReal (fun y => E.natural.actF_real hδ hδT T κ y hη) (E.pressure0_real η) x
-
-theorem reference_regular {δ : ℝ} (hδ : 0 < δ) (hδT : 2*δ < ReferencePath.rampLimit) :
-    Regular (Ioi (-R)) Ω (E.natural.refF δ) ∧
-    Regular (Ioi (-R)) Ω (E.natural.refU δ) ∧
-    Regular (Ioi (-R)) Ω (average (E.natural.refU δ)) ∧
-    Regular (Ioi (-R)) Ω (pressure E.pressure0 (E.natural.refF δ)) := by
-  have hf := E.natural.refF_regular E.isOpen hδ hδT
-  have hu := E.natural.refU_regular E.isOpen hδ hδT
-  exact ⟨hf,hu,hu.average isOpen_Ioi E.isOpen
-    (fun _ hx _ ht => scale_half_interval E.natural.radius_pos hx ht),
-      regular_pressure E.natural.radius_pos E.isOpen hf E.pressure0_analytic⟩
-
-theorem reference_real_profiles {δ : ℝ} (hδ : 0 < δ) (hδT : 2*δ < ReferencePath.rampLimit)
-    (hP0 : ContDiff ℝ ∞ P0) (x : ℝ) {η : ℝ} (hη : η ∈ ReferencePath.parameterInterval) :
-    let P := N.histories hδ hδT P0 hP0
-    E.natural.refF δ (x,(η : ℂ)) = (P.f (x,η) : ℂ) ∧
-    E.natural.refU δ (x,(η : ℂ)) = (P.U (x,η) : ℂ) ∧
-    average (E.natural.refU δ) (x,(η : ℂ)) = (P.Ubar (x,η) : ℂ) ∧
-    pressure E.pressure0 (E.natural.refF δ) (x,(η : ℂ)) = (P.pressure (x,η) : ℂ) := by
-  refine ⟨E.natural.refF_real hδ hδT x hη,E.natural.refU_real hδ hδT x hη,?_,?_⟩
-  · exact average_ofReal (fun y => E.natural.refU_real hδ hδT y hη) x
-  · exact pressure_ofReal (fun y => E.natural.refF_real hδ hδT y hη) (E.pressure0_real η) x
 
 end InitialTube
 
@@ -1122,158 +1015,6 @@ theorem exists_initialTube {h j σ Λ C : ℝ} {g a : ℝ → ℝ} {cap : ℝ}
     pressure0_analytic := (PressureDatum.complexPressure_analytic hp).mono (fun z hz => (hreg hz).1.1)
     pressure0_real := PressureDatum.complexPressure_ofReal g a
   }⟩⟩
-
-theorem natural_average_identity {h j Λ : ℝ} {P0 a : ℝ → ℝ}
-    {f U V Pr : ProfileHistories.Field} (hs : NaturalProfile.IsNaturalSolution h j Λ P0 a f U V Pr)
-    {p : ProfileHistories.Point} (hp : p ∈ NaturalProfile.domain Λ) : ProfileHistories.average U p = V p := by
-  by_cases hx : p.1 = 0
-  · have he : p = (0,p.2) := Prod.ext hx rfl
-    rw [he,ProfileHistories.average_at_axis,hs.U_axis p.2 hp.2,hs.average_axis p.2 hp.2]
-  · rw [ProfileHistories.average_eq_quotient U hx]
-    change (∫ X in (0 : ℝ)..p.1, U (X,p.2)) / p.1 = V p
-    rw [← hs.average_integral p hp,mul_div_cancel_left₀ _ hx]
-
-/-- The natural average recovered by complex integration is the original
-natural profile's actual average, including the regular value at the axis. -/
-theorem natural_Ubar_real {h j σ Λ C : ℝ} {P0 : ℝ → ℝ} {d : AnalyticInputs h j σ P0}
-    (F : CoefficientProfile d Λ C) {p : ProfileHistories.Point} (hp : p ∈ NaturalProfile.domain Λ) :
-    average (naturalU F) (p.1,(p.2 : ℂ)) = (F.family.Ubar p : ℂ) := by
-  rw [average_ofReal (fun x => naturalU_real F x p.2) p.1]
-  exact congrArg Complex.ofReal (natural_average_identity F.family.natural hp)
-
-theorem natural_Pi_real {h j σ Λ C : ℝ} {P0 : ℝ → ℝ} {d : AnalyticInputs h j σ P0}
-    (F : CoefficientProfile d Λ C) {P : ℂ → ℂ} (hP : ∀ η : ℝ, P (η : ℂ) = (P0 η : ℂ))
-    {p : ProfileHistories.Point} (hp : p ∈ NaturalProfile.domain Λ) :
-    pressure P (naturalF F) (p.1,(p.2 : ℂ)) = (F.family.Pi p : ℂ) := by
-  rw [pressure_ofReal (fun x => naturalF_real F x p.2) (hP p.2) p.1]
-  congr 1
-  have he := F.family.natural.pressure_integral p hp
-  change F.family.Pi p - P0 p.2 = ProfileHistories.primitive (fun q => F.family.f q ^ 2) p at he
-  linarith
-
-theorem iteratedDeriv_smooth {S : Set ℝ} (hS : IsOpen S) {g : ℝ → ℝ}
-    (hg : ContDiffOn ℝ ∞ g S) (k : ℕ) : ContDiffOn ℝ ∞ (iteratedDeriv k g) S := by
-  induction k with
-  | zero => simpa only [iteratedDeriv_zero] using hg
-  | succ k ih =>
-    rw [iteratedDeriv_succ]
-    exact ih.deriv_of_isOpen hS (by simp)
-
-theorem iteratedDeriv_ofReal {S : Set ℝ} (hS : IsOpen S) {g : ℝ → ℝ}
-    (hg : ContDiffOn ℝ ∞ g S) (k : ℕ) {x : ℝ} (hx : x ∈ S) :
-    iteratedDeriv k (fun y => (g y : ℂ)) x = ((iteratedDeriv k g x : ℝ) : ℂ) := by
-  induction k generalizing x with
-  | zero => rfl
-  | succ k ih =>
-    rw [iteratedDeriv_succ,iteratedDeriv_succ]
-    have heq : iteratedDeriv k (fun y => (g y : ℂ)) =ᶠ[𝓝 x]
-        (fun y => ((iteratedDeriv k g y : ℝ) : ℂ)) := by
-      filter_upwards [hS.mem_nhds hx] with y hy
-      exact ih hy
-    rw [heq.deriv_eq]
-    exact (((iteratedDeriv_smooth hS hg k).contDiffAt (hS.mem_nhds hx)).differentiableAt
-      (by simp)).hasDerivAt.ofReal_comp.deriv
-
-/-- The holomorphic radial jets extend the actual real radial derivatives,
-including at the axis; agreement is derived from equality of the functions. -/
-theorem radialJet_real {S : Set ℝ} {Ω : Set ℂ} (hS : IsOpen S) (_ : IsOpen Ω)
-    {F : CField} (hF : Regular S Ω F) {g : ℝ → ℝ} {η : ℝ} (hη : (η : ℂ) ∈ Ω)
-    (heq : ∀ x ∈ S, F (x,(η : ℂ)) = (g x : ℂ)) (k : ℕ) {x : ℝ} (hx : x ∈ S) :
-    radialJet F k (x,(η : ℂ)) = ((iteratedDeriv k g x : ℝ) : ℂ) := by
-  have hs : ContDiffOn ℝ ∞ (fun x => F (x,(η : ℂ))) S :=
-    hF.smooth.comp (contDiff_id.prodMk contDiff_const).contDiffOn (fun _ hx => ⟨hx,hη⟩)
-  have hgr : ContDiffOn ℝ ∞ g S := by
-    apply (Complex.reCLM.contDiff.comp_contDiffOn hs).congr
-    intro y hy
-    change g y = (F (y,(η : ℂ))).re
-    rw [heq y hy,Complex.ofReal_re]
-  have he : (fun y => F (y,(η : ℂ))) =ᶠ[𝓝 x] (fun y => (g y : ℂ)) := by
-    filter_upwards [hS.mem_nhds hx] with y hy
-    exact heq y hy
-  exact (he.iteratedDeriv_eq k).trans (iteratedDeriv_ofReal hS hgr k hx)
-
-theorem InitialTube.real_radial_jets {N : ReferencePath.Input} {h R : ℝ} {P0 : ℝ → ℝ} {Ω : Set ℂ}
-    (E : InitialTube N h P0 R Ω) {T δ : ℝ} (hT : 0 < T) (hδ : 0 < δ)
-    (hδT : 2*δ < ReferencePath.rampLimit) (κ : ℝ) (hP0 : ContDiff ℝ ∞ P0)
-    (k : ℕ) {x η : ℝ} (hx : x ∈ Ioi (-R)) (hη : η ∈ Icc (-1 : ℝ) 1) :
-    let P := StressActivation.FromReference.histories N hT hδ hδT κ P0 hP0
-    radialJet (E.f T κ δ) k (x,(η : ℂ)) = ((iteratedDeriv k (fun y => P.f (y,η)) x : ℝ) : ℂ) ∧
-    radialJet (E.U T κ δ) k (x,(η : ℂ)) = ((iteratedDeriv k (fun y => P.U (y,η)) x : ℝ) : ℂ) ∧
-    radialJet (E.Ubar T κ δ) k (x,(η : ℂ)) = ((iteratedDeriv k (fun y => P.Ubar (y,η)) x : ℝ) : ℂ) ∧
-    radialJet (E.Pi T κ δ) k (x,(η : ℂ)) = ((iteratedDeriv k (fun y => P.pressure (y,η)) x : ℝ) : ℂ) := by
-  have hη' := NaturalAxisCoefficients.original_interval_interior hη
-  obtain ⟨hf,hu,hv,hp⟩ := E.regular hT hδ hδT κ
-  refine ⟨radialJet_real isOpen_Ioi E.isOpen hf (E.real_mem η hη) ?_ k hx,
-    radialJet_real isOpen_Ioi E.isOpen hu (E.real_mem η hη) ?_ k hx,
-    radialJet_real isOpen_Ioi E.isOpen hv (E.real_mem η hη) ?_ k hx,
-    radialJet_real isOpen_Ioi E.isOpen hp (E.real_mem η hη) ?_ k hx⟩
-  · intro y _
-    exact (E.real_profiles hT hδ hδT κ hP0 y hη').1
-  · intro y _
-    exact (E.real_profiles hT hδ hδT κ hP0 y hη').2.1
-  · intro y _
-    exact (E.real_profiles hT hδ hδT κ hP0 y hη').2.2.1
-  · intro y _
-    exact (E.real_profiles hT hδ hδT κ hP0 y hη').2.2.2
-
-theorem scale_symmetric_interval {R x t : ℝ} (hx : x ∈ Ioo (-R) R) (ht : t ∈ Icc (0 : ℝ) 1) :
-    t*x ∈ Ioo (-R) R := by
-  apply abs_lt.mp
-  calc
-    |t*x| = t*|x| := by rw [abs_mul,abs_of_nonneg ht.1]
-    _ ≤ |x| := mul_le_of_le_one_left (abs_nonneg x) ht.2
-    _ < R := abs_lt.mpr hx
-
-theorem InitialTube.natural_regular {N : ReferencePath.Input} {h R : ℝ} {P0 : ℝ → ℝ} {Ω : Set ℂ}
-    (E : InitialTube N h P0 R Ω) :
-    Regular (Ioo (-R) R) Ω E.natural.f ∧
-    Regular (Ioo (-R) R) Ω E.natural.U ∧
-    Regular (Ioo (-R) R) Ω (average E.natural.U) ∧
-    Regular (Ioo (-R) R) Ω (pressure E.pressure0 E.natural.f) := by
-  refine ⟨E.natural.f_regular,E.natural.U_regular,?_,?_⟩
-  · exact E.natural.U_regular.average isOpen_Ioo E.isOpen
-      (fun _ hx _ ht => scale_symmetric_interval hx ht)
-  · exact (regular_parameter E.pressure0_analytic).add
-      ((E.natural.f_regular.pow 2).primitive isOpen_Ioo E.isOpen
-        (fun _ hx _ ht => scale_symmetric_interval hx ht))
-
-theorem InitialTube.natural_all_radial_jets {N : ReferencePath.Input} {h R : ℝ} {P0 : ℝ → ℝ} {Ω : Set ℂ}
-    (E : InitialTube N h P0 R Ω) (k : ℕ) :
-    Regular (Ioo (-R) R) Ω (radialJet E.natural.f k) ∧
-    Regular (Ioo (-R) R) Ω (radialJet E.natural.U k) ∧
-    Regular (Ioo (-R) R) Ω (radialJet (average E.natural.U) k) ∧
-    Regular (Ioo (-R) R) Ω (radialJet (pressure E.pressure0 E.natural.f) k) := by
-  obtain ⟨hf,hu,hv,hp⟩ := E.natural_regular
-  exact ⟨hf.radialJet isOpen_Ioo E.isOpen k,hu.radialJet isOpen_Ioo E.isOpen k,
-    hv.radialJet isOpen_Ioo E.isOpen k,hp.radialJet isOpen_Ioo E.isOpen k⟩
-
-theorem InitialTube.reference_all_radial_jets {N : ReferencePath.Input} {h R : ℝ} {P0 : ℝ → ℝ} {Ω : Set ℂ}
-    (E : InitialTube N h P0 R Ω) {δ : ℝ} (hδ : 0 < δ) (hδT : 2*δ < ReferencePath.rampLimit) (k : ℕ) :
-    Regular (Ioi (-R)) Ω (radialJet (E.natural.refF δ) k) ∧
-    Regular (Ioi (-R)) Ω (radialJet (E.natural.refU δ) k) ∧
-    Regular (Ioi (-R)) Ω (radialJet (average (E.natural.refU δ)) k) ∧
-    Regular (Ioi (-R)) Ω (radialJet (pressure E.pressure0 (E.natural.refF δ)) k) := by
-  obtain ⟨hf,hu,hv,hp⟩ := E.reference_regular hδ hδT
-  exact ⟨hf.radialJet isOpen_Ioi E.isOpen k,hu.radialJet isOpen_Ioi E.isOpen k,
-    hv.radialJet isOpen_Ioi E.isOpen k,hp.radialJet isOpen_Ioi E.isOpen k⟩
-
-theorem InitialTube.natural_real_profiles {h j σ Λ C : ℝ} {P0 : ℝ → ℝ}
-    {d : AnalyticInputs h j σ P0} (F : CoefficientProfile d Λ C) (hΛ : 0 < Λ)
-    {R : ℝ} {Ω : Set ℂ} (E : InitialTube (ReferenceJetBounds.referenceInput F hΛ) h P0 R Ω)
-    {p : ProfileHistories.Point} (hp : p ∈ NaturalProfile.domain Λ) :
-    E.natural.f (p.1,(p.2 : ℂ)) = (F.family.f p : ℂ) ∧
-    E.natural.U (p.1,(p.2 : ℂ)) = (F.family.U p : ℂ) ∧
-    average E.natural.U (p.1,(p.2 : ℂ)) = (F.family.Ubar p : ℂ) ∧
-    pressure E.pressure0 E.natural.f (p.1,(p.2 : ℂ)) = (F.family.Pi p : ℂ) := by
-  refine ⟨E.natural.f_real _ _,E.natural.U_real _ _,?_,?_⟩
-  · rw [average_ofReal (fun x => E.natural.U_real x p.2) p.1]
-    exact congrArg Complex.ofReal (natural_average_identity F.family.natural hp)
-  · rw [pressure_ofReal (fun x => E.natural.f_real x p.2) (E.pressure0_real p.2) p.1]
-    congr 1
-    change P0 p.2 + ProfileHistories.primitive (fun q => F.family.f q ^ 2) p = F.family.Pi p
-    have he := F.family.natural.pressure_integral p hp
-    change F.family.Pi p - P0 p.2 = ProfileHistories.primitive (fun q => F.family.f q ^ 2) p at he
-    linarith
 
 end NavierStokes.ActivationHolomorphic
 

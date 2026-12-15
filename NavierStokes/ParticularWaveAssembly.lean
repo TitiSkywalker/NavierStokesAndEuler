@@ -88,12 +88,6 @@ theorem residualSource_zero {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D
   funext i
   simp only [residualSource, HarmonicResidual.residualBlock_zero_mode, Pi.zero_apply]
 
-theorem residualSource_conjugate {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    (c : Context D) (u : State D) (b : HarmonicBlock D)
-    (G A : HarmonicResidual.BlockCoefficients D) (j : ℤ) (n : ℕ) (x : D) (i : Fin 3) :
-    residualSource c u b G A (-j) n x i = conj (residualSource c u b G A j n x i) :=
-  HarmonicResidual.residualBlock_conjugate c u b G A n i j x
-
 /-- A pair at the original label's carrier, for both velocity and pressure. -/
 noncomputable def modeBlock {D : Type} (j : ℤ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ)
     (kp : ℕ → ℤ) (v : ℕ → D → ComplexVector) (p : ℕ → D → ℂ) : HarmonicBlock D where
@@ -125,33 +119,6 @@ theorem modeBlock_zero {D : Type} {j : ℤ} (hj : j ≠ 0)
   · intro n
     funext x
     simp only [modeBlock, pair_apply, neg_zero, ite_eq_right (Ne.symm hj), map_zero, add_zero, Pi.zero_apply]
-
-theorem pair_class {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    {s : StripData D} {w : ℕ → D → ℝ} {α : ℝ} {a : ℕ → D → ℂ}
-    (ha : MemClass s w α a) (j m : ℤ) :
-    MemClass s w α (fun n x => conjugatePair j (a n) m x) := by
-  have hp := LinearWaveBounds.constant_complex_mul ha (1 / 2)
-  have hn := hp.map (Complex.conjCLE : ℂ →L[ℝ] ℂ)
-  have hz := MemClass.zero (s := s) (α := α) (E := ℂ) ha.weight_nonneg
-  by_cases hm : m = j <;> by_cases hm' : -m = j
-  · have h := hp.add hn
-    simp only [pair_apply, ite_eq_left hm, ite_eq_left hm', div_eq_mul_inv, one_mul, mul_comm] at h ⊢
-    exact h
-  · simpa only [pair_apply, ite_eq_left hm, ite_eq_right hm', div_eq_mul_inv, one_mul, mul_comm,
-      map_zero, add_zero] using hp
-  · simp only [pair_apply, ite_eq_right hm, ite_eq_left hm', div_eq_mul_inv, one_mul, mul_comm, zero_add] at hn ⊢
-    exact hn
-  · simpa only [pair_apply, ite_eq_right hm, ite_eq_right hm', map_zero, add_zero] using hz
-
-theorem modeBlock_classes {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    {s : StripData D} {W : ℕ → D → ℝ} {α γ : ℝ}
-    (j : ℤ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ) (kp : ℕ → ℤ)
-    {v : ℕ → D → ComplexVector} {p : ℕ → D → ℂ}
-    (hv : WaveClass s W α v) (hp : WaveClass s W γ p) :
-    (modeBlock j k Φ kp v p).WaveBounds s W α ∧
-      (modeBlock j k Φ kp v p).PressureBounds s W γ :=
-  ⟨fun i m _ => pair_class (CurlClassBounds.class_component hv i) j m,
-    fun m _ => pair_class hp j m⟩
 
 noncomputable def assembledBlock {D : Type} (N : ℕ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ)
     (kp : ℕ → ℤ) (v : ℤ → ℕ → D → ComplexVector) (p : ℤ → ℕ → D → ℂ) : HarmonicBlock D :=
@@ -220,18 +187,6 @@ theorem copySolve_transport (t : TangentData P H) (φ : Q → P)
     CopySolveCompatibility.copySolve_transform]
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedAddCommGroup Q] [NormedSpace ℝ Q] in
-/-- All transported views equal a pullback of one actual common-cover
-Volterra output; no chartwise output is supplied as a hypothesis. -/
-theorem commonSolve_transport (t : TangentData P H) (φ : Q → P)
-    (g : Geometry) {a b : ℝ} (hab : a ≤ b) (gap : ℕ) (amplitude : ℝ)
-    (κ : Plane → ℝ) (q : Q) (Y : Plane) :
-    (transportTangent t φ gap amplitude).linearData.commonSolve
-      (CopySolveCompatibility.refineGeometry g gap) hab κ (q, Y) =
-        amplitude • t.linearData.commonSolve g hab κ (φ q, coverPower gap Y) := by
-  rw [transportTangent_linearData, CopySolveCompatibility.commonSolve_scaleSource,
-    CopySolveCompatibility.commonSolve_transform]
-
-omit [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedAddCommGroup Q] [NormedSpace ℝ Q] in
 theorem copyPressureReal_transport (t : TangentData P H) (φ : Q → P)
     (g : Geometry) {a b : ℝ} (hab : a ≤ b) (gap : ℕ) (amplitude : ℝ)
     (copy : Frequency) (q : Q) (Y : Plane) :
@@ -282,108 +237,6 @@ theorem assembledBlock_zero {D : Type} (N : ℕ) (k : ℕ → ℝ) (Φ : ℕ →
     apply Finset.sum_eq_zero
     intro j hj
     exact (modeBlock_zero ((mem_modes N j).mp hj).1 k Φ kp (v j) (p j)).2 n
-
-theorem assembledBlock_classes {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    {s : StripData D} {W : ℕ → D → ℝ} {α γ : ℝ}
-    (N : ℕ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ) (kp : ℕ → ℤ)
-    {v : ℤ → ℕ → D → ComplexVector} {p : ℤ → ℕ → D → ℂ}
-    (hW : ∀ n x, x ∈ s.domain → 0 ≤ W n x)
-    (hv : ∀ j ∈ modes N, WaveClass s W α (v j))
-    (hp : ∀ j ∈ modes N, WaveClass s W γ (p j)) :
-    (assembledBlock N k Φ kp v p).WaveBounds s W α ∧
-      (assembledBlock N k Φ kp v p).PressureBounds s W γ := by
-  have hw : ∀ n x, x ∈ s.domain → 0 ≤ Real.sqrt (s.zeta x) * W n x :=
-    fun n x hx => mul_nonneg (Real.sqrt_nonneg _) (hW n x hx)
-  constructor
-  · intro i m hm
-    have hh := MemClass.sum (modes N)
-      (fun j n x => (modeBlock j k Φ kp (v j) (p j)).velocity n i m x) hw
-      (fun j hj => (modeBlock_classes j k Φ kp (hv j hj) (hp j hj)).1 i m hm)
-    have he : (fun (n : ℕ) (x : D) => (assembledBlock N k Φ kp v p).velocity n i m x) =
-        (fun n x => ∑ j ∈ modes N, (modeBlock j k Φ kp (v j) (p j)).velocity n i m x) := by
-      funext n x
-      change (∑ j ∈ modes N, (modeBlock j k Φ kp (v j) (p j)).velocity n i) m x = _
-      rw [AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply, Finset.sum_apply]
-    change WaveClass s W α (fun n x => (assembledBlock N k Φ kp v p).velocity n i m x)
-    rw [he]
-    exact hh
-  · intro m hm
-    have hh := MemClass.sum (modes N)
-      (fun j n x => (modeBlock j k Φ kp (v j) (p j)).pressure n m x) hw
-      (fun j hj => (modeBlock_classes j k Φ kp (hv j hj) (hp j hj)).2 m hm)
-    have he : (fun (n : ℕ) (x : D) => (assembledBlock N k Φ kp v p).pressure n m x) =
-        (fun n x => ∑ j ∈ modes N, (modeBlock j k Φ kp (v j) (p j)).pressure n m x) := by
-      funext n x
-      change (∑ j ∈ modes N, (modeBlock j k Φ kp (v j) (p j)).pressure n) m x = _
-      rw [AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply, Finset.sum_apply]
-    change WaveClass s W γ (fun n x => (assembledBlock N k Φ kp v p).pressure n m x)
-    rw [he]
-    exact hh
-
-theorem assembledBlock_mean_zero {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    (N : ℕ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ) (kp : ℕ → ℤ)
-    (v : ℤ → ℕ → D → ComplexVector) (p : ℤ → ℕ → D → ℂ)
-    (hkp : ∀ n, kp n ≠ 0) :
-    (∀ i, angularAverage (fun n x => (assembledBlock N k Φ kp v p).oscillation n x i) = 0) ∧
-      angularAverage (assembledBlock N k Φ kp v p).oscillatoryPressure = 0 := by
-  constructor
-  · intro i
-    funext n x
-    change (∫ θ in (0 : ℝ)..2 * Real.pi,
-      (field ((assembledBlock N k Φ kp v p).velocity n i) (k n) (Φ n) (kp n) (x,θ)).re) /
-      (2 * Real.pi) = 0
-    rw [SignedWaveUpdate.angularAverage_re_field, angularMean_field _ _ _ (hkp n),
-      (assembledBlock_zero N k Φ kp v p).1 n i]
-    rfl
-  · funext n x
-    change (∫ θ in (0 : ℝ)..2 * Real.pi,
-      (field ((assembledBlock N k Φ kp v p).pressure n) (k n) (Φ n) (kp n) (x,θ)).re) /
-      (2 * Real.pi) = 0
-    rw [SignedWaveUpdate.angularAverage_re_field, angularMean_field _ _ _ (hkp n),
-      (assembledBlock_zero N k Φ kp v p).2 n]
-    rfl
-
-noncomputable def fullModeBlock {D : Type} (j : ℤ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ)
-    (kp : ℕ → ℤ) (a : LinearWaveBounds.WaveCoefficients (D × ℝ)) : HarmonicBlock D :=
-  modeBlock j k Φ kp (fun n x => a.amplitude n (x,0)) (fun n x => a.pressure n (x,0))
-
-theorem fullModeBlock_represents {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    (j : ℤ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ) (kp : ℕ → ℤ)
-    (a : LinearWaveBounds.WaveCoefficients (D × ℝ))
-    (ha : AngleIndependent a.amplitude) (hp : AngleIndependent a.pressure)
-    (hphase : ∀ n x θ, a.frequency n * a.phase n (x,θ) =
-      (j : ℝ) * (k n * Φ n x + (kp n : ℝ) * θ)) :
-    (fullModeBlock j k Φ kp a).oscillation =
-      (fun n x i => (vectorMode (a.frequency n) (a.phase n) (a.amplitude n) x i).re) ∧
-    (fullModeBlock j k Φ kp a).oscillatoryPressure =
-      (fun n x => (mode (a.frequency n) (a.phase n) (a.pressure n) x).re) := by
-  have hc (n : ℕ) (x : D) (θ : ℝ) :
-      character j (k n * Φ n x + (kp n : ℝ) * θ) = carrier (a.frequency n) (a.phase n) (x,θ) := by
-    have he := congrArg Complex.ofReal (hphase n x θ)
-    push_cast at he
-    unfold character carrier phaseFactor
-    congr 1
-    push_cast
-    rw [← he]
-    ring
-  constructor
-  · funext n x i
-    change ((field (conjugatePair j (fun y => a.amplitude n (y,0) i)) (k n) (Φ n) (kp n) x).re) = _
-    rw [field_conjugatePair, Complex.ofReal_re, hc]
-    simp only [vectorMode, mode, ha n x.1 x.2]
-  · funext n x
-    change ((field (conjugatePair j (fun y => a.pressure n (y,0))) (k n) (Φ n) (kp n) x).re) = _
-    rw [field_conjugatePair, Complex.ofReal_re, hc]
-    simp only [mode, hp n x.1 x.2]
-
-theorem fullModeBlock_classes {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
-    {s : StripData (D × ℝ)} {W : ℕ → D × ℝ → ℝ} {α γ : ℝ}
-    (j : ℤ) (k : ℕ → ℝ) (Φ : ℕ → D → ℝ) (kp : ℕ → ℤ)
-    (a : LinearWaveBounds.WaveCoefficients (D × ℝ))
-    (ha : WaveClass s W α a.amplitude) (hp : WaveClass s W γ a.pressure) :
-    (fullModeBlock j k Φ kp a).WaveBounds (SignedWaveUpdate.sectionStrip s) (fun n x => W n (x,0)) α ∧
-      (fullModeBlock j k Φ kp a).PressureBounds (SignedWaveUpdate.sectionStrip s) (fun n x => W n (x,0)) γ :=
-  modeBlock_classes j k Φ kp (SignedWaveUpdate.class_zeroSection ha) (SignedWaveUpdate.class_zeroSection hp)
 
 /-! ## Complex reference transport, including pressure -/
 
@@ -454,47 +307,6 @@ theorem complexCopyPressure_transport (t : TangentData P ProblemStatement.Space)
     copyPressure_transport _ _ _ _ _ _ _ _ hreference hfrequency, smul_add, Complex.real_smul]
   ring
 
-omit [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedAddCommGroup Q] [NormedSpace ℝ Q] in
-theorem periodizedCopies_transport {H : Type} [NormedAddCommGroup H] [NormedSpace ℝ H]
-    [CompleteSpace H] (g : Geometry) (κ : Plane → ℝ)
-    (F : Frequency → P × Plane → H) (φ : Q → P) (gap : ℕ) (amplitude : ℝ)
-    (q : Q) (Y : Plane) :
-    periodizedCopies (CopySolveCompatibility.refineGeometry g gap) κ
-      (fun k q => amplitude • F k (φ q.1, coverPower gap q.2)) (q,Y) =
-        amplitude • periodizedCopies g κ F (φ q, coverPower gap Y) := by
-  unfold periodizedCopies
-  simp only [CopySolveCompatibility.coordinates_refine, smul_comm _ amplitude]
-  exact tsum_const_smul'' amplitude
-
-omit [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedAddCommGroup Q] [NormedSpace ℝ Q] in
-theorem commonVelocity_transport (t : TangentData P ProblemStatement.Space)
-    (f : P × Plane → ComplexVector) (φ : Q → P)
-    (g : Geometry) {a b : ℝ} (hab : a ≤ b) (gap : ℕ) (amplitude : ℝ)
-    (κ : Plane → ℝ) (q : Q) (Y : Plane) :
-    commonVelocity (transportTangent t φ gap amplitude) (transportSource f φ gap amplitude)
-      (CopySolveCompatibility.refineGeometry g gap) hab κ (q,Y) =
-        amplitude • commonVelocity t f g hab κ (φ q, coverPower gap Y) := by
-  unfold commonVelocity periodizedCopies
-  simp only [complexCopyVelocity_transport, CopySolveCompatibility.coordinates_refine,
-    smul_comm _ amplitude]
-  exact tsum_const_smul'' amplitude
-
-omit [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedAddCommGroup Q] [NormedSpace ℝ Q] in
-theorem commonPressure_transport (t : TangentData P ProblemStatement.Space)
-    (f : P × Plane → ComplexVector) (φ : Q → P)
-    (g : Geometry) {a b : ℝ} (hab : a ≤ b) (gap : ℕ)
-    (amplitude referenceFrequency frequency : ℝ)
-    (hreference : referenceFrequency ≠ 0) (hfrequency : frequency ≠ 0)
-    (κ : Plane → ℝ) (q : Q) (Y : Plane) :
-    commonPressure (transportTangent t φ gap amplitude) (transportSource f φ gap amplitude)
-      (CopySolveCompatibility.refineGeometry g gap) hab κ frequency (q,Y) =
-        (amplitude * referenceFrequency / frequency) •
-          commonPressure t f g hab κ referenceFrequency (φ q, coverPower gap Y) := by
-  unfold commonPressure periodizedCopies
-  simp only [complexCopyPressure_transport _ _ _ _ _ _ _ _ _ hreference hfrequency,
-    CopySolveCompatibility.coordinates_refine, smul_comm _ (amplitude * referenceFrequency / frequency)]
-  exact tsum_const_smul'' (amplitude * referenceFrequency / frequency)
-
 end ComplexTransport
 
 /-! ## One physical reference for every band view -/
@@ -522,18 +334,6 @@ structure BandCharts (P : Type) where
   gap : ℕ → ℕ
   amplitude : ℕ → ℝ
 
-noncomputable def referenceVelocity (r : Reference P)
-    (c : Context (P × Plane)) (u : State (P × Plane)) (b : HarmonicBlock (P × Plane))
-    (G A : HarmonicResidual.BlockCoefficients (P × Plane)) (j : ℤ) : P × Plane → ComplexVector :=
-  commonVelocity (r.tangent j) (residualSource c u b G A j r.band) r.geometry
-    r.length_pos.le r.cutoff
-
-noncomputable def referencePressure (r : Reference P)
-    (c : Context (P × Plane)) (u : State (P × Plane)) (b : HarmonicBlock (P × Plane))
-    (G A : HarmonicResidual.BlockCoefficients (P × Plane)) (j : ℤ) : P × Plane → ℂ :=
-  commonPressure (r.tangent j) (residualSource c u b G A j r.band) r.geometry
-    r.length_pos.le r.cutoff ((j : ℝ) * b.frequency r.band)
-
 noncomputable def bandTangent (r : Reference P) (charts : BandCharts P) (j : ℤ) (n : ℕ) :
     TangentData P ProblemStatement.Space :=
   transportTangent (r.tangent j) (charts.parameter n) (charts.gap n) (charts.amplitude n)
@@ -553,58 +353,6 @@ noncomputable def actualBandPressure (r : Reference P) (charts : BandCharts P)
     (G A : HarmonicResidual.BlockCoefficients (P × Plane)) (j : ℤ) (n : ℕ) : P × Plane → ℂ :=
   commonPressure (bandTangent r charts j n) (residualSource c u b G A j n)
     (bandGeometry r charts n) r.length_pos.le r.cutoff ((j : ℝ) * b.frequency n)
-
-/-- Compatibility is required only of the actual residual source inputs.
-Uniqueness of the fixed-reference Volterra construction then gives the
-physical output identity. -/
-theorem actualBandVelocity_eq_reference (r : Reference P) (charts : BandCharts P)
-    (c : Context (P × Plane)) (u : State (P × Plane)) (b : HarmonicBlock (P × Plane))
-    (G A : HarmonicResidual.BlockCoefficients (P × Plane)) (j : ℤ) (n : ℕ)
-    (hsource : residualSource c u b G A j n = transportSource
-      (residualSource c u b G A j r.band) (charts.parameter n) (charts.gap n) (charts.amplitude n))
-    (p : P) (Y : Plane) :
-    actualBandVelocity r charts c u b G A j n (p,Y) =
-      charts.amplitude n • referenceVelocity r c u b G A j
-        (charts.parameter n p, coverPower (charts.gap n) Y) := by
-  unfold actualBandVelocity bandTangent bandGeometry referenceVelocity
-  rw [hsource, commonVelocity_transport]
-
-theorem actualBandPressure_eq_reference (r : Reference P) (charts : BandCharts P)
-    (c : Context (P × Plane)) (u : State (P × Plane)) (b : HarmonicBlock (P × Plane))
-    (G A : HarmonicResidual.BlockCoefficients (P × Plane)) {j : ℤ} (hj : j ≠ 0) (n : ℕ)
-    (hfrequency : ∀ n, b.frequency n ≠ 0)
-    (hsource : residualSource c u b G A j n = transportSource
-      (residualSource c u b G A j r.band) (charts.parameter n) (charts.gap n) (charts.amplitude n))
-    (p : P) (Y : Plane) :
-    actualBandPressure r charts c u b G A j n (p,Y) =
-      (charts.amplitude n * b.frequency r.band / b.frequency n) •
-        referencePressure r c u b G A j (charts.parameter n p, coverPower (charts.gap n) Y) := by
-  have hjr : (j : ℝ) ≠ 0 := by exact_mod_cast hj
-  unfold actualBandPressure bandTangent bandGeometry referencePressure
-  rw [hsource, commonPressure_transport _ _ _ _ _ _ _ _ _
-    (mul_ne_zero hjr (hfrequency r.band)) (mul_ne_zero hjr (hfrequency n))]
-  have he : charts.amplitude n * ((j : ℝ) * b.frequency r.band) /
-      ((j : ℝ) * b.frequency n) = charts.amplitude n * b.frequency r.band / b.frequency n := by
-    field_simp [hjr, hfrequency n]
-  rw [he]
-
-theorem referenceVelocity_finite (r : Reference P)
-    (c : Context (P × Plane)) (u : State (P × Plane)) (b : HarmonicBlock (P × Plane))
-    (G A : HarmonicResidual.BlockCoefficients (P × Plane)) (j : ℤ) (p : P × Plane) :
-    ∃ I : Finset Frequency, referenceVelocity r c u b G A j p = ∑ k ∈ I,
-      r.cutoff (r.geometry.coordinates k p.2) •
-        complexCopyVelocity (r.tangent j) (residualSource c u b G A j r.band)
-          r.geometry r.length_pos.le k p :=
-  periodizedCopies_eq_finite_sum r.geometry r.cutoff_compact _ p
-
-theorem referencePressure_finite (r : Reference P)
-    (c : Context (P × Plane)) (u : State (P × Plane)) (b : HarmonicBlock (P × Plane))
-    (G A : HarmonicResidual.BlockCoefficients (P × Plane)) (j : ℤ) (p : P × Plane) :
-    ∃ I : Finset Frequency, referencePressure r c u b G A j p = ∑ k ∈ I,
-      r.cutoff (r.geometry.coordinates k p.2) •
-        complexCopyPressure (r.tangent j) (residualSource c u b G A j r.band)
-          r.geometry r.length_pos.le k ((j : ℝ) * b.frequency r.band) p :=
-  periodizedCopies_eq_finite_sum r.geometry r.cutoff_compact _ p
 
 end FixedReference
 
@@ -638,25 +386,6 @@ theorem complexCopyPressure_invariant {θ : P} {t : TangentData P ProblemStateme
     ⟨ht.normal, ht.normalDot, ht.action, ht.damping, hs.map imagPart⟩
   exact (hr.copyPressure_invariant g hab k frequency).map₂
     (hi.copyPressure_invariant g hab k frequency) (fun v w => v + Complex.I * w)
-
-theorem commonVelocity_invariant {θ : P} {t : TangentData P ProblemStatement.Space}
-    {source : P × Plane → ComplexVector} (ht : TangentInvariant θ t)
-    (hs : Invariant (θ, (0 : Plane)) source) (g : Geometry) {a b : ℝ} (hab : a ≤ b)
-    (κ : Plane → ℝ) : Invariant (θ, (0 : Plane)) (ParticularWaveBounds.commonVelocity t source g hab κ) := by
-  apply Invariant.tsum_invariant
-  intro k
-  exact (nativeCutoff_invariant θ g κ k).map₂
-    (complexCopyVelocity_invariant ht hs g hab k) (fun r v => r • v)
-
-theorem commonPressure_invariant {θ : P} {t : TangentData P ProblemStatement.Space}
-    {source : P × Plane → ComplexVector} (ht : TangentInvariant θ t)
-    (hs : Invariant (θ, (0 : Plane)) source) (g : Geometry) {a b : ℝ} (hab : a ≤ b)
-    (κ : Plane → ℝ) (frequency : ℝ) :
-    Invariant (θ, (0 : Plane)) (ParticularWaveBounds.commonPressure t source g hab κ frequency) := by
-  apply Invariant.tsum_invariant
-  intro k
-  exact (nativeCutoff_invariant θ g κ k).map₂
-    (complexCopyPressure_invariant ht hs g hab k frequency) (fun r v => r • v)
 
 noncomputable def angleLift {E : Type} (f : P × Plane → E) : (P × ℝ) × Plane → E :=
   fun z => f (z.1.1, z.2)
@@ -692,9 +421,6 @@ noncomputable def angleShuffle : ((P × Plane) × ℝ) ≃ₗᵢ[ℝ] ((P × ℝ
     rintro ⟨⟨p,Y⟩,θ⟩
     change max (max ‖p‖ ‖θ‖) ‖Y‖ = max (max ‖p‖ ‖Y‖) ‖θ‖
     ac_rfl
-
-theorem angleShuffle_apply (x : P × Plane) (θ : ℝ) :
-    angleShuffle (x,θ) = ((x.1,θ),x.2) := rfl
 
 theorem invariant_angleShuffle {E : Type} {f : (P × ℝ) × Plane → E}
     (hf : Invariant (((0 : P), (1 : ℝ)), (0 : Plane)) f) (x : P × Plane) (θ : ℝ) :
@@ -821,48 +547,6 @@ theorem native_copy_unique (g : Geometry) {Ω : Set Plane}
 variable {P H : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
   [NormedAddCommGroup H] [NormedSpace ℝ H] [CompleteSpace H]
 
-omit [NormedAddCommGroup P] [NormedSpace ℝ P] [CompleteSpace H] in
-theorem periodizedCopies_eq_weighted_single (g : Geometry) (κ : Plane → ℝ)
-    (F : Frequency → P × Plane → H) {Ω : Set Plane}
-    (hinj : InjOn quotientPoint ((fun z => g.center + g.basis z) '' Ω))
-    (hsupp : Function.support κ ⊆ Ω) (k : Frequency) (p : P × Plane)
-    (hp : g.coordinates k p.2 ∈ Ω) :
-    periodizedCopies g κ F p = κ (g.coordinates k p.2) • F k p := by
-  unfold periodizedCopies
-  apply tsum_eq_single
-  intro l hl
-  have hz : κ (g.coordinates l p.2) = 0 := by
-    by_contra hn
-    exact hl (native_copy_unique g hinj (hsupp hn) hp)
-  rw [hz, zero_smul]
-
-omit [NormedSpace ℝ P] [CompleteSpace H] in
-/-- The derivative of the native cutoff is preserved. No plateau is
-assumed for the active copy, so Gaussian edge derivatives are retained. -/
-theorem periodizedCopies_germ (g : Geometry) (κ : Plane → ℝ)
-    (F : Frequency → P × Plane → H) {Ω : Set Plane} (hΩ : IsOpen Ω)
-    (hinj : InjOn quotientPoint ((fun z => g.center + g.basis z) '' Ω))
-    (hsupp : Function.support κ ⊆ Ω) (k : Frequency) (p : P × Plane)
-    (hp : g.coordinates k p.2 ∈ Ω) :
-    periodizedCopies g κ F =ᶠ[𝓝 p] (fun q => κ (g.coordinates k q.2) • F k q) := by
-  have hc : Continuous (fun q : P × Plane => g.coordinates k q.2) :=
-    (g.coordinates_contDiff k).continuous.comp continuous_snd
-  filter_upwards [hc.continuousAt.preimage_mem_nhds (hΩ.mem_nhds hp)] with q hq
-  exact periodizedCopies_eq_weighted_single g κ F hinj hsupp k q hq
-
-omit [CompleteSpace H] in
-theorem periodizedCopies_jets (g : Geometry) (κ : Plane → ℝ)
-    (F : Frequency → P × Plane → H) {Ω : Set Plane} (hΩ : IsOpen Ω)
-    (hinj : InjOn quotientPoint ((fun z => g.center + g.basis z) '' Ω))
-    (hsupp : Function.support κ ⊆ Ω) (k : Frequency) (p : P × Plane)
-    (hp : g.coordinates k p.2 ∈ Ω) (m : ℕ) :
-    iteratedFDeriv ℝ m (periodizedCopies g κ F) p =
-      iteratedFDeriv ℝ m (fun q => κ (g.coordinates k q.2) • F k q) p := by
-  have he := periodizedCopies_germ g κ F hΩ hinj hsupp k p hp
-  have hw : periodizedCopies g κ F =ᶠ[𝓝[univ] p]
-      (fun q => κ (g.coordinates k q.2) • F k q) := by simpa only [nhdsWithin_univ] using he
-  simpa only [iteratedFDerivWithin_univ] using hw.iteratedFDerivWithin_eq he.self_of_nhds m
-
 end NativeLocalization
 
 /-! ## The forced coefficients from the literal residual source -/
@@ -935,16 +619,6 @@ theorem actualCarrier_affine (base : WaveCoefficients ((P × ℝ) × Plane))
     smul_zero, add_zero, smul_eq_mul, mul_one]
   ring
 
-noncomputable def actualCopyCoefficients (r : Reference P) (charts : BandCharts P)
-    (c : Context (P × Plane)) (u : State (P × Plane)) (b : HarmonicBlock (P × Plane))
-    (G A : HarmonicResidual.BlockCoefficients (P × Plane)) (j : ℤ)
-    (base : WaveCoefficients ((P × ℝ) × Plane)) (copy : ℕ → Frequency) :
-    WaveCoefficients ((P × ℝ) × Plane) :=
-  complexCopyCoefficients (actualCarrier base b j)
-    (fun n => angleTangent (bandTangent r charts j n))
-    (fun n => angleLift (residualSource c u b G A j n))
-    (bandGeometry r charts) copy (fun _ => r.length) (fun _ => r.length_pos)
-
 noncomputable def actualCommonCoefficients (r : Reference P) (charts : BandCharts P)
     (c : Context (P × Plane)) (u : State (P × Plane)) (b : HarmonicBlock (P × Plane))
     (G A : HarmonicResidual.BlockCoefficients (P × Plane)) (j : ℤ)
@@ -952,59 +626,6 @@ noncomputable def actualCommonCoefficients (r : Reference P) (charts : BandChart
   { actualCarrier base b j with
     amplitude := fun n => angleLift (actualBandVelocity r charts c u b G A j n)
     pressure := fun n => angleLift (actualBandPressure r charts c u b G A j n) }
-
-theorem actualCopy_amplitude_invariant (r : Reference P) (charts : BandCharts P)
-    (c : Context (P × Plane)) (u : State (P × Plane)) (b : HarmonicBlock (P × Plane))
-    (G A : HarmonicResidual.BlockCoefficients (P × Plane)) (j : ℤ)
-    (base : WaveCoefficients ((P × ℝ) × Plane)) (copy : ℕ → Frequency) (n : ℕ) :
-    Invariant (((0 : P), (1 : ℝ)), (0 : Plane))
-      ((actualCopyCoefficients r charts c u b G A j base copy).amplitude n) :=
-  complexCopyVelocity_invariant (angleTangent_invariant _) (angleLift_invariant _)
-    _ r.length_pos.le (copy n)
-
-theorem actualCopy_pressure_invariant (r : Reference P) (charts : BandCharts P)
-    (c : Context (P × Plane)) (u : State (P × Plane)) (b : HarmonicBlock (P × Plane))
-    (G A : HarmonicResidual.BlockCoefficients (P × Plane)) (j : ℤ)
-    (base : WaveCoefficients ((P × ℝ) × Plane)) (copy : ℕ → Frequency) (n : ℕ) :
-    Invariant (((0 : P), (1 : ℝ)), (0 : Plane))
-      ((actualCopyCoefficients r charts c u b G A j base copy).pressure n) :=
-  complexCopyPressure_invariant (angleTangent_invariant _) (angleLift_invariant _)
-    _ r.length_pos.le (copy n) _
-
-theorem actualCommon_amplitude_periodization (r : Reference P) (charts : BandCharts P)
-    (c : Context (P × Plane)) (u : State (P × Plane)) (b : HarmonicBlock (P × Plane))
-    (G A : HarmonicResidual.BlockCoefficients (P × Plane)) (j : ℤ)
-    (base : WaveCoefficients ((P × ℝ) × Plane)) (n : ℕ) :
-    (actualCommonCoefficients r charts c u b G A j base).amplitude n =
-      periodizedCopies (bandGeometry r charts n) r.cutoff
-        (fun k => complexCopyVelocity (angleTangent (bandTangent r charts j n))
-          (angleLift (residualSource c u b G A j n)) (bandGeometry r charts n) r.length_pos.le k) := by
-  funext z
-  rcases z with ⟨⟨p,θ⟩,Y⟩
-  apply tsum_congr
-  intro k
-  exact congrArg (fun v => r.cutoff ((bandGeometry r charts n).coordinates k Y) • v)
-    (complexCopyVelocity_angle (bandTangent r charts j n) (residualSource c u b G A j n)
-      (bandGeometry r charts n) r.length_pos.le k p θ Y).symm
-
-theorem actualCommon_pressure_periodization (r : Reference P) (charts : BandCharts P)
-    (c : Context (P × Plane)) (u : State (P × Plane)) (b : HarmonicBlock (P × Plane))
-    (G A : HarmonicResidual.BlockCoefficients (P × Plane)) {j : ℤ} (hj : j ≠ 0)
-    (hfrequency : ∀ n, b.frequency n ≠ 0)
-    (base : WaveCoefficients ((P × ℝ) × Plane)) (n : ℕ) :
-    (actualCommonCoefficients r charts c u b G A j base).pressure n =
-      periodizedCopies (bandGeometry r charts n) r.cutoff
-        (fun k => complexCopyPressure (angleTangent (bandTangent r charts j n))
-          (angleLift (residualSource c u b G A j n)) (bandGeometry r charts n) r.length_pos.le k
-          ((j : ℝ) * b.frequency n)) := by
-  have hK : (j : ℝ) * b.frequency n ≠ 0 := mul_ne_zero (by exact_mod_cast hj) (hfrequency n)
-  funext z
-  rcases z with ⟨⟨p,θ⟩,Y⟩
-  apply tsum_congr
-  intro k
-  exact congrArg (fun v => r.cutoff ((bandGeometry r charts n).coordinates k Y) • v)
-    (complexCopyPressure_angle (bandTangent r charts j n) (residualSource c u b G A j n)
-      (bandGeometry r charts n) r.length_pos.le k hK p θ Y).symm
 
 end ActualCoefficients
 
@@ -1114,90 +735,6 @@ noncomputable def actualCorrectedCommon (r : Reference P) (charts : BandCharts P
     (dirs : GraphDirections ((P × ℝ) × Plane)) : WaveCoefficients ((P × ℝ) × Plane) :=
   let a := actualCommonCoefficients r charts c u b G A j base
   a.addAmplitude (a.curlCorrection s dirs)
-
-theorem actualCommon_raw_germ (r : Reference P) (charts : BandCharts P)
-    (c : Context (P × Plane)) (u : State (P × Plane)) (b : HarmonicBlock (P × Plane))
-    (G A : HarmonicResidual.BlockCoefficients (P × Plane)) {j : ℤ} (hj : j ≠ 0)
-    (hfrequency : ∀ n, b.frequency n ≠ 0)
-    (base : WaveCoefficients ((P × ℝ) × Plane)) (copy : ℕ → Frequency)
-    (ψ : ℕ → (P × ℝ) × Plane → ℝ) (n : ℕ) (x : (P × ℝ) × Plane)
-    {Ω : Set Plane} (hΩ : IsOpen Ω)
-    (hinj : InjOn quotientPoint ((fun z => (bandGeometry r charts n).center +
-      (bandGeometry r charts n).basis z) '' Ω))
-    (hsupp : Function.support r.cutoff ⊆ Ω)
-    (hx : (bandGeometry r charts n).coordinates (copy n) x.2 ∈ Ω)
-    (hψ : nativeCutoff r charts copy n =ᶠ[𝓝 x] ψ n) :
-    (actualCommonCoefficients r charts c u b G A j base).amplitude n =ᶠ[𝓝 x]
-      (((actualCopyCoefficients r charts c u b G A j base copy).withCutoff ψ).amplitude n) ∧
-    (actualCommonCoefficients r charts c u b G A j base).pressure n =ᶠ[𝓝 x]
-      (((actualCopyCoefficients r charts c u b G A j base copy).withCutoff ψ).pressure n) := by
-  constructor
-  · rw [actualCommon_amplitude_periodization]
-    have he := periodizedCopies_germ (bandGeometry r charts n) r.cutoff
-      (fun k => complexCopyVelocity (angleTangent (bandTangent r charts j n))
-        (angleLift (residualSource c u b G A j n)) (bandGeometry r charts n) r.length_pos.le k)
-      hΩ hinj hsupp (copy n) x hx
-    filter_upwards [he, hψ] with y hy hψy
-    change _ = ψ n y • _
-    rw [hy, ← hψy]
-    rfl
-  · rw [actualCommon_pressure_periodization r charts c u b G A hj hfrequency]
-    have he := periodizedCopies_germ (bandGeometry r charts n) r.cutoff
-      (fun k => complexCopyPressure (angleTangent (bandTangent r charts j n))
-        (angleLift (residualSource c u b G A j n)) (bandGeometry r charts n) r.length_pos.le k
-        ((j : ℝ) * b.frequency n)) hΩ hinj hsupp (copy n) x hx
-    filter_upwards [he, hψ] with y hy hψy
-    change _ = (ψ n y : ℂ) * _
-    rw [hy, ← hψy]
-    rfl
-
-theorem actualCommon_corrected_germ (r : Reference P) (charts : BandCharts P)
-    (c : Context (P × Plane)) (u : State (P × Plane)) (b : HarmonicBlock (P × Plane))
-    (G A : HarmonicResidual.BlockCoefficients (P × Plane)) {j : ℤ} (hj : j ≠ 0)
-    (hfrequency : ∀ n, b.frequency n ≠ 0)
-    (base : WaveCoefficients ((P × ℝ) × Plane)) (copy : ℕ → Frequency)
-    (s : StripData ((P × ℝ) × Plane)) (dirs : GraphDirections ((P × ℝ) × Plane))
-    (ψ : ℕ → (P × ℝ) × Plane → ℝ) (n : ℕ) (x : (P × ℝ) × Plane)
-    {Ω : Set Plane} (hΩ : IsOpen Ω)
-    (hinj : InjOn quotientPoint ((fun z => (bandGeometry r charts n).center +
-      (bandGeometry r charts n).basis z) '' Ω))
-    (hsupp : Function.support r.cutoff ⊆ Ω)
-    (hx : (bandGeometry r charts n).coordinates (copy n) x.2 ∈ Ω)
-    (hψ : nativeCutoff r charts copy n =ᶠ[𝓝 x] ψ n) :
-    (actualCorrectedCommon r charts c u b G A j base s dirs).amplitude n =ᶠ[𝓝 x]
-      (((actualCopyCoefficients r charts c u b G A j base copy).corrected s dirs ψ).amplitude n) ∧
-    (actualCorrectedCommon r charts c u b G A j base s dirs).pressure n =ᶠ[𝓝 x]
-      (((actualCopyCoefficients r charts c u b G A j base copy).corrected s dirs ψ).pressure n) := by
-  obtain ⟨ha,hp⟩ := actualCommon_raw_germ r charts c u b G A hj hfrequency base copy ψ n x
-    hΩ hinj hsupp hx hψ
-  refine ⟨?_, hp⟩
-  exact realizedCoefficient_germ ha ((j : ℝ) * b.frequency n) (base.radius n)
-    (dirs.radialField n) (fun _ => dirs.angular) (dirs.axialField s n) ((actualCarrier base b j).phase n)
-
-theorem actualCommon_residual_germ (r : Reference P) (charts : BandCharts P)
-    (c : Context (P × Plane)) (u : State (P × Plane)) (b : HarmonicBlock (P × Plane))
-    (G A : HarmonicResidual.BlockCoefficients (P × Plane)) {j : ℤ} (hj : j ≠ 0)
-    (hfrequency : ∀ n, b.frequency n ≠ 0)
-    (base : WaveCoefficients ((P × ℝ) × Plane)) (copy : ℕ → Frequency)
-    (s : StripData ((P × ℝ) × Plane)) (dirs : GraphDirections ((P × ℝ) × Plane))
-    (ψ : ℕ → (P × ℝ) × Plane → ℝ) (n : ℕ) (x : (P × ℝ) × Plane)
-    {Ω : Set Plane} (hΩ : IsOpen Ω)
-    (hinj : InjOn quotientPoint ((fun z => (bandGeometry r charts n).center +
-      (bandGeometry r charts n).basis z) '' Ω))
-    (hsupp : Function.support r.cutoff ⊆ Ω)
-    (hx : (bandGeometry r charts n).coordinates (copy n) x.2 ∈ Ω)
-    (hψ : nativeCutoff r charts copy n =ᶠ[𝓝 x] ψ n) :
-    (actualCorrectedCommon r charts c u b G A j base s dirs).harmonicResidual s dirs n =ᶠ[𝓝 x]
-      (((actualCopyCoefficients r charts c u b G A j base copy).corrected s dirs ψ).harmonicResidual s dirs n) := by
-  obtain ⟨ha,hp⟩ := actualCommon_corrected_germ r charts c u b G A hj hfrequency base copy s dirs ψ n x
-    hΩ hinj hsupp hx hψ
-  exact linearResidual_germ
-    (vectorMode_germ ha ((j : ℝ) * b.frequency n) ((actualCarrier base b j).phase n))
-    (mode_germ hp ((j : ℝ) * b.frequency n) ((actualCarrier base b j).phase n))
-    (s.epsilon n) (base.radius n) (dirs.radialField n) (fun _ => dirs.angular) (dirs.axialField s n)
-    (LinearWaveResidual.timeDirection (s.epsilon n) (dirs.fastField n) (fun _ => dirs.slow))
-    (LinearWaveResidual.complexBase (base.radius n) (base.radialBase n)
-      (base.frequencyBase n) (base.axialBase n))
 
 end CommonLocalCurl
 
@@ -1315,48 +852,6 @@ variable {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
 
 noncomputable def sectionStrip (s : StripData ((P × ℝ) × Plane)) : StripData (P × Plane) :=
   SignedWaveUpdate.sectionStrip (reindexStrip (angleShuffle (P := P)) s)
-
-noncomputable def nativeModeBlock (j : ℤ) (b : HarmonicBlock (P × Plane))
-    (a : WaveCoefficients ((P × ℝ) × Plane)) : HarmonicBlock (P × Plane) :=
-  fullModeBlock j b.frequency b.phase b.angularFrequency (reindexCoefficients angleShuffle a)
-
-theorem nativeSlice_class {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {s : StripData ((P × ℝ) × Plane)} {w : ℕ → (P × ℝ) × Plane → ℝ} {α : ℝ}
-    {f : ℕ → (P × ℝ) × Plane → F} (hf : MemClass s w α f) :
-    MemClass (sectionStrip s) (fun n x => w n (angleShuffle (x,0))) α
-      (fun n x => f n (angleShuffle (x,0))) := by
-  have he : MemClass (reindexStrip (angleShuffle (P := P)) s)
-      (fun n x => w n (angleShuffle x)) α (fun n x => f n (angleShuffle x)) :=
-    memClass_reindex (angleShuffle (P := P)) hf
-  exact SignedWaveUpdate.class_zeroSection (D := P × Plane) (E := F) he
-
-theorem nativeSlice_waveClass {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {s : StripData ((P × ℝ) × Plane)} {W : ℕ → (P × ℝ) × Plane → ℝ} {α : ℝ}
-    {f : ℕ → (P × ℝ) × Plane → F} (hf : WaveClass s W α f) :
-    WaveClass (sectionStrip s) (fun n x => W n (angleShuffle (x,0))) α
-      (fun n x => f n (angleShuffle (x,0))) := nativeSlice_class hf
-
-theorem nativeModeBlock_classes {s : StripData ((P × ℝ) × Plane)}
-    {W : ℕ → (P × ℝ) × Plane → ℝ} {α γ : ℝ}
-    (j : ℤ) (b : HarmonicBlock (P × Plane)) (a : WaveCoefficients ((P × ℝ) × Plane))
-    (ha : WaveClass s W α a.amplitude) (hp : WaveClass s W γ a.pressure) :
-    (nativeModeBlock j b a).WaveBounds (sectionStrip s) (fun n x => W n (angleShuffle (x,0))) α ∧
-    (nativeModeBlock j b a).PressureBounds (sectionStrip s) (fun n x => W n (angleShuffle (x,0))) γ :=
-  modeBlock_classes j b.frequency b.phase b.angularFrequency (nativeSlice_waveClass ha) (nativeSlice_waveClass hp)
-
-theorem nativeModeBlock_represents (j : ℤ) (b : HarmonicBlock (P × Plane))
-    (a : WaveCoefficients ((P × ℝ) × Plane))
-    (ha : ∀ n, Invariant (((0 : P), (1 : ℝ)), (0 : Plane)) (a.amplitude n))
-    (hp : ∀ n, Invariant (((0 : P), (1 : ℝ)), (0 : Plane)) (a.pressure n))
-    (hphase : ∀ n x θ, a.frequency n * a.phase n (angleShuffle (x,θ)) =
-      (j : ℝ) * (b.frequency n * b.phase n x + (b.angularFrequency n : ℝ) * θ)) :
-    (nativeModeBlock j b a).oscillation =
-      (fun n x i => (vectorMode (a.frequency n) (a.phase n) (a.amplitude n) (angleShuffle x) i).re) ∧
-    (nativeModeBlock j b a).oscillatoryPressure =
-      (fun n x => (mode (a.frequency n) (a.phase n) (a.pressure n) (angleShuffle x)).re) := by
-  exact fullModeBlock_represents j b.frequency b.phase b.angularFrequency (reindexCoefficients angleShuffle a)
-    (fun n x θ => invariant_angleShuffle (ha n) x θ)
-    (fun n x θ => invariant_angleShuffle (hp n) x θ) hphase
 
 theorem actualCarrier_character (base : WaveCoefficients ((P × ℝ) × Plane))
     (b : HarmonicBlock (P × Plane)) (j : ℤ) (hfrequency : ∀ n, b.frequency n ≠ 0)
@@ -1485,236 +980,6 @@ variable {r : Reference P} {charts : BandCharts P}
 
 include C
 
-noncomputable def weight : ℕ → (P × ℝ) × Plane → ℝ := envelopeWeight r charts copy C.envelope
-
-theorem frequency_nonzero (n : ℕ) : (j : ℝ) * b.frequency n ≠ 0 :=
-  mul_ne_zero (by exact_mod_cast C.harmonic_ne) (C.frequency_ne n)
-
-theorem slot_invariant (n : ℕ) : Invariant dirs.angular (C.slot.cutoff n) := by
-  intro x t
-  simp only [GaussianTailFlat.SlotFamily.cutoff, GaussianTailFlat.SlotFamily.coordinate,
-    map_add, map_smul, C.slot_angular, smul_zero, add_zero]
-
-theorem affine_phase (n : ℕ) : ∃ m, AffinePhase dirs.angular m ((actualCarrier base b j).phase n) := by
-  rw [C.background.angular]
-  exact ⟨_, actualCarrier_affine base b j n⟩
-
-theorem amplitude_invariant (n : ℕ) : Invariant dirs.angular
-    ((actualCopyCoefficients r charts c u b G A j base copy).amplitude n) := by
-  rw [C.background.angular]
-  exact actualCopy_amplitude_invariant r charts c u b G A j base copy n
-
-theorem pressure_invariant (n : ℕ) : Invariant dirs.angular
-    ((actualCopyCoefficients r charts c u b G A j base copy).pressure n) := by
-  rw [C.background.angular]
-  exact actualCopy_pressure_invariant r charts c u b G A j base copy n
-
-theorem exact_conditions : ExactConditions s dirs
-    ((actualCopyCoefficients r charts c u b G A j base copy).corrected s dirs C.slot.cutoff) :=
-  exactConditions_corrected_of_invariants C.slot.cutoff C.background.phase_smooth
-    C.background.radius_ne C.background.radial_radius C.background.radius_invariant
-    C.background.radial_base_invariant C.background.frequency_base_invariant C.background.axial_base_invariant
-    C.background.radial_invariant C.background.axial_invariant C.affine_phase
-    C.amplitude_invariant C.pressure_invariant C.slot_invariant
-
-theorem raw_bounds : InputBounds s C.weight α κ dirs
-    (actualCopyCoefficients r charts c u b G A j base copy) :=
-  complexCopy_inputBounds_of_modal (actualCarrier base b j) (tangentFamily r charts j)
-    (sourceFamily c u b G A j) (bandGeometry r charts) copy (fun _ => r.length)
-    (fun _ => r.length_pos) C.envelope C.frame j C.modal_real C.modal_imag C.base_bounds
-    C.normal_jets C.normal_derivative C.action_bounds C.source_bounds
-    C.normal_min_pos C.normal_lower C.normal_upper C.inverse_frequency
-
-theorem local_result :
-    let a := actualCopyCoefficients r charts c u b G A j base copy
-    WaveClass s C.weight α a.amplitude ∧
-    WaveClass s C.weight α (a.corrected s dirs C.slot.cutoff).amplitude ∧
-    WaveClass s C.weight (α + 1 / 2) (a.corrected s dirs C.slot.cutoff).pressure ∧
-    WaveClass s C.weight (α + 1 / 2 - 3 * κ) (a.constructedGood s dirs C.slot.cutoff) ∧
-    ∀ n x, x ∈ s.domain →
-      (a.corrected s dirs C.slot.cutoff).harmonicResidual s dirs n x +
-        (fun i => sourceFamily c u b G A j n x i * carrier (a.frequency n) (a.phase n) x) =
-      (fun i => (a.constructedGood s dirs C.slot.cutoff n x i +
-        excludedSlotError dirs C.slot.cutoff a.amplitude (sourceFamily c u b G A j) n x i) *
-          carrier (a.frequency n) (a.phase n) x) :=
-  constructed_modal_particular_wave (actualCarrier base b j) (tangentFamily r charts j)
-    (sourceFamily c u b G A j) (bandGeometry r charts) copy (fun _ => r.length)
-    (fun _ => r.length_pos) C.envelope C.frame j C.modal_real C.modal_imag C.base_bounds
-    C.normal_jets C.normal_derivative C.action_bounds C.source_bounds C.normal_min_pos
-    C.normal_lower C.normal_upper C.inverse_frequency C.geometry C.frequency_nonzero
-    C.loss_le_half C.slot.cutoff C.slot.cutoff_memClass C.radius_eq C.exact_conditions
-
-theorem gaussian_flat (β : ℝ) : UnweightedClass s β
-    (excludedSlotError dirs C.slot.cutoff
-      (actualCopyCoefficients r charts c u b G A j base copy).amplitude (sourceFamily c u b G A j)) :=
-  LinearWaveBounds.excludedSlotError_all_gains C.slot dirs C.slot_fast C.flat_edges C.band_scales
-    C.local_result.1 C.source_bounds C.gaussian_rate_pos C.gaussian_envelope β
-
-theorem raw_tangent : ∀ n x, x ∈ s.domain →
-    normalDot ((actualCarrier base b j).normal s dirs n x)
-      ((actualCopyCoefficients r charts c u b G A j base copy).amplitude n x) = 0 :=
-  complexCopyCoefficients_tangent_of_modal (actualCarrier base b j) (tangentFamily r charts j)
-    (sourceFamily c u b G A j) (bandGeometry r charts) copy (fun _ => r.length)
-    (fun _ => r.length_pos) C.envelope C.frame j C.modal_real C.modal_imag C.geometry
-
-theorem normal_nonzero (n : ℕ) (x : (P × ℝ) × Plane) (hx : x ∈ s.domain) :
-    (actualCarrier base b j).normal s dirs n x ≠ 0 := by
-  rw [C.geometry.normal n x hx]
-  exact norm_pos_iff.mp (C.normal_min_pos.trans_le (C.normal_lower n x hx))
-
-theorem exact_curl (n : ℕ) {x : (P × ℝ) × Plane} (hx : x ∈ s.domain) :
-    let a := actualCopyCoefficients r charts c u b G A j base copy
-    CurlClassBounds.cylindricalCurl (base.radius n) (dirs.radialField n) (fun _ => dirs.angular)
-      (dirs.axialField s n) ((a.withCutoff C.slot.cutoff).curlPotential s dirs n) x =
-        vectorMode (a.frequency n) (a.phase n) ((a.corrected s dirs C.slot.cutoff).amplitude n) x := by
-  exact corrected_realizes_curl C.raw_bounds C.slot.cutoff_memClass n (C.background.cylindrical n)
-    (C.frequency_nonzero n) (C.background.phase_smooth n) (C.normal_nonzero n) (C.raw_tangent n) hx
-
-theorem divergence_zero (n : ℕ) {x : (P × ℝ) × Plane} (hx : x ∈ s.domain) :
-    let a := actualCopyCoefficients r charts c u b G A j base copy
-    cylindricalDivergence (base.radius n) (dirs.radialField n) (fun _ => dirs.angular)
-      (dirs.axialField s n) (vectorMode (a.frequency n) (a.phase n)
-        ((a.corrected s dirs C.slot.cutoff).amplitude n)) x = 0 :=
-  corrected_divergence C.raw_bounds C.slot.cutoff_memClass n (C.background.cylindrical n)
-    (C.frequency_nonzero n) (C.background.phase_smooth n) (C.normal_nonzero n) (C.raw_tangent n) hx
-
-theorem cutoff_germ (n : ℕ) {x : (P × ℝ) × Plane} (hx : x ∈ s.domain) :
-    nativeCutoff r charts copy n =ᶠ[𝓝 x] C.slot.cutoff n :=
-  Filter.eventually_of_mem (s.isOpen_domain.mem_nhds hx) (C.cutoff_match n)
-
-theorem common_germ (n : ℕ) {x : (P × ℝ) × Plane} (hx : x ∈ s.domain) :
-    (actualCorrectedCommon r charts c u b G A j base s dirs).amplitude n =ᶠ[𝓝 x]
-      (((actualCopyCoefficients r charts c u b G A j base copy).corrected s dirs C.slot.cutoff).amplitude n) ∧
-    (actualCorrectedCommon r charts c u b G A j base s dirs).pressure n =ᶠ[𝓝 x]
-      (((actualCopyCoefficients r charts c u b G A j base copy).corrected s dirs C.slot.cutoff).pressure n) :=
-  actualCommon_corrected_germ r charts c u b G A C.harmonic_ne C.frequency_ne base copy s dirs C.slot.cutoff n x
-    (C.patch_open n) (C.patch_injective n) (C.cutoff_support n) (C.domain_patch n x hx) (C.cutoff_germ n hx)
-
-theorem common_residual_germ (n : ℕ) {x : (P × ℝ) × Plane} (hx : x ∈ s.domain) :
-    (actualCorrectedCommon r charts c u b G A j base s dirs).harmonicResidual s dirs n =ᶠ[𝓝 x]
-      (((actualCopyCoefficients r charts c u b G A j base copy).corrected s dirs C.slot.cutoff).harmonicResidual s dirs n) :=
-  actualCommon_residual_germ r charts c u b G A C.harmonic_ne C.frequency_ne base copy s dirs C.slot.cutoff n x
-    (C.patch_open n) (C.patch_injective n) (C.cutoff_support n) (C.domain_patch n x hx) (C.cutoff_germ n hx)
-
-theorem common_classes :
-    WaveClass s C.weight α (actualCorrectedCommon r charts c u b G A j base s dirs).amplitude ∧
-    WaveClass s C.weight (α + 1 / 2) (actualCorrectedCommon r charts c u b G A j base s dirs).pressure := by
-  refine ⟨LinearWaveBounds.class_congr C.local_result.2.1 ?_,
-    LinearWaveBounds.class_congr C.local_result.2.2.1 ?_⟩
-  · intro n x hx
-    exact (C.common_germ n hx).1.self_of_nhds.symm
-  · intro n x hx
-    exact (C.common_germ n hx).2.self_of_nhds.symm
-
-/-- Actual periodized, curl-corrected field cancellation. Both terms of
-`excludedSlotError` remain in this exact identity. -/
-theorem common_cancellation (n : ℕ) {x : (P × ℝ) × Plane} (hx : x ∈ s.domain) :
-    let a := actualCopyCoefficients r charts c u b G A j base copy
-    (actualCorrectedCommon r charts c u b G A j base s dirs).harmonicResidual s dirs n x +
-      (fun i => sourceFamily c u b G A j n x i * carrier (a.frequency n) (a.phase n) x) =
-    (fun i => (a.constructedGood s dirs C.slot.cutoff n x i +
-      excludedSlotError dirs C.slot.cutoff a.amplitude (sourceFamily c u b G A j) n x i) *
-        carrier (a.frequency n) (a.phase n) x) := by
-  have hh := C.local_result.2.2.2.2 n x hx
-  rw [← (C.common_residual_germ n hx).self_of_nhds] at hh
-  exact hh
-
-theorem good_invariant (n : ℕ) : Invariant dirs.angular
-    ((actualCopyCoefficients r charts c u b G A j base copy).constructedGood s dirs C.slot.cutoff n) :=
-  constructedGood_invariant (a := actualCopyCoefficients r charts c u b G A j base copy)
-    C.slot.cutoff C.background.radius_invariant
-    C.background.radial_base_invariant C.background.frequency_base_invariant C.background.axial_base_invariant
-    C.background.radial_invariant C.background.axial_invariant C.affine_phase
-    C.amplitude_invariant C.pressure_invariant C.slot_invariant n
-
-theorem gaussian_invariant (n : ℕ) : Invariant dirs.angular
-    (excludedSlotError dirs C.slot.cutoff (actualCopyCoefficients r charts c u b G A j base copy).amplitude
-      (sourceFamily c u b G A j) n) := by
-  have hs : Invariant dirs.angular (sourceFamily c u b G A j n) := by
-    rw [C.background.angular]
-    exact angleLift_invariant (residualSource c u b G A j n)
-  have hd : Invariant dirs.angular (dirs.Dfast C.slot.cutoff n) :=
-    (C.slot_invariant n).along (Invariant.const _)
-  exact (hd.map₂ (C.amplitude_invariant n) (fun t v => t • v)).map₂
-    ((C.slot_invariant n).map₂ hs (fun t v => (1 - t) • v)) (fun v w => v + w)
-
-theorem common_amplitude_invariant (n : ℕ) : Invariant dirs.angular
-    ((actualCorrectedCommon r charts c u b G A j base s dirs).amplitude n) := by
-  have ha : Invariant dirs.angular
-      ((actualCommonCoefficients r charts c u b G A j base).amplitude n) := by
-    rw [C.background.angular]
-    exact angleLift_invariant (actualBandVelocity r charts c u b G A j n)
-  obtain ⟨m,hm⟩ := C.affine_phase n
-  exact realizedCoefficient_invariant (C.background.radius_invariant n)
-    (C.background.radial_invariant n) (Invariant.const _) (C.background.axial_invariant n)
-    hm ha ((j : ℝ) * b.frequency n)
-
-theorem common_pressure_invariant (n : ℕ) : Invariant dirs.angular
-    ((actualCorrectedCommon r charts c u b G A j base s dirs).pressure n) := by
-  rw [C.background.angular]
-  exact angleLift_invariant (actualBandPressure r charts c u b G A j n)
-
-theorem common_divergence_zero (n : ℕ) {x : (P × ℝ) × Plane} (hx : x ∈ s.domain) :
-    let a := actualCorrectedCommon r charts c u b G A j base s dirs
-    cylindricalDivergence (base.radius n) (dirs.radialField n) (fun _ => dirs.angular)
-      (dirs.axialField s n) (vectorMode (a.frequency n) (a.phase n) (a.amplitude n)) x = 0 := by
-  have he : EqOn
-      (vectorMode ((j : ℝ) * b.frequency n) ((actualCarrier base b j).phase n)
-        ((actualCorrectedCommon r charts c u b G A j base s dirs).amplitude n))
-      (vectorMode ((j : ℝ) * b.frequency n) ((actualCarrier base b j).phase n)
-        (((actualCopyCoefficients r charts c u b G A j base copy).corrected s dirs C.slot.cutoff).amplitude n))
-      s.domain := by
-    intro y hy
-    exact (vectorMode_germ (C.common_germ n hy).1 _ _).self_of_nhds
-  exact (CurlClassBounds.cylindricalDivergence_congr s.isOpen_domain (base.radius n)
-    (dirs.radialField n) (fun _ => dirs.angular) (dirs.axialField s n) he hx).trans (C.divergence_zero n hx)
-
-noncomputable def good : ℕ → (P × ℝ) × Plane → ComplexVector :=
-  (actualCopyCoefficients r charts c u b G A j base copy).constructedGood s dirs C.slot.cutoff
-
-noncomputable def gaussian : ℕ → (P × ℝ) × Plane → ComplexVector :=
-  excludedSlotError dirs C.slot.cutoff
-    (actualCopyCoefficients r charts c u b G A j base copy).amplitude (sourceFamily c u b G A j)
-
-theorem section_cancellation (n : ℕ) (x : (P × Plane) × ℝ)
-    (hx : angleShuffle x ∈ s.domain) (i : Fin 3) :
-    (actualCorrectedCommon r charts c u b G A j base s dirs).harmonicResidual s dirs n (angleShuffle x) i +
-      residualSource c u b G A j n x.1 i *
-        HarmonicFields.character j (b.frequency n * b.phase n x.1 + (b.angularFrequency n : ℝ) * x.2) =
-      (C.good n (angleShuffle (x.1,0)) i + C.gaussian n (angleShuffle (x.1,0)) i) *
-        HarmonicFields.character j (b.frequency n * b.phase n x.1 + (b.angularFrequency n : ℝ) * x.2) := by
-  have hg := C.good_invariant n
-  have he := C.gaussian_invariant n
-  rw [C.background.angular] at hg he
-  have hgs : C.good n (angleShuffle x) = C.good n (angleShuffle (x.1,0)) :=
-    invariant_angleShuffle hg x.1 x.2
-  have hes : C.gaussian n (angleShuffle x) = C.gaussian n (angleShuffle (x.1,0)) :=
-    invariant_angleShuffle he x.1 x.2
-  have hh := congrFun (C.common_cancellation n hx) i
-  change (actualCorrectedCommon r charts c u b G A j base s dirs).harmonicResidual s dirs n (angleShuffle x) i +
-    residualSource c u b G A j n x.1 i * carrier ((actualCarrier base b j).frequency n)
-      ((actualCarrier base b j).phase n) (angleShuffle x) =
-    (C.good n (angleShuffle x) i + C.gaussian n (angleShuffle x) i) *
-      carrier ((actualCarrier base b j).frequency n) ((actualCarrier base b j).phase n) (angleShuffle x) at hh
-  rw [actualCarrier_character base b j C.frequency_ne n x, hgs, hes] at hh
-  exact hh
-
-theorem block_represents :
-    (nativeModeBlock j b (actualCorrectedCommon r charts c u b G A j base s dirs)).oscillation =
-      (fun n x i => (vectorMode ((j : ℝ) * b.frequency n) ((actualCarrier base b j).phase n)
-        ((actualCorrectedCommon r charts c u b G A j base s dirs).amplitude n) (angleShuffle x) i).re) ∧
-    (nativeModeBlock j b (actualCorrectedCommon r charts c u b G A j base s dirs)).oscillatoryPressure =
-      (fun n x => (mode ((j : ℝ) * b.frequency n) ((actualCarrier base b j).phase n)
-        ((actualCorrectedCommon r charts c u b G A j base s dirs).pressure n) (angleShuffle x)).re) := by
-  apply nativeModeBlock_represents
-  · intro n
-    rw [← C.background.angular]
-    exact C.common_amplitude_invariant n
-  · intro n
-    rw [← C.background.angular]
-    exact C.common_pressure_invariant n
-  · exact actualCarrier_phase base b j C.frequency_ne
-
 end LocalControl
 
 end ConstructedControls
@@ -1766,141 +1031,7 @@ noncomputable def pressure (N : ℕ) : ℕ → (P × ℝ) × Plane → ℝ :=
   fun n x => ∑ j ∈ modes N, (mode ((D.wave j).frequency n) ((D.wave j).phase n)
     ((D.wave j).pressure n) x).re
 
-noncomputable def updateBlock (N : ℕ) : HarmonicBlock (P × Plane) :=
-  assembledBlock N D.carrierBlock.frequency D.carrierBlock.phase D.carrierBlock.angularFrequency
-    (fun j n x => (D.wave j).amplitude n (angleShuffle (x,0)))
-    (fun j n x => (D.wave j).pressure n (angleShuffle (x,0)))
-
-noncomputable def goodFamily {N : ℕ} {α κ : ℝ} (C : D.controls N α κ) (j : ℤ) :
-    ℕ → (P × ℝ) × Plane → ComplexVector :=
-  if hj : j ∈ modes N then (C j hj).good else fun _ _ => 0
-
-noncomputable def gaussianFamily {N : ℕ} {α κ : ℝ} (C : D.controls N α κ) (j : ℤ) :
-    ℕ → (P × ℝ) × Plane → ComplexVector :=
-  if hj : j ∈ modes N then (C j hj).gaussian else fun _ _ => 0
-
-noncomputable def goodBlock {N : ℕ} {α κ : ℝ} (C : D.controls N α κ) : HarmonicBlock (P × Plane) :=
-  assembledBlock N D.carrierBlock.frequency D.carrierBlock.phase D.carrierBlock.angularFrequency
-    (fun j n x => D.goodFamily C j n (angleShuffle (x,0))) (fun _ _ _ => 0)
-
-noncomputable def gaussianBlock {N : ℕ} {α κ : ℝ} (C : D.controls N α κ) : HarmonicBlock (P × Plane) :=
-  assembledBlock N D.carrierBlock.frequency D.carrierBlock.phase D.carrierBlock.angularFrequency
-    (fun j n x => D.gaussianFamily C j n (angleShuffle (x,0))) (fun _ _ _ => 0)
-
-theorem update_band (N : ℕ) : (D.updateBlock N).BandLimited N := assembledBlock_band _ _ _ _ _ _
-theorem update_real (N : ℕ) : ErrorHarmonics.RealBlock (D.updateBlock N) := assembledBlock_real _ _ _ _ _ _
-
 variable {D} {N : ℕ} {α κ : ℝ} (C : D.controls N α κ)
-
-theorem good_band : (D.goodBlock C).BandLimited N := assembledBlock_band _ _ _ _ _ _
-theorem gaussian_band : (D.gaussianBlock C).BandLimited N := assembledBlock_band _ _ _ _ _ _
-theorem good_real : ErrorHarmonics.RealBlock (D.goodBlock C) := assembledBlock_real _ _ _ _ _ _
-theorem gaussian_real : ErrorHarmonics.RealBlock (D.gaussianBlock C) := assembledBlock_real _ _ _ _ _ _
-
-theorem error_mean_zero (hkp : ∀ n, D.carrierBlock.angularFrequency n ≠ 0) :
-    ((∀ i, angularAverage (fun n x => (D.goodBlock C).oscillation n x i) = 0) ∧
-      angularAverage (D.goodBlock C).oscillatoryPressure = 0) ∧
-    ((∀ i, angularAverage (fun n x => (D.gaussianBlock C).oscillation n x i) = 0) ∧
-      angularAverage (D.gaussianBlock C).oscillatoryPressure = 0) :=
-  ⟨assembledBlock_mean_zero _ _ _ _ _ _ hkp, assembledBlock_mean_zero _ _ _ _ _ _ hkp⟩
-
-theorem update_mean_zero (hkp : ∀ n, D.carrierBlock.angularFrequency n ≠ 0) :
-    (∀ i, angularAverage (fun n x => (D.updateBlock N).oscillation n x i) = 0) ∧
-    angularAverage (D.updateBlock N).oscillatoryPressure = 0 :=
-  assembledBlock_mean_zero _ _ _ _ _ _ hkp
-
-include C in
-theorem update_represents :
-    (D.updateBlock N).oscillation = (fun n x => D.velocity N n (angleShuffle x)) ∧
-    (D.updateBlock N).oscillatoryPressure = (fun n x => D.pressure N n (angleShuffle x)) := by
-  constructor
-  · funext n x i
-    rw [show (D.updateBlock N).oscillation n x i = _ from assembledBlock_value _ _ _ _ _ _ n x i]
-    apply Finset.sum_congr rfl
-    intro j hj
-    have he := congrFun (congrFun (congrFun (C j hj).block_represents.1 n) x) i
-    exact (modeBlock_value j D.carrierBlock.frequency D.carrierBlock.phase D.carrierBlock.angularFrequency
-      (fun n x => (D.wave j).amplitude n (angleShuffle (x,0)))
-      (fun n x => (D.wave j).pressure n (angleShuffle (x,0))) n x i).symm.trans he
-  · funext n x
-    rw [show (D.updateBlock N).oscillatoryPressure n x = _ from assembledBlock_pressure_value _ _ _ _ _ _ n x]
-    apply Finset.sum_congr rfl
-    intro j hj
-    have he := congrFun (congrFun (C j hj).block_represents.2 n) x
-    exact (modeBlock_pressure_value j D.carrierBlock.frequency D.carrierBlock.phase D.carrierBlock.angularFrequency
-      (fun n x => (D.wave j).amplitude n (angleShuffle (x,0)))
-      (fun n x => (D.wave j).pressure n (angleShuffle (x,0))) n x).symm.trans he
-
-theorem update_classes (W : ℕ → (P × ℝ) × Plane → ℝ)
-    (hW : ∀ n x, x ∈ D.strip.domain → 0 ≤ W n x)
-    (hCW : ∀ j hj n x, x ∈ D.strip.domain → (C j hj).weight n x ≤ W n x) :
-    (D.updateBlock N).WaveBounds (sectionStrip D.strip) (fun n x => W n (angleShuffle (x,0))) α ∧
-    (D.updateBlock N).PressureBounds (sectionStrip D.strip) (fun n x => W n (angleShuffle (x,0))) (α + 1 / 2) := by
-  have hw : ∀ n x, x ∈ D.strip.domain → 0 ≤ Real.sqrt (D.strip.zeta x) * W n x :=
-    fun n x hx => mul_nonneg (Real.sqrt_nonneg _) (hW n x hx)
-  apply assembledBlock_classes
-  · intro n x hx
-    exact hW n _ hx
-  · intro j hj
-    apply nativeSlice_waveClass
-    exact (C j hj).common_classes.1.mono_weight hw
-      (fun n x hx => mul_le_mul_of_nonneg_left (hCW j hj n x hx) (Real.sqrt_nonneg _))
-  · intro j hj
-    apply nativeSlice_waveClass
-    exact (C j hj).common_classes.2.mono_weight hw
-      (fun n x hx => mul_le_mul_of_nonneg_left (hCW j hj n x hx) (Real.sqrt_nonneg _))
-
-theorem good_classes (W : ℕ → (P × ℝ) × Plane → ℝ)
-    (hW : ∀ n x, x ∈ D.strip.domain → 0 ≤ W n x)
-    (hCW : ∀ j hj n x, x ∈ D.strip.domain → (C j hj).weight n x ≤ W n x) :
-    (D.goodBlock C).WaveBounds (sectionStrip D.strip) (fun n x => W n (angleShuffle (x,0)))
-      (α + 1 / 2 - 3 * κ) := by
-  have hw : ∀ n x, x ∈ D.strip.domain → 0 ≤ Real.sqrt (D.strip.zeta x) * W n x :=
-    fun n x hx => mul_nonneg (Real.sqrt_nonneg _) (hW n x hx)
-  have hh := assembledBlock_classes (s := sectionStrip D.strip)
-    (α := α + 1 / 2 - 3 * κ) (γ := (0 : ℝ))
-    N D.carrierBlock.frequency D.carrierBlock.phase D.carrierBlock.angularFrequency
-    (v := fun j n x => D.goodFamily C j n (angleShuffle (x,0))) (p := fun _ _ _ => 0)
-    (fun n x hx => hW n _ hx) ?_ ?_
-  · exact hh.1
-  · intro j hj
-    simp only [goodFamily, dite_eq_left hj]
-    apply nativeSlice_waveClass
-    exact (C j hj).local_result.2.2.2.1.mono_weight hw
-      (fun n x hx => mul_le_mul_of_nonneg_left (hCW j hj n x hx) (Real.sqrt_nonneg _))
-  · intro j hj
-    exact MemClass.zero (fun n x hx => mul_nonneg (Real.sqrt_nonneg _) (hW n _ hx))
-
-theorem gaussian_classes (β : ℝ) (i : Fin 3) (m : ℤ) :
-    UnweightedClass (sectionStrip D.strip) β (fun n x => (D.gaussianBlock C).velocity n i m x) := by
-  have hj (j : ℤ) (h : j ∈ modes N) : UnweightedClass (sectionStrip D.strip) β
-      (fun n x => ErrorHarmonics.conjugatePair j
-        (fun x => D.gaussianFamily C j n (angleShuffle (x,0)) i) m x) := by
-    simp only [gaussianFamily, dite_eq_left h]
-    exact pair_class (CurlClassBounds.class_component (nativeSlice_class ((C j h).gaussian_flat β)) i) j m
-  have hh := MemClass.sum (modes N)
-    (fun j n x => ErrorHarmonics.conjugatePair j
-      (fun x => D.gaussianFamily C j n (angleShuffle (x,0)) i) m x)
-    (fun _ _ _ => (zero_le_one : (0 : ℝ) ≤ 1)) hj
-  apply LinearWaveBounds.class_congr hh
-  intro n x hx
-  change _ = (∑ j ∈ modes N, ErrorHarmonics.conjugatePair j
-    (fun x => D.gaussianFamily C j n (angleShuffle (x,0)) i)) m x
-  rw [AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply, Finset.sum_apply]
-
-theorem cancellation_sum
-    (hN : (HarmonicResidual.residualBlock D.context D.state D.carrierBlock D.gaussianInput D.aliasInput).BandLimited N)
-    (n : ℕ) (x : (P × Plane) × ℝ) (hx : angleShuffle x ∈ D.strip.domain) :
-    (fun i => ∑ j ∈ modes N, ((D.wave j).harmonicResidual D.strip D.directions n (angleShuffle x) i).re) +
-      (HarmonicResidual.residualBlock D.context D.state D.carrierBlock D.gaussianInput D.aliasInput).oscillation n x =
-        (D.goodBlock C).oscillation n x + (D.gaussianBlock C).oscillation n x := by
-  apply finite_cancellation D.context D.state D.carrierBlock D.gaussianInput D.aliasInput N hN
-    (fun j n x => (D.wave j).harmonicResidual D.strip D.directions n (angleShuffle x))
-    (fun j n x => D.goodFamily C j n (angleShuffle (x,0)))
-    (fun j n x => D.gaussianFamily C j n (angleShuffle (x,0))) n x
-  intro j hj i
-  simp only [goodFamily, gaussianFamily, dite_eq_left hj]
-  exact (C j hj).section_cancellation n x hx i
 
 end AssemblyData
 
@@ -1944,69 +1075,6 @@ namespace AssemblyData
 variable {D : AssemblyData P} {N : ℕ} {α κ : ℝ} (C : D.controls N α κ)
 
 include C
-
-theorem wave_smooth (j : ℤ) (hj : j ∈ modes N) (n : ℕ) (i : Fin 3) :
-    ContDiffOn ℝ ∞ (fun x => vectorMode ((D.wave j).frequency n) ((D.wave j).phase n)
-      ((D.wave j).amplitude n) x i) D.strip.domain :=
-  HarmonicCalculus.contDiffOn_mode _ ((C j hj).background.phase_smooth n)
-    (contDiffOn_pi.mp ((C j hj).common_classes.1.smooth n) i)
-
-theorem pressure_smooth (j : ℤ) (hj : j ∈ modes N) (n : ℕ) :
-    ContDiffOn ℝ ∞ (mode ((D.wave j).frequency n) ((D.wave j).phase n)
-      ((D.wave j).pressure n)) D.strip.domain :=
-  HarmonicCalculus.contDiffOn_mode _ ((C j hj).background.phase_smooth n)
-    ((C j hj).common_classes.2.smooth n)
-
-theorem divergence_zero (n : ℕ) {x : (P × ℝ) × Plane} (hx : x ∈ D.strip.domain) :
-    cylindricalDivergence (D.background.radius n) (D.directions.radialField n)
-      (fun _ => D.directions.angular) (D.directions.axialField D.strip n)
-      (fun y i => (D.velocity N n y i : ℂ)) x = 0 := by
-  apply real_divergence_sum_zero (modes N)
-  · intro j hj i
-    exact ((D.wave_smooth C j hj n i).contDiffAt (D.strip.isOpen_domain.mem_nhds hx)).differentiableAt (by simp)
-  · intro j hj
-    exact (C j hj).common_divergence_zero n hx
-
-/-- One actual real field cancels the current grouped residual, with the
-computed good field and both Gaussian tails retained on the right. -/
-theorem real_cancellation (hpos : 0 < N)
-    (hN : (HarmonicResidual.residualBlock D.context D.state D.carrierBlock D.gaussianInput D.aliasInput).BandLimited N)
-    (n : ℕ) (x : (P × Plane) × ℝ) (hx : angleShuffle x ∈ D.strip.domain) :
-    LinearWaveResidual.realComponentLinearResidual (D.strip.epsilon n) (D.background.radius n)
-      (D.directions.radialField n) (fun _ => D.directions.angular) (D.directions.axialField D.strip n)
-      (LinearWaveResidual.timeDirection (D.strip.epsilon n) (D.directions.fastField n) (fun _ => D.directions.slow))
-      (LinearWaveResidual.base (D.background.radius n) (D.background.radialBase n)
-        (D.background.frequencyBase n) (D.background.axialBase n))
-      (D.velocity N n) (D.pressure N n) (angleShuffle x) +
-      (HarmonicResidual.residualBlock D.context D.state D.carrierBlock D.gaussianInput D.aliasInput).oscillation n x =
-        (D.goodBlock C).oscillation n x + (D.gaussianBlock C).oscillation n x := by
-  have h1 : (1 : ℤ) ∈ modes N := by rw [mem_modes]; norm_num; omega
-  let C0 := C 1 h1
-  have hB (i : Fin 3) : DifferentiableAt ℝ (fun y => LinearWaveResidual.base
-      (D.background.radius n) (D.background.radialBase n) (D.background.frequencyBase n)
-      (D.background.axialBase n) y i) (angleShuffle x) :=
-    LinearWaveResidual.differentiableAt_base
-      (((C0.background.cylindrical n).radius_smooth.contDiffAt (D.strip.isOpen_domain.mem_nhds hx)).differentiableAt (by simp))
-      (((C0.base_bounds.radial_base.smooth n).contDiffAt (D.strip.isOpen_domain.mem_nhds hx)).differentiableAt (by simp))
-      (((C0.base_bounds.frequency_base.smooth n).contDiffAt (D.strip.isOpen_domain.mem_nhds hx)).differentiableAt (by simp))
-      (((C0.base_bounds.axial_base.smooth n).contDiffAt (D.strip.isOpen_domain.mem_nhds hx)).differentiableAt (by simp)) i
-  have he := real_linearResidual_sum (modes N) D.strip.isOpen_domain (D.strip.epsilon n)
-    (D.background.radius n)
-    (LinearWaveResidual.timeDirection (D.strip.epsilon n) (D.directions.fastField n) (fun _ => D.directions.slow))
-    (C0.background.cylindrical n).radial_smooth (C0.background.cylindrical n).angular_smooth
-    (C0.background.cylindrical n).axial_smooth
-    (LinearWaveResidual.base (D.background.radius n) (D.background.radialBase n)
-      (D.background.frequencyBase n) (D.background.axialBase n))
-    (fun j => vectorMode ((D.wave j).frequency n) ((D.wave j).phase n) ((D.wave j).amplitude n))
-    (fun j => mode ((D.wave j).frequency n) ((D.wave j).phase n) ((D.wave j).pressure n))
-    (fun j hj i => D.wave_smooth C j hj n i) (fun j hj => D.pressure_smooth C j hj n) hB hx
-  calc
-    _ = (fun i => ∑ j ∈ modes N,
-        ((D.wave j).harmonicResidual D.strip D.directions n (angleShuffle x) i).re) +
-          (HarmonicResidual.residualBlock D.context D.state D.carrierBlock D.gaussianInput D.aliasInput).oscillation n x :=
-      congrArg (fun v => v + (HarmonicResidual.residualBlock D.context D.state D.carrierBlock
-        D.gaussianInput D.aliasInput).oscillation n x) he
-    _ = _ := D.cancellation_sum C hN n x hx
 
 end AssemblyData
 

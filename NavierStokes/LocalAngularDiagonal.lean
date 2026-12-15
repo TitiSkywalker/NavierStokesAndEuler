@@ -27,9 +27,6 @@ noncomputable def slowQ (h : ℝ) (s : DirectAngularDiagonal.Slow) : ℝ :=
 noncomputable def localSlowDomain (h qbig : ℝ) : Set DirectAngularDiagonal.Slow :=
   {s | s.1 < 1 ∧ slowQ h s < qbig}
 
-theorem slowQ_physical (h : ℝ) (w : SpaceTime) :
-    slowQ h (DirectAngularDiagonal.slowPoint w) = PhysicalWaveSum.physicalQ h w := rfl
-
 theorem slowQ_smoothAt {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     {s : DirectAngularDiagonal.Slow} (hs : s.1 < 1) : ContDiffAt ℝ ∞ (slowQ h) s := by
   exact (SimilarityCoordinates.coordinateQ_smooth (by linarith : 0 < 2 * h)
@@ -43,53 +40,12 @@ theorem localSlowDomain_open {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) (qbig : �
   exact Filter.inter_mem (DirectAngularDiagonal.preterminalSlow_open.mem_nhds hs.1)
     ((slowQ_smoothAt hh hh1 hs.1).continuousAt (gt_mem_nhds hs.2))
 
-theorem physicalDomain_eq_localDomain (h qbig : ℝ) :
-    DirectAngularDiagonal.physicalDomain (localSlowDomain h qbig) =
-      MixedAxisPreservation.localDomain h qbig := rfl
-
-theorem physicalDomain_eq_physicalSublevel (h qbig : ℝ) :
-    DirectAngularDiagonal.physicalDomain (localSlowDomain h qbig) =
-      CutStageEstimates.physicalSublevel h qbig := rfl
-
-theorem localSlowDomain_subset (h qbig : ℝ) :
-    localSlowDomain h qbig ⊆ DirectAngularDiagonal.preterminalSlow := fun _ hs => hs.1
-
 variable {h qbig : ℝ}
 
 /-- The literal uncut direct angular fields used in the diagonal. -/
 noncomputable def rawSeries
     (D : ℕ → DirectAngularDiagonal.AngularData (localSlowDomain h qbig)) : ℕ → VelocityField :=
   fun j => DirectAngularDiagonal.angularField (D j).scalar
-
-theorem rawSeries_eq
-    (D : ℕ → DirectAngularDiagonal.AngularData (localSlowDomain h qbig)) (j : ℕ) :
-    rawSeries D j = DirectAngularDiagonal.angularField (D j).scalar := rfl
-
-theorem rawSeries_smooth (hh : 0 < h) (hh1 : h < 1 / 2)
-    (D : ℕ → DirectAngularDiagonal.AngularData (localSlowDomain h qbig)) (j : ℕ) :
-    ContDiffOn ℝ ∞ (rawSeries D j) (CutStageEstimates.physicalSublevel h qbig) :=
-  (D j).field_smooth (localSlowDomain_open hh hh1 qbig)
-
-/-- Axis preservation uses exactly the same local scalars and support,
-without imposing global raw smoothness. -/
-noncomputable def angularSupport
-    (D : ℕ → DirectAngularDiagonal.AngularData (localSlowDomain h qbig)) :
-    ℕ → MixedAxisPreservation.AngularSupport (MixedAxisPreservation.localDomain h qbig) :=
-  fun j => MixedAxisPreservation.AngularSupport.ofAngularData (D j) (fun _ hw => hw)
-
-theorem angularSupport_field
-    (D : ℕ → DirectAngularDiagonal.AngularData (localSlowDomain h qbig)) (j : ℕ) :
-    (angularSupport D j).field = rawSeries D j := rfl
-
-theorem angularSum_eq_potentialSum
-    (D : ℕ → DirectAngularDiagonal.AngularData (localSlowDomain h qbig)) (a : ℕ → ℝ) :
-    DirectAngularDiagonal.angularSum a (PhysicalWaveSum.physicalQ h) (fun j => (D j).scalar) =
-      SolenoidalDiagonal.potentialSum a (PhysicalWaveSum.physicalQ h) (rawSeries D) := rfl
-
-theorem angularSum_eq_directDiagonal
-    (D : ℕ → DirectAngularDiagonal.AngularData (localSlowDomain h qbig)) (a : ℕ → ℝ) :
-    DirectAngularDiagonal.angularSum a (PhysicalWaveSum.physicalQ h) (fun j => (D j).scalar) =
-      MixedAxisPreservation.directDiagonal h (angularSupport D) a := rfl
 
 /-! ## One common zero neighborhood above the cutoff support -/
 
@@ -128,30 +84,6 @@ theorem spatialCut_zero_germ {f : VelocityField} {w : SpaceTime}
 
 /-! ## Smoothness on the whole preterminal region -/
 
-theorem angularSum_smoothAt (hh : 0 < h) (hh1 : h < 1 / 2)
-    (D : ℕ → DirectAngularDiagonal.AngularData (localSlowDomain h qbig))
-    {a : ℕ → ℝ} (hat : Tendsto a atTop atTop) (ha0 : 0 < a 0)
-    (ham : ∀ j, a 0 ≤ a j) (hgap : 1 / a 0 < qbig)
-    {w : SpaceTime} (ht : w.1 < 1) :
-    ContDiffAt ℝ ∞
-      (DirectAngularDiagonal.angularSum a (PhysicalWaveSum.physicalQ h) (fun j => (D j).scalar)) w := by
-  by_cases hq : PhysicalWaveSum.physicalQ h w < qbig
-  · exact (DirectAngularDiagonal.angularSum_smooth (localSlowDomain_open hh hh1 qbig) D hat
-      (fun _ hx => (PhysicalWaveSum.physicalQ_smoothAt hh hh1 hx.1).contDiffWithinAt)
-      (fun _ hx => PhysicalWaveSum.physicalQ_pos hh hh1 hx.1)).contDiffAt
-      ((MixedAxisPreservation.localDomain_open hh hh1 qbig).mem_nhds ⟨ht, hq⟩)
-  · exact contDiffAt_const.congr_of_eventuallyEq
-      (angularSum_zero_germ hh hh1 D ha0 ham hgap ht (le_of_not_gt hq))
-
-theorem angularSum_smooth (hh : 0 < h) (hh1 : h < 1 / 2)
-    (D : ℕ → DirectAngularDiagonal.AngularData (localSlowDomain h qbig))
-    {a : ℕ → ℝ} (hat : Tendsto a atTop atTop) (ha0 : 0 < a 0)
-    (ham : ∀ j, a 0 ≤ a j) (hgap : 1 / a 0 < qbig) :
-    ContDiffOn ℝ ∞
-      (DirectAngularDiagonal.angularSum a (PhysicalWaveSum.physicalQ h) (fun j => (D j).scalar))
-      PhysicalWaveSum.preterminal :=
-  fun _ ht => (angularSum_smoothAt hh hh1 D hat ha0 ham hgap ht).contDiffWithinAt
-
 theorem qCoefficient_smooth (hh : 0 < h) (hh1 : h < 1 / 2) :
     ContDiffOn ℝ ∞ (DirectAngularDiagonal.qCoefficient h)
       (DirectAngularDiagonal.positiveDomain (localSlowDomain h qbig)) :=
@@ -161,22 +93,6 @@ theorem physicalQ_smooth (hh : 0 < h) (hh1 : h < 1 / 2) :
     ContDiffOn ℝ ∞ (fun w => DirectAngularDiagonal.qCoefficient h (DirectAngularDiagonal.cylPoint w))
       (DirectAngularDiagonal.physicalDomain (localSlowDomain h qbig)) :=
   fun _ hw => (PhysicalWaveSum.physicalQ_smoothAt hh hh1 hw.1).contDiffWithinAt
-
-theorem angularSum_divergence (hh : 0 < h) (hh1 : h < 1 / 2)
-    (D : ℕ → DirectAngularDiagonal.AngularData (localSlowDomain h qbig))
-    {a : ℕ → ℝ} (hat : Tendsto a atTop atTop) (ha0 : 0 < a 0)
-    (ham : ∀ j, a 0 ≤ a j) (hgap : 1 / a 0 < qbig)
-    {w : SpaceTime} (ht : w.1 < 1) :
-    spatialDivergence
-      (DirectAngularDiagonal.angularSum a (PhysicalWaveSum.physicalQ h) (fun j => (D j).scalar))
-      w.1 w.2 = 0 := by
-  by_cases hq : PhysicalWaveSum.physicalQ h w < qbig
-  · exact DirectAngularDiagonal.angularSum_divergence (localSlowDomain_open hh hh1 qbig) D hat
-      (DirectAngularDiagonal.qCoefficient h) (qCoefficient_smooth hh hh1) (physicalQ_smooth hh hh1)
-      (fun _ hx => PhysicalWaveSum.physicalQ_pos hh hh1 hx.1) (x := w) ⟨ht, hq⟩
-  · rw [DirectAngularDiagonal.divergence_congr
-      (angularSum_zero_germ hh hh1 D ha0 ham hgap ht (le_of_not_gt hq))]
-    simp [spatialDivergence, spatialDerivative]
 
 /-- Multiplication by the existing axisymmetric spatial cutoff preserves
 divergence of the same local-data diagonal on every preterminal point. -/

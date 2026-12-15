@@ -23,14 +23,6 @@ abbrev Slow := PhaseCalculus.Slow
 abbrev Plane := MovingFrameODE.Plane
 abbrev Space := MovingFrameODE.Space
 
-/-- The normalized base error `Q^(2h)` is exactly the squared native small
-parameter used by the phase estimates. -/
-theorem epsilon_squared (h : ℝ) (n : ℕ) :
-    ChartScales.epsilon h n ^ 2 = ChartScales.Q n ^ (2 * h) := by
-  symm
-  simpa only [ChartScales.epsilon, Nat.cast_ofNat, mul_comm] using
-    Real.rpow_mul_natCast (ChartScales.Q_pos n).le h 2
-
 noncomputable def dampingDenominator (u : ℝ) : ℝ :=
   (1 + u ^ 2) * Real.sqrt (1 + u ^ 2)
 
@@ -44,10 +36,6 @@ theorem dampingDenominator_one_le (u : ℝ) : 1 ≤ dampingDenominator u := by
   have hs : 1 ≤ Real.sqrt (1 + u ^ 2) := (PhaseJetBounds.radius_bounds u).1
   unfold dampingDenominator
   nlinarith [sq_nonneg u, Real.sqrt_nonneg (1 + u ^ 2)]
-
-theorem referenceScale_pos {lam viscosity u : ℝ} (hlam : 0 < lam) (hv : 0 < viscosity) :
-    0 < referenceScale lam viscosity u :=
-  Real.sqrt_pos.mpr (div_pos hlam (mul_pos hv (dampingDenominator_pos u)))
 
 theorem referenceScale_normalization {lam viscosity u : ℝ}
     (hlam : 0 < lam) (hv : 0 < viscosity) :
@@ -76,15 +64,6 @@ theorem referenceScale_bounds {lam l M viscosity u : ℝ}
     have hVD : 1 ≤ viscosity * dampingDenominator u :=
       one_le_mul_of_one_le_of_one_le hvlo (dampingDenominator_one_le u)
     exact hM.trans (le_mul_of_one_le_right (hlampos.le.trans hM) hVD)
-
-theorem dyadic_referenceScale_normalization (h u : ℝ) {lam : ℝ} (hlam : 0 < lam) (n : ℕ) :
-    (ChartScales.epsilon h n * (ChartScales.carrier h n : ℝ) ^ 2) *
-      referenceScale lam (ChartScales.epsilon h n * (ChartScales.carrier h n : ℝ) ^ 2) u ^ 2 =
-        lam / dampingDenominator u := by
-  apply referenceScale_normalization hlam
-  have hk : 0 < (ChartScales.carrier h n : ℝ) :=
-    Scaling.carrier_frequency_pos (ChartScales.epsilon_pos h n)
-  exact mul_pos (ChartScales.epsilon_pos h n) (pow_pos hk 2)
 
 theorem localBase_mono {F G F0 G0 : Slow → ℝ} {U : Set Slow} {M T ε : ℝ}
     (h : PhaseEstimates.LocalBaseBounds F G F0 G0 U M ε) (hMT : M ≤ T) :
@@ -598,11 +577,6 @@ theorem carrier_mul_angular_frequency (i : ι) :
   PhaseEstimates.roundedFrequency_integer
     (zero_lt_one.trans_le (PhaseEstimates.chart_carrier_ge_one h (a.band i))).ne' _
 
-theorem angular_rounding_error (i : ι) :
-    |a.phase.p i - a.target i| ≤ 1 / (ChartScales.carrier h (a.band i) : ℝ) :=
-  PhaseEstimates.roundedFrequency_error
-    (zero_lt_one.trans_le (PhaseEstimates.chart_carrier_ge_one h (a.band i))) _
-
 theorem lambda_pos (hM : 1 ≤ M) (i : ι) : 0 < a.lam i :=
   (one_div_pos.mpr (zero_lt_one.trans_le hM)).trans_le (a.lambda_bound i).1
 
@@ -941,29 +915,6 @@ theorem coefficientControl (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
   errors _ hv := a.modal_errors hh hr hM hu huM hL hslot i hn hq (a.interval_subset_slot hr i hv)
   viscosity _ hv := a.damping_error hh hr hM hu huM hL hslot i hn hq (a.interval_subset_slot hr i hv)
 
-/-- The actual modal energy bound holds with the same constants for every
-nonzero harmonic.  The damping discrepancy is not multiplied by `j²`. -/
-theorem energy_bound (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
-    (hu : 0 < u) (huM : u ≤ M) (hL : 1 / (2 * r0) ≤ M)
-    (hslot : 4 * r0 * ChartScales.Tg ≤ M)
-    (i : ι) (hn : LargeBand h M u (a.band i)) {q : Slow} (hq : q ∈ D.carrier i)
-    {v : ℝ} (hv : v ∈ a.slot i) {j : ℤ} (hj : j ≠ 0) (w : Plane) :
-    ⟪w, (a.frame i).coefficient j (q, v) w⟫_ℝ ≤
-      (ViscousPropagator.referenceEigenvalue (a.lam i) u (a.length i) v -
-        ViscousPropagator.referenceViscosity (a.lam i) u (a.length i) v +
-        (dampingConstant M + 4 * modalConstant M u) / D.scale i) * ‖w‖ ^ 2 := by
-  have hν : 0 ≤ (a.frame i).viscosity (q, v) := by
-    change 0 ≤ a.viscosity i * ‖a.phase.normal i (q, v)‖ ^ 2
-    exact mul_nonneg (zero_le_one.trans (ChartScales.carrier_viscosity_bounds h hh (a.band i)).1)
-      (sq_nonneg _)
-  have hl : 0 ≤ (a.frame i).eigenvalue (q, v) := by
-    change 0 ≤ a.lam i / Real.sqrt (1 + PulseGrowth.slotMagnitude u (a.length i) v ^ 2)
-    exact div_nonneg (a.lambda_pos hM i).le (Real.sqrt_nonneg _)
-  have hd := a.damping_error hh hr hM hu huM hL hslot i hn hq hv
-  apply (a.frame i).energy_bound (q, v) hj hl hν
-  · linarith [(abs_le.mp hd).1]
-  · exact a.modal_errors hh hr hM hu huM hL hslot i hn hq hv
-
 noncomputable def outputBound (M : ℝ) : ℝ := frequencyBound M + 3 * M + M ^ 2 + 4
 noncomputable def outputLower (M u : ℝ) : ℝ := min (normalLower M u / 2) (1 / M)
 
@@ -1059,11 +1010,6 @@ noncomputable def construction (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
       dampingConstant M / D.scale i ≤ (a.frame i).viscosity (q, v)
     linarith [(abs_le.mp hd).1]
 
-theorem construction_frame (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
-    (hu : 0 < u) (huM : u ≤ M) (hL : 1 / (2 * r0) ≤ M)
-    (hslot : 4 * r0 * ChartScales.Tg ≤ M) (hlarge : ∀ i, LargeBand h M u (a.band i)) :
-    (a.construction hh hr hM hu huM hL hslot hlarge).frame = a.frame := rfl
-
 /-- Every fixed derivative of the actual coefficient is controlled after
 the derived zeroth-order geometry is inserted. -/
 theorem frame_jets (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
@@ -1075,15 +1021,6 @@ theorem frame_jets (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
     p.viscosity p.B p.K p.slope p.error p.baseF p.baseG p.r_pos p.b_pos p.one_le_M
     p.constants p.epsilon_ne p.radius p.slot p.lam_bound p.c0_bound p.u_bound p.rate_bound
     p.viscosity_bound p.B_bound p.K_unit p.slope_bound p.error_small p.normal_close
-
-theorem pulse_jets (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
-    (hu : 0 < u) (huM : u ≤ M) (hL : 1 / (2 * r0) ≤ M)
-    (hslot : 4 * r0 * ChartScales.Tg ≤ M) (hlarge : ∀ i, LargeBand h M u (a.band i)) :
-    PrimaryPulseBounds.EnvelopeJets
-      (PrimaryPulseBounds.productDomain D (fun _ => Ioo (0 : ℝ) 1) (fun _ => isOpen_Ioo))
-      (fun i z => PrimaryPulseBounds.referenceP (a.lam i) u (a.length i) (a.length i * z.2))
-      (fun i => PrimaryPulseBounds.normalizedPulse (a.frame i) (a.lam i) u (a.length i)) :=
-  (a.construction hh hr hM hu huM hL hslot hlarge).pulse_jets
 
 theorem coefficient_jets (hh : 0 ≤ h) (hr : 0 < r0) (hM : 1 ≤ M)
     (hu : 0 < u) (huM : u ≤ M) (hL : 1 / (2 * r0) ≤ M)
@@ -1106,122 +1043,6 @@ theorem normal_inner_shear {g : Plane} (hg : g ≠ 0) :
     _ = ‖g‖ := by
       rw [real_inner_smul_right, real_inner_self_eq_norm_sq, normalDirection_unit hg]
       ring
-
-/-- A compact fixed reference profile chooses every uniform constant
-before the band threshold.  `A` may include all prescribed base-chart,
-derivative, and radial-annulus constants. -/
-theorem ordered_constants {K : Set Slow} (hK : IsCompact K)
-    {F0 G0 : Slow → ℝ}
-    (hF : ContinuousOn F0 K) (hg : ContinuousOn (PhaseEstimates.shearVector F0 G0) K)
-    (hR : ∀ q ∈ K, 0 < q.1)
-    (hc : ∀ q ∈ K, ReferenceCone (F0 q) (PhaseEstimates.shearVector F0 G0 q))
-    (h r0 u A T : ℝ) (hh : 0 < h) (N0 : ℕ) :
-    ∃ M : ℝ, 1 ≤ M ∧ A ≤ M ∧ |u| ≤ M ∧ 1 / (2 * r0) ≤ M ∧
-      4 * r0 * ChartScales.Tg ≤ M ∧
-      (∀ q ∈ K, ParameterBounds M q.1 (F0 q) (PhaseEstimates.shearVector F0 G0 q)) ∧
-      ∃ N ≥ N0, ∀ n ≥ N, LargeBand h M u n ∧ T ≤ ChartScales.S n := by
-  obtain ⟨M0, hM0, hp⟩ := compact_parameter_bounds hK hF hg hR hc
-  let M := max M0 (max A (max |u| (max (1 / (2 * r0)) (4 * r0 * ChartScales.Tg))))
-  have h0 : M0 ≤ M := le_max_left _ _
-  have hM : 1 ≤ M := hM0.trans h0
-  refine ⟨M, hM, (le_max_left _ _).trans (le_max_right _ _),
-    (le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _)),
-    (le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))),
-    (le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))),
-    fun q hq => (hp q hq).mono h0, ?_⟩
-  exact exists_large_band h M u T hh hM N0
-
-/-- One target-cone choice, one compact parameter constant, and then one
-band threshold.  Both the mixed-point target margin and all analytic
-phase estimates hold after that same threshold. -/
-theorem ordered_target_constants {K : Set Slow} (hK : IsCompact K)
-    {F0 G0 : Slow → ℝ} {T0 : Slow → Plane}
-    (hF : ContinuousOn F0 K) (hg : ContinuousOn (PhaseEstimates.shearVector F0 G0) K)
-    (hT : ContinuousOn T0 K) (hR : ∀ q ∈ K, 0 < q.1)
-    (hc : ∀ q ∈ K, ReferenceCone (F0 q) (PhaseEstimates.shearVector F0 G0 q))
-    (ht : ∀ q ∈ K, TargetCone (F0 q) (PhaseEstimates.shearVector F0 G0 q) (T0 q))
-    (h r0 A Tmin : ℝ) (hh : 0 < h) (N0 : ℕ) :
-    ∃ u η M : ℝ, 0 < u ∧ 0 < η ∧ 1 ≤ M ∧ A ≤ M ∧ u ≤ M ∧
-      1 / (2 * r0) ≤ M ∧ 4 * r0 * ChartScales.Tg ≤ M ∧
-      (∀ q ∈ K, ParameterBounds M q.1 (F0 q) (PhaseEstimates.shearVector F0 G0 q)) ∧
-      ∃ N ≥ N0, (∀ n ≥ N, LargeBand h M u n ∧ Tmin ≤ ChartScales.S n) ∧
-        ∀ L : ActiveLabel K, N ≤ L.val.1 → ∀ q ∈ K, q ∈ gridBox L.val.1 L.val.2 2 →
-          ⟪T0 q, normalDirection (PhaseEstimates.shearVector F0 G0 (representative K L))⟫_ℝ ≤ -η ∧
-          |c0 (F0 (representative K L)) (PhaseEstimates.shearVector F0 G0 (representative K L)) *
-            ⟪T0 q, transverseDirection (PhaseEstimates.shearVector F0 G0 (representative K L))⟫_ℝ /
-            ⟪T0 q, normalDirection (PhaseEstimates.shearVector F0 G0 (representative K L))⟫_ℝ| + η ≤
-              slopeRatio u := by
-  obtain ⟨u, η, hu, hη, N1, htarget⟩ := representative_target_margin hK hF hg hT hc ht
-  obtain ⟨M, hM, hA, huM, hL, hslot, hp, N, hN, hlarge⟩ :=
-    ordered_constants hK hF hg hR hc h r0 u A Tmin hh (max N0 N1)
-  refine ⟨u, η, M, hu, hη, hM, hA, ?_, hL, hslot, hp, N,
-    (le_max_left _ _).trans hN, hlarge, ?_⟩
-  · simpa only [abs_of_pos hu] using huM
-  · intro L hLN q hq hbox
-    exact htarget L ((le_max_right _ _).trans (hN.trans hLN)) q hq hbox
-
-/-- The actual selected mesh representatives and their derived compact
-eigenpairs instantiate the analytic phase data.  In particular, neither
-representative closeness nor eigenpair bounds are fields of the resulting
-construction that the caller must postulate independently. -/
-noncomputable def family {ι : Type*} (D : PhaseJetBounds.Domain ι Slow)
-    {K : Set Slow} (label : ι → ActiveLabel K) (U : Set Slow)
-    (F G : ι → Slow → ℝ) (F0 G0 : Slow → ℝ)
-    (h r0 u M : ℝ) (sigma theta : ι → ℝ) (hM : 1 ≤ M)
-    (hscale : ∀ i, D.scale i = ChartScales.S (label i).val.1)
-    (hgrid : ∀ i, D.carrier i ⊆ gridBox (label i).val.1 (label i).val.2 2)
-    (hinside : ∀ i, D.carrier i ⊆ U) (hKU : K ⊆ U)
-    (hbase : ∀ i, PhaseEstimates.LocalBaseBounds (F i) (G i) F0 G0 U M
-      (ChartScales.epsilon h (label i).val.1))
-    (hF : PhaseJetBounds.PolynomialJets D F) (hG : PhaseJetBounds.PolynomialJets D G)
-    (hradius : ∀ q ∈ U, 1 / M ≤ |q.1| ∧ |q.1| ≤ M)
-    (hR : ∀ q ∈ K, 0 < q.1)
-    (hc : ∀ q ∈ K, ReferenceCone (F0 q) (PhaseEstimates.shearVector F0 G0 q))
-    (hp : ∀ q ∈ K, ParameterBounds M q.1 (F0 q) (PhaseEstimates.shearVector F0 G0 q))
-    (hsigma : ∀ i, |sigma i| = 1) : FamilyData D h r0 u M := by
-  have hq i := representative_mem K (label i)
-  have hlow i := (hp _ (hq i)).positive_lower hM (hR _ (hq i)) (hc _ (hq i))
-  refine {
-    band := fun i => (label i).val.1
-    scale_eq := hscale
-    F := F
-    G := G
-    F0 := fun _ => F0
-    G0 := fun _ => G0
-    U := fun _ => U
-    q0 := fun i => representative K (label i)
-    K := fun i => transverseDirection (PhaseEstimates.shearVector F0 G0 (representative K (label i)))
-    lam := fun i => lambda0 (F0 (representative K (label i)))
-      (PhaseEstimates.shearVector F0 G0 (representative K (label i)))
-    c0 := fun i => c0 (F0 (representative K (label i)))
-      (PhaseEstimates.shearVector F0 G0 (representative K (label i)))
-    sigma := sigma
-    theta := theta
-    base := hbase
-    baseF := hF
-    baseG := hG
-    inside := hinside
-    representative_inside := fun i => hKU (hq i)
-    distance := ?_
-    radius := fun i q hq => hradius q (hinside i hq)
-    representative_radius := fun i => hradius _ (hKU (hq i))
-    unit := fun i => transverseDirection_unit (hc _ (hq i)).shear_ne_zero
-    orthogonal := fun _ => transverseDirection_inner_shear _
-    frequency_bound := fun i => (hp _ (hq i)).frequency
-    shear_bound := fun i => (hp _ (hq i)).shear
-    shear_inv := fun i => by simpa only [one_div] using (hlow i).2.1
-    lambda_bound := fun i => ⟨by simpa only [one_div] using (hlow i).2.2.1, (hp _ (hq i)).lambda⟩
-    ratio_bound := fun i => ⟨by simpa only [one_div] using (hlow i).2.2.2, (hp _ (hq i)).ratio⟩
-    eigen12 := ?_
-    eigen21 := ?_
-    sign := hsigma }
-  · intro i q hqi
-    simpa only [hscale i] using representative_enlarged_distance K (label i) (hgrid i hqi)
-  · intro i
-    simpa only [quarterTurn_transverseDirection] using (hc _ (hq i)).lambda0_div_c0
-  · intro i
-    simpa only [quarterTurn_transverseDirection, normal_inner_shear (hc _ (hq i)).shear_ne_zero]
-      using (hc _ (hq i)).lambda0_mul_c0
 
 end Representatives
 

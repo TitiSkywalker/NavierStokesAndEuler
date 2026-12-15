@@ -481,36 +481,6 @@ theorem copyData_phase {x : CycleState (Label B N0)}
   rw [copyData_eq_actual x l j (ActualParticularStageControls.preserves_frequency hx l)]
   exact ActualParticularDynamics.data_phase hx l j
 
-/-- The native smoothness hypotheses are consequences of the actual
-source class and support theorem; no physical jet estimate is assumed. -/
-theorem native_smooth_of_current_source (x : CycleState (Label B N0))
-    (hx : ActualParticularStageControls.PreservesCarriers x)
-    (hs : ActualParticularStageControls.InputSupport x)
-    (hN : ActualCarrierGeometry.geometricThreshold ≤ N0)
-    {α : ℝ} (j : ℤ) (hj : j ≠ 0)
-    (H : LabelSumBounds.UniformWaveClass
-      (CommonCoverClass.sourceStrip (ActualParticularControl.angleStrip ActualParticularStageControls.slowStrip))
-      ActualParticularStageControls.nativeEnvelope α (ActualParticularStageControls.currentSource x j))
-    (l : Label B N0) (hz : RawBoundaryZero x l j) (n : ℕ) :
-    ContDiffOn ℝ ∞ (nativePotential x l j n) nativeDomain ∧
-      ContDiffOn ℝ ∞ (fun z => (nativePressure x l j n z).re) nativeDomain := by
-  have hc := ActualParticularStageControls.common_bounds x hx hs hN j hj H
-  have ha := (ActualParticularStageControls.native_wave_to_weighted hc.1).each l
-  have hp := (ActualParticularStageControls.native_wave_to_weighted hc.2.2.1).each l
-  have he := copyData_eq_actual x l j (ActualParticularStageControls.preserves_frequency hx l)
-  have ha' : WeightedClasses.MemClass ActualWaveRegularityData.particularFullStrip
-      (fun _ z => Real.sqrt (ActualWaveRegularityData.particularFullStrip.zeta z)) α
-      (copyData x l j).common.amplitude := by
-    rw [he]
-    exact ha
-  have hp' : WeightedClasses.MemClass ActualWaveRegularityData.particularFullStrip
-      (fun _ z => Real.sqrt (ActualWaveRegularityData.particularFullStrip.zeta z)) (α + 1/2)
-      (copyData x l j).common.pressure := by
-    rw [he]
-    exact hp
-  exact ⟨nativePotential_contDiffOn x l j (copyData_phase hx l j) ha' hz n,
-    nativePressure_re_contDiffOn x l j (copyData_phase hx l j) hp' hz n⟩
-
 theorem nativeMap_polar_mem_iff (n : ℕ) (a : ℝ) (i : PolarCharts.Index) (w : SpaceTime) :
     PhysicalParticularWave.nativeMap CorrectionInitialization.ActualPrimary.h (ChartScales.Q n)
       (CommonWindow.index CorrectionInitialization.ActualPrimary.h n)
@@ -524,29 +494,6 @@ theorem nativeMap_polar_mem_iff (n : ℕ) (a : ℝ) (i : PolarCharts.Index) (w :
   simp only [PhysicalParticularWave.nativeMap, PhysicalParticularWave.waveEquiv_apply,
     PhysicalResidualBridge.ScaledGraph.map, PhysicalCurlCovariance.polarCoordinates,
     AxisymmetricResidual.pack_two, nativePoint, cylinderPoint]
-
-theorem localModes_contDiffAt_of_current_source (x : CycleState (Label B N0))
-    (hx : ActualParticularStageControls.PreservesCarriers x)
-    (hs : ActualParticularStageControls.InputSupport x)
-    (hN : ActualCarrierGeometry.geometricThreshold ≤ N0)
-    {α : ℝ} (j : ℤ) (hj : j ≠ 0)
-    (H : LabelSumBounds.UniformWaveClass
-      (CommonCoverClass.sourceStrip (ActualParticularControl.angleStrip ActualParticularStageControls.slowStrip))
-      ActualParticularStageControls.nativeEnvelope α (ActualParticularStageControls.currentSource x j))
-    (l : Label B N0) (hz : RawBoundaryZero x l j) (n : ℕ)
-    {a : ℝ} (ha : 0 < a) (i : PolarCharts.Index) {w : SpaceTime}
-    (hw : w ∈ ActualMeanPotentialRealization.cartesianDomain a i)
-    (hm : nativePoint n w ∈ nativeDomain) :
-    ContDiffAt ℝ ∞ (localPotentialMode x l j n) w ∧
-      ContDiffAt ℝ ∞ (localPressureMode x l j n) w := by
-  have hh := native_smooth_of_current_source x hx hs hN j hj H l hz n
-  have hm' := (nativeMap_polar_mem_iff n a i w).mpr hm
-  exact ⟨localPotentialMode_contDiffAt_of_native x l j
-      (ActualParticularStageControls.preserves_frequency hx l) n ha i hw
-      (hh.1.contDiffAt (nativeDomain_open.mem_nhds hm')),
-    localPressureMode_contDiffAt_of_native x l j
-      (ActualParticularStageControls.preserves_frequency hx l) n ha i hw
-      (hh.2.contDiffAt (nativeDomain_open.mem_nhds hm'))⟩
 
 /-! The literal cycle input discharges the raw endpoint condition. -/
 

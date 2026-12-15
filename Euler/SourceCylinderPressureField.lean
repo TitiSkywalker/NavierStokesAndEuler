@@ -90,11 +90,6 @@ theorem pressureField_angle (t : Icc (0 : ℝ) T) (y : Space) (θ : ℝ) :
       (normalResidual P S hS hSc T hT Q Q₁ c hc hQ f a₀ hf ha₀ M m t (y,(θ : AddCircle P))) θ :=
   classicalPrimitive_angle P _ _ _ y θ
 
-theorem pressureField_mean_zero (t : Icc (0 : ℝ) T) (y : Space) :
-    (∫ θ in (0 : ℝ)..P,
-      pressureField P S hS hSc T hT Q Q₁ c hc hQ f a₀ hf ha₀ M m cm hcm hm hf₀ ha₀zero t (y,(θ : AddCircle P))) = 0 :=
-  classicalPrimitive_mean_zero P _ _ _ y
-
 theorem pressureField_smooth (t : Icc (0 : ℝ) T) (x : LiftDomain P) :
     ContDiff ℝ ∞ (localFieldLift P
       (pressureField P S hS hSc T hT Q Q₁ c hc hQ f a₀ hf ha₀ M m cm hcm hm hf₀ ha₀zero t) x) :=
@@ -123,26 +118,6 @@ theorem pressureField_zero_outside (t : Icc (0 : ℝ) T) (y : Space) (hy : y ∉
     pressureField P S hS hSc T hT Q Q₁ c hc hQ f a₀ hf ha₀ M m cm hcm hm hf₀ ha₀zero t (y,θ) = 0 :=
   classicalPrimitive_zero P _ _ _ y
     (normalResidual_zero_outside P S hS hSc T hT Q Q₁ c hc hQ f a₀ hf ha₀ M m t y hy) θ
-
-theorem pressureField_tsupport_subset (t : Icc (0 : ℝ) T) :
-    tsupport (pressureField P S hS hSc T hT Q Q₁ c hc hQ f a₀ hf ha₀ M m cm hcm hm hf₀ ha₀zero t) ⊆
-      spatialSet P S := by
-  apply closure_minimal _ (hSc.isClosed.preimage continuous_fst)
-  intro x hx
-  by_contra hn
-  exact hx (pressureField_zero_outside P S hS hSc T hT Q Q₁ c hc hQ f a₀ hf ha₀ M m cm hcm hm
-    hf₀ ha₀zero t x.1 hn x.2)
-
-theorem pressureField_hasCompactSupport (t : Icc (0 : ℝ) T) :
-    HasCompactSupport (pressureField P S hS hSc T hT Q Q₁ c hc hQ f a₀ hf ha₀ M m cm hcm hm hf₀ ha₀zero t) := by
-  have hcompact : IsCompact (spatialSet P S) := by
-    have he : spatialSet P S = S ×ˢ (univ : Set (AddCircle P)) := by
-      ext x
-      simp only [spatialSet,mem_preimage,mem_prod,mem_univ,and_true]
-    rw [he]
-    exact hSc.prod isCompact_univ
-  exact hcompact.of_isClosed_subset (isClosed_tsupport _)
-    (pressureField_tsupport_subset P S hS hSc T hT Q Q₁ c hc hQ f a₀ hf ha₀ M m cm hcm hm hf₀ ha₀zero t)
 
 /-- Equation (11) with the actual angular derivative of the normalized pressure. -/
 theorem field_pressure_equation

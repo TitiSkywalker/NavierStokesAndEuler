@@ -274,21 +274,6 @@ theorem norm_multiplier_le (d : Direction) (k : Frequency) :
 theorem Rapid.inverseCoeff {a : Frequency → ℂ} (ha : Rapid a) (d : Direction) :
     Rapid (inverseCoeff d a) := ha.mul_linear (6 * ‖omega⁻¹‖) (norm_multiplier_le d)
 
-/-- The coefficient estimate loses one polynomial frequency weight. -/
-theorem inverseCoeff_weighted_bound (d : Direction) (a : Frequency → ℂ)
-    (p : ℕ) (k : Frequency) :
-    weight k ^ p * ‖inverseCoeff d a k‖ ≤
-      (6 * ‖omega⁻¹‖) * (weight k ^ (p + 1) * ‖a k‖) := by
-  unfold inverseCoeff
-  rw [norm_mul]
-  calc
-    weight k ^ p * (‖multiplier d k‖ * ‖a k‖) ≤
-        weight k ^ p * (((6 * ‖omega⁻¹‖) * weight k) * ‖a k‖) :=
-      mul_le_mul_of_nonneg_left
-        (mul_le_mul_of_nonneg_right (norm_multiplier_le d k) (norm_nonneg _))
-        (pow_nonneg (weight_pos k).le p)
-    _ = _ := by rw [pow_succ]; ring
-
 theorem coefficient_cancel (d : Direction) {a : Frequency → ℂ} (hzero : a 0 = 0)
     (k : Frequency) : omega * (symbol d k : ℂ) * inverseCoeff d a k = a k := by
   by_cases hk : k = 0
@@ -424,142 +409,12 @@ theorem integral_torusSeries {a : Frequency → ℂ} (ha : Rapid a) :
 def coeffSeminorm (p : ℕ) (a : Frequency → ℂ) : ℝ :=
   ∑' k, weight k ^ p * ‖a k‖
 
-theorem inverseCoeff_seminorm_le (d : Direction) {a : Frequency → ℂ}
-    (ha : Rapid a) (p : ℕ) :
-    coeffSeminorm p (inverseCoeff d a) ≤ (6 * ‖omega⁻¹‖) * coeffSeminorm (p + 1) a := by
-  have h := (ha.inverseCoeff d p).tsum_le_tsum (inverseCoeff_weighted_bound d a p)
-    ((ha (p + 1)).mul_left (6 * ‖omega⁻¹‖))
-  simpa only [coeffSeminorm, tsum_mul_left] using h
-
 theorem norm_series_le {a : Frequency → ℂ} (ha : Rapid a) (x : Plane) :
     ‖series a x‖ ≤ coeffSeminorm 0 a := by
   simpa only [series, coeffSeminorm, pow_zero, one_mul, norm_mul, norm_mode, mul_one] using
     norm_tsum_le_tsum_norm (summable_terms ha x).norm
 
-theorem norm_directionalInverse_le (d : Direction) {a : Frequency → ℂ}
-    (ha : Rapid a) (x : Plane) :
-    ‖directionalInverse d a x‖ ≤ (6 * ‖omega⁻¹‖) * coeffSeminorm 1 a := by
-  exact (norm_series_le (ha.inverseCoeff d) x).trans (inverseCoeff_seminorm_le d ha 0)
-
-def coordinateCoeff (j : Bool) (a : Frequency → ℂ) : Frequency → ℂ :=
-  if j then derivY a else derivX a
-
-def coordinatePartial (j : Bool) (f : Plane → ℂ) (x : Plane) : ℂ :=
-  fderiv ℝ f x (if j then (0, 1) else (1, 0))
-
-def coefficientWord : List Bool → (Frequency → ℂ) → Frequency → ℂ
-  | [], a => a
-  | j :: js, a => coordinateCoeff j (coefficientWord js a)
-
-def derivativeWord : List Bool → (Plane → ℂ) → Plane → ℂ
-  | [], f => f
-  | j :: js, f => coordinatePartial j (derivativeWord js f)
-
-theorem Rapid.coordinateCoeff {a : Frequency → ℂ} (ha : Rapid a) (j : Bool) :
-    Rapid (coordinateCoeff j a) := by
-  cases j
-  · exact ha.derivX
-  · exact ha.derivY
-
-theorem Rapid.coefficientWord {a : Frequency → ℂ} (ha : Rapid a) (w : List Bool) :
-    Rapid (coefficientWord w a) := by
-  induction w with
-  | nil => exact ha
-  | cons j js ih => exact ih.coordinateCoeff j
-
-theorem coordinatePartial_series (j : Bool) {a : Frequency → ℂ} (ha : Rapid a) :
-    coordinatePartial j (series a) = series (coordinateCoeff j a) := by
-  funext x
-  cases j <;> simp [coordinatePartial, coordinateCoeff, fderiv_series ha,
-    liftX_apply, liftY_apply]
-
-theorem derivativeWord_series (w : List Bool) {a : Frequency → ℂ} (ha : Rapid a) :
-    derivativeWord w (series a) = series (coefficientWord w a) := by
-  induction w with
-  | nil => rfl
-  | cons j js ih =>
-    simp only [derivativeWord, coefficientWord, ih]
-    exact coordinatePartial_series j (ha.coefficientWord js)
-
-theorem norm_coordinateCoeff_le (j : Bool) (a : Frequency → ℂ) (k : Frequency) :
-    ‖coordinateCoeff j a k‖ ≤ (‖omega‖ * weight k) * ‖a k‖ := by
-  cases j
-  · exact (norm_mul _ _).le.trans (mul_le_mul_of_nonneg_right (norm_freqX_le k) (norm_nonneg _))
-  · exact (norm_mul _ _).le.trans (mul_le_mul_of_nonneg_right (norm_freqY_le k) (norm_nonneg _))
-
-theorem norm_coefficientWord_le (w : List Bool) (a : Frequency → ℂ) (k : Frequency) :
-    ‖coefficientWord w a k‖ ≤ (‖omega‖ * weight k) ^ w.length * ‖a k‖ := by
-  induction w with
-  | nil => simp [coefficientWord]
-  | cons j js ih =>
-    calc
-      ‖coefficientWord (j :: js) a k‖ ≤
-          (‖omega‖ * weight k) * ‖coefficientWord js a k‖ := norm_coordinateCoeff_le _ _ _
-      _ ≤ (‖omega‖ * weight k) * ((‖omega‖ * weight k) ^ js.length * ‖a k‖) :=
-        mul_le_mul_of_nonneg_left ih (mul_nonneg (norm_nonneg _) (weight_pos k).le)
-      _ = _ := by simp only [List.length_cons, pow_succ]; ring
-
-/-- A uniform bound for every actual mixed coordinate derivative of the inverse. -/
-theorem inverse_derivativeWord_bound (d : Direction) {a : Frequency → ℂ} (ha : Rapid a)
-    (w : List Bool) (x : Plane) :
-    ‖derivativeWord w (directionalInverse d a) x‖ ≤
-      ((6 * ‖omega⁻¹‖) * ‖omega‖ ^ w.length) * coeffSeminorm (w.length + 1) a := by
-  have hr := (ha.inverseCoeff d).coefficientWord w
-  change ‖derivativeWord w (series (inverseCoeff d a)) x‖ ≤ _
-  rw [derivativeWord_series w (ha.inverseCoeff d)]
-  apply (norm_series_le hr x).trans
-  have hb : ∀ k, ‖coefficientWord w (inverseCoeff d a) k‖ ≤
-      ((6 * ‖omega⁻¹‖) * ‖omega‖ ^ w.length) * (weight k ^ (w.length + 1) * ‖a k‖) := by
-    intro k
-    calc
-      ‖coefficientWord w (inverseCoeff d a) k‖ ≤
-          (‖omega‖ * weight k) ^ w.length * ‖inverseCoeff d a k‖ := norm_coefficientWord_le _ _ _
-      _ ≤ (‖omega‖ * weight k) ^ w.length * (((6 * ‖omega⁻¹‖) * weight k) * ‖a k‖) := by
-        apply mul_le_mul_of_nonneg_left _
-          (pow_nonneg (mul_nonneg (norm_nonneg _) (weight_pos k).le) _)
-        exact (norm_mul _ _).le.trans
-          (mul_le_mul_of_nonneg_right (norm_multiplier_le d k) (norm_nonneg _))
-      _ = _ := by rw [mul_pow, pow_succ]; ring
-  have hs := hr.summable_norm.tsum_le_tsum hb
-    ((ha (w.length + 1)).mul_left ((6 * ‖omega⁻¹‖) * ‖omega‖ ^ w.length))
-  simpa only [coeffSeminorm, pow_zero, one_mul, tsum_mul_left] using hs
-
 /-! ## Parameters and support -/
-
-theorem hasDerivAt_parameter_series (a a' : ℝ → Frequency → ℂ) (B : Frequency → ℝ)
-    (hderiv : ∀ k t, HasDerivAt (fun s => a s k) (a' t k) t)
-    (hB : Summable B) (hbound : ∀ k t, ‖a' t k‖ ≤ B k)
-    (t₀ : ℝ) (hinit : Rapid (a t₀)) (x : Plane) (t : ℝ) :
-    HasDerivAt (fun s => series (a s) x) (series (a' t) x) t := by
-  apply hasDerivAt_tsum hB
-    (fun k s => (hderiv k s).mul_const (mode k x)) _ (summable_terms hinit x) t
-  intro k s
-  simpa only [norm_mul, norm_mode, mul_one] using hbound k s
-
-/-- Parameter differentiation commutes with the actual inverse series under a
-uniform summable bound on one frequency-weighted parameter derivative. -/
-theorem hasDerivAt_parameter_inverse (d : Direction) (a a' : ℝ → Frequency → ℂ)
-    (B : Frequency → ℝ)
-    (hderiv : ∀ k t, HasDerivAt (fun s => a s k) (a' t k) t)
-    (hB : Summable (fun k => weight k * B k))
-    (hbound : ∀ k t, ‖a' t k‖ ≤ B k)
-    (t₀ : ℝ) (hinit : Rapid (a t₀)) (x : Plane) (t : ℝ) :
-    HasDerivAt (fun s => directionalInverse d (a s) x)
-      (directionalInverse d (a' t) x) t := by
-  refine hasDerivAt_parameter_series
-    (fun s => inverseCoeff d (a s)) (fun s => inverseCoeff d (a' s))
-    (fun k => (6 * ‖omega⁻¹‖) * (weight k * B k)) ?_ ?_ ?_
-      t₀ (hinit.inverseCoeff d) x t
-  · intro k s
-    exact HasDerivAt.const_mul (multiplier d k) (hderiv k s)
-  · exact hB.mul_left _
-  · intro k s
-    calc
-      ‖inverseCoeff d (a' s) k‖ = ‖multiplier d k‖ * ‖a' s k‖ := norm_mul _ _
-      _ ≤ ((6 * ‖omega⁻¹‖) * weight k) * B k :=
-        mul_le_mul (norm_multiplier_le d k) (hbound k s) (norm_nonneg _)
-          (mul_nonneg (mul_nonneg (by norm_num) (norm_nonneg _)) (weight_pos k).le)
-      _ = _ := by ring
 
 /-- Inversion uses only the torus variable and preserves support in every
 external parameter. No nonvanishing or convergence hypothesis is needed here. -/
@@ -579,28 +434,5 @@ theorem directionalInverse_periodic (d : Direction) (a : Frequency → ℂ)
     (x : Plane) (m n : ℤ) :
     directionalInverse d a (x.1 + m, x.2 + n) = directionalInverse d a x :=
   series_periodic (inverseCoeff d a) x m n
-
-/-- A zero-average rapidly convergent Fourier series on the actual torus has
-a zero-average inverse whose universal-cover lift is smooth and solves the
-directional equation. Both manuscript directions are covered. -/
-theorem zero_mean_series_has_smooth_inverse (d : Direction) {a : Frequency → ℂ}
-    (ha : Rapid a) (hmean : (∫ z, torusSeries a z ∂torusMeasure) = 0) :
-    ∃ u : Torus → ℂ, Continuous u ∧ (∫ z, u z ∂torusMeasure) = 0 ∧
-      ContDiff ℝ ∞ (fun x : Plane => u ((x.1 : UnitAddCircle), (x.2 : UnitAddCircle))) ∧
-      ∀ x : Plane,
-        fderiv ℝ (fun y : Plane => u ((y.1 : UnitAddCircle), (y.2 : UnitAddCircle)))
-          x (vector d) = series a x := by
-  have hzero : a 0 = 0 := by rwa [integral_torusSeries ha] at hmean
-  have hpull : (fun x : Plane =>
-      torusSeries (inverseCoeff d a) ((x.1 : UnitAddCircle), (x.2 : UnitAddCircle))) =
-      directionalInverse d a := by
-    funext x
-    exact (series_eq_torusSeries (inverseCoeff d a) x).symm
-  refine ⟨torusSeries (inverseCoeff d a), continuous_torusSeries (ha.inverseCoeff d),
-    inverse_zero_mean d ha, ?_, ?_⟩
-  · rw [hpull]
-    exact contDiff_directionalInverse d ha
-  · rw [hpull]
-    exact directionalInverse_solves d ha hzero
 
 end NavierStokes.TorusInverse

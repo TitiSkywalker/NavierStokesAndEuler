@@ -95,14 +95,6 @@ theorem primaryAmplitude_pos (hδ : 0 < A.δ) (hh : 0 < A.hchild) :
     0 < A.primaryAmplitude hball :=
   EulerPacketGeometryLowBounds.amplitude_pos (A.lowGeometry hball) hδ hh
 
-theorem primaryAmplitude_exponential : A.primaryAmplitude hball ≤
-    (4*P.horizon*A.δ*A.hchild)*Real.exp (-(1/(4*P.sigma))) := by
-  obtain ⟨F,F₁,Z,Z₁,J⟩ := (A.lowGeometry hball).exists_geometry
-  have h := J.amplitude_exponential
-  change A.primaryAmplitude hball ≤
-    (4*P.horizon*A.δ*A.hchild/(1 : ℝ))*Real.exp (-(1/(4*P.sigma))) at h
-  simpa only [div_one] using h
-
 theorem halfBall_controlledGrowth :
     ∃ g : C(Icc (0 : ℝ) D.T,ℝ),
       (∀ t, 0 < g t) ∧ g ⟨0,le_rfl,D.T_pos.le⟩=1 ∧

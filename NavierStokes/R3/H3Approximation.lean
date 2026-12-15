@@ -43,41 +43,12 @@ structure H1Approximation (f : Space → E) (df : Fin 3 → Space → E) where
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
 
-/-- A bounded linear map acts continuously on representatives in L². -/
-theorem toLp_comp (L : E →L[ℝ] F) {f : Space → E} (hf : MemLp f 2 volume) :
-    (L.comp_memLp' hf).toLp (L ∘ f) = L.compLpL 2 volume (hf.toLp f) := by
-  apply Lp.ext
-  filter_upwards [(L.comp_memLp' hf).coeFn_toLp,
-    L.coeFn_compLpL (hf.toLp f), hf.coeFn_toLp] with x hx hy hz
-  simp only [hx, hy, Function.comp_apply, hz]
-
 private theorem partial_comp (L : E →L[ℝ] F) {f : Space → E}
     (hf : ContDiff ℝ ∞ f) (i : Fin 3) :
     spatialPartial i (L ∘ f) = L ∘ spatialPartial i f := by
   funext x
   have hd := (L.hasFDerivAt.comp x (hf.differentiable (by simp) x).hasFDerivAt).fderiv
   exact congrArg (fun M => M (coordinateVector i)) hd
-
-/-- Taking a component or any fixed bounded linear image preserves genuine
-weak first derivatives. -/
-def H1Approximation.map {f : Space → E} {df : Fin 3 → Space → E}
-    (hf : H1Approximation f df) (L : E →L[ℝ] F) :
-    H1Approximation (L ∘ f) (fun i => L ∘ df i) where
-  memLp := L.comp_memLp' hf.memLp
-  derivative_memLp := fun i => L.comp_memLp' (hf.derivative_memLp i)
-  approx := fun n => L ∘ hf.approx n
-  smooth := fun n => L.contDiff.comp (hf.smooth n)
-  compact := fun n => (hf.compact n).comp_left L.map_zero
-  approx_memLp := fun n => L.comp_memLp' (hf.approx_memLp n)
-  derivative_approx_memLp := fun n i => by
-    rw [partial_comp L (hf.smooth n) i]
-    exact L.comp_memLp' (hf.derivative_approx_memLp n i)
-  tendsto := by
-    exact (L.compLpL 2 volume).continuous.tendsto _ |>.comp hf.tendsto
-  derivative_tendsto := by
-    intro i
-    simp only [partial_comp L, hf.smooth]
-    exact (L.compLpL 2 volume).continuous.tendsto _ |>.comp (hf.derivative_tendsto i)
 
 /-- One smooth compact approximation controls all ordered derivatives through
 order three, the usual completion definition of H³ on Euclidean space. -/
@@ -103,51 +74,6 @@ namespace H3Approximation
 
 variable {f : Space → E} {df : Fin 3 → Space → E}
   {ddf : Fin 3 → Fin 3 → Space → E} {dddf : Fin 3 → Fin 3 → Fin 3 → Space → E}
-
-/-- The weak derivative is itself an H¹ field, with the next weak jets. -/
-def partial_toH1 (h : H3Approximation f df ddf dddf) (i : Fin 3) :
-    H1Approximation (df i) (fun j => ddf j i) where
-  memLp := h.derivative_memLp i
-  derivative_memLp := fun j => h.second_memLp j i
-  approx := fun n => spatialPartial i (h.approx n)
-  smooth := fun n => spatial_partial_contDiff (h.smooth n) i
-  compact := fun n => (h.compact n).fderiv_apply ℝ (coordinateVector i)
-  approx_memLp := fun n => h.derivative_approx_memLp n i
-  derivative_approx_memLp := fun n j => h.second_approx_memLp n j i
-  tendsto := h.derivative_tendsto i
-  derivative_tendsto := fun j => h.second_tendsto j i
-
-/-- Every compact smooth field supplies its weak jets by a constant
-approximating sequence. -/
-def of_contDiff_compact (hf : ContDiff ℝ ∞ f) (hc : HasCompactSupport f) :
-    H3Approximation f (fun i => spatialPartial i f)
-      (fun i j => spatialPartial i (spatialPartial j f))
-      (fun i j k => spatialPartial i (spatialPartial j (spatialPartial k f))) where
-  memLp := smooth_compact_memLp hf hc
-  derivative_memLp := fun i => smooth_compact_memLp (spatial_partial_contDiff hf i)
-    (hc.fderiv_apply ℝ (coordinateVector i))
-  approx := fun _ => f
-  smooth := fun _ => hf
-  compact := fun _ => hc
-  approx_memLp := fun _ => smooth_compact_memLp hf hc
-  derivative_approx_memLp := fun _ i => smooth_compact_memLp (spatial_partial_contDiff hf i)
-    (hc.fderiv_apply ℝ (coordinateVector i))
-  tendsto := tendsto_const_nhds
-  derivative_tendsto := fun _ => tendsto_const_nhds
-  second_memLp := fun i j => smooth_compact_memLp
-    (spatial_partial_contDiff (spatial_partial_contDiff hf j) i)
-    ((hc.fderiv_apply ℝ (coordinateVector j)).fderiv_apply ℝ (coordinateVector i))
-  third_memLp := fun i j k => smooth_compact_memLp
-    (spatial_partial_contDiff (spatial_partial_contDiff (spatial_partial_contDiff hf k) j) i)
-    (((hc.fderiv_apply ℝ (coordinateVector k)).fderiv_apply ℝ (coordinateVector j)).fderiv_apply ℝ (coordinateVector i))
-  second_approx_memLp := fun _ i j => smooth_compact_memLp
-    (spatial_partial_contDiff (spatial_partial_contDiff hf j) i)
-    ((hc.fderiv_apply ℝ (coordinateVector j)).fderiv_apply ℝ (coordinateVector i))
-  third_approx_memLp := fun _ i j k => smooth_compact_memLp
-    (spatial_partial_contDiff (spatial_partial_contDiff (spatial_partial_contDiff hf k) j) i)
-    (((hc.fderiv_apply ℝ (coordinateVector k)).fderiv_apply ℝ (coordinateVector j)).fderiv_apply ℝ (coordinateVector i))
-  second_tendsto := fun _ _ => tendsto_const_nhds
-  third_tendsto := fun _ _ _ => tendsto_const_nhds
 
 end H3Approximation
 

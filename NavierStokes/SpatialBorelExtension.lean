@@ -52,14 +52,6 @@ theorem exists_spatial_plateau (x : X) : ∃ m : ℕ, ‖x‖ < (m : ℝ) + 1 :=
   obtain ⟨m, hm⟩ := exists_nat_gt ‖x‖
   exact ⟨m, by linarith⟩
 
-omit [NormedSpace ℝ X] [FiniteDimensional ℝ X] in
-theorem exists_compact_spatial_plateau {K : Set X} (hK : IsCompact K) :
-    ∃ m : ℕ, ∀ x ∈ K, ‖x‖ < (m : ℝ) + 1 := by
-  obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn (continuous_id.continuousOn :
-    ContinuousOn (fun x : X => x) K)
-  obtain ⟨m, hm⟩ := exists_nat_gt C
-  exact ⟨m, fun x hx => lt_of_le_of_lt (hC x hx) (by linarith)⟩
-
 def term (b : ℝ) (j : ℕ) (a : X → V) (z : ℝ × X) : V :=
   BorelExtension.term b j (a z.2) z.1
 
@@ -182,9 +174,6 @@ variable (a : ℕ → X → V) (ha : ∀ j, ContDiff ℝ ∞ (a j))
 def boundSum (j : ℕ) : ℝ :=
   ∑ m ∈ Finset.range j, ∑ k ∈ Finset.range j, templateBound (ha j) m j k
 
-theorem boundSum_nonneg (j : ℕ) : 0 ≤ boundSum a ha j :=
-  Finset.sum_nonneg fun m _ => Finset.sum_nonneg fun k _ => templateBound_nonneg (ha j) m j k
-
 theorem templateBound_le_boundSum {m j k : ℕ} (hm : m < j) (hk : k < j) :
     templateBound (ha j) m j k ≤ boundSum a ha j := by
   apply (Finset.single_le_sum (fun i _ => templateBound_nonneg (ha j) m j i)
@@ -207,12 +196,6 @@ theorem scale_pos (j : ℕ) : 0 < scale a ha j :=
 
 theorem scale_ge_one (j : ℕ) : (1 : ℝ) ≤ scale a ha j := by
   exact_mod_cast scale_pos a ha j
-
-theorem scale_strictMono : StrictMono (scale a ha) :=
-  DiagonalScale.doublingEnvelope_strictMono (localScale a ha)
-
-theorem scale_doubling (j : ℕ) : 2 * scale a ha j ≤ scale a ha (j + 1) :=
-  DiagonalScale.doublingEnvelope_growth (localScale a ha) j
 
 theorem boundSum_le_scale (j : ℕ) : boundSum a ha j ≤ (1 / 2 : ℝ) ^ j * scale a ha j := by
   have hs : (2 : ℝ) ^ j * boundSum a ha j ≤ scale a ha j :=
@@ -282,18 +265,6 @@ private theorem iteratedFDeriv_eq_of_eventuallyEq {f g : (ℝ × X) → V} {z : 
   simpa only [iteratedFDerivWithin_univ] using
     h'.iteratedFDerivWithin_eq (𝕜 := ℝ) h.eq_of_nhds k
 
-/-- On any fixed compact spatial set, every joint derivative has a uniform
-geometric tail bound. Time is unrestricted in this estimate. -/
-theorem derivative_tail_bound_on_compact {K : Set X} (hK : IsCompact K) (k : ℕ) :
-    ∀ᶠ j in atTop, ∀ z : ℝ × X, z.2 ∈ K →
-      ‖iteratedFDeriv ℝ k (term (scale a ha j) j (a j)) z‖ ≤ (1 / 2 : ℝ) ^ j := by
-  obtain ⟨m, hm⟩ := exists_compact_spatial_plateau hK
-  filter_upwards [eventually_gt_atTop (max m k)] with j hj z hz
-  rw [iteratedFDeriv_eq_of_eventuallyEq
-    (term_eventuallyEq_localized m (hm z.2 hz) (scale a ha j) j (a j)) k]
-  exact localized_derivative_tail_bound a ha
-    (lt_of_le_of_lt (le_max_left _ _) hj) (lt_of_le_of_lt (le_max_right _ _) hj) z
-
 section Complete
 
 variable [CompleteSpace V]
@@ -302,15 +273,6 @@ def extension (z : ℝ × X) : V := ∑' j : ℕ, term (scale a ha j) j (a j) z
 
 def localizedExtension (m : ℕ) (z : ℝ × X) : V :=
   ∑' j : ℕ, localizedTerm m (scale a ha j) j (a j) z
-
-/-- The defining series converges at every point; its `tsum` is never being
-used merely as the default value of a divergent series. -/
-theorem terms_summable (z : ℝ × X) :
-    Summable (fun j : ℕ => term (scale a ha j) j (a j) z) := by
-  apply Summable.of_norm_bounded_eventually_nat summable_geometric_two
-  have hK : IsCompact ({z.2} : Set X) := isCompact_singleton
-  filter_upwards [derivative_tail_bound_on_compact a ha hK 0] with j hj
-  simpa only [norm_iteratedFDeriv_zero] using hj z (mem_singleton z.2)
 
 theorem localized_derivatives_summable (m k : ℕ) (z : ℝ × X) :
     Summable (fun j : ℕ => iteratedFDeriv ℝ k (localizedTerm m (scale a ha j) j (a j)) z) :=
@@ -373,20 +335,6 @@ theorem extension_iteratedFDeriv (k : ℕ) (z : ℝ × X) :
   exact (iteratedFDeriv_eq_of_eventuallyEq
     (term_eventuallyEq_localized m hm (scale a ha j) j (a j)) k).symm
 
-/-- Uniform convergence of every full derivative series on compact spatial
-sets, uniformly over all real times. -/
-theorem derivatives_tendstoUniformlyOn_compact {K : Set X} (hK : IsCompact K) (k : ℕ) :
-    TendstoUniformlyOn
-      (fun N : ℕ => fun z : ℝ × X =>
-        ∑ j ∈ Finset.range N, iteratedFDeriv ℝ k (term (scale a ha j) j (a j)) z)
-      (iteratedFDeriv ℝ k (extension a ha)) atTop (univ ×ˢ K) := by
-  rw [show iteratedFDeriv ℝ k (extension a ha) =
-    (fun z => ∑' j : ℕ, iteratedFDeriv ℝ k (term (scale a ha j) j (a j)) z)
-    from funext (extension_iteratedFDeriv a ha k)]
-  apply tendstoUniformlyOn_tsum_nat_eventually summable_geometric_two
-  filter_upwards [derivative_tail_bound_on_compact a ha hK k] with j hj z hz
-  exact hj z hz.2
-
 omit [FiniteDimensional ℝ X] [CompleteSpace V] in
 theorem time_iteratedDeriv {f : (ℝ × X) → V} (hf : ContDiff ℝ ∞ f)
     (k : ℕ) (t : ℝ) (x : X) :
@@ -421,22 +369,6 @@ theorem extension_time_jets (k : ℕ) (x : X) :
   · intro j hj
     simp [Ne.symm hj]
 
-/-- Taking any number of spatial derivatives of the boundary time-jet
-function gives the corresponding derivative of the prescribed coefficient. -/
-theorem extension_mixed_boundary_jets (k l : ℕ) (x : X) :
-    iteratedFDeriv ℝ l (fun y : X =>
-      iteratedDeriv k (fun t : ℝ => extension a ha (t, y)) 0) x =
-      iteratedFDeriv ℝ l (a k) x := by
-  rw [show (fun y : X => iteratedDeriv k (fun t : ℝ => extension a ha (t, y)) 0) = a k
-    from funext (extension_time_jets a ha k)]
-
-omit [CompleteSpace V] in
-theorem extension_eq_series (z : ℝ × X) :
-    extension a ha z = ∑' j : ℕ,
-      (SmoothCutoffs.cutoff ((scale a ha j : ℝ) * z.1) *
-        (z.1 ^ j / (j.factorial : ℝ))) • a j z.2 := by
-  simp only [extension, term, BorelExtension.term, BorelExtension.monomial, smul_smul]
-
 omit [CompleteSpace V] in
 theorem extension_zero_of_one_le_abs {z : ℝ × X} (hz : 1 ≤ |z.1|) : extension a ha z = 0 := by
   calc
@@ -451,26 +383,12 @@ theorem extension_zero_of_one_le_abs {z : ℝ × X} (hz : 1 ≤ |z.1|) : extensi
     _ = 0 := tsum_zero
 
 omit [CompleteSpace V] in
-theorem extension_time_support : tsupport (extension a ha) ⊆ Icc (-1 : ℝ) 1 ×ˢ (univ : Set X) := by
-  apply closure_minimal _ (isClosed_Icc.prod isClosed_univ)
-  intro z hz
-  have ht : |z.1| < 1 := lt_of_not_ge fun h => hz (extension_zero_of_one_le_abs a ha h)
-  exact ⟨abs_le.mp ht.le, mem_univ _⟩
-
-omit [CompleteSpace V] in
 /-- Spatial periods of every coefficient pass to the same actual series. -/
 theorem extension_add_period (p : X) (hp : ∀ j x, a j (x + p) = a j x)
     (t : ℝ) (x : X) : extension a ha (t, x + p) = extension a ha (t, x) := by
   apply tsum_congr
   intro j
   simp only [term, hp]
-
-omit [CompleteSpace V] in
-/-- A zero spatial slice of every coefficient stays identically zero. -/
-theorem extension_zero_of_coefficients_zero {x : X} (hx : ∀ j, a j x = 0) (t : ℝ) :
-    extension a ha (t, x) = 0 := by
-  simp only [extension, term, BorelExtension.term, BorelExtension.monomial, hx,
-    smul_zero, tsum_zero]
 
 def rightExtension (T : ℝ) (z : ℝ × X) : V := extension a ha (z.1 - T, z.2)
 
@@ -503,15 +421,6 @@ theorem rightExtension_zero_from (T : ℝ) {t : ℝ} (ht : T + 1 ≤ t) (x : X) 
     rightExtension a ha T (t, x) = 0 := by
   apply extension_zero_of_one_le_abs
   exact (show 1 ≤ t - T by linarith).trans (le_abs_self _)
-
-include ha in
-/-- Jointly smooth realization for arbitrary smooth spatial coefficients in
-a finite-dimensional space, with no global growth restriction. -/
-theorem exists_smooth_extension :
-    ∃ F : (ℝ × X) → V, ContDiff ℝ ∞ F ∧
-      tsupport F ⊆ Icc (-1 : ℝ) 1 ×ˢ (univ : Set X) ∧
-      (∀ k : ℕ, ∀ x : X, iteratedDeriv k (fun t : ℝ => F (t, x)) 0 = a k x) :=
-  ⟨extension a ha, extension_contDiff a ha, extension_time_support a ha, extension_time_jets a ha⟩
 
 end Complete
 end Family

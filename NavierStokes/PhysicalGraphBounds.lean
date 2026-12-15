@@ -576,42 +576,6 @@ noncomputable def slotTime (h : ℝ) (n : ℕ) (center : Plane) (r0 : ℝ)
     (p : SpaceTime) : ℝ :=
   (etaCoordinate (nativeGraph h n p - center) + r0) / ChartScales.timeCoefficient h n
 
-theorem slotTime_affine (h : ℝ) (n : ℕ) (center : Plane) (r0 : ℝ) (p : SpaceTime) :
-    slotTime h n center r0 p =
-      ChartScales.Q n ^ (-1 - h) * p.1 +
-        (r0 - etaCoordinate center) / ChartScales.timeCoefficient h n := by
-  have ht : ChartScales.Tg ^ ChartScales.nativeIndex h n ≠ 0 :=
-    (pow_pos ChartScales.Tg_pos _).ne'
-  have hQ : ChartScales.Q n ^ (1 + h) ≠ 0 :=
-    (Real.rpow_pos_of_pos (ChartScales.Q_pos n) _).ne'
-  have hp : ChartScales.Q n ^ (-1 - h) = (ChartScales.Q n ^ (1 + h))⁻¹ := by
-    rw [show -1 - h = -(1 + h) by ring, Real.rpow_neg (ChartScales.Q_pos n).le]
-  unfold slotTime
-  rw [map_sub, etaCoordinate_nativeGraph, hp]
-  unfold ChartScales.timeCoefficient
-  field_simp ; ring
-
-theorem hasFDerivAt_slotTime (h : ℝ) (n : ℕ) (center : Plane) (r0 : ℝ) (p : SpaceTime) :
-    HasFDerivAt (slotTime h n center r0)
-      (ChartScales.Q n ^ (-1 - h) • ContinuousLinearMap.fst ℝ ℝ Space) p := by
-  have he : slotTime h n center r0 = fun z =>
-      ChartScales.Q n ^ (-1 - h) * z.1 +
-        (r0 - etaCoordinate center) / ChartScales.timeCoefficient h n := by
-    funext z
-    exact slotTime_affine h n center r0 z
-  rw [he]
-  exact ((ContinuousLinearMap.fst ℝ ℝ Space).hasFDerivAt.const_mul _).add_const _
-
-theorem slotTime_derivative (h : ℝ) (n : ℕ) (center : Plane) (r0 : ℝ)
-    (p v : SpaceTime) :
-    fderiv ℝ (slotTime h n center r0) p v = ChartScales.Q n ^ (-1 - h) * v.1 := by
-  rw [(hasFDerivAt_slotTime h n center r0 p).fderiv]
-  rfl
-
-theorem slotTime_spatial_derivative (h : ℝ) (n : ℕ) (center : Plane) (r0 : ℝ)
-    (p : SpaceTime) (v : Space) : fderiv ℝ (slotTime h n center r0) p (0, v) = 0 := by
-  simp [slotTime_derivative]
-
 /-- Exact integer rounding gives a uniform upper carrier power. -/
 theorem carrier_upper {h : ℝ} (hh : 0 ≤ h) (n : ℕ) :
     (ChartScales.carrier h n : ℝ) ≤ 2 * ChartScales.Q n ^ (-h / 2) := by
@@ -668,21 +632,6 @@ theorem norm_character_jet (c : ℝ) (m : ℕ) (t : ℝ) :
     ‖iteratedFDeriv ℝ m (character c) t‖ = |c| ^ m := by
   rw [norm_iteratedFDeriv_eq_norm_iteratedDeriv, iteratedDeriv_character]
   simp [norm_character, phaseFactor, norm_pow, Complex.norm_I, Complex.norm_real, Real.norm_eq_abs]
-
-/-- Stage harmonics change the multiplicative constant, never the power loss. -/
-theorem rounded_carrier_jet_bound {h : ℝ} (hh : 0 ≤ h) (n m : ℕ)
-    (j : ℤ) {H : ℝ} (hH : |(j : ℝ)| ≤ H) (t : ℝ) :
-    ‖iteratedFDeriv ℝ m (character ((ChartScales.carrier h n : ℝ) * (j : ℝ))) t‖ ≤
-      (2 * H) ^ m * ChartScales.Q n ^ (-(h * (m : ℝ) / 2)) := by
-  rw [norm_character_jet, abs_mul, abs_of_nonneg (Nat.cast_nonneg _)]
-  have hh0 : 0 ≤ H := (abs_nonneg _).trans hH
-  have hk := mul_le_mul (carrier_upper hh n) hH (abs_nonneg _)
-    (mul_nonneg (by norm_num) (Real.rpow_nonneg (ChartScales.Q_pos n).le _))
-  have hp := pow_le_pow_left₀ (by positivity : 0 ≤ (ChartScales.carrier h n : ℝ) * |(j : ℝ)|) hk m
-  apply hp.trans_eq
-  rw [mul_right_comm, mul_pow, ← Real.rpow_mul_natCast (ChartScales.Q_pos n).le]
-  congr 2
-  ring
 
 theorem pointwise_product_jet_bound {E A : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedRing A] [NormedAlgebra ℝ A] {f g : E → A} (hf : ContDiff ℝ ∞ f)
@@ -886,14 +835,6 @@ theorem norm_fstCLM_le (E F : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
   intro x
   change ‖x.1‖ ≤ 1 * max ‖x.1‖ ‖x.2‖
   simpa only [one_mul] using le_max_left ‖x.1‖ ‖x.2‖
-
-theorem norm_sndCLM_le (E F : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] :
-    ‖ContinuousLinearMap.snd ℝ E F‖ ≤ 1 := by
-  refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one ?_
-  intro x
-  change ‖x.2‖ ≤ 1 * max ‖x.1‖ ‖x.2‖
-  simpa only [one_mul] using le_max_right ‖x.1‖ ‖x.2‖
 
 theorem jet_comp_linear_bound {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
@@ -1137,21 +1078,6 @@ theorem slotMap_positive_jet_bound {κ : Plane → Plane} (hκ : ContDiff ℝ �
     hleft.trans ((mul_le_mul norm_embedPolar_le (hbaseb i him) (norm_nonneg _) zero_le_one).trans_eq (one_mul K))
   simpa only [add_assoc, Function.comp_def] using add_le_add hleft' hright
 
-theorem slotMap_physical (κ : Plane → Plane) (h : ℝ) (n : ℕ)
-    (center : Plane) (r0 : ℝ) (p : SpaceTime) :
-    slotMap κ (ChartScales.timeCoefficient h n) center r0 (physicalLift h n p) =
-      (((κ (scaledRadial n p)).1,
-        (ChartScales.Q n ^ (-CoordinateAlgebra.D h) * p.2 2, (1 - p.1) / ChartScales.Q n)),
-       ((κ (scaledRadial n p)).2, slotTime h n center r0 p)) := by
-  rw [slotMap_formula]
-  have hxy : liftXY (physicalLift h n p) = scaledRadial n p := by
-    simp [liftXY_apply, physicalLift, physicalChart, chartLinear_apply, scaledRadial,
-      radialProjection_apply, smul_eq_mul]
-  rw [hxy]
-  ext <;> simp [physicalLift, physicalChart, chartLinear_apply, slotTime,
-    Real.rpow_neg_one, div_eq_mul_inv]
-  ring
-
 /-- Composition of (26) with the actual native slot map. This is the phase
 whose exponential is used in the physical carrier estimate. -/
 noncomputable def liftedPhase (κ : Plane → Plane) (h : ℝ) (n : ℕ)
@@ -1393,23 +1319,6 @@ theorem carrier_class_physical_bound {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1
       mul_le_mul_of_nonneg_left (comparable_rpow hQ hq hlo hhi _) (mul_nonneg hW hD.le)
     _ = _ := by ring
 
-/-- The four actual polar chart extensions supply one common constant for
-all normalized Cartesian phase derivatives; a sector always exists. -/
-theorem physical_polar_chart_available {a b : ℝ} (ha : 0 < a) (m : ℕ) :
-    ∃ K : ℝ, 1 ≤ K ∧ ∀ n : ℕ, ∀ p : SpaceTime, scaledRadial n p ∈ annulus a b →
-      ∃ j : PolarCharts.Index,
-        scaledRadial n p ∈ PolarCharts.sector a b j ∧
-        ContDiff ℝ ∞ (PolarCharts.chart a j) ∧
-        (∀ k ≤ m, ‖iteratedFDeriv ℝ k (PolarCharts.chart a j) (scaledRadial n p)‖ ≤ K) ∧
-        PolarCharts.polar (PolarCharts.chart a j (scaledRadial n p)) = scaledRadial n p := by
-  obtain ⟨K, hK, hbound⟩ := PolarCharts.chart_finiteJets_uniform ha b m
-  refine ⟨K, hK, ?_⟩
-  intro n p hp
-  obtain ⟨j, hj⟩ := PolarCharts.annulus_covered ha hp
-  exact ⟨j, hj, PolarCharts.chart_contDiff ha j,
-    (fun k hk => hbound j k hk _ hp.1),
-    PolarCharts.polar_chart ha j (PolarCharts.sector_subset_chartDomain ha j hj)⟩
-
 @[simp] theorem liftXY_physicalLift (h : ℝ) (n : ℕ) (p : SpaceTime) :
     liftXY (physicalLift h n p) = scaledRadial n p := by
   simp [liftXY_apply, physicalLift, physicalChart, chartLinear_apply, scaledRadial,
@@ -1429,27 +1338,6 @@ theorem character_phase_eq_harmonic (k : ℝ) (j : ℤ) (ε p pz x0 : ℝ)
   congr 1
   push_cast
   ring
-
-/-- On a covering sector, the phase is the literal Cartesian realization
-of (26), with `R=√(x²+y²)/√Q` and an actual local arctangent angle. -/
-theorem liftedPhase_physical_formula {a b : ℝ} (ha : 0 < a)
-    (chart : PolarCharts.Index) (h : ℝ) (n : ℕ) (center : Plane)
-    (r0 p pz x0 : ℝ) (F G : Slow → ℝ) (w : SpaceTime)
-    (hw : scaledRadial n w ∈ PolarCharts.sector a b chart) :
-    let R := PolarCharts.radius (scaledRadial n w)
-    let θ := Real.arctan ((PolarCharts.rotate chart (scaledRadial n w)).2 /
-      (PolarCharts.rotate chart (scaledRadial n w)).1) + PolarCharts.offset chart
-    let Z := ChartScales.Q n ^ (-CoordinateAlgebra.D h) * w.2 2
-    let T := (1 - w.1) / ChartScales.Q n
-    liftedPhase (PolarCharts.chart a chart) h n center r0 p pz x0 F G (physicalLift h n w) =
-      p * θ + (pz / ChartScales.epsilon h n) * Z + x0 * R -
-        slotTime h n center r0 w * (p * F (R, (Z, T)) + pz * G (R, (Z, T))) := by
-  dsimp only
-  unfold liftedPhase
-  rw [Function.comp_apply, slotMap_physical,
-    PolarCharts.chart_eq_localChart ha chart (PolarCharts.sector_subset_chartDomain ha chart hw),
-    PolarCharts.localChart_apply]
-  rfl
 
 /-- All polar branches share the same physical bound for the actual phase
 (26). No derivative hypothesis on the phase or on the native graph occurs:

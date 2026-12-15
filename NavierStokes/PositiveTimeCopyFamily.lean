@@ -42,27 +42,11 @@ theorem gate_amplitude_eq (f : CopyFamily H K) (k : K) (I : WaveIndex H)
     {x : LiftPoint} (hx : x ∈ liftPast) : (gate f).amplitude k I x = f.amplitude k I x := by
   simp only [gate, ite_eq_left hx]
 
-theorem gate_amplitude_zero (f : CopyFamily H K) (k : K) (I : WaveIndex H)
-    {x : LiftPoint} (hx : x ∉ liftPast) : (gate f).amplitude k I x = 0 := by
-  simp only [gate, ite_eq_right hx]
-
 theorem gate_amplitude_ne_zero_iff (f : CopyFamily H K) (k : K) (I : WaveIndex H)
     (x : LiftPoint) :
     (gate f).amplitude k I x ≠ 0 ↔ x ∈ liftPast ∧ f.amplitude k I x ≠ 0 := by
   classical
   by_cases hx : x ∈ liftPast <;> simp [gate, hx]
-
-theorem gate_amplitude_germ (f : CopyFamily H K) (k : K) (I : WaveIndex H)
-    {x : LiftPoint} (hx : x ∈ liftPast) :
-    (gate f).amplitude k I =ᶠ[𝓝 x] f.amplitude k I := by
-  filter_upwards [liftPast_open.mem_nhds hx] with y hy
-  exact gate_amplitude_eq f k I hy
-
-theorem gate_amplitude_jets (f : CopyFamily H K) (k : K) (I : WaveIndex H)
-    {x : LiftPoint} (hx : x ∈ liftPast) (m : ℕ) :
-    iteratedFDeriv ℝ m ((gate f).amplitude k I) x =
-      iteratedFDeriv ℝ m (f.amplitude k I) x :=
-  PhysicalWaveSum.iteratedFDeriv_eq_of_eventuallyEq (gate_amplitude_germ f k I hx) m
 
 theorem gate_amplitude_support_subset (f : CopyFamily H K) (k : K) (I : WaveIndex H) :
     support ((gate f).amplitude k I) ⊆ support (f.amplitude k I) :=
@@ -110,69 +94,16 @@ theorem term_eq (I : WaveIndex H) (k : K) {w : SpaceTime} (hw : w ∈ pretermina
   simp only [CopyFamily.term, CopyFamily.copy, PhysicalWaveSum.WaveFamily.term,
     PhysicalWaveSum.globalWave, PhysicalWaveSum.commonWave, gate, ite_eq_left hl]
 
-theorem term_zero (I : WaveIndex H) (k : K) {w : SpaceTime} (hw : w ∉ preterminal) :
-    (gate f).term a h r0 I k w = 0 := by
-  apply PhysicalWaveSum.globalWave_eq_zero
-  exact gate_amplitude_zero f k I (fun hl => hw ((commonLift_mem_liftPast_iff h
-    I.1.val.1 (f.gap I.1) w).mp hl))
-
-theorem term_germ (I : WaveIndex H) (k : K) {w : SpaceTime} (hw : w ∈ preterminal) :
-    (gate f).term a h r0 I k =ᶠ[𝓝 w] f.term a h r0 I k := by
-  filter_upwards [PhysicalWaveSum.preterminal_open.mem_nhds hw] with y hy
-  exact term_eq f a h r0 I k hy
-
-theorem term_jets (I : WaveIndex H) (k : K) {w : SpaceTime} (hw : w ∈ preterminal) (m : ℕ) :
-    iteratedFDeriv ℝ m ((gate f).term a h r0 I k) w =
-      iteratedFDeriv ℝ m (f.term a h r0 I k) w :=
-  PhysicalWaveSum.iteratedFDeriv_eq_of_eventuallyEq (term_germ f a h r0 I k hw) m
-
-theorem term_support_subset (I : WaveIndex H) (k : K) :
-    support ((gate f).term a h r0 I k) ⊆ support (f.term a h r0 I k) := by
-  intro w hw
-  by_cases ht : w ∈ preterminal
-  · simpa only [mem_support, term_eq f a h r0 I k ht] using hw
-  · exact (hw (term_zero f a h r0 I k ht)).elim
-
-theorem term_tsupport_subset (I : WaveIndex H) (k : K) :
-    tsupport ((gate f).term a h r0 I k) ⊆ tsupport (f.term a h r0 I k) :=
-  closure_mono (term_support_subset f a h r0 I k)
-
 theorem periodized_eq (I : WaveIndex H) {w : SpaceTime} (hw : w ∈ preterminal) :
     (gate f).periodized a h r0 I w = f.periodized a h r0 I w := by
   apply tsum_congr
   intro k
   exact term_eq f a h r0 I k hw
 
-theorem periodized_zero (I : WaveIndex H) {w : SpaceTime} (hw : w ∉ preterminal) :
-    (gate f).periodized a h r0 I w = 0 := by
-  simp only [CopyFamily.periodized, term_zero f a h r0 I _ hw, tsum_zero]
-
-theorem periodized_germ (I : WaveIndex H) {w : SpaceTime} (hw : w ∈ preterminal) :
-    (gate f).periodized a h r0 I =ᶠ[𝓝 w] f.periodized a h r0 I := by
-  filter_upwards [PhysicalWaveSum.preterminal_open.mem_nhds hw] with y hy
-  exact periodized_eq f a h r0 I hy
-
-theorem periodized_jets (I : WaveIndex H) {w : SpaceTime} (hw : w ∈ preterminal) (m : ℕ) :
-    iteratedFDeriv ℝ m ((gate f).periodized a h r0 I) w =
-      iteratedFDeriv ℝ m (f.periodized a h r0 I) w :=
-  PhysicalWaveSum.iteratedFDeriv_eq_of_eventuallyEq (periodized_germ f a h r0 I hw) m
-
 theorem sum_eq {w : SpaceTime} (hw : w ∈ preterminal) :
     (gate f).sum a h r0 w = f.sum a h r0 w := by
   exact congrArg (fun g : WaveIndex H → ℂ => ∑ᶠ I, g I)
     (funext (fun I => periodized_eq f a h r0 I hw))
-
-theorem sum_zero {w : SpaceTime} (hw : w ∉ preterminal) : (gate f).sum a h r0 w = 0 := by
-  simp only [CopyFamily.sum, periodized_zero f a h r0 _ hw, finsum_zero]
-
-theorem sum_germ {w : SpaceTime} (hw : w ∈ preterminal) :
-    (gate f).sum a h r0 =ᶠ[𝓝 w] f.sum a h r0 := by
-  filter_upwards [PhysicalWaveSum.preterminal_open.mem_nhds hw] with y hy
-  exact sum_eq f a h r0 hy
-
-theorem sum_jets {w : SpaceTime} (hw : w ∈ preterminal) (m : ℕ) :
-    iteratedFDeriv ℝ m ((gate f).sum a h r0) w = iteratedFDeriv ℝ m (f.sum a h r0) w :=
-  PhysicalWaveSum.iteratedFDeriv_eq_of_eventuallyEq (sum_germ f a h r0 hw) m
 
 end PhysicalFields
 
@@ -184,21 +115,6 @@ theorem vectorSum_eq {w : SpaceTime} (hw : w ∈ preterminal) :
     PhysicalCopyBounds.vectorSum (fun i => gate (f i)) a h r0 w =
       PhysicalCopyBounds.vectorSum f a h r0 w := by
   simp only [PhysicalCopyBounds.vectorSum, sum_eq (f _) a h r0 hw]
-
-theorem vectorSum_zero {w : SpaceTime} (hw : w ∉ preterminal) :
-    PhysicalCopyBounds.vectorSum (fun i => gate (f i)) a h r0 w = 0 := by
-  simp only [PhysicalCopyBounds.vectorSum, sum_zero (f _) a h r0 hw, map_zero, Finset.sum_const_zero]
-
-theorem vectorSum_germ {w : SpaceTime} (hw : w ∈ preterminal) :
-    PhysicalCopyBounds.vectorSum (fun i => gate (f i)) a h r0 =ᶠ[𝓝 w]
-      PhysicalCopyBounds.vectorSum f a h r0 := by
-  filter_upwards [PhysicalWaveSum.preterminal_open.mem_nhds hw] with y hy
-  exact vectorSum_eq f a h r0 hy
-
-theorem vectorSum_jets {w : SpaceTime} (hw : w ∈ preterminal) (m : ℕ) :
-    iteratedFDeriv ℝ m (PhysicalCopyBounds.vectorSum (fun i => gate (f i)) a h r0) w =
-      iteratedFDeriv ℝ m (PhysicalCopyBounds.vectorSum f a h r0) w :=
-  PhysicalWaveSum.iteratedFDeriv_eq_of_eventuallyEq (vectorSum_germ f a h r0 hw) m
 
 end VectorFields
 

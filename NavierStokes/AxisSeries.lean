@@ -154,22 +154,6 @@ theorem bessel_contiguous (k : ℕ) (t : ℝ) :
   unfold bessel
   ring
 
-theorem second_deriv_bessel (k : ℕ) (t : ℝ) :
-    deriv (deriv (bessel k)) t = bessel (k + 2) t := by
-  rw [deriv_bessel]
-  simpa only [neg_neg, Nat.add_assoc] using (hasDerivAt_bessel (k + 1) t).fun_neg.deriv
-
-/-- An actual differential equation for the infinite function. -/
-theorem bessel_ode (k : ℕ) (t : ℝ) :
-    t * deriv (deriv (bessel k)) t + ((k : ℝ) + 1) * deriv (bessel k) t +
-      bessel k t = 0 := by
-  rw [second_deriv_bessel, deriv_bessel, bessel_contiguous k t]
-  ring
-
-theorem bessel_zero (k : ℕ) : bessel k 0 = 1 / (k.factorial : ℝ) := by
-  rw [bessel_eq_constant_add_tail]
-  simp [term]
-
 /-- The leading regular angular profile in the manuscript's scaled radius. -/
 def profile (χ Y : ℝ) : ℝ := bessel 1 ((χ / 2) * Y)
 
@@ -182,9 +166,6 @@ theorem profile_eq_tsum (χ Y : ℝ) :
   congr 2
   ring
 
-theorem profile_zero (χ : ℝ) : profile χ 0 = 1 := by
-  simp [profile, bessel_zero]
-
 theorem hasDerivAt_profile (χ Y : ℝ) :
     HasDerivAt (profile χ) (-(χ / 2) * bessel 2 ((χ / 2) * Y)) Y := by
   convert! (hasDerivAt_bessel 1 ((χ / 2) * Y)).comp Y
@@ -196,25 +177,6 @@ theorem deriv_profile (χ : ℝ) :
     deriv (profile χ) = fun Y : ℝ => -(χ / 2) * bessel 2 ((χ / 2) * Y) := by
   funext Y
   exact (hasDerivAt_profile χ Y).deriv
-
-theorem second_deriv_profile (χ Y : ℝ) :
-    deriv (deriv (profile χ)) Y = (χ / 2) ^ 2 * bessel 3 ((χ / 2) * Y) := by
-  rw [deriv_profile]
-  have h := ((hasDerivAt_bessel 2 ((χ / 2) * Y)).comp Y
-    ((hasDerivAt_id Y).const_mul (χ / 2))).const_mul (-(χ / 2))
-  convert! h.deriv using 1
-  simp only [mul_one]
-  ring
-
-/-- The leading regular equation `2(YΦ''+2Φ') = -χΦ`, for the actual sum. -/
-theorem profile_scaled_ode (χ Y : ℝ) :
-    2 * (Y * deriv (deriv (profile χ)) Y + 2 * deriv (profile χ) Y) =
-      -χ * profile χ Y := by
-  rw [second_deriv_profile, deriv_profile]
-  unfold profile
-  rw [bessel_contiguous 1 ((χ / 2) * Y)]
-  norm_num
-  ring
 
 /-- The exact successive-term ratio, including its sign. -/
 theorem term_succ_ratio (k n : ℕ) (t : ℝ) :
@@ -304,11 +266,6 @@ theorem profile_gt_quarter (χ Y : ℝ) (hχ0 : 0 ≤ χ) (hχ1 : χ ≤ 1)
   apply bessel_one_gt_quarter
   · positivity
   · nlinarith [mul_nonneg (sub_nonneg.mpr hχ1) hY0]
-
-theorem profile_pos (χ Y : ℝ) (hχ0 : 0 ≤ χ) (hχ1 : χ ≤ 1)
-    (hY0 : 0 ≤ Y) (hY1 : Y ≤ 41 / 10) : 0 < profile χ Y := by
-  have h := profile_gt_quarter χ Y hχ0 hχ1 hY0 hY1
-  linarith
 
 /-- A convergent alternating tail beginning with its positive sign has
 nonnegative total, for every offset starting after at least one term. -/

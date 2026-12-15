@@ -515,13 +515,6 @@ theorem extract_field (c : Coefficients D) (k : ℝ) (Φ : D → ℝ)
   rw [AddMonoidAlgebra.coeff_mul_single_apply]
   simp
 
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-/-- For a nonzero angular frequency the coefficients are uniquely determined by the field. -/
-theorem coefficients_unique {c d : Coefficients D} (k : ℝ) (Φ : D → ℝ)
-    {kp : ℤ} (hkp : kp ≠ 0) (he : field c k Φ kp = field d k Φ kp) : c = d := by
-  ext j x
-  rw [← extract_field c k Φ hkp j x, he, extract_field d k Φ hkp j x]
-
 noncomputable def nonconstant (c : Coefficients D) : Coefficients D := c.erase 0
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
@@ -542,13 +535,6 @@ theorem field_nonconstant (c : Coefficients D) (k : ℝ) (Φ : D → ℝ)
   rw [nonconstant_eq_sub, field_sub, field_constant]
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem angularMean_nonconstant (c : Coefficients D) (k : ℝ) (Φ : D → ℝ)
-    {kp : ℤ} (hkp : kp ≠ 0) (x : D) :
-    angularMean (fun θ => field (nonconstant c) k Φ kp (x, θ)) = 0 := by
-  rw [angularMean_field _ k Φ hkp x]
-  simp [nonconstant]
-
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
 theorem nonconstant_conjugate {c : Coefficients D} (hc : ConjugateSymmetric c) :
     ConjugateSymmetric (nonconstant c) := by
   intro j x
@@ -562,12 +548,6 @@ theorem band_nonconstant {c : Coefficients D} {N : ℕ} (hc : BandLimited c N) :
   intro j hj
   exact hc j ((Finset.mem_erase.mp (show j ∈ c.support.erase 0 by
     simpa only [nonconstant, HarmonicFields.Coefficients.support, AddMonoidAlgebra.coeff_erase, Finsupp.support_erase] using hj)).2)
-
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-theorem nonconstant_support {c : Coefficients D} {j : ℤ}
-    (hj : j ∈ (nonconstant c).support) : j ≠ 0 := by
-  exact (Finset.mem_erase.mp (show j ∈ c.support.erase 0 by
-    simpa only [nonconstant, HarmonicFields.Coefficients.support, AddMonoidAlgebra.coeff_erase, Finsupp.support_erase] using hj)).1
 
 theorem SmoothCoefficients.nonconstant {U : Set D} {c : Coefficients D}
     (hc : SmoothCoefficients U c) : SmoothCoefficients U (nonconstant c) := by
@@ -707,23 +687,6 @@ theorem nonlinearResidual_add_sub {U : Set D} (hU : IsOpen U) (ε : ℝ) (R : D 
   abel
 
 
-theorem transport_zero_of_disjoint (R : D → ℝ) (Vr Vθ Vz : D → D)
-    {u v : D → ComplexVector} (hd : Disjoint (tsupport u) (tsupport v)) (x : D) :
-    LinearWaveResidual.transport R Vr Vθ Vz u v x = 0 := by
-  by_cases hu : u x = 0
-  · ext i
-    simp [LinearWaveResidual.transport, hu]
-  · have hux : x ∈ tsupport u := subset_closure (by simpa only [Function.mem_support] using hu)
-    have hvx : x ∉ tsupport v := fun hx => Set.disjoint_left.mp hd hux hx
-    have he : v =ᶠ[𝓝 x] 0 := notMem_tsupport_iff_eventuallyEq.mp hvx
-    have hv : v x = 0 := he.eq_of_nhds
-    have hvd (i : Fin 3) (V : D → D) : along V (fun y => v y i) x = 0 := by
-      have hei : (fun y => v y i) =ᶠ[𝓝 x] (fun _ : D => (0 : ℂ)) :=
-        he.mono (fun _ hy => congrFun hy i)
-      simp only [along, hei.fderiv_eq, fderiv_fun_const, Pi.zero_apply, _root_.zero_apply]
-    ext i
-    fin_cases i <;> simp [LinearWaveResidual.transport, hv, hvd, angularGenerator]
-
 theorem transport_sum_left {ι : Type*} (s : Finset ι) (R : D → ℝ) (Vr Vθ Vz : D → D)
     (u : ι → D → ComplexVector) (v : D → ComplexVector) (x : D) :
     LinearWaveResidual.transport R Vr Vθ Vz (∑ l ∈ s, u l) v x =
@@ -753,22 +716,6 @@ theorem transport_sum_right {ι : Type*} (s : Finset ι) (R : D → ℝ) (Vr Vθ
       have hsum (i : Fin 3) : DifferentiableAt ℝ (fun y => (∑ j ∈ s, v j) y i) x := by
         simpa only [Finset.sum_apply] using DifferentiableAt.fun_sum (fun j hj => hsv j hj i)
       rw [transport_add_right R Vr Vθ Vz u (v l) _ hlv hsum, ih hsv]
-
-theorem transport_sum_self {ι : Type*} (s : Finset ι) (R : D → ℝ) (Vr Vθ Vz : D → D)
-    (u : ι → D → ComplexVector) {x : D}
-    (hu : ∀ l ∈ s, ∀ i, DifferentiableAt ℝ (fun y => u l y i) x)
-    (hdisj : ∀ l ∈ s, ∀ j ∈ s, l ≠ j → Disjoint (tsupport (u l)) (tsupport (u j))) :
-    LinearWaveResidual.transport R Vr Vθ Vz (∑ l ∈ s, u l) (∑ l ∈ s, u l) x =
-      ∑ l ∈ s, LinearWaveResidual.transport R Vr Vθ Vz (u l) (u l) x := by
-  classical
-  rw [transport_sum_left]
-  apply Finset.sum_congr rfl
-  intro l hl
-  rw [transport_sum_right s R Vr Vθ Vz (u l) u hu]
-  apply Finset.sum_eq_single l
-  · intro j hj hjl
-    exact transport_zero_of_disjoint R Vr Vθ Vz (hdisj l hl j hj (Ne.symm hjl)) x
-  · exact fun h => (h hl).elim
 
 theorem linearResidual_sum {ι : Type*} (s : Finset ι) {U : Set D} (hU : IsOpen U)
     (ε : ℝ) (R : D → ℝ) {Vr Vθ Vz : D → D} (Vt : D → D)
@@ -803,22 +750,6 @@ theorem linearResidual_sum {ι : Type*} (s : Finset ι) {U : Set D} (hU : IsOpen
         simp only [Finset.sum_apply]
       rw [linearResidual_add hU ε R Vt hr hθ hz B (u l) _ (p l) _ hlu hsum hlp
         hsump hx, ih hsu hsp]
-
-theorem nonlinearResidual_sum {ι : Type*} (s : Finset ι) {U : Set D} (hU : IsOpen U)
-    (ε : ℝ) (R : D → ℝ) {Vr Vθ Vz : D → D} (Vt : D → D)
-    (hr : ContDiffOn ℝ ∞ Vr U) (hθ : ContDiffOn ℝ ∞ Vθ U) (hz : ContDiffOn ℝ ∞ Vz U)
-    (B : D → ComplexVector) (u : ι → D → ComplexVector) (p : ι → D → ℂ)
-    (hu : ∀ l ∈ s, ∀ i, ContDiffOn ℝ ∞ (fun y => u l y i) U)
-    (hp : ∀ l ∈ s, ContDiffOn ℝ ∞ (p l) U)
-    (hdisj : ∀ l ∈ s, ∀ j ∈ s, l ≠ j → Disjoint (tsupport (u l)) (tsupport (u j)))
-    {x : D} (hx : x ∈ U) :
-    nonlinearResidual ε R Vr Vθ Vz Vt B (∑ l ∈ s, u l) (∑ l ∈ s, p l) x =
-      ∑ l ∈ s, nonlinearResidual ε R Vr Vθ Vz Vt B (u l) (p l) x := by
-  unfold nonlinearResidual
-  rw [linearResidual_sum s hU ε R Vt hr hθ hz B u p hu hp hx,
-    transport_sum_self s R Vr Vθ Vz u (fun l hl i =>
-      ((hu l hl i).contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)) hdisj,
-    Finset.sum_add_distrib]
 
 theorem linearResidual_base_add (ε : ℝ) (R : D → ℝ) (Vr Vθ Vz Vt : D → D)
     (B M a : D → ComplexVector) (p : D → ℂ) {x : D}
@@ -1088,60 +1019,6 @@ theorem LabelData.residualCoefficients_field {U : Set D} (hU : IsOpen U) (g : Fr
   rw [← he]
   rfl
 
-theorem goodResidual_grouped {ι : Type*} (labels : Finset ι) (data : ι → LabelData D)
-    {U : Set D} (hU : IsOpen U) {g : Frame D} (hg : g.Regular U)
-    (B M : D → ComplexVector) (p : D → ℂ) (virtual : D → Fin 3 → ℝ)
-    (hB : ∀ i, ContDiffOn ℝ ∞ (fun y => B y i) U)
-    (hM : ∀ i, ContDiffOn ℝ ∞ (fun y => M y i) U) (hp : ContDiffOn ℝ ∞ p U)
-    (hd : ∀ l ∈ labels, (data l).Regular U)
-    (hdisj : ∀ l ∈ labels, ∀ j ∈ labels, l ≠ j →
-      Disjoint (tsupport (data l).wave) (tsupport (data j).wave))
-    {x : D × ℝ} (hx : x ∈ liftDomain U) (i : Fin 3) :
-    goodResidual labels data g B M p virtual x i =
-      (meanCoefficients g B M p i 0 x.1).re + virtual x.1 i +
-      ∑ l ∈ labels, (field ((data l).residualCoefficients g B M i)
-        (data l).frequency (data l).phase (data l).angularFrequency x).re := by
-  have hlu := liftDomain_open hU
-  have hf : MapsTo (Prod.fst : D × ℝ → D) (liftDomain U) U := fun _ hy => hy.1
-  have hBl i : ContDiffOn ℝ ∞ (fun y : D × ℝ => B y.1 i) (liftDomain U) :=
-    (hB i).comp contDiffOn_fst hf
-  have hMl i : ContDiffOn ℝ ∞ (fun y : D × ℝ => M y.1 i) (liftDomain U) :=
-    (hM i).comp contDiffOn_fst hf
-  have hpl : ContDiffOn ℝ ∞ (fun y : D × ℝ => p y.1) (liftDomain U) :=
-    hp.comp contDiffOn_fst hf
-  have hvel (l) (hl : l ∈ labels) (j : Fin 3) :
-      ContDiffOn ℝ ∞ (fun y => (data l).wave y j) (liftDomain U) :=
-    field_smoothOn ((hd l hl).velocity j) (hd l hl).phase _ _
-  have hpres (l) (hl : l ∈ labels) :
-      ContDiffOn ℝ ∞ (data l).pressureField (liftDomain U) :=
-    field_smoothOn (hd l hl).pressure (hd l hl).phase _ _
-  have hsumv (j : Fin 3) : ContDiffOn ℝ ∞
-      (fun y => (∑ l ∈ labels, (data l).wave) y j) (liftDomain U) := by
-    simpa only [Finset.sum_apply] using ContDiffOn.sum (fun l hl => hvel l hl j)
-  have hsump : ContDiffOn ℝ ∞ (∑ l ∈ labels, (data l).pressureField) (liftDomain U) := by
-    convert! ContDiffOn.sum hpres using 1
-    ext y
-    simp only [Finset.sum_apply]
-  have hm := Actual.nonlinearResidual_mean_add (Vθ := angularDirection) hlu g.viscosity (fun y => g.radius y.1)
-    (liftDirection g.time) (liftDirection_smooth hg.radial) contDiffOn_const
-    (liftDirection_smooth hg.axial) (fun y => B y.1) (fun y => M y.1)
-    (∑ l ∈ labels, (data l).wave) (fun y => p y.1) (∑ l ∈ labels, (data l).pressureField)
-    hBl hMl hsumv hpl hsump hx
-  have hs := Actual.nonlinearResidual_sum (Vθ := angularDirection) labels hlu g.viscosity (fun y => g.radius y.1)
-    (liftDirection g.time) (liftDirection_smooth hg.radial) contDiffOn_const
-    (liftDirection_smooth hg.axial) ((fun y => B y.1) + (fun y => M y.1))
-    (fun l => (data l).wave) (fun l => (data l).pressureField) hvel hpres hdisj hx
-  have hcoef := meanCoefficients_field hU g hg.radial hg.axial B M p hB hM hp hx
-  have hsumcoef := Finset.sum_congr (s₁ := labels) (s₂ := labels) rfl (fun l hl =>
-    LabelData.residualCoefficients_field hU g hg.radial hg.axial B M hB hM
-      (data l) (hd l hl) hx i)
-  unfold goodResidual
-  rw [hm, hs, hcoef]
-  simp only [Pi.add_apply, Finset.sum_apply, Complex.add_re, Complex.re_sum]
-  rw [hsumcoef]
-  simp only [Finset.sum_sub_distrib]
-  ring
-
 theorem LabelData.residualCoefficients_band (d : LabelData D) (g : Frame D)
     (B M : D → ComplexVector) {N E : ℕ}
     (hu : ∀ i, BandLimited (d.velocity i) N) (hp : BandLimited d.pressure N)
@@ -1159,14 +1036,6 @@ theorem LabelData.waveResidualCoefficients_band (d : LabelData D) (g : Frame D)
     (hg : ∀ i, BandLimited (d.gaussian i) E) (ha : ∀ i, BandLimited (d.aliasError i) E) :
     ∀ i, BandLimited (d.waveResidualCoefficients g B M i) (max (N + N) E) :=
   fun i => band_nonconstant (d.residualCoefficients_band g B M hu hp hg ha i)
-
-theorem LabelData.waveResidualCoefficients_values (d : LabelData D) (g : Frame D)
-    (B M : D → ComplexVector) {N E : ℕ}
-    (hu : ∀ i, BandLimited (d.velocity i) N) (hp : BandLimited d.pressure N)
-    (hg : ∀ i, BandLimited (d.gaussian i) E) (ha : ∀ i, BandLimited (d.aliasError i) E)
-    (i : Fin 3) (j : ℤ) (hj : j ∈ (d.waveResidualCoefficients g B M i).support) :
-    j ≠ 0 ∧ j.natAbs ≤ max (N + N) E :=
-  ⟨nonconstant_support hj, d.waveResidualCoefficients_band g B M hu hp hg ha i j hj⟩
 
 theorem LabelData.residualCoefficients_conjugate (d : LabelData D) (g : Frame D)
     (B M : D → ComplexVector) (i : Fin 3) : ConjugateSymmetric (d.residualCoefficients g B M i) :=
@@ -1188,12 +1057,6 @@ theorem LabelData.waveResidualCoefficients_smooth {U : Set D} (hU : IsOpen U)
   exact (((smooth_nonlinearResidual hU hg hd.phase d.frequency d.angularFrequency
     (fun i => smoothCoefficients_constant ((hB i).add (hM i))) hd.velocity hd.pressure i).sub
       (hgaussian i)).sub (halias i)).realCoefficients.nonconstant
-
-theorem LabelData.extract_residual (d : LabelData D) (g : Frame D)
-    (B M : D → ComplexVector) (hkp : d.angularFrequency ≠ 0) (i : Fin 3) (j : ℤ) (x : D) :
-    extract (field (d.residualCoefficients g B M i) d.frequency d.phase d.angularFrequency)
-      d.frequency d.phase d.angularFrequency j x = d.residualCoefficients g B M i j x :=
-  extract_field _ _ _ hkp _ _
 
 noncomputable def realAngularMean (f : ℝ → ℝ) : ℝ :=
   (∫ θ in (0 : ℝ)..period, f θ) / period
@@ -1232,64 +1095,11 @@ noncomputable def meanResidualValue {ι : Type*} (labels : Finset ι) (data : ι
   (meanCoefficients g B M p i 0 x).re + virtual x i +
     ∑ l ∈ labels, (data l |>.residualCoefficients g B M i 0 x).re
 
-theorem goodResidual_angularMean {ι : Type*} (labels : Finset ι) (data : ι → LabelData D)
-    {U : Set D} (hU : IsOpen U) {g : Frame D} (hg : g.Regular U)
-    (B M : D → ComplexVector) (p : D → ℂ) (virtual : D → Fin 3 → ℝ)
-    (hB : ∀ i, ContDiffOn ℝ ∞ (fun y => B y i) U)
-    (hM : ∀ i, ContDiffOn ℝ ∞ (fun y => M y i) U) (hp : ContDiffOn ℝ ∞ p U)
-    (hd : ∀ l ∈ labels, (data l).Regular U)
-    (hdisj : ∀ l ∈ labels, ∀ j ∈ labels, l ≠ j →
-      Disjoint (tsupport (data l).wave) (tsupport (data j).wave))
-    (hkp : ∀ l ∈ labels, (data l).angularFrequency ≠ 0) {x : D} (hx : x ∈ U) (i : Fin 3) :
-    realAngularMean (fun θ => goodResidual labels data g B M p virtual (x, θ) i) =
-      meanResidualValue labels data g B M p virtual x i := by
-  have he : (fun θ => goodResidual labels data g B M p virtual (x, θ) i) =
-      fun θ => (meanCoefficients g B M p i 0 x).re + virtual x i +
-        ∑ l ∈ labels, (field ((data l).residualCoefficients g B M i)
-          (data l).frequency (data l).phase (data l).angularFrequency (x, θ)).re := by
-    funext θ
-    exact goodResidual_grouped labels data hU hg B M p virtual hB hM hp hd hdisj ⟨hx, mem_univ θ⟩ i
-  let F : ι → ℝ → ℝ := fun l θ => (field ((data l).residualCoefficients g B M i)
-    (data l).frequency (data l).phase (data l).angularFrequency (x, θ)).re
-  have hF (l : ι) : Continuous (F l) :=
-    Complex.continuous_re.comp (field_angular_continuous _ _ _ _ _)
-  rw [he]
-  change realAngularMean (fun θ => (meanCoefficients g B M p i 0 x).re + virtual x i +
-    ∑ l ∈ labels, F l θ) = _
-  rw [realAngularMean_add (f := fun _ => (meanCoefficients g B M p i 0 x).re + virtual x i)
-    (g := fun θ => ∑ l ∈ labels, F l θ) continuous_const
-    (continuous_finsetSum labels (fun l _ => hF l)),
-    realAngularMean_const, realAngularMean_sum labels F (fun l _ => hF l)]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro l hl
-  exact realAngularMean_field _ _ _ (hkp l hl) x
-
 noncomputable def goodWaveResidual {ι : Type*} (labels : Finset ι) (data : ι → LabelData D)
     (g : Frame D) (B M : D → ComplexVector) (p : D → ℂ) (virtual : D → Fin 3 → ℝ)
     (x : D × ℝ) (i : Fin 3) : ℝ :=
   goodResidual labels data g B M p virtual x i -
     realAngularMean (fun θ => goodResidual labels data g B M p virtual (x.1, θ) i)
-
-/-- Exact reconstruction of the good nonconstant PDE residual by native-label blocks. -/
-theorem goodWaveResidual_grouped {ι : Type*} (labels : Finset ι) (data : ι → LabelData D)
-    {U : Set D} (hU : IsOpen U) {g : Frame D} (hg : g.Regular U)
-    (B M : D → ComplexVector) (p : D → ℂ) (virtual : D → Fin 3 → ℝ)
-    (hB : ∀ i, ContDiffOn ℝ ∞ (fun y => B y i) U)
-    (hM : ∀ i, ContDiffOn ℝ ∞ (fun y => M y i) U) (hp : ContDiffOn ℝ ∞ p U)
-    (hd : ∀ l ∈ labels, (data l).Regular U)
-    (hdisj : ∀ l ∈ labels, ∀ j ∈ labels, l ≠ j →
-      Disjoint (tsupport (data l).wave) (tsupport (data j).wave))
-    (hkp : ∀ l ∈ labels, (data l).angularFrequency ≠ 0) {x : D × ℝ}
-    (hx : x ∈ liftDomain U) (i : Fin 3) :
-    goodWaveResidual labels data g B M p virtual x i =
-      ∑ l ∈ labels, (field ((data l).waveResidualCoefficients g B M i)
-        (data l).frequency (data l).phase (data l).angularFrequency x).re := by
-  rw [goodWaveResidual, goodResidual_grouped labels data hU hg B M p virtual hB hM hp hd hdisj hx i,
-    goodResidual_angularMean labels data hU hg B M p virtual hB hM hp hd hdisj hkp hx.1 i]
-  simp only [meanResidualValue, LabelData.waveResidualCoefficients, field_nonconstant, Complex.sub_re,
-    Finset.sum_sub_distrib]
-  ring
 
 /-! ## The stored correction state and its actual grouped residual -/
 
@@ -1380,13 +1190,6 @@ theorem ofBlock_tsupport_wave (b : CorrectionState.HarmonicBlock D)
     rw [ofBlock_wave, h]
     rfl
 
-theorem ofBlock_regular {U : Set D} (b : CorrectionState.HarmonicBlock D)
-    (gaussian aliasError : BlockCoefficients D) (n : ℕ)
-    (hΦ : ContDiffOn ℝ ∞ (b.phase n) U)
-    (hv : ∀ i, SmoothCoefficients U (b.velocity n i)) (hp : SmoothCoefficients U (b.pressure n)) :
-    (ofBlock b gaussian aliasError n).Regular U :=
-  ⟨hΦ, fun i => (hv i).realCoefficients, hp.realCoefficients⟩
-
 /-- Only representations of the stored fields are inputs; no residual identity is assumed.
 The finite label set may vary with the band. -/
 structure BlockRepresentation {ι : Type*} (labels : ℕ → Finset ι)
@@ -1473,51 +1276,12 @@ structure ExtractionRegular {ι : Type*} (U : Set D) (c : CorrectionState.Contex
     Disjoint (tsupport ((blockFamily l).oscillation n)) (tsupport ((blockFamily j).oscillation n))
   angular_nonzero : ∀ l ∈ labels n, (blockFamily l).angularFrequency n ≠ 0
 
-theorem ExtractionRegular.dataDisjoint {ι : Type*} {U : Set D} {c : CorrectionState.Context D}
-    {s : CorrectionState.State D} {labels : ℕ → Finset ι}
-    {blocks : ι → CorrectionState.HarmonicBlock D} {gaussian aliasError : ι → BlockCoefficients D} {n : ℕ}
-    (h : ExtractionRegular U c s labels blocks gaussian aliasError n) :
-    ∀ l ∈ labels n, ∀ j ∈ labels n, l ≠ j →
-      Disjoint (tsupport (ofBlock (blocks l) (gaussian l) (aliasError l) n).wave)
-        (tsupport (ofBlock (blocks j) (gaussian j) (aliasError j) n).wave) := by
-  intro l hl j hj hlj
-  simpa only [ofBlock_tsupport_wave] using h.disjoint l hl j hj hlj
-
-/-- The forcing supplied to each copy solve consists of the actual nonconstant
-PDE coefficients. Finite active sets can change with `n`. -/
-theorem stateGoodWaveResidual_grouped {ι : Type*} {U : Set D} (hU : IsOpen U)
-    {c : CorrectionState.Context D} {s : CorrectionState.State D} {labels : ℕ → Finset ι}
-    {blocks : ι → CorrectionState.HarmonicBlock D} {gaussian aliasError : ι → BlockCoefficients D}
-    (hrep : BlockRepresentation labels blocks gaussian aliasError s) {n : ℕ}
-    (h : ExtractionRegular U c s labels blocks gaussian aliasError n)
-    {x : D × ℝ} (hx : x ∈ liftDomain U) (i : Fin 3) :
-    stateGoodWaveResidual c s n x i =
-      ∑ l ∈ labels n, (residualBlock c s (blocks l) (gaussian l) (aliasError l)).oscillation n x i := by
-  rw [hrep.goodWaveResidual_eq c n x i]
-  exact goodWaveResidual_grouped (labels n) _ hU h.frame _ _ _ _ h.base h.mean
-    (Complex.ofRealCLM.contDiff.comp_contDiffOn h.pressure) h.blocks h.dataDisjoint h.angular_nonzero hx i
-
 noncomputable def stateMeanCoefficientValue {ι : Type*} (labels : ℕ → Finset ι)
     (blocks : ι → CorrectionState.HarmonicBlock D) (gaussian aliasError : ι → BlockCoefficients D)
     (c : CorrectionState.Context D) (s : CorrectionState.State D) (n : ℕ) (x : D) (i : Fin 3) : ℝ :=
   meanResidualValue (labels n) (fun l => ofBlock (blocks l) (gaussian l) (aliasError l) n)
     (contextFrame c n) (contextBase c n) (stateMean s n) (fun y => (s.pressure n y : ℂ))
     (contextVirtual c n) x i
-
-/-- The selected zero mode is the actual angular mean of the stored good residual. -/
-theorem stateMeanCoefficientValue_eq_average {ι : Type*} {U : Set D} (hU : IsOpen U)
-    {c : CorrectionState.Context D} {s : CorrectionState.State D} {labels : ℕ → Finset ι}
-    {blocks : ι → CorrectionState.HarmonicBlock D} {gaussian aliasError : ι → BlockCoefficients D}
-    (hrep : BlockRepresentation labels blocks gaussian aliasError s) {n : ℕ}
-    (h : ExtractionRegular U c s labels blocks gaussian aliasError n)
-    {x : D} (hx : x ∈ U) (i : Fin 3) :
-    stateMeanCoefficientValue labels blocks gaussian aliasError c s n x i =
-      CorrectionState.angularAverage (fun m y => stateGoodResidual c s m y i) n x := by
-  simp only [CorrectionState.angularAverage]
-  simp_rw [hrep.goodResidual_eq c n]
-  exact (goodResidual_angularMean (labels n) _ hU h.frame _ _ _ _ h.base h.mean
-    (Complex.ofRealCLM.contDiff.comp_contDiffOn h.pressure) h.blocks h.dataDisjoint
-    h.angular_nonzero hx i).symm
 
 theorem residualBlock_band (c : CorrectionState.Context D) (s : CorrectionState.State D)
     (b : CorrectionState.HarmonicBlock D) (gaussian aliasError : BlockCoefficients D)
@@ -1538,74 +1302,6 @@ theorem residualBlock_zero_mode (c : CorrectionState.Context D) (s : CorrectionS
     (b : CorrectionState.HarmonicBlock D) (gaussian aliasError : BlockCoefficients D) (n : ℕ) (i : Fin 3) :
     (residualBlock c s b gaussian aliasError).velocity n i 0 = 0 :=
   Finsupp.erase_same
-
-theorem residualBlock_smooth {ι : Type*} {U : Set D} (hU : IsOpen U)
-    {c : CorrectionState.Context D} {s : CorrectionState.State D} {labels : ℕ → Finset ι}
-    {blocks : ι → CorrectionState.HarmonicBlock D} {gaussian aliasError : ι → BlockCoefficients D} {n : ℕ}
-    (h : ExtractionRegular U c s labels blocks gaussian aliasError n) {l : ι} (hl : l ∈ labels n) :
-    ∀ i, SmoothCoefficients U ((residualBlock c s (blocks l) (gaussian l) (aliasError l)).velocity n i) :=
-  LabelData.waveResidualCoefficients_smooth hU h.frame _ _ h.base h.mean _
-    (h.blocks l hl) (h.gaussian l hl) (h.aliasError l hl)
-
-theorem residualBlock_values (c : CorrectionState.Context D) (s : CorrectionState.State D)
-    (b : CorrectionState.HarmonicBlock D) (gaussian aliasError : BlockCoefficients D)
-    {N E : ℕ} (hb : b.BandLimited N)
-    (hg : ∀ n i, BandLimited (gaussian n i) E) (ha : ∀ n i, BandLimited (aliasError n i) E)
-    (n : ℕ) (i : Fin 3) (j : ℤ)
-    (hj : j ∈ ((residualBlock c s b gaussian aliasError).velocity n i).support) :
-    j ≠ 0 ∧ j.natAbs ≤ max (N + N) E :=
-  ⟨nonconstant_support hj, (residualBlock_band c s b gaussian aliasError hb hg ha).1 n i j hj⟩
-
-/-- A fixed stage can have large harmonic values, but the next quadratic stage
-has an explicit bound independent of band and label count. -/
-theorem residualBlock_stage_band (c : CorrectionState.Context D) (s : CorrectionState.State D)
-    (b : CorrectionState.HarmonicBlock D) (gaussian aliasError : BlockCoefficients D)
-    (stage : ℕ) (hb : b.BandLimited (2 ^ stage))
-    (hg : ∀ n i, BandLimited (gaussian n i) (2 ^ (stage + 1)))
-    (ha : ∀ n i, BandLimited (aliasError n i) (2 ^ (stage + 1))) :
-    (residualBlock c s b gaussian aliasError).BandLimited (2 ^ (stage + 1)) := by
-  have he : 2 ^ stage + 2 ^ stage = 2 ^ (stage + 1) := by omega
-  simpa only [he, max_self] using residualBlock_band c s b gaussian aliasError hb hg ha
-
-theorem residualBlock_extract (c : CorrectionState.Context D) (s : CorrectionState.State D)
-    (b : CorrectionState.HarmonicBlock D) (gaussian aliasError : BlockCoefficients D)
-    (n : ℕ) (hkp : b.angularFrequency n ≠ 0) (i : Fin 3) (j : ℤ) (x : D) :
-    extract (fun y => ((residualBlock c s b gaussian aliasError).oscillation n y i : ℂ))
-      (b.frequency n) (b.phase n) (b.angularFrequency n) j x =
-        (residualBlock c s b gaussian aliasError).velocity n i j x := by
-  have he : (fun y => ((residualBlock c s b gaussian aliasError).oscillation n y i : ℂ)) =
-      field ((residualBlock c s b gaussian aliasError).velocity n i)
-        (b.frequency n) (b.phase n) (b.angularFrequency n) := by
-    funext y
-    exact field_real (residualBlock_conjugate c s b gaussian aliasError n i) _ _ _ _
-  rw [he]
-  exact extract_field _ _ _ hkp _ _
-
-theorem residualBlock_mean_zero (c : CorrectionState.Context D) (s : CorrectionState.State D)
-    (b : CorrectionState.HarmonicBlock D) (gaussian aliasError : BlockCoefficients D)
-    (n : ℕ) (hkp : b.angularFrequency n ≠ 0) (i : Fin 3) (x : D) :
-    CorrectionState.angularAverage
-      (fun m y => (residualBlock c s b gaussian aliasError).oscillation m y i) n x = 0 := by
-  change realAngularMean (fun θ => (field
-    ((residualBlock c s b gaussian aliasError).velocity n i)
-    (b.frequency n) (b.phase n) (b.angularFrequency n) (x, θ)).re) = 0
-  rw [realAngularMean_field _ _ _ hkp x, residualBlock_zero_mode]
-  rfl
-
-/-- Reconstruction of the full differentiated residual, with every excluded error restored once. -/
-theorem stateFullResidual_reconstructed {ι : Type*} {U : Set D} (hU : IsOpen U)
-    {c : CorrectionState.Context D} {s : CorrectionState.State D} {labels : ℕ → Finset ι}
-    {blocks : ι → CorrectionState.HarmonicBlock D} {gaussian aliasError : ι → BlockCoefficients D}
-    (hrep : BlockRepresentation labels blocks gaussian aliasError s) {n : ℕ}
-    (h : ExtractionRegular U c s labels blocks gaussian aliasError n)
-    {x : D × ℝ} (hx : x ∈ liftDomain U) (i : Fin 3) :
-    stateFullResidual c s n x i =
-      (∑ l ∈ labels n, (residualBlock c s (blocks l) (gaussian l) (aliasError l)).oscillation n x i) +
-      stateMeanCoefficientValue labels blocks gaussian aliasError c s n x.1 i + s.errors.total n x i := by
-  rw [← stateGoodWaveResidual_grouped hU hrep h hx i,
-    stateMeanCoefficientValue_eq_average hU hrep h hx.1 i]
-  simp only [stateGoodWaveResidual, stateGoodResidual, Pi.sub_apply]
-  ring
 
 /-- The actual graph formula gives smooth directions whenever its primitive radius
 and radial profile are smooth on the annular domain. -/

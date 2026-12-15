@@ -47,30 +47,6 @@ theorem extendEven_pullback {S : Set ℝ} (w : ParametricRadialExtension.Paramet
     extendEven w f (R ^ 2 / 2, eta) = f (R, eta) :=
   ParametricRadialExtension.extension_pullback w f.smooth (fun _ he r => f.even he r) R heta
 
-theorem extendEven_germ {S : Set ℝ} (w : ParametricRadialExtension.ParameterWindow S)
-    (f : EvenProfile S) {p : ℝ × ℝ} (hX : 0 < p.1) (heta : |p.2| < w.inner) :
-    extendEven w f =ᶠ[𝓝 p] xProfile f := by
-  filter_upwards [(isOpen_Ioi.prod isOpen_Ioo).mem_nhds ⟨hX, abs_lt.mp heta⟩] with q hq
-  exact extendEven_eq w f hq.1.le (abs_lt.mpr hq.2).le
-
-theorem extendEven_right_jets {S : Set ℝ} (w : ParametricRadialExtension.ParameterWindow S)
-    (f : EvenProfile S) (m : ℕ) {X eta : ℝ} (hX : 0 ≤ X) (heta : |eta| ≤ w.inner) :
-    iteratedDeriv m (fun Y => extendEven w f (Y, eta)) X =
-      iteratedDerivWithin m (fun Y => xProfile f (Y, eta)) (Ici 0) X :=
-  ParametricRadialExtension.extension_radial_jets w f.smooth (fun _ he R => f.even he R) m hX heta
-
-theorem extendEven_mixed_jets {S : Set ℝ} (w : ParametricRadialExtension.ParameterWindow S)
-    (f : EvenProfile S) (m : ℕ) {p : ℝ × ℝ}
-    (hp : p ∈ Ici 0 ×ˢ Ioo (-w.inner) w.inner) :
-    iteratedFDeriv ℝ m (extendEven w f) p =
-      iteratedFDerivWithin ℝ m (xProfile f) (Ici 0 ×ˢ Ioo (-w.inner) w.inner) p :=
-  ParametricRadialExtension.extension_mixed_jets w f.smooth (fun _ he R => f.even he R) m hp
-
-theorem extendEven_support {S : Set ℝ} (w : ParametricRadialExtension.ParameterWindow S)
-    (f : EvenProfile S) {B : ℝ} (hB : 0 ≤ B) (hs : Exterior B S f) :
-    tsupport (extendEven w f) ⊆ Icc (-1 : ℝ) (B ^ 2 / 2) ×ˢ Icc (-w.outer) w.outer :=
-  ParametricRadialExtension.extension_tsupport w f.smooth (fun _ he R => f.even he R) hB hs
-
 /-- For a profile already zero on a fixed axis neighborhood, remove the
 unused negative-X extension without changing any physical value. -/
 noncomputable def extendCoreZero {S : Set ℝ}
@@ -133,23 +109,6 @@ theorem extendedCoefficient_eq {S : Set ℝ} {h C : ℝ} (s : Scheme S h C)
     extendedCoefficient s hI n i p = xProfile (component (profiles s n) i) p :=
   extendEven_eq _ _ hX (heta.trans (commonWindow s hI).one_lt_inner.le)
 
-theorem extendedCoefficient_support {S : Set ℝ} {h C : ℝ} (s : Scheme S h C)
-    (hI : Icc (-1 : ℝ) 1 ⊆ S) {n : ℕ} (hn : 0 < n) (i : Fin 4) :
-    tsupport (extendedCoefficient s hI n i) ⊆
-      Icc (-1 : ℝ) (s.B ^ 2 / 2) ×ˢ Icc (-(commonWindow s hI).outer) (commonWindow s hI).outer := by
-  apply extendEven_support _ _ s.B_pos.le
-  fin_cases i
-  · exact profiles_phi_exterior s hn
-  · exact profiles_axial_exterior s n
-  · exact profiles_beta_exterior s n
-  · exact profiles_pressure_exterior s hn
-
-theorem extendedCoefficient_compactSupport {S : Set ℝ} {h C : ℝ} (s : Scheme S h C)
-    (hI : Icc (-1 : ℝ) 1 ⊆ S) {n : ℕ} (hn : 0 < n) (i : Fin 4) :
-    HasCompactSupport (extendedCoefficient s hI n i) :=
-  (isCompact_Icc.prod isCompact_Icc).of_isClosed_subset isClosed_closure
-    (extendedCoefficient_support s hI hn i)
-
 theorem extendedCoefficient_zero_exterior {S : Set ℝ} {h C : ℝ} (s : Scheme S h C)
     (hI : Icc (-1 : ℝ) 1 ⊆ S) {n : ℕ} (hn : 0 < n) (i : Fin 4) {p : ℝ × ℝ}
     (hp : s.B ^ 2 / 2 ≤ p.1) : extendedCoefficient s hI n i p = 0 := by
@@ -162,16 +121,6 @@ theorem extendedCoefficient_zero_exterior {S : Set ℝ} {h C : ℝ} (s : Scheme 
   · exact profiles_beta_exterior s n
   · exact profiles_pressure_exterior s hn
 
-theorem extendedCoefficient_inner {S : Set ℝ} {h C rho inner : ℝ} {U : Set ℂ}
-    {base : Fin 5 → SimilarityProfile.InnerProfile} {s : Scheme S h C}
-    {A : SlowRecursion.LocalHierarchy rho U h C base}
-    (L : Localization s A inner) (B0 : BaseAgreement s A inner)
-    (hI : Icc (-1 : ℝ) 1 ⊆ S) {n : ℕ} (hn : 0 < n) (i : Fin 4) {p : ℝ × ℝ}
-    (hX : 0 ≤ p.1) (hi : p.1 < inner) (heta : |p.2| ≤ 1) :
-    extendedCoefficient s hI n i p = SlowRecursion.profile (A.coefficients n (localIndex i)) p := by
-  rw [extendedCoefficient_eq s hI n i hX heta]
-  exact profiles_inner_eq L B0 hn i hX hi (hI (abs_le.mp heta))
-
 theorem extendedCoefficient_axis {S : Set ℝ} {h C rho inner : ℝ} {U : Set ℂ}
     {base : Fin 5 → SimilarityProfile.InnerProfile} {s : Scheme S h C}
     {A : SlowRecursion.LocalHierarchy rho U h C base}
@@ -182,19 +131,6 @@ theorem extendedCoefficient_axis {S : Set ℝ} {h C rho inner : ℝ} {U : Set �
   change component (profiles s n) i (Real.sqrt (2 * 0), eta) = 0
   rw [mul_zero, Real.sqrt_zero]
   exact profiles_axis_zero L B0 hn i (hI (abs_le.mp heta))
-
-theorem extendedCoefficient_axis_jets {S : Set ℝ} {h C rho inner : ℝ} {U : Set ℂ}
-    {base : Fin 5 → SimilarityProfile.InnerProfile} {s : Scheme S h C}
-    {A : SlowRecursion.LocalHierarchy rho U h C base}
-    (L : Localization s A inner) (B0 : BaseAgreement s A inner)
-    (hI : Icc (-1 : ℝ) 1 ⊆ S) {n : ℕ} (hn : 0 < n) (i : Fin 4) (m : ℕ) {eta : ℝ}
-    (heta : |eta| ≤ 1) :
-    iteratedDeriv m (fun X => extendedCoefficient s hI n i (X, eta)) 0 =
-      iteratedDerivWithin m (fun X => SlowRecursion.profile (A.coefficients n (localIndex i)) (X, eta))
-        (Ici 0) 0 := by
-  unfold extendedCoefficient
-  rw [extendEven_right_jets _ _ m le_rfl (heta.trans (commonWindow s hI).one_lt_inner.le)]
-  exact profiles_axis_right_jets L B0 hn i m (hI (abs_le.mp heta))
 
 /-- A profile smooth on a neighborhood of the nonnegative X half-plane
 gives a genuine globally signed-radius even field by polynomial pullback. -/
@@ -379,16 +315,6 @@ theorem coefficients_fields_eq (Z0 : ZeroOrderSolved s inner)
   ⟨extendedCoefficient_eq s hI n 0 hX heta, extendedCoefficient_eq s hI n 1 hX heta,
     extendedCoefficient_eq s hI n 3 hX heta⟩
 
-theorem coefficients_fields_germ (Z0 : ZeroOrderSolved s inner)
-    (hI : Icc (-1 : ℝ) 1 ⊆ S) (n : ℕ) {p : ℝ × ℝ}
-    (hX : 0 < p.1) (heta : |p.2| ≤ 1) :
-    (coefficients L B0 Z0 hI).phi n =ᶠ[𝓝 p] (asSlowProfiles s).phi n ∧
-    (coefficients L B0 Z0 hI).axial n =ᶠ[𝓝 p] (asSlowProfiles s).axial n ∧
-    (coefficients L B0 Z0 hI).pressure n =ᶠ[𝓝 p] (asSlowProfiles s).pressure n :=
-  ⟨extendEven_germ _ _ hX (heta.trans_lt (commonWindow s hI).one_lt_inner),
-    extendEven_germ _ _ hX (heta.trans_lt (commonWindow s hI).one_lt_inner),
-    extendEven_germ _ _ hX (heta.trans_lt (commonWindow s hI).one_lt_inner)⟩
-
 theorem coefficients_stress_eq (Z0 : ZeroOrderSolved s inner)
     (hI : Icc (-1 : ℝ) 1 ⊆ S) (n : ℕ) {w : ℝ × ℝ}
     (hX : 0 ≤ w.1) (heta : |w.2| ≤ 1) :
@@ -460,42 +386,6 @@ theorem coefficients_stress_support (Z0 : ZeroOrderSolved s inner)
     by_contra hh
     have hz := coefficients_stress_zero_parameter L B0 Z0 hI n (le_of_not_ge hh)
     exact hn (Prod.ext hz.1 hz.2)
-
-theorem coefficients_stress_zero (Z0 : ZeroOrderSolved s inner)
-    (hI : Icc (-1 : ℝ) 1 ⊆ S) (n : ℕ) {w : ℝ × ℝ}
-    (hX : 0 ≤ w.1) (hi : w.1 ≤ inner / 2) (heta : |w.2| ≤ 1) :
-    (coefficients L B0 Z0 hI).stressTheta n w = 0 ∧
-    (coefficients L B0 Z0 hI).stressAxial n w = 0 := by
-  rw [(coefficients_stress_eq L B0 Z0 hI n hX heta).1,
-    (coefficients_stress_eq L B0 Z0 hI n hX heta).2]
-  have hr : Real.sqrt (2 * w.1) ≤ Real.sqrt inner :=
-    Real.sqrt_le_sqrt (by linarith)
-  exact ⟨SlowStressSupport.stress_inner 2
-    (fun _ he _ hR => (densities_zero_inner L B0 Z0 n hR he).1) hr (hI (abs_le.mp heta)),
-    SlowStressSupport.stress_inner 1
-    (fun _ he _ hR => (densities_zero_inner L B0 Z0 n hR he).2) hr (hI (abs_le.mp heta))⟩
-
-theorem coefficients_common_zero_core (Z0 : ZeroOrderSolved s inner)
-    (hI : Icc (-1 : ℝ) 1 ⊆ S) :
-    ∃ r : ℝ, 0 < r ∧ ∀ n : ℕ, ∀ X ∈ Ico 0 r, ∀ eta ∈ Icc (-1 : ℝ) 1,
-      (coefficients L B0 Z0 hI).stressTheta n (X, eta) = 0 ∧
-      (coefficients L B0 Z0 hI).stressAxial n (X, eta) = 0 :=
-  ⟨inner / 2, half_pos L.inner_pos, fun n _ hX _ he =>
-    coefficients_stress_zero L B0 Z0 hI n hX.1 hX.2.le (abs_le.mpr he)⟩
-
-/-- One actual coefficient family gives one schedule and one smooth
-divergence-free physical base. No scale bounds are supplied as hypotheses. -/
-theorem exists_assembled_base (Z0 : ZeroOrderSolved s inner)
-    (hI : Icc (-1 : ℝ) 1 ⊆ S) (hh : 0 < h) (hh1 : h < 1 / 2)
-    (lo hi : ℝ) (N : ℕ) :
-    ∃ a : ℕ → ℕ, N ≤ a 0 ∧
-      SlowBorelBase.AdmissibleScales h (SlowBorelBase.coefficientBundle C (coefficients L B0 Z0 hI))
-        (SlowBorelBase.innerBox lo hi) a ∧
-      ContDiffOn ℝ ∞ (SlowBorelBase.baseVelocity a h C (coefficients L B0 Z0 hI))
-        (Iio 1 ×ˢ (univ : Set ProblemStatement.Space)) ∧
-      ∀ t : ℝ, t < 1 → ∀ x : ProblemStatement.Space,
-        ProblemStatement.spatialDivergence (SlowBorelBase.baseVelocity a h C (coefficients L B0 Z0 hI)) t x = 0 :=
-  SlowBorelBase.exists_base_fields hh hh1 (coefficients_smooth L B0 Z0 hI) C lo hi N
 
 end StressConstruction
 
@@ -615,15 +505,6 @@ theorem extended_axial_primitive_zero {h C : ℝ} (s : Scheme S h C)
     (Real.sqrt_nonneg (2 * p.1)) (heta.trans (commonWindow s hI).one_lt_inner.le)
   rw [hr2] at he
   exact he.symm.trans hm
-
-theorem extended_axial_average_zero {h C : ℝ} (s : Scheme S h C)
-    (hI : Icc (-1 : ℝ) 1 ⊆ S) {n : ℕ} (hn : 0 < n) {p : ℝ × ℝ}
-    (hX : s.B ^ 2 / 2 ≤ p.1) (heta : |p.2| ≤ 1) :
-    ProfileHistories.average (extendedCoefficient s hI n 1) p = 0 := by
-  have hp : 0 < p.1 := (div_pos (sq_pos_of_pos s.B_pos) (by norm_num)).trans_le hX
-  have hm := extended_axial_primitive_zero s hI hn hX heta
-  rw [ProfileHistories.primitive_eq_mul_average] at hm
-  exact (mul_eq_zero.mp hm).resolve_left hp.ne'
 
 end ActualFlux
 
@@ -1014,9 +895,6 @@ noncomputable def nominalBaseData :
         ((ReservedPatches.radialLeft_pos F W.controls.radius W.controls.radius_pos .positive).trans hR.1)) (by norm_num))]
       exact (nominal_positive_patch W hR).2)
 
-theorem nominalBaseData_beta : (nominalBaseData W d hD).fields.beta =
-    betaFromU d 0 (nominalBaseData W d hD).fields.axial := rfl
-
 end NominalBase
 
 section CoherentHierarchy
@@ -1307,10 +1185,6 @@ noncomputable def nominalCoefficients : SlowBorelBase.Coefficients :=
   coefficients (nominalLocalization W) (nominalBaseAgreement W) (nominalZeroOrder W)
     (nominalParameters_contains W)
 
-theorem nominalCoefficients_smooth : SlowBorelBase.SmoothCoefficients (nominalCoefficients W) :=
-  coefficients_smooth (nominalLocalization W) (nominalBaseAgreement W) (nominalZeroOrder W)
-    (nominalParameters_contains W)
-
 theorem nominalCoefficients_zero_fields {p : ℝ × ℝ} (hX : 0 ≤ p.1) (heta : |p.2| ≤ 1) :
     (nominalCoefficients W).phi 0 p = W.axis.normalization * W.f p ∧
     (nominalCoefficients W).axial 0 p = W.U p ∧
@@ -1328,12 +1202,6 @@ theorem nominalCoefficients_zero_fields {p : ℝ × ℝ} (hX : 0 ≤ p.1) (heta 
     rw [profiles_zero]
     exact baseFields_pressure (nominalDomain W) W.axis.normalization W.profiles (nominalParameters_domain W) hX
 
-theorem nominalCoefficients_stress_zero {p : ℝ × ℝ}
-    (hp : p.1 ≤ nominalInner W / 8) (n : ℕ) :
-    (nominalCoefficients W).stressTheta n p = 0 ∧ (nominalCoefficients W).stressAxial n p = 0 :=
-  coefficients_stress_zero_left (nominalLocalization W) (nominalBaseAgreement W) (nominalZeroOrder W)
-    (nominalParameters_contains W) n hp
-
 theorem nominalCoefficients_stress_eq {p : ℝ × ℝ}
     (hp : 0 ≤ p.1) (heta : |p.2| ≤ 1) (n : ℕ) :
     (nominalCoefficients W).stressTheta n p =
@@ -1342,125 +1210,6 @@ theorem nominalCoefficients_stress_eq {p : ℝ × ℝ}
       SlowResidualMatching.zStress F.data.h (asSlowProfiles (nominalScheme W)) n p :=
   coefficients_stress_eq (nominalLocalization W) (nominalBaseAgreement W) (nominalZeroOrder W)
     (nominalParameters_contains W) n hp heta
-
-theorem nominal_extended_flux (n : ℕ) {p : ℝ × ℝ} (hX : 0 ≤ p.1) (heta : |p.2| ≤ 1) :
-    p.1 * extendedCoefficient (nominalScheme W) (nominalParameters_contains W) n 2 p =
-      SlowDivergence.radialFlux F.data.h (AxisSourceRegularity.slowOrder F.data.h n)
-        ((nominalCoefficients W).axial n) p := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · have h := extended_flux_zero (nominalScheme W) (nominalParameters_contains W) rfl hX heta
-    simp only [AxisSourceRegularity.slowOrder, Nat.cast_zero, mul_zero, zero_mul] at h ⊢
-    exact h
-  · exact extended_flux (nominalScheme W) (nominalParameters_contains W) hn hX heta
-
-/-- A common smooth solenoidal physical base now follows from one actual
-nominal witness, including the derived zero-order equations. -/
-theorem nominal_exists_base (lo hi : ℝ) (N : ℕ) :
-    ∃ a : ℕ → ℕ, N ≤ a 0 ∧
-      SlowBorelBase.AdmissibleScales F.data.h
-        (SlowBorelBase.coefficientBundle W.axis.normalization (nominalCoefficients W))
-        (SlowBorelBase.innerBox lo hi) a ∧
-      ContDiffOn ℝ ∞ (SlowBorelBase.baseVelocity a F.data.h W.axis.normalization (nominalCoefficients W))
-        (Iio 1 ×ˢ (univ : Set ProblemStatement.Space)) ∧
-      ∀ t : ℝ, t < 1 → ∀ x : ProblemStatement.Space,
-        ProblemStatement.spatialDivergence
-          (SlowBorelBase.baseVelocity a F.data.h W.axis.normalization (nominalCoefficients W)) t x = 0 :=
-  SlowBorelBase.exists_base_fields W.axis.small.h_pos (by linarith [W.axis.small.h_le])
-    (nominalCoefficients_smooth W) W.axis.normalization lo hi N
-
-theorem nominal_divergenceCoefficient (n : ℕ) {p : ℝ × ℝ}
-    (hX : 0 < p.1) (heta : p.2 ∈ nominalParameters W) :
-    SlowExpansionResidual.divergenceCoefficient F.data.h (asSlowProfiles (nominalScheme W)) n p = 0 := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · change SimilarityProfile.partialX
-        (AxisSourceRegularity.axisFactor (xProfile (profiles (nominalScheme W) 0).beta)) p +
-      SimilarityProfile.Z F.data.h
-        (SlowExpansionResidual.axialExponent F.data.h + SlowExpansionResidual.slowOrder F.data.h 0)
-        (xProfile (profiles (nominalScheme W) 0).axial) p = 0
-    rw [profiles_zero]
-    have h := betaFromU_x_divergence (nominalDomain W) 0 (nominalScheme W).base.axial hX heta
-    simp only [SlowExpansionResidual.axialExponent, SlowExpansionResidual.slowOrder,
-      Nat.cast_zero, mul_zero, zero_mul] at h ⊢
-    exact h
-  · exact profiles_divergenceCoefficient (nominalScheme W) hn hX heta
-
-theorem nominal_pressureCoefficient (n : ℕ) {p : ℝ × ℝ}
-    (hX : 0 < p.1) (heta : p.2 ∈ nominalParameters W) :
-    SlowExpansionResidual.pressureCoefficient F.data.h W.axis.normalization
-      (asSlowProfiles (nominalScheme W)) n p = 0 := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · have hpg : (asSlowProfiles (nominalScheme W)).pressure 0 =ᶠ[𝓝 p] W.profiles.pressure := by
-      filter_upwards [continuous_fst.continuousAt (Ioi_mem_nhds hX)] with q hq
-      change xProfile (profiles (nominalScheme W) 0).pressure q = _
-      rw [profiles_zero]
-      exact baseFields_pressure (nominalDomain W) W.axis.normalization W.profiles
-        (nominalParameters_domain W) hq.le
-    have hpr : SimilarityProfile.partialX ((asSlowProfiles (nominalScheme W)).pressure 0) p =
-        W.profiles.f p ^ 2 := by
-      rw [SimilarityProfile.partialX, hpg.fderiv_eq]
-      exact W.profiles.radialPartial_pressure (nominalParameters_domain W p.1 hX.le p.2 heta)
-    have hphi : (asSlowProfiles (nominalScheme W)).phi 0 p = W.axis.normalization * W.profiles.f p := by
-      change xProfile (profiles (nominalScheme W) 0).phi p = _
-      rw [profiles_zero]
-      exact baseFields_phi (nominalDomain W) W.axis.normalization W.profiles
-        (nominalParameters_domain W) hX.le
-    simp only [SlowExpansionResidual.pressureCoefficient, SlowExpansionResidual.previous,
-      SlowExpansionResidual.convolution, Finset.Nat.antidiagonal_zero, Finset.sum_singleton,
-      hpr, hphi, zero_div, add_zero]
-    field_simp [W.axis.normalization_pos.ne'] ; ring
-  · exact profiles_pressureCoefficient (nominalScheme W) hn hX heta
-
-theorem nominal_densities_smooth (n : ℕ) :
-    Smooth (nominalParameters W)
-      (SlowResidualMatching.thetaDensity F.data.h W.axis.normalization (asSlowProfiles (nominalScheme W)) n) ∧
-    Smooth (nominalParameters W)
-      (SlowResidualMatching.zDensity F.data.h (asSlowProfiles (nominalScheme W)) n) :=
-  ⟨thetaDensity_smooth (nominalLocalization W) (nominalBaseAgreement W) (nominalZeroOrder W) n,
-    zDensity_smooth (nominalLocalization W) (nominalBaseAgreement W) (nominalZeroOrder W) n⟩
-
-theorem nominalCoefficients_axis {n : ℕ} (hn : 0 < n) {eta : ℝ} (heta : |eta| ≤ 1) :
-    (nominalCoefficients W).phi n (0, eta) = 0 ∧
-    (nominalCoefficients W).axial n (0, eta) = 0 ∧
-    (nominalCoefficients W).pressure n (0, eta) = 0 :=
-  ⟨extendedCoefficient_axis (nominalLocalization W) (nominalBaseAgreement W)
-      (nominalParameters_contains W) hn 0 heta,
-   extendedCoefficient_axis (nominalLocalization W) (nominalBaseAgreement W)
-      (nominalParameters_contains W) hn 1 heta,
-   extendedCoefficient_axis (nominalLocalization W) (nominalBaseAgreement W)
-      (nominalParameters_contains W) hn 3 heta⟩
-
-theorem nominalCoefficients_compactSupport {n : ℕ} (hn : 0 < n) :
-    HasCompactSupport ((nominalCoefficients W).phi n) ∧
-    HasCompactSupport ((nominalCoefficients W).axial n) ∧
-    HasCompactSupport ((nominalCoefficients W).pressure n) :=
-  ⟨extendedCoefficient_compactSupport (nominalScheme W) (nominalParameters_contains W) hn 0,
-   extendedCoefficient_compactSupport (nominalScheme W) (nominalParameters_contains W) hn 1,
-   extendedCoefficient_compactSupport (nominalScheme W) (nominalParameters_contains W) hn 3⟩
-
-theorem nominalCoefficients_positive_exterior {n : ℕ} (hn : 0 < n) {p : ℝ × ℝ}
-    (hp : nominalOuterX W ≤ p.1) :
-    (nominalCoefficients W).phi n p = 0 ∧ (nominalCoefficients W).axial n p = 0 ∧
-    (nominalCoefficients W).pressure n p = 0 := by
-  have hp' : (nominalScheme W).B ^ 2 / 2 ≤ p.1 := by
-    change nominalOuterRadius W ^ 2 / 2 ≤ p.1
-    rwa [nominalOuterRadius_square]
-  exact ⟨extendedCoefficient_zero_exterior (nominalScheme W) (nominalParameters_contains W) hn 0 hp',
-    extendedCoefficient_zero_exterior (nominalScheme W) (nominalParameters_contains W) hn 1 hp',
-    extendedCoefficient_zero_exterior (nominalScheme W) (nominalParameters_contains W) hn 3 hp'⟩
-
-theorem nominal_axial_primitive_zero {n : ℕ} (hn : 0 < n) {p : ℝ × ℝ}
-    (hX : nominalOuterX W ≤ p.1) (heta : |p.2| ≤ 1) :
-    ProfileHistories.primitive ((nominalCoefficients W).axial n) p = 0 := by
-  apply extended_axial_primitive_zero (nominalScheme W) (nominalParameters_contains W) hn _ heta
-  change nominalOuterRadius W ^ 2 / 2 ≤ p.1
-  rwa [nominalOuterRadius_square]
-
-theorem nominal_axial_average_zero {n : ℕ} (hn : 0 < n) {p : ℝ × ℝ}
-    (hX : nominalOuterX W ≤ p.1) (heta : |p.2| ≤ 1) :
-    ProfileHistories.average ((nominalCoefficients W).axial n) p = 0 := by
-  apply extended_axial_average_zero (nominalScheme W) (nominalParameters_contains W) hn _ heta
-  change nominalOuterRadius W ^ 2 / 2 ≤ p.1
-  rwa [nominalOuterRadius_square]
 
 theorem nominal_exterior_base {p : ℝ × ℝ} (hX : nominalOuterX W ≤ p.1) (heta : |p.2| ≤ 1) :
     W.U p = 0 ∧ W.profiles.M p = 0 := by
@@ -1473,36 +1222,6 @@ theorem nominal_exterior_base {p : ℝ × ℝ} (hX : nominalOuterX W ≤ p.1) (h
   change (∫ r in (0 : ℝ)..p.1, W.U (r, p.2)) = 0
   rw [intervalIntegral.integral_of_le hXp]
   exact hh.2
-
-theorem nominalCoefficients_axial_zero_all (n : ℕ) {p : ℝ × ℝ}
-    (hX : nominalOuterX W ≤ p.1) (heta : |p.2| ≤ 1) : (nominalCoefficients W).axial n p = 0 := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · exact (nominalCoefficients_zero_fields W ((nominalOuterX_pos W).le.trans hX) heta).2.1.trans
-      (nominal_exterior_base W hX heta).1
-  · exact (nominalCoefficients_positive_exterior W hn hX).2.1
-
-theorem nominal_axial_primitive_zero_all (n : ℕ) {p : ℝ × ℝ}
-    (hX : nominalOuterX W ≤ p.1) (heta : |p.2| ≤ 1) :
-    ProfileHistories.primitive ((nominalCoefficients W).axial n) p = 0 := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · have hXp : 0 ≤ p.1 := (nominalOuterX_pos W).le.trans hX
-    have he : EqOn (fun r => (nominalCoefficients W).axial 0 (r, p.2))
-        (fun r => W.U (r, p.2)) (uIcc 0 p.1) := by
-      intro r hr
-      rw [uIcc_of_le hXp] at hr
-      exact (nominalCoefficients_zero_fields W (p := (r, p.2)) hr.1 heta).2.1
-    change (∫ r in (0 : ℝ)..p.1, (nominalCoefficients W).axial 0 (r, p.2)) = 0
-    rw [intervalIntegral.integral_congr he]
-    exact (nominal_exterior_base W hX heta).2
-  · exact nominal_axial_primitive_zero W hn hX heta
-
-theorem nominal_axial_average_zero_all (n : ℕ) {p : ℝ × ℝ}
-    (hX : nominalOuterX W ≤ p.1) (heta : |p.2| ≤ 1) :
-    ProfileHistories.average ((nominalCoefficients W).axial n) p = 0 := by
-  have hp : 0 < p.1 := (nominalOuterX_pos W).trans_le hX
-  have hm := nominal_axial_primitive_zero_all W n hX heta
-  rw [ProfileHistories.primitive_eq_mul_average] at hm
-  exact (mul_eq_zero.mp hm).resolve_left hp.ne'
 
 end CoherentHierarchy
 
@@ -1685,40 +1404,6 @@ theorem modifiedCoefficients_zero_fields {p : ℝ × ℝ} (hX : 0 ≤ p.1) (heta
     rw [profiles_zero]
     exact baseFields_pressure (modifiedDomain W Q M) W.axis.normalization Q M.halfPlane hX
 
-theorem modifiedCoefficients_axis {n : ℕ} (hn : 0 < n) {eta : ℝ} (heta : |eta| ≤ 1) :
-    (modifiedCoefficients W Q M).phi n (0, eta) = 0 ∧
-    (modifiedCoefficients W Q M).axial n (0, eta) = 0 ∧
-    (modifiedCoefficients W Q M).pressure n (0, eta) = 0 :=
-  ⟨extendedCoefficient_axis (modifiedLocalization W Q M) (modifiedBaseAgreement W Q M) M.contains hn 0 heta,
-   extendedCoefficient_axis (modifiedLocalization W Q M) (modifiedBaseAgreement W Q M) M.contains hn 1 heta,
-   extendedCoefficient_axis (modifiedLocalization W Q M) (modifiedBaseAgreement W Q M) M.contains hn 3 heta⟩
-
-theorem modified_extended_flux (n : ℕ) {p : ℝ × ℝ} (hX : 0 ≤ p.1) (heta : |p.2| ≤ 1) :
-    p.1 * extendedCoefficient (modifiedScheme W Q M) M.contains n 2 p =
-      SlowDivergence.radialFlux F.data.h (AxisSourceRegularity.slowOrder F.data.h n)
-        ((modifiedCoefficients W Q M).axial n) p := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · have h := extended_flux_zero (modifiedScheme W Q M) M.contains rfl hX heta
-    simp only [AxisSourceRegularity.slowOrder, Nat.cast_zero, mul_zero, zero_mul] at h ⊢
-    exact h
-  · exact extended_flux (modifiedScheme W Q M) M.contains hn hX heta
-
-theorem modified_divergenceCoefficient (n : ℕ) {p : ℝ × ℝ}
-    (hX : 0 < p.1) (heta : p.2 ∈ S) :
-    SlowExpansionResidual.divergenceCoefficient F.data.h (asSlowProfiles (modifiedScheme W Q M)) n p = 0 := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · change SimilarityProfile.partialX
-        (AxisSourceRegularity.axisFactor (xProfile (profiles (modifiedScheme W Q M) 0).beta)) p +
-      SimilarityProfile.Z F.data.h
-        (SlowExpansionResidual.axialExponent F.data.h + SlowExpansionResidual.slowOrder F.data.h 0)
-        (xProfile (profiles (modifiedScheme W Q M) 0).axial) p = 0
-    rw [profiles_zero]
-    have h := betaFromU_x_divergence (modifiedDomain W Q M) 0 (modifiedScheme W Q M).base.axial hX heta
-    simp only [SlowExpansionResidual.axialExponent, SlowExpansionResidual.slowOrder,
-      Nat.cast_zero, mul_zero, zero_mul] at h ⊢
-    exact h
-  · exact profiles_divergenceCoefficient (modifiedScheme W Q M) hn hX heta
-
 theorem modified_pressureCoefficient (n : ℕ) {p : ℝ × ℝ}
     (hX : 0 < p.1) (heta : p.2 ∈ S) :
     SlowExpansionResidual.pressureCoefficient F.data.h W.axis.normalization
@@ -1741,19 +1426,6 @@ theorem modified_pressureCoefficient (n : ℕ) {p : ℝ × ℝ}
       hpr, hphi, zero_div, add_zero]
     field_simp [W.axis.normalization_pos.ne'] ; ring
   · exact profiles_pressureCoefficient (modifiedScheme W Q M) hn hX heta
-
-theorem modified_exists_base (lower upper : ℝ) (N : ℕ) :
-    ∃ a : ℕ → ℕ, N ≤ a 0 ∧
-      SlowBorelBase.AdmissibleScales F.data.h
-        (SlowBorelBase.coefficientBundle W.axis.normalization (modifiedCoefficients W Q M))
-        (SlowBorelBase.innerBox lower upper) a ∧
-      ContDiffOn ℝ ∞ (SlowBorelBase.baseVelocity a F.data.h W.axis.normalization (modifiedCoefficients W Q M))
-        (Iio 1 ×ˢ (univ : Set ProblemStatement.Space)) ∧
-      ∀ t : ℝ, t < 1 → ∀ x : ProblemStatement.Space,
-        ProblemStatement.spatialDivergence
-          (SlowBorelBase.baseVelocity a F.data.h W.axis.normalization (modifiedCoefficients W Q M)) t x = 0 :=
-  SlowBorelBase.exists_base_fields W.axis.small.h_pos (by linarith [W.axis.small.h_le])
-    (modifiedCoefficients_smooth W Q M) W.axis.normalization lower upper N
 
 end ModifiedBase
 

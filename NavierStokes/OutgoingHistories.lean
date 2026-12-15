@@ -241,12 +241,6 @@ theorem dEta_energyWeight (w : ResetWitness d K) {Amp : ℝ → ℝ}
   rw [dEta_mul X_smooth (energyDensity_smooth w ha),
     dEta_X, zero_mul, zero_add, dEta_energyDensity w ha]
 
-theorem dEta_pressureWeight (w : ResetWitness d K) (p : Point) :
-    dEta (pressureWeight w) p = E w p * dEta (E w) p := by
-  have he := (dEta_hasDerivAt (pressureWeight_smooth w) p).unique
-    (((dEta_hasDerivAt (E_smooth w) p).pow 2).div_const 2)
-  simpa only [Nat.cast_ofNat, pow_one, Nat.reduceSub] using he.trans (by ring)
-
 theorem dEta_M_hasDerivAt (d : TailData) {Amp : ℝ → ℝ} (ha : ContDiff ℝ ∞ Amp) (p : Point) :
     HasDerivAt (fun y => dEta (M d Amp) (y, p.2)) (X p * dEta (U d Amp) p) p.1 := by
   have hd := dEta_prefix_hasDerivAt initialM_smooth (massWeight_smooth d ha) p
@@ -275,12 +269,6 @@ theorem dEta_S_hasDerivAt (w : ResetWitness d K) {Amp : ℝ → ℝ}
   simp only [dEta_energyWeight w ha] at hd
   exact hd
 
-theorem dEta_Pi_hasDerivAt (w : ResetWitness d K) (p : Point) :
-    HasDerivAt (fun y => dEta (Pi w) (y, p.2)) (E w p * dEta (E w) p) p.1 := by
-  have hd := dEta_prefix_hasDerivAt (initialPi_smooth d) (pressureWeight_smooth w) p
-  simp only [dEta_pressureWeight w] at hd
-  exact hd
-
 /-! ## Transport and the two genuine lags -/
 
 noncomputable def XW (d : TailData) (Amp : ℝ → ℝ) (p : Point) : ℝ :=
@@ -293,12 +281,6 @@ noncomputable def angularSource (w : ResetWitness d K) (Amp : ℝ → ℝ) (p : 
     (axialExponent d.h * p.2 + coordinateFactor p.2 * U d Amp p) * dEta (H w) p
 
 noncomputable def Sq (w : ResetWitness d K) (Amp : ℝ → ℝ) (p : Point) : ℝ := angularSource w Amp p / H w p
-
-noncomputable def Sn (w : ResetWitness d K) (Amp : ℝ → ℝ) (p : Point) : ℝ :=
-  -W d Amp p * dY (U d Amp) p - velocityExponent d.h * (1 - 2 * p.2 * U d Amp p) * U d Amp p -
-    (axialExponent d.h * p.2 + coordinateFactor p.2 * U d Amp p) * dEta (U d Amp) p -
-      coordinateFactor p.2 * dEta (Pi w) p + 4 * velocityExponent d.h * p.2 * Pi w p +
-        2 * p.2 * dY (Pi w) p
 
 noncomputable def angularStock (w : ResetWitness d K) (Amp : ℝ → ℝ) (p : Point) : ℝ :=
   -(XW d Amp p * H w p) + (1 - d.h) * I w p - axialExponent d.h * p.2 * dEta (I w) p -
@@ -374,9 +356,6 @@ theorem Ns_smooth (w : ResetWitness d K) {Amp : ℝ → ℝ} (ha : ContDiff ℝ 
     ContDiff ℝ ∞ (Ns w Amp) :=
   (axialStock_smooth w ha).div X_smooth (fun p => (X_pos p).ne')
 
-theorem dY_Pi (w : ResetWitness d K) (p : Point) : dY (Pi w) p = E w p ^ 2 / 2 :=
-  (dY_hasDerivAt (Pi_smooth w) p).unique (Pi_hasDerivAt w p)
-
 theorem angularStock_hasDerivAt (w : ResetWitness d K) {Amp : ℝ → ℝ}
     (ha : ContDiff ℝ ∞ Amp) (p : Point) :
     HasDerivAt (fun y => angularStock w Amp (y, p.2)) (X p * angularSource w Amp p) p.1 := by
@@ -389,23 +368,6 @@ theorem angularStock_hasDerivAt (w : ResetWitness d K) {Amp : ℝ → ℝ}
   apply hd.congr_deriv
   rw [XW_eq_mul_W]
   unfold angularSource
-  ring
-
-theorem axialStock_hasDerivAt (w : ResetWitness d K) {Amp : ℝ → ℝ}
-    (ha : ContDiff ℝ ∞ Amp) (p : Point) :
-    HasDerivAt (fun y => axialStock w Amp (y, p.2)) (X p * Sn w Amp p) p.1 := by
-  have hd := (((((XW_hasDerivAt d ha p).fun_mul (dY_hasDerivAt (U_smooth d ha) p)).fun_neg.fun_add
-    (((M_hasDerivAt d ha p).fun_sub ((dEta_M_hasDerivAt d ha p).const_mul p.2)).const_mul
-      (axialExponent d.h))).fun_add ((S_hasDerivAt w ha p).const_mul (4 * d.h * p.2))).fun_sub
-        ((dEta_S_hasDerivAt w ha p).const_mul (coordinateFactor p.2))).fun_add
-          ((X_hasDerivAt p).fun_mul (((Pi_hasDerivAt w p).const_mul (4 * velocityExponent d.h * p.2)).fun_sub
-            ((dEta_Pi_hasDerivAt w p).const_mul (coordinateFactor p.2))))
-  change HasDerivAt (fun y => axialStock w Amp (y, p.2)) _ p.1 at hd
-  apply hd.congr_deriv
-  rw [XW_eq_mul_W]
-  unfold Sn
-  rw [dY_Pi]
-  unfold energyDensity axialExponent velocityExponent
   ring
 
 /-- Equation (9), with every moment and derivative constructed above. -/
@@ -439,30 +401,6 @@ theorem Qs_hasDerivAt (w : ResetWitness d K) {Amp : ℝ → ℝ}
   apply hd.congr_deriv
   unfold Sq Qs
   field_simp [(X_pos p).ne', (H_pos w p).ne']
-
-theorem Ns_hasDerivAt (w : ResetWitness d K) {Amp : ℝ → ℝ}
-    (ha : ContDiff ℝ ∞ Amp) (p : Point) :
-    HasDerivAt (fun y => Ns w Amp (y, p.2)) (Sn w Amp p - Ns w Amp p) p.1 := by
-  have hd := (axialStock_hasDerivAt w ha p).div (X_hasDerivAt p) (X_pos p).ne'
-  change HasDerivAt (fun y => Ns w Amp (y, p.2)) _ p.1 at hd
-  apply hd.congr_deriv
-  unfold Ns
-  field_simp [(X_pos p).ne']
-
-/-- The angular ODE (6), using the derivative in the true log coordinate. -/
-theorem Qs_equation (w : ResetWitness d K) {Amp : ℝ → ℝ}
-    (ha : ContDiff ℝ ∞ Amp) (p : Point) :
-    deriv (fun y => Qs w Amp (y, p.2)) p.1 +
-      (1 + dY (H w) p / H w p) * Qs w Amp p = Sq w Amp p := by
-  rw [(Qs_hasDerivAt w ha p).deriv]
-  ring
-
-/-- The axial ODE (6); no derivative identity is an input hypothesis. -/
-theorem Ns_equation (w : ResetWitness d K) {Amp : ℝ → ℝ}
-    (ha : ContDiff ℝ ∞ Amp) (p : Point) :
-    deriv (fun y => Ns w Amp (y, p.2)) p.1 + Ns w Amp p = Sn w Amp p := by
-  rw [(Ns_hasDerivAt w ha p).deriv]
-  ring
 
 theorem dEta_H (w : ResetWitness d K) (p : Point) :
     dEta (H w) p = Real.exp (p.1 / 2) * dEta (E w) p := by
@@ -500,14 +438,6 @@ theorem U_before_pulse (d : TailData) (Amp : ℝ → ℝ) (eta : ℝ) {y : ℝ} 
 
 theorem M_eq_massMoment (d : TailData) (Amp : ℝ → ℝ) (y eta : ℝ) :
     M d Amp (y, eta) = massMoment d.core Amp eta y := rfl
-
-theorem M_div_E_before (w : ResetWitness d K) (Amp : ℝ → ℝ) (eta : ℝ)
-    {y : ℝ} (hy : y ≤ d.core.endpoint) :
-    M d Amp (y, eta) / (X (y, eta) * E w (y, eta)) =
-      massMoment d.core Amp eta y /
-        (Real.exp y * angular d.core.P d.core.dropLength d.core.lam (y, eta)) := by
-  rw [M_eq_massMoment, E_before w eta hy]
-  rfl
 
 @[simp] theorem history_zero (initial : ℝ → ℝ) (f : Field) (eta : ℝ) :
     history initial f (0, eta) = initial eta := by simp [history, ProfileHistories.primitive]
@@ -866,400 +796,13 @@ theorem Pi_eq_future_integral (w : ResetWitness d K) (y eta : ℝ) :
   unfold SchedulePressure.axisPressure
   linarith
 
-theorem energyWeight_integrable (w : ResetWitness d K) (Amp : ℝ → ℝ) (eta : ℝ) :
-    Integrable (fun y => energyWeight w Amp (y, eta)) := by
-  exact CorrectedPulseAmplitude.energyIntegrand_integrable d w.coefficients (Amp eta) eta
-
-theorem total_energy_eq (w : ResetWitness d K) (Amp : ℝ → ℝ) (eta : ℝ) :
-    (∫ y, energyWeight w Amp (y, eta)) =
-      CorrectedPulseAmplitude.totalEnergy d w.coefficients (Amp eta) eta := by
-  unfold CorrectedPulseAmplitude.totalEnergy
-  apply integral_congr_ae
-  exact Eventually.of_forall (fun y => by
-    unfold energyWeight energyDensity X E U CorrectedPulseAmplitude.energyIntegrand
-    dsimp only
-    rw [PulseAmplitude.axial_eq_of_amplitude_eq d.core Amp (fun _ => Amp eta) eta y rfl])
-
-theorem angular_source_continuous (w : ResetWitness d K) {Amp : ℝ → ℝ}
-    (ha : ContDiff ℝ ∞ Amp) (eta : ℝ) :
-    Continuous (fun y => X (y, eta) * angularSource w Amp (y, eta)) := by
-  have hc : Continuous (deriv (fun y => angularStock w Amp (y, eta))) :=
-    ((angularStock_smooth w ha).comp (contDiff_id.prodMk contDiff_const)).continuous_deriv (by simp)
-  have he : deriv (fun y => angularStock w Amp (y, eta)) =
-      (fun y => X (y, eta) * angularSource w Amp (y, eta)) :=
-    funext (fun y => (angularStock_hasDerivAt w ha (y, eta)).deriv)
-  rwa [he] at hc
-
-theorem axial_source_continuous (w : ResetWitness d K) {Amp : ℝ → ℝ}
-    (ha : ContDiff ℝ ∞ Amp) (eta : ℝ) :
-    Continuous (fun y => X (y, eta) * Sn w Amp (y, eta)) := by
-  have hc : Continuous (deriv (fun y => axialStock w Amp (y, eta))) :=
-    ((axialStock_smooth w ha).comp (contDiff_id.prodMk contDiff_const)).continuous_deriv (by simp)
-  have he : deriv (fun y => axialStock w Amp (y, eta)) =
-      (fun y => X (y, eta) * Sn w Amp (y, eta)) :=
-    funext (fun y => (axialStock_hasDerivAt w ha (y, eta)).deriv)
-  rwa [he] at hc
-
-theorem angularStock_eq_source_primitive (w : ResetWitness d K) {Amp : ℝ → ℝ}
-    (ha : ContDiff ℝ ∞ Amp) (y eta : ℝ) :
-    angularStock w Amp (y, eta) = angularStock w Amp (0, eta) +
-      ∫ t in (0 : ℝ)..y, X (t, eta) * angularSource w Amp (t, eta) := by
-  have he := intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun y => angularStock w Amp (y, eta))
-    (fun t _ => angularStock_hasDerivAt w ha (t, eta))
-    ((angular_source_continuous w ha eta).intervalIntegrable 0 y)
-  linarith
-
-theorem axialStock_eq_source_primitive (w : ResetWitness d K) {Amp : ℝ → ℝ}
-    (ha : ContDiff ℝ ∞ Amp) (y eta : ℝ) :
-    axialStock w Amp (y, eta) = axialStock w Amp (0, eta) +
-      ∫ t in (0 : ℝ)..y, X (t, eta) * Sn w Amp (t, eta) := by
-  have he := intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun y => axialStock w Amp (y, eta))
-    (fun t _ => axialStock_hasDerivAt w ha (t, eta))
-    ((axial_source_continuous w ha eta).intervalIntegrable 0 y)
-  linarith
-
-theorem exponential_integral_left {f : ℝ → ℝ} (a b : ℝ) (hb : 0 < b)
-    (he : ∀ t ≤ 0, f t = a * Real.exp (b * t)) {y : ℝ} (hy : y ≤ 0) :
-    (∫ t in Iic y, f t) = (a / b) * Real.exp (b * y) := by
-  calc
-    _ = ∫ t in Iic y, a * Real.exp (b * t) :=
-      setIntegral_congr_fun measurableSet_Iic (fun t ht => he t (ht.trans hy))
-    _ = _ := by rw [integral_const_mul, integral_exp_mul_Iic hb]; ring
-
-/-- A left closed interval determines the derivative even at its endpoint. -/
-theorem derivative_from_left {f g : ℝ → ℝ} {v y : ℝ} (hy : y ≤ 0)
-    (hf : DifferentiableAt ℝ f y) (hg : HasDerivAt g v y)
-    (he : ∀ t ≤ 0, f t = g t) : HasDerivAt f v y := by
-  have hd : deriv f y = v := (uniqueDiffOn_Iic 0 y hy).eq_deriv _
-    hf.hasDerivAt.hasDerivWithinAt (hg.hasDerivWithinAt.congr_of_mem he hy)
-  simpa only [hd] using hf.hasDerivAt
-
-theorem M_ideal (d : TailData) {Amp : ℝ → ℝ} (ha : ContDiff ℝ ∞ Amp)
-    (eta : ℝ) {y : ℝ} (hy : y ≤ 0) : M d Amp (y, eta) = 4 * eta * Real.exp y := by
-  rw [M_eq_integral d ha]
-  have he := exponential_integral_left (f := fun t => Real.exp t * U d Amp (t, eta))
-    (4 * eta) 1 (by norm_num) (by
-      intro t ht
-      rw [U_ideal d Amp eta ht]
-      simp [mul_comm]) hy
-  simpa using he
-
-theorem dEta_M_ideal (d : TailData) {Amp : ℝ → ℝ} (ha : ContDiff ℝ ∞ Amp)
-    (eta : ℝ) {y : ℝ} (hy : y ≤ 0) : dEta (M d Amp) (y, eta) = 4 * Real.exp y := by
-  have he : (fun eta => M d Amp (y, eta)) = (fun eta => 4 * eta * Real.exp y) :=
-    funext (fun eta => M_ideal d ha eta hy)
-  have hd := (((hasDerivAt_id eta).const_mul (4 : ℝ)).mul_const (Real.exp y))
-  rw [dEta_eq_deriv (M_smooth d ha), he]
-  simpa only [id_eq, mul_one] using hd.deriv
-
-theorem W_ideal (d : TailData) {Amp : ℝ → ℝ} (ha : ContDiff ℝ ∞ Amp)
-    (eta : ℝ) {y : ℝ} (hy : y ≤ 0) : W d Amp (y, eta) = 1 - 4 * (1 - 2 * d.h * eta ^ 2) := by
-  unfold W XW
-  rw [M_ideal d ha eta hy, dEta_M_ideal d ha eta hy]
-  unfold X axialExponent coordinateFactor
-  field_simp [(Real.exp_pos y).ne'] ; ring
-
-theorem Pi_ideal (w : ResetWitness d K) (eta : ℝ) {y : ℝ} (hy : y ≤ 0) :
-    Pi w (y, eta) = SchedulePressure.axisPressure d eta +
-      (5 / 2) * d.core.P ^ 2 * shape eta ^ 2 * Real.exp (y / 5) := by
-  rw [Pi_eq_past_integral]
-  have he := exponential_integral_left (f := fun t => E w (t, eta) ^ 2 / 2)
-    (d.core.P ^ 2 * shape eta ^ 2 / 2) (1 / 5) (by norm_num) (by
-      intro t ht
-      simpa only [zero_mul, Real.exp_zero, one_mul, zero_add] using weighted_square_ideal w 0 eta ht) hy
-  rw [he, show (1 / 5 : ℝ) * y = y / 5 by ring]
-  ring
-
 noncomputable def shapeRate (eta : ℝ) : ℝ := 2 * eta / (1 + eta ^ 2)
 
-theorem dEta_E_ideal (w : ResetWitness d K) (eta : ℝ) {y : ℝ} (hy : y ≤ 0) :
-    dEta (E w) (y, eta) = -(E w (y, eta) * shapeRate eta) := by
-  have he : (fun eta => E w (y, eta)) =
-      (fun eta => d.core.P * shape eta * Real.exp (y / 10)) := funext (fun eta => E_ideal w eta hy)
-  have hd := ((UniformAngularReset.shape_hasDerivAt eta).const_mul d.core.P).mul_const (Real.exp (y / 10))
-  rw [dEta_eq_deriv (E_smooth w), he, hd.deriv, E_ideal w eta hy]
-  unfold shapeRate
-  ring
-
-theorem dY_H_ideal (w : ResetWitness d K) (eta : ℝ) {y : ℝ} (hy : y ≤ 0) :
-    dY (H w) (y, eta) = (3 / 5) * H w (y, eta) := by
-  have he : ∀ t ≤ 0, H w (t, eta) = (d.core.P * shape eta) * Real.exp ((3 / 5 : ℝ) * t) := by
-    intro t ht
-    unfold H
-    rw [E_ideal w eta ht]
-    calc
-      _ = (d.core.P * shape eta) * (Real.exp (t / 2) * Real.exp (t / 10)) := by ring
-      _ = _ := by rw [← Real.exp_add]; congr 2; ring
-  have hg := (((hasDerivAt_id y).const_mul (3 / 5 : ℝ)).exp).const_mul (d.core.P * shape eta)
-  have hd := derivative_from_left hy (dY_hasDerivAt (H_smooth w) (y, eta)).differentiableAt hg he
-  rw [(dY_hasDerivAt (H_smooth w) (y, eta)).unique hd, he y hy]
-  simp only [id_eq]
-  ring
-
-theorem dY_U_ideal (d : TailData) {Amp : ℝ → ℝ} (ha : ContDiff ℝ ∞ Amp)
-    (eta : ℝ) {y : ℝ} (hy : y ≤ 0) : dY (U d Amp) (y, eta) = 0 := by
-  have hd := derivative_from_left hy (dY_hasDerivAt (U_smooth d ha) (y, eta)).differentiableAt
-    (hasDerivAt_const y (4 * eta)) (fun t ht => U_ideal d Amp eta ht)
-  exact (dY_hasDerivAt (U_smooth d ha) (y, eta)).unique hd
-
-theorem dEta_U_ideal (d : TailData) {Amp : ℝ → ℝ} (ha : ContDiff ℝ ∞ Amp)
-    (eta : ℝ) {y : ℝ} (hy : y ≤ 0) : dEta (U d Amp) (y, eta) = 4 := by
-  have he : (fun eta => U d Amp (y, eta)) = (fun eta => 4 * eta) := funext (fun eta => U_ideal d Amp eta hy)
-  rw [dEta_eq_deriv (U_smooth d ha), he]
-  simp
-
-theorem dEta_Pi_ideal (w : ResetWitness d K) (eta : ℝ) {y : ℝ} (hy : y ≤ 0) :
-    dEta (Pi w) (y, eta) = deriv (SchedulePressure.axisPressure d) eta -
-      5 * d.core.P ^ 2 * shape eta ^ 2 * shapeRate eta * Real.exp (y / 5) := by
-  have he : (fun eta => Pi w (y, eta)) = (fun eta => SchedulePressure.axisPressure d eta +
-      (5 / 2) * d.core.P ^ 2 * shape eta ^ 2 * Real.exp (y / 5)) := funext (fun eta => Pi_ideal w eta hy)
-  have hd := ((SchedulePressure.axisPressure_contDiff d).differentiable (by simp) eta).hasDerivAt.fun_add
-    ((((UniformAngularReset.shape_hasDerivAt eta).fun_pow 2).const_mul ((5 / 2) * d.core.P ^ 2)).mul_const
-      (Real.exp (y / 5)))
-  rw [dEta_eq_deriv (Pi_smooth w), he, hd.deriv]
-  unfold shapeRate
-  simp only [Nat.cast_ofNat, pow_one, Nat.reduceSub]
-  ring
-
 /-! ## The ideal past also fixes the source primitives -/
-
-noncomputable def incomingSq (d : TailData) (eta : ℝ) : ℝ :=
-  (3 / 5) * (4 * (1 - 2 * d.h * eta ^ 2) - 1) - d.h * (1 - 8 * eta ^ 2) +
-    (axialExponent d.h + 4 * coordinateFactor eta) * eta * shapeRate eta
-
-theorem Sq_ideal (w : ResetWitness d K) {Amp : ℝ → ℝ} (ha : ContDiff ℝ ∞ Amp)
-    (eta : ℝ) {y : ℝ} (hy : y ≤ 0) : Sq w Amp (y, eta) = incomingSq d eta := by
-  rw [Sq_formula, W_ideal d ha eta hy, U_ideal d Amp eta hy,
-    dY_H_ideal w eta hy, dEta_E_ideal w eta hy]
-  unfold incomingSq
-  field_simp [(H_pos w (y, eta)).ne', (E_pos w (y, eta)).ne'] ; ring
-
-theorem angularSource_weight (w : ResetWitness d K) (Amp : ℝ → ℝ) (p : Point) :
-    X p * angularSource w Amp p = angularWeight w p * Sq w Amp p := by
-  unfold angularWeight Sq
-  field_simp [(H_pos w p).ne']
-
-theorem angular_source_past (w : ResetWitness d K) {Amp : ℝ → ℝ}
-    (ha : ContDiff ℝ ∞ Amp) (eta : ℝ) :
-    IntegrableOn (fun y => X (y, eta) * angularSource w Amp (y, eta)) (Iic (0 : ℝ)) ∧
-      (∫ y in Iic (0 : ℝ), X (y, eta) * angularSource w Amp (y, eta)) =
-        angularStock w Amp (0, eta) := by
-  have hp := exponential_past (f := fun y => X (y, eta) * angularSource w Amp (y, eta))
-    (d.core.P * shape eta * incomingSq d eta) (8 / 5) (by norm_num) (by
-      intro y hy
-      rw [angularSource_weight, angularWeight_ideal w eta hy, Sq_ideal w ha eta hy]
-      ring)
-  refine ⟨hp.1, hp.2.trans ?_⟩
-  have hq := Qs_initial w ha eta
-  change angularStock w Amp (0, eta) / (X (0, eta) * H w (0, eta)) = incomingSq d eta / (8 / 5) at hq
-  rw [X_zero, H_zero, one_mul] at hq
-  rw [(div_eq_iff (mul_pos d.core.P_pos (shape_pos eta)).ne').mp hq]
-  ring
-
-theorem angularStock_eq_source_integral (w : ResetWitness d K) {Amp : ℝ → ℝ}
-    (ha : ContDiff ℝ ∞ Amp) (y eta : ℝ) :
-    angularStock w Amp (y, eta) =
-      ∫ t in Iic y, X (t, eta) * angularSource w Amp (t, eta) := by
-  have hi := past_integral (angular_source_continuous w ha eta) (angular_source_past w ha eta).1 y
-  rw [(angular_source_past w ha eta).2] at hi
-  exact (angularStock_eq_source_primitive w ha y eta).trans hi.symm
-
-/-- The regular source-integral definition of `Q_s`, including its actual past. -/
-theorem Qs_eq_source_integral (w : ResetWitness d K) {Amp : ℝ → ℝ}
-    (ha : ContDiff ℝ ∞ Amp) (y eta : ℝ) :
-    Qs w Amp (y, eta) =
-      (∫ t in Iic y, Real.exp (3 * t / 2) * E w (t, eta) * Sq w Amp (t, eta)) /
-        (Real.exp (3 * y / 2) * E w (y, eta)) := by
-  unfold Qs
-  rw [angularStock_eq_source_integral w ha]
-  have he := angularWeight_eq w (y, eta)
-  change X (y, eta) * H w (y, eta) = _ at he
-  rw [he]
-  congr 1
-  apply setIntegral_congr_fun measurableSet_Iic
-  intro t _
-  dsimp only
-  rw [angularSource_weight, angularWeight_eq]
-
-noncomputable def incomingSnConstant (d : TailData) (eta : ℝ) : ℝ :=
-  -4 * velocityExponent d.h * eta * (1 - 8 * eta ^ 2) -
-    4 * (axialExponent d.h + 4 * coordinateFactor eta) * eta -
-      coordinateFactor eta * deriv (SchedulePressure.axisPressure d) eta +
-        4 * velocityExponent d.h * eta * SchedulePressure.axisPressure d eta
-
-noncomputable def incomingSnGrowing (d : TailData) (eta : ℝ) : ℝ :=
-  d.core.P ^ 2 * shape eta ^ 2 *
-    (5 * coordinateFactor eta * shapeRate eta + (10 * velocityExponent d.h + 1) * eta)
-
-theorem Sn_ideal (w : ResetWitness d K) {Amp : ℝ → ℝ} (ha : ContDiff ℝ ∞ Amp)
-    (eta : ℝ) {y : ℝ} (hy : y ≤ 0) :
-    Sn w Amp (y, eta) = incomingSnConstant d eta + incomingSnGrowing d eta * Real.exp (y / 5) := by
-  unfold Sn
-  rw [dY_U_ideal d ha eta hy, U_ideal d Amp eta hy, dEta_U_ideal d ha eta hy,
-    Pi_ideal w eta hy, dEta_Pi_ideal w eta hy, dY_Pi, E_ideal w eta hy]
-  have he : Real.exp (y / 10) ^ 2 = Real.exp (y / 5) := by
-    rw [pow_two, ← Real.exp_add]
-    congr 1
-    ring
-  simp only [mul_pow, he]
-  unfold incomingSnConstant incomingSnGrowing
-  ring
-
-theorem dEta_S_zero (w : ResetWitness d K) {Amp : ℝ → ℝ} (ha : ContDiff ℝ ∞ Amp) (eta : ℝ) :
-    dEta (S w Amp) (0, eta) = 32 * eta +
-      (5 / 6) * d.core.P ^ 2 * shape eta ^ 2 * shapeRate eta := by
-  rw [S, dEta_history_zero (initialS_smooth d) (energyWeight_smooth w ha)]
-  have hd := (((hasDerivAt_id eta).pow 2).const_mul (16 : ℝ)).sub
-    (((UniformAngularReset.shape_hasDerivAt eta).pow 2).const_mul ((5 / 12) * d.core.P ^ 2))
-  change HasDerivAt (initialS d) _ eta at hd
-  rw [hd.deriv]
-  unfold shapeRate
-  simp only [Nat.cast_ofNat, pow_one, Nat.reduceSub, id_eq]
-  ring
-
-theorem axialStock_initial (w : ResetWitness d K) {Amp : ℝ → ℝ}
-    (ha : ContDiff ℝ ∞ Amp) (eta : ℝ) :
-    axialStock w Amp (0, eta) = incomingSnConstant d eta + (5 / 6) * incomingSnGrowing d eta := by
-  unfold axialStock XW
-  rw [X_zero, M_zero, dEta_M_zero d ha, U_ideal d Amp eta le_rfl, S_zero,
-    dEta_S_zero w ha, Pi_ideal w eta le_rfl, dEta_Pi_ideal w eta le_rfl]
-  simp only [zero_div, Real.exp_zero, mul_one, one_mul]
-  unfold initialM initialS incomingSnConstant incomingSnGrowing axialExponent velocityExponent coordinateFactor
-  ring
-
-theorem exponential_sum_past {f : ℝ → ℝ} (a b c e : ℝ) (hb : 0 < b) (he : 0 < e)
-    (hf : ∀ y ≤ 0, f y = a * Real.exp (b * y) + c * Real.exp (e * y)) :
-    IntegrableOn f (Iic (0 : ℝ)) ∧ (∫ y in Iic (0 : ℝ), f y) = a / b + c / e := by
-  have h1 := (integrableOn_exp_mul_Iic hb 0).const_mul a
-  have h2 := (integrableOn_exp_mul_Iic he 0).const_mul c
-  refine ⟨IntegrableOn.congr_fun (h1.add h2) (fun y hy => (hf y hy).symm) measurableSet_Iic, ?_⟩
-  calc
-    _ = ∫ y in Iic (0 : ℝ), a * Real.exp (b * y) + c * Real.exp (e * y) :=
-      setIntegral_congr_fun measurableSet_Iic (fun y hy => hf y hy)
-    _ = _ := by
-      rw [integral_add h1 h2, integral_const_mul, integral_const_mul,
-        integral_exp_mul_Iic hb, integral_exp_mul_Iic he]
-      simp [div_eq_mul_inv]
-
-theorem axial_source_past (w : ResetWitness d K) {Amp : ℝ → ℝ}
-    (ha : ContDiff ℝ ∞ Amp) (eta : ℝ) :
-    IntegrableOn (fun y => X (y, eta) * Sn w Amp (y, eta)) (Iic (0 : ℝ)) ∧
-      (∫ y in Iic (0 : ℝ), X (y, eta) * Sn w Amp (y, eta)) = axialStock w Amp (0, eta) := by
-  have hp := exponential_sum_past (f := fun y => X (y, eta) * Sn w Amp (y, eta))
-    (incomingSnConstant d eta) 1 (incomingSnGrowing d eta) (6 / 5) (by norm_num) (by norm_num) (by
-      intro y hy
-      rw [Sn_ideal w ha eta hy]
-      have he : Real.exp y * Real.exp (y / 5) = Real.exp ((6 / 5 : ℝ) * y) := by
-        rw [← Real.exp_add]
-        congr 1
-        ring
-      unfold X
-      rw [one_mul]
-      calc
-        _ = incomingSnConstant d eta * Real.exp y +
-            incomingSnGrowing d eta * (Real.exp y * Real.exp (y / 5)) := by ring
-        _ = _ := by rw [he])
-  refine ⟨hp.1, hp.2.trans ?_⟩
-  rw [axialStock_initial w ha]
-  ring
-
-theorem axialStock_eq_source_integral (w : ResetWitness d K) {Amp : ℝ → ℝ}
-    (ha : ContDiff ℝ ∞ Amp) (y eta : ℝ) :
-    axialStock w Amp (y, eta) = ∫ t in Iic y, X (t, eta) * Sn w Amp (t, eta) := by
-  have hi := past_integral (axial_source_continuous w ha eta) (axial_source_past w ha eta).1 y
-  rw [(axial_source_past w ha eta).2] at hi
-  exact (axialStock_eq_source_primitive w ha y eta).trans hi.symm
-
-/-- The regular source-integral definition of `N_s`, including its actual past. -/
-theorem Ns_eq_source_integral (w : ResetWitness d K) {Amp : ℝ → ℝ}
-    (ha : ContDiff ℝ ∞ Amp) (y eta : ℝ) :
-    Ns w Amp (y, eta) = (∫ t in Iic y, Real.exp t * Sn w Amp (t, eta)) / Real.exp y := by
-  unfold Ns
-  rw [axialStock_eq_source_integral w ha]
-  rfl
 
 /-! ## Entrance-radius factors -/
 
 noncomputable def physicalX (XR : ℝ) (p : Point) : ℝ := XR * X p
-noncomputable def physicalH (XR : ℝ) (w : ResetWitness d K) (p : Point) : ℝ := Real.sqrt (2 * XR) * H w p
-noncomputable def physicalM (XR : ℝ) (d : TailData) (Amp : ℝ → ℝ) (p : Point) : ℝ := XR * M d Amp p
-noncomputable def physicalI (XR : ℝ) (w : ResetWitness d K) (p : Point) : ℝ := XR * Real.sqrt (2 * XR) * I w p
-noncomputable def physicalJ (XR : ℝ) (w : ResetWitness d K) (Amp : ℝ → ℝ) (p : Point) : ℝ :=
-  XR * Real.sqrt (2 * XR) * J w Amp p
-noncomputable def physicalS (XR : ℝ) (w : ResetWitness d K) (Amp : ℝ → ℝ) (p : Point) : ℝ := XR * S w Amp p
-
-theorem physicalH_eq (XR : ℝ) (hXR : 0 < XR) (w : ResetWitness d K) (p : Point) :
-    physicalH XR w p = Real.sqrt (2 * physicalX XR p) * E w p := by
-  unfold physicalH physicalX X H
-  rw [show 2 * (XR * Real.exp p.1) = (2 * XR) * Real.exp p.1 by ring,
-    Real.sqrt_mul (by positivity : 0 ≤ 2 * XR), AngularMomentReset.sqrt_exp_half]
-  ring
-
-theorem physicalM_eq_integral (XR : ℝ) (d : TailData) {Amp : ℝ → ℝ}
-    (ha : ContDiff ℝ ∞ Amp) (y eta : ℝ) :
-    physicalM XR d Amp (y, eta) = ∫ t in Iic y, physicalX XR (t, eta) * U d Amp (t, eta) := by
-  unfold physicalM
-  rw [M_eq_integral d ha, ← integral_const_mul]
-  apply setIntegral_congr_fun measurableSet_Iic
-  intro t _
-  dsimp [physicalX, X]
-  ring
-
-theorem physicalI_eq_integral (XR : ℝ) (w : ResetWitness d K) (y eta : ℝ) :
-    physicalI XR w (y, eta) = ∫ t in Iic y, physicalX XR (t, eta) * physicalH XR w (t, eta) := by
-  unfold physicalI
-  rw [I_eq_integral, ← integral_const_mul]
-  apply setIntegral_congr_fun measurableSet_Iic
-  intro t _
-  dsimp only
-  have he := angularWeight_eq w (t, eta)
-  change X (t, eta) * H w (t, eta) = _ at he
-  rw [← he]
-  unfold physicalX physicalH
-  ring
-
-theorem physicalJ_eq_integral (XR : ℝ) (w : ResetWitness d K) {Amp : ℝ → ℝ}
-    (ha : ContDiff ℝ ∞ Amp) (y eta : ℝ) :
-    physicalJ XR w Amp (y, eta) =
-      ∫ t in Iic y, physicalX XR (t, eta) * (U d Amp (t, eta) * physicalH XR w (t, eta)) := by
-  unfold physicalJ
-  rw [J_eq_integral w ha, ← integral_const_mul]
-  apply setIntegral_congr_fun measurableSet_Iic
-  intro t _
-  dsimp only
-  have he := angularWeight_eq w (t, eta)
-  change X (t, eta) * H w (t, eta) = _ at he
-  rw [← he]
-  unfold physicalX physicalH
-  ring
-
-theorem physicalS_eq_integral (XR : ℝ) (w : ResetWitness d K) {Amp : ℝ → ℝ}
-    (ha : ContDiff ℝ ∞ Amp) (y eta : ℝ) :
-    physicalS XR w Amp (y, eta) =
-      ∫ t in Iic y, physicalX XR (t, eta) * (U d Amp (t, eta) ^ 2 - E w (t, eta) ^ 2 / 2) := by
-  unfold physicalS
-  rw [S_eq_integral w ha, ← integral_const_mul]
-  apply setIntegral_congr_fun measurableSet_Iic
-  intro t _
-  dsimp [physicalX, X]
-  ring
-
-/-- The common angular scaling cancels exactly from the source-integral lag. -/
-theorem Qs_dilation (XR : ℝ) (hXR : 0 < XR) (w : ResetWitness d K)
-    (Amp : ℝ → ℝ) (p : Point) :
-    (XR * Real.sqrt (2 * XR) * angularStock w Amp p) /
-      (physicalX XR p * physicalH XR w p) = Qs w Amp p := by
-  unfold physicalX physicalH Qs
-  have hs : Real.sqrt (2 * XR) ≠ 0 := (Real.sqrt_pos.mpr (by positivity)).ne'
-  field_simp [hXR.ne', hs, (X_pos p).ne', (H_pos w p).ne']
-
-/-- The common axial scaling cancels exactly from the source-integral lag. -/
-theorem Ns_dilation (XR : ℝ) (hXR : 0 < XR) (w : ResetWitness d K)
-    (Amp : ℝ → ℝ) (p : Point) :
-    (XR * axialStock w Amp p) / physicalX XR p = Ns w Amp p := by
-  unfold physicalX Ns
-  field_simp [hXR.ne', (X_pos p).ne']
-
 noncomputable def p1 (XR : ℝ) (w : ResetWitness d K) (Amp : ℝ → ℝ) (p : Point) : ℝ :=
   physicalX XR p * Qs w Amp p / (1 - 2 * d.h * p.2 ^ 2)
 noncomputable def p2 (XR : ℝ) (w : ResetWitness d K) (Amp : ℝ → ℝ) (p : Point) : ℝ :=
@@ -1268,11 +811,6 @@ noncomputable def p2 (XR : ℝ) (w : ResetWitness d K) (Amp : ℝ → ℝ) (p : 
 theorem p1_dilation (XR : ℝ) (w : ResetWitness d K) (Amp : ℝ → ℝ) (p : Point) :
     p1 XR w Amp p = XR * p1 1 w Amp p := by
   unfold p1 physicalX
-  ring
-
-theorem p2_dilation (XR : ℝ) (w : ResetWitness d K) (Amp : ℝ → ℝ) (p : Point) :
-    p2 XR w Amp p = XR * p2 1 w Amp p := by
-  unfold p2 physicalX
   ring
 
 end NavierStokes.OutgoingHistories

@@ -43,9 +43,6 @@ noncomputable def primaryBlock (l : Index B N0) : HarmonicBlock Point :=
 noncomputable def tangentBlock (l : Index B N0) : HarmonicBlock Point :=
   (primaryPiece l).tangentBlock (phase l) (angularMode l)
 
-noncomputable def curlBlock (l : Index B N0) : HarmonicBlock Point :=
-  (primaryPiece l).differenceBlock (phase l) (angularMode l)
-
 noncomputable def gaussianBlock (l : Index B N0) : HarmonicBlock Point :=
   (primaryPiece l).excludedBlock (phase l) (angularMode l)
 
@@ -101,24 +98,9 @@ theorem tangentBlock_represents (l : Index B N0) :
     ((primaryPiece l).coefficients.withCutoff (primaryPiece l).cutoff)
     (phase l) (angularMode l) (tangent_amplitude_angle l) (phase_split l) n x i
 
-theorem curlBlock_represents (l : Index B N0) :
-    (curlBlock l).oscillation = (primaryPiece l).velocity - (primaryPiece l).tangentVelocity :=
-  (primaryPiece l).differenceBlock_represents (phase l) (angularMode l)
-    (exact_amplitude_angle l) (tangent_amplitude_angle l) (phase_split l)
-
 theorem gaussianBlock_represents (l : Index B N0) :
     (gaussianBlock l).oscillation = (primaryPiece l).excluded :=
   (primaryPiece l).excludedBlock_represents (phase l) (angularMode l)
-    (cutoff_smooth l) (cutoff_angle l) (amplitude_angle l) (phase_split l)
-
-theorem gaussian_mean_zero (l : Index B N0) :
-    CorrectionStep.angularMeanVector (primaryPiece l).excluded = 0 :=
-  (primaryPiece l).excluded_mean_zero (phase l) (angularMode l) (angularMode_ne_zero l)
-    (cutoff_smooth l) (cutoff_angle l) (amplitude_angle l) (phase_split l)
-
-theorem gaussian_angularContinuous (l : Index B N0) :
-    CorrectionStep.AngularContinuous (primaryPiece l).excluded :=
-  (primaryPiece l).excluded_angularContinuous (phase l) (angularMode l)
     (cutoff_smooth l) (cutoff_angle l) (amplitude_angle l) (phase_split l)
 
 theorem primaryBlock_band (l : Index B N0) : (primaryBlock l).BandLimited 1 :=
@@ -186,11 +168,6 @@ noncomputable def initialCycleState (B N0 : ℕ) : CorrectionStep.CycleState (In
   state := initialState B N0
   coefficients := coefficients B N0
   axisymmetricAlias := initialAlias B N0
-
-theorem initialState_eq_bands (B N0 : ℕ) :
-    initialState B N0 = GaugeInitialization.initializedBands ActualPrimary.commonGauge ActualPrimary.rankData
-      ActualPrimary.h (CommonWindow.index ActualPrimary.h) axial (ActualPrimary.commonContext B)
-      (coefficients B N0).labels primaryPiece (baseError B) := rfl
 
 theorem initialState_error_components (B N0 : ℕ) :
     (initialState B N0).errors.base = baseError B ∧
@@ -295,16 +272,6 @@ theorem initialResidualBlock_band (l : Index B N0) : (initialResidualBlock l).Ba
     fun _ _ => HarmonicResidual.band_zero 1
   exact HarmonicResidual.residualBlock_band (ActualPrimary.commonContext B) (initialState B N0)
     (primaryBlock l) (gaussianBlock l).velocity 0 (primaryBlock_band l) hG hA
-
-theorem initialResidualBlock_zeroMode (l : Index B N0) :
-    HarmonicWaveInteraction.ZeroMode (initialResidualBlock l) :=
-  HarmonicResidual.residualBlock_zero_mode (ActualPrimary.commonContext B) (initialState B N0)
-    (primaryBlock l) (gaussianBlock l).velocity 0
-
-theorem initialResidualBlock_symmetric (l : Index B N0) (n : ℕ) (i : Fin 3) :
-    HarmonicFields.ConjugateSymmetric ((initialResidualBlock l).velocity n i) :=
-  HarmonicResidual.residualBlock_conjugate (ActualPrimary.commonContext B) (initialState B N0)
-    (primaryBlock l) (gaussianBlock l).velocity 0 n i
 
 end NavierStokes.ActualInitialization
 
@@ -415,11 +382,6 @@ theorem radius_pos (B : ℕ) (x : Point) (hx : x ∈ strip.domain) :
 
 theorem strip_time (x : Point) (hx : x ∈ strip.domain) : 0 < x.2.1.1 :=
   BaseContextAssembly.nativeStrip_time ActualPrimary.nominal ActualPrimary.standardRegion hx
-
-theorem tangent_coefficients_uniform (B N0 : ℕ) (i : Fin 3) (j : ℤ) :
-    LabelSumBounds.UniformWaveClass strip envelope (1/2)
-      (fun l : Index B N0 => fun n x => (tangentBlock l).velocity n i j x) :=
-  (ActualPrimaryBounds.tangent_block_uniform.1 i j).reindex Prod.swap
 
 /-- The exact curl construction retains the same pressure coefficient. -/
 theorem pressure_coefficients_uniform (B N0 : ℕ) (j : ℤ) :
@@ -662,8 +624,6 @@ noncomputable def geometry : SignedMeanGain.Geometry where
   time := (1, 0)
   temporal := TorusInverse.vector .temporal
 
-theorem geometry_strip : geometry.strip = strip := rfl
-theorem geometry_slowStrip : geometry.slowStrip = slowStrip := rfl
 theorem geometry_operators (B : ℕ) : geometry.operators = (ActualPrimary.commonContext B).operators := rfl
 
 theorem initial_primitive (B N0 : ℕ) :
@@ -736,40 +696,6 @@ theorem exact_pressure_smooth_full {B N0 : ℕ} (l : Index B N0) (n : ℕ) :
   ((ActualPrimaryBounds.chart_cut_pressure_uniform.each (l.2,l.1)).smooth n).mono
     (fun _ hx => hx.1)
 
-theorem initial_meanGood (B N0 n : ℕ) {x : Point} (hT : 0 < x.2.1.1) (i : Fin 3) :
-    (initialState B N0).meanGoodResidual (ActualPrimary.commonContext B) n x i =
-      (initialState B N0).reducedMeanResidual (ActualPrimary.commonContext B) n x i -
-        initialAlias B N0 n x i :=
-  ActualInitialMean.initialized_meanGood B N0 n hT i
-
-theorem initialAlias_radial (B N0 n : ℕ) (x : Point) :
-    initialAlias B N0 n x 0 = VariableGaugeMean.pressureAliasState ActualPrimary.commonGauge
-      (ActualPrimary.commonContext B) (initialState B N0) n (x, 0) 0 := by
-  simp only [initialAlias, VariableGaugeMean.temporalAliasState, Matrix.cons_val_zero, zero_add]
-  rfl
-
-/-- The remaining radial mean is controlled by the actual measured pressure debt. -/
-theorem initial_radial_mean_class (B N0 : ℕ) {alpha : ℝ}
-    (hdebt : UnweightedClass slowStrip alpha
-      (pressureDefect (ActualPrimary.commonContext B) (initialState B N0))) :
-    MeanClass strip alpha (fun n x =>
-      (initialState B N0).meanGoodResidual (ActualPrimary.commonContext B) n x 0) := by
-  have hr : GaugeRadialResidualBounds.RadialMatch geometry.region.carrier geometry.gauge
-      (ActualPrimary.commonContext B).operators := by
-    rw [← geometry_operators B]
-    exact GaugeRadialResidualBounds.RadialMatch.nativeOperators geometry.region.carrier
-      geometry.gauge geometry.epsilon geometry.fast geometry.axial geometry.time geometry.temporal
-  have hclass := GaugeRadialResidualBounds.radialMinusAlias_class geometry.region geometry.gauge
-    geometry.inner_pos geometry.exponent_pos geometry.left_pos geometry.right_pos
-    geometry.epsilon geometry.slow geometry.epsilon_pos geometry.epsilon_le_one geometry.slow_ge_one
-    geometry.length_eq (ActualPrimary.commonContext B) (initialState B N0)
-    (initial_primitive B N0) hr rfl hdebt
-  apply MeanIncrementBounds.class_congr hclass
-  intro n x hx
-  change (initialState B N0).meanGoodResidual (ActualPrimary.commonContext B) n x 0 = _
-  rw [initial_meanGood B N0 n (strip_time x hx) 0, initialAlias_radial]
-  rfl
-
 end NavierStokes.ActualInitialization
 
 namespace NavierStokes.ActualInitialization
@@ -788,33 +714,6 @@ theorem primary_coefficients_smooth {B N0 : ℕ} (l : Index B N0) (n : ℕ) (i :
     SmoothCoefficients strip.domain ((primaryBlock l).velocity n i) := by
   apply smooth_conjugatePair
   exact (exact_amplitude_smooth_full l n i).comp
-    (HarmonicWaveInteraction.inclusion (D := Point)).contDiff.contDiffOn (fun _ hx => ⟨hx, trivial⟩)
-
-theorem primary_pressure_smooth {B N0 : ℕ} (l : Index B N0) (n : ℕ) :
-    SmoothCoefficients strip.domain ((primaryBlock l).pressure n) := by
-  apply smooth_conjugatePair
-  exact (exact_pressure_smooth_full l n).comp
-    (HarmonicWaveInteraction.inclusion (D := Point)).contDiff.contDiffOn (fun _ hx => ⟨hx, trivial⟩)
-
-theorem gaussian_coefficients_smooth {B N0 : ℕ} (l : Index B N0) (n : ℕ) (i : Fin 3) :
-    SmoothCoefficients strip.domain ((gaussianBlock l).velocity n i) := by
-  have hm : MapsTo (ActualPrimaryCoherence.absoluteChart n)
-      (HarmonicResidual.liftDomain strip.domain) ActualPrimaryCoherence.positiveAbsolute := by
-    intro x hx
-    exact mul_pos (ChartScales.Q_pos n) (strip_time x.1 hx.1)
-  have he : LinearWaveBounds.excludedSlotError (primaryPiece l).directions (primaryPiece l).cutoff
-      (primaryPiece l).coefficients.amplitude 0 n =
-      fun x => ChartScales.Q n ^ (2 * CoordinateAlgebra.A ActualPrimary.h + 1/2) •
-        ActualPrimaryCoherence.absoluteGaussianCoefficient l.2 l.1 (ActualPrimaryCoherence.absoluteChart n x) :=
-    funext (ActualPrimaryCoherence.gaussianCoefficient_representation ActualPrimary.standardRegion l.2 l.1 n)
-  have hs : ContDiffOn ℝ ∞ (LinearWaveBounds.excludedSlotError (primaryPiece l).directions
-      (primaryPiece l).cutoff (primaryPiece l).coefficients.amplitude 0 n)
-      (HarmonicResidual.liftDomain strip.domain) := by
-    rw [he]
-    exact ((ActualPrimaryCoherence.absoluteGaussianCoefficient_smooth l.2 l.1).comp
-      (ActualPrimaryCoherence.absoluteChart n).contDiff.contDiffOn hm).const_smul _
-  apply smooth_conjugatePair
-  exact (contDiffOn_pi.mp hs i).comp
     (HarmonicWaveInteraction.inclusion (D := Point)).contDiff.contDiffOn (fun _ hx => ⟨hx, trivial⟩)
 
 /-- Harmonic solenoidality is extracted from the actual corrected curl. -/
@@ -842,51 +741,6 @@ theorem primary_pressure_zero {B N0 : ℕ} (l : Index B N0) (n : ℕ) :
 
 theorem primary_tangent_carrier {B N0 : ℕ} (l : Index B N0) :
     CorrectionStep.SameCarrier (primaryBlock l) (tangentBlock l) := ⟨rfl, rfl, rfl⟩
-
-/-- All assumptions of local harmonic extraction follow from the actual
-initial state and the proved support separation of its primary pieces. -/
-theorem initial_extraction_regular (B N0 n : ℕ) :
-    LocalResidualGrouping.ExtractionRegular strip.domain (ActualPrimary.commonContext B)
-      (initialState B N0) (coefficients B N0).labels (coefficients B N0).blocks
-      (coefficients B N0).gaussian (coefficients B N0).aliasCoefficients n := by
-  constructor
-  · exact contextFrame_regular (ActualPrimary.commonContext B) n contDiffOn_fst
-      (fun x hx => (radius_pos B x hx).ne') ((operators B).radialProfile.smooth n)
-  · intro i
-    fin_cases i
-    · exact Complex.ofRealCLM.contDiff.comp_contDiffOn ((base_bounds B).radial.smooth n)
-    · exact Complex.ofRealCLM.contDiff.comp_contDiffOn ((base_bounds B).angular.smooth n)
-    · exact Complex.ofRealCLM.contDiff.comp_contDiffOn ((base_bounds B).axial.smooth n)
-  · intro i
-    have hm := (initial_primitive B N0).mean
-    fin_cases i
-    · exact Complex.ofRealCLM.contDiff.comp_contDiffOn ((hm.radial.smooth n).mono geometry.strip_subset)
-    · exact Complex.ofRealCLM.contDiff.comp_contDiffOn ((hm.angular.smooth n).mono geometry.strip_subset)
-    · exact Complex.ofRealCLM.contDiff.comp_contDiffOn ((hm.axial.smooth n).mono geometry.strip_subset)
-  · exact (((initial_primitive B N0).pressure geometry.inner_pos geometry.exponent_pos
-      geometry.length_eq rfl).smooth n).mono geometry.strip_subset
-  · intro l hl
-    exact ⟨phase_smooth l n, fun i => (primary_coefficients_smooth l n i).realCoefficients,
-      (primary_pressure_smooth l n).realCoefficients⟩
-  · intro l hl i
-    exact gaussian_coefficients_smooth l n i
-  · intro l hl i
-    exact smoothCoefficients_zero strip.domain
-  · intro l hl m hm hlm
-    change Disjoint (liftDomain strip.domain ∩ tsupport ((primaryBlock l).oscillation n))
-      (liftDomain strip.domain ∩ tsupport ((primaryBlock m).oscillation n))
-    rw [(primaryBlock_represents l).1, (primaryBlock_represents m).1,
-      LocalResidualGrouping.liftDomain_eq_preimage]
-    exact ActualPrimaryCovariance.velocity_tsupport_disjoint n hlm
-  · intro l hl
-    exact angularMode_ne_zero l n
-
-theorem initial_goodWave_grouped (B N0 n : ℕ) {x : Point × ℝ}
-    (hx : x.1 ∈ strip.domain) (i : Fin 3) :
-    CorrectionStep.fullGoodWaveResidual (ActualPrimary.commonContext B) (initialState B N0) n x i =
-      ∑ l ∈ (coefficients B N0).labels n, (initialResidualBlock l).oscillation n x i :=
-  (initialCycleState_represents B N0).fullGoodWaveResidual_grouped_local strip.isOpen_domain
-    (initial_extraction_regular B N0 n) ⟨hx, trivial⟩ i
 
 end NavierStokes.ActualInitialization
 
@@ -1465,53 +1319,5 @@ theorem initial_invariant (B N0 : ℕ) :
   aliasCoefficients := fun _ => rfl
   axisFlat := initial_axis_flat B N0
   baseAngular := initial_base_angular B N0
-
-/-- The radial component is included: all three actual good mean
-residuals have exponent six fifths. -/
-theorem initial_mean_all_components (B N0 : ℕ) (i : Fin 3) :
-    MeanClass strip (6/5) (fun n x =>
-      (initialState B N0).meanGoodResidual (ActualPrimary.commonContext B) n x i) := by
-  have he : (1 + (1 : ℝ)/5) = 6/5 := by norm_num
-  fin_cases i
-  · apply initial_radial_mean_class
-    simpa only [debt, Matrix.cons_val_zero, he] using initial_debt B N0 0
-  · have hc := (initial_mean B N0).angular
-    simp only [he] at hc
-    exact hc
-  · have hc := (initial_mean B N0).axial
-    simp only [he] at hc
-    exact hc
-
-theorem initial_fullDivergence (B N0 n : ℕ) {x : Point × ℝ} (hx : x.1 ∈ strip.domain) :
-    CorrectionStep.fullDivergence (ActualPrimary.commonContext B) (initialState B N0) n x = 0 :=
-  ActualInitialMeanEquation.initialized_fullDivergence B N0 n ⟨hx,trivial⟩
-
-/-- Exact decomposition of the actual differentiated PDE, with both the
-mean and every stored excluded error retained. -/
-theorem initial_fullResidual (B N0 n : ℕ) {x : Point × ℝ} (hx : x.1 ∈ strip.domain) (i : Fin 3) :
-    CorrectionStep.fullResidual (ActualPrimary.commonContext B) (initialState B N0) n x i =
-      (∑ l ∈ (coefficients B N0).labels n, (initialResidualBlock l).oscillation n x i) +
-      (initialState B N0).meanGoodResidual (ActualPrimary.commonContext B) n x.1 i +
-      (initialState B N0).errors.total n x i := by
-  have he := congrArg (fun f : Oscillation Point => f n x i)
-    (CorrectionStep.fullResidual_decomposition (ActualPrimary.commonContext B) (initialState B N0))
-  change CorrectionStep.fullResidual _ _ n x i = CorrectionStep.fullGoodWaveResidual _ _ n x i +
-    CorrectionStep.angularMeanVector (CorrectionStep.fullGoodResidual _ _) n x.1 i + _ at he
-  rw [initial_goodWave_grouped B N0 n hx i,
-    CorrectionStep.angularMean_fullGoodResidual (initial_meanHypotheses B N0) n hx i] at he
-  exact he
-
-
-/-- All derivatives of the complete stored excluded error satisfy estimates for every
-power on the full angular and auxiliary lift. -/
-theorem initial_excluded_all_gains (B N0 : ℕ) (beta : ℝ) :
-    UnweightedClass (HarmonicWaveInteraction.productStrip strip) beta
-      (initialState B N0).errors.total :=
-  ActualInitialExcluded.initializedErrors_vector_all_gains B N0 beta
-
-theorem initial_excluded_component_all_gains (B N0 : ℕ) (beta : ℝ) (i : Fin 3) :
-    UnweightedClass (HarmonicWaveInteraction.productStrip strip) beta
-      (fun n x => (initialState B N0).errors.total n x i) :=
-  ActualInitialExcluded.initializedErrors_all_gains B N0 beta i
 
 end NavierStokes.ActualInitialization

@@ -441,16 +441,6 @@ theorem symmetricSolution_spec {R : ℝ} (hR : 0 ≤ R)
     integral_equation := glue_integralEquation hzero hpEq' hmEq'
     axis_zero := fun z _ => (glue_nonneg _ _ le_rfl z).trans (hpZero z) }
 
-theorem exists_symmetric_integral_solution {R : ℝ} (hR : 0 ≤ R)
-    {A₀ A₁ : ℂ → SymmetricCoefficientPath R} {f : ℂ → SymmetricPath R Vec}
-    {U : Set ℂ} (hU : IsOpen U)
-    (hA₀ : DifferentiableOn ℂ A₀ U) (hA₁ : DifferentiableOn ℂ A₁ U)
-    (hf : DifferentiableOn ℂ f U)
-    (hshape : DerivativeShape (symmetricRawCoefficient hR A₁)) :
-    ∃ W, IsSymmetricIntegralSolution R U (symmetricRawCoefficient hR A₀)
-      (symmetricRawCoefficient hR A₁) (symmetricRawField hR f) W :=
-  ⟨symmetricSolution hR A₀ A₁ f, symmetricSolution_spec hR hU hA₀ hA₁ hf hshape⟩
-
 theorem reflected_matrix_parity {S : Set ℝ} {U : Set ℂ} {A : Coeff}
     (hA : CoefficientParityOn S U A) {r : ℝ} (hr : r ∈ S)
     {z : ℂ} (hz : z ∈ U) (v : Vec) :
@@ -647,22 +637,6 @@ theorem symmetricSolution_parity {R : ℝ} (hR : 0 ≤ R)
       sideSolution_parity hR hU hA₀ hA₁ hf hshape hpA₀ hpA₁ hpf hn hz,
       parityVec_involutive]
 
-theorem symmetricSolution_parity_of_global {R : ℝ} (hR : 0 ≤ R)
-    {A₀ A₁ : ℂ → SymmetricCoefficientPath R} {f : ℂ → SymmetricPath R Vec}
-    {U : Set ℂ} (hU : IsOpen U)
-    (hA₀ : DifferentiableOn ℂ A₀ U) (hA₁ : DifferentiableOn ℂ A₁ U)
-    (hf : DifferentiableOn ℂ f U)
-    (hshape : DerivativeShape (symmetricRawCoefficient hR A₁))
-    (hpA₀ : CoefficientParity (symmetricRawCoefficient hR A₀))
-    (hpA₁ : CoefficientParity (symmetricRawCoefficient hR A₁))
-    (hpf : ForcingParity (symmetricRawField hR f))
-    {r : ℝ} (hr : r ∈ Icc (-R) R) {z : ℂ} (hz : z ∈ U) :
-    symmetricSolution hR A₀ A₁ f (-r) z =
-      parityVec (symmetricSolution hR A₀ A₁ f r z) :=
-  symmetricSolution_parity hR hU hA₀ hA₁ hf hshape
-    (fun r _ z _ => hpA₀ r z) (fun r _ z _ => hpA₁ r z)
-    (fun r _ z _ => hpf r z) hr hz
-
 /-- This is the component form used by the smooth even-descent theorem. -/
 theorem first_components_even {W : Field} {R : ℝ} {U : Set ℂ}
     (hW : ∀ r ∈ Icc (-R) R, ∀ z ∈ U, W (-r) z = parityVec (W r z))
@@ -670,94 +644,5 @@ theorem first_components_even {W : Field} {R : ℝ} {U : Set ℂ}
     ∀ r ∈ Ioo (-R) R, W (-r) z i = W r z i := by
   intro r hr
   simpa [parityVec_apply, paritySign, hi] using congrFun (hW r ⟨hr.1.le, hr.2.le⟩ z hz) i
-
-theorem last_components_odd {W : Field} {R : ℝ} {U : Set ℂ}
-    (hW : ∀ r ∈ Icc (-R) R, ∀ z ∈ U, W (-r) z = parityVec (W r z))
-    (i : Fin 6) (hi : 4 ≤ i.val) {z : ℂ} (hz : z ∈ U) :
-    ∀ r ∈ Ioo (-R) R, W (-r) z i = -W r z i := by
-  intro r hr
-  simpa [parityVec_apply, paritySign, not_lt.mpr hi] using
-    congrFun (hW r ⟨hr.1.le, hr.2.le⟩ z hz) i
-
-/-- Two derivatives with the same value and axis trace glue to an ordinary
-two-sided derivative. -/
-theorem hasDerivAt_glue_zero {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {f g : ℝ → E} {v : E} (hf : HasDerivAt f v 0) (hg : HasDerivAt g v 0)
-    (h0 : f 0 = g 0) :
-    HasDerivAt (fun r => if 0 ≤ r then f r else g r) v 0 := by
-  apply hasDerivAt_iff_tendsto_slope_zero.mpr
-  have hh := hf.tendsto_slope_zero.if' (p := fun r : ℝ => 0 ≤ r) hg.tendsto_slope_zero
-  convert! hh using 1
-  funext r
-  by_cases hr : 0 ≤ r <;> simp [hr, h0]
-
-/-- The derivatives from both sides match at the axis. The value is
-determined by the forcing, with the exact singular-diagonal factor. -/
-theorem symmetricSolution_hasDerivAt_zero {R : ℝ} (hR : 0 ≤ R)
-    {A₀ A₁ : ℂ → SymmetricCoefficientPath R} {f : ℂ → SymmetricPath R Vec}
-    {U : Set ℂ} (hU : IsOpen U)
-    (hA₀ : DifferentiableOn ℂ A₀ U) (hA₁ : DifferentiableOn ℂ A₁ U)
-    (hf : DifferentiableOn ℂ f U)
-    (hshape : DerivativeShape (symmetricRawCoefficient hR A₁))
-    {z : ℂ} (hz : z ∈ U) (i : Fin 6) :
-    HasDerivAt (fun r => symmetricSolution hR A₀ A₁ f r z i)
-      ((1 / ((exponent i : ℝ) + 1)) • symmetricRawField hR f 0 z i) 0 := by
-  obtain ⟨hp, _, _⟩ := sideSolution_spec hR false hU hA₀ hA₁ hf hshape
-  obtain ⟨hm, _, _⟩ := sideSolution_spec hR true hU hA₀ hA₁ hf hshape
-  have hdp := (hp.radial_differentiable z hz i 0).hasDerivAt
-  have heqp := hp.axis_derivative_eq_forcing hU hz i
-  change deriv (fun r => sideSolution hR false A₀ A₁ f r z i) 0 = _ at heqp
-  rw [heqp, sideRawField_pos hR f ⟨le_rfl, hR⟩ z] at hdp
-  have hdm := (hm.radial_differentiable z hz i 0).hasDerivAt
-  have heqm := hm.axis_derivative_eq_forcing hU hz i
-  change deriv (fun r => sideSolution hR true A₀ A₁ f r z i) 0 = _ at heqm
-  rw [heqm, sideRawField_neg hR f ⟨le_rfl, hR⟩ z] at hdm
-  simp only [reflectedForcing, neg_zero, Pi.neg_apply, smul_neg] at hdm
-  have hdneg : HasDerivAt (fun r => sideSolution hR true A₀ A₁ f (-r) z i)
-      ((1 / ((exponent i : ℝ) + 1)) • symmetricRawField hR f 0 z i) 0 := by
-    simpa only [Function.comp_def, neg_one_smul, neg_neg] using
-      hdm.scomp_of_eq 0 (hasDerivAt_neg (0 : ℝ)) (by simp)
-  have hzero : sideSolution hR false A₀ A₁ f 0 z i =
-      sideSolution hR true A₀ A₁ f (-0) z i := by
-    simpa only [neg_zero] using congrFun ((hp.axis_zero z hz).trans (hm.axis_zero z hz).symm) i
-  simpa only [symmetricSolution, glue, ite_apply] using hasDerivAt_glue_zero hdp hdneg hzero
-
-/-- Uniqueness of the glued actual lifts in the holomorphic path class.
-Both sides are compared by the proved positive Volterra uniqueness
-theorem; no uniqueness premise is introduced. -/
-theorem glued_solution_unique {R : ℝ} (hR : 0 ≤ R) {U : Set ℂ} (hU : IsOpen U)
-    {A₀ A₁ : Bool → ℂ → NilpotentVolterra.CoefficientPath R}
-    {f W₀ W₁ : Bool → ℂ → NilpotentVolterra.Path R}
-    (hA₀ : ∀ b, DifferentiableOn ℂ (A₀ b) U)
-    (hA₁ : ∀ b, DifferentiableOn ℂ (A₁ b) U)
-    (hW₀ : ∀ b, DifferentiableOn ℂ (W₀ b) U)
-    (hW₁ : ∀ b, DifferentiableOn ℂ (W₁ b) U)
-    (hshape : ∀ b, DerivativeShape (NilpotentVolterra.rawCoefficient hR (A₁ b)))
-    (heq₀ : ∀ b z, z ∈ U → W₀ b z = NilpotentVolterra.pathInverse hR exponent
-      (NilpotentVolterra.rhsPath (A₀ b) (A₁ b) (f b) (W₀ b) z))
-    (heq₁ : ∀ b z, z ∈ U → W₁ b z = NilpotentVolterra.pathInverse hR exponent
-      (NilpotentVolterra.rhsPath (A₀ b) (A₁ b) (f b) (W₁ b) z))
-    (r : ℝ) {z : ℂ} (hz : z ∈ U) :
-    glue (NilpotentVolterra.liftedField hR (A₀ false) (A₁ false) (f false) (W₀ false))
-      (NilpotentVolterra.liftedField hR (A₀ true) (A₁ true) (f true) (W₀ true)) r z =
-    glue (NilpotentVolterra.liftedField hR (A₀ false) (A₁ false) (f false) (W₁ false))
-      (NilpotentVolterra.liftedField hR (A₀ true) (A₁ true) (f true) (W₁ true)) r z := by
-  have heq (b : Bool) : EqOn (W₀ b) (W₁ b) U :=
-    NilpotentVolterra.integral_solution_unique hR hU (hA₀ b) (hA₁ b) (hW₀ b) (hW₁ b)
-      (hshape b) (heq₀ b) (heq₁ b)
-  have hboth (b : Bool) (s : ℝ) :
-      NilpotentVolterra.liftedField hR (A₀ b) (A₁ b) (f b) (W₀ b) s z =
-      NilpotentVolterra.liftedField hR (A₀ b) (A₁ b) (f b) (W₁ b) s z := by
-    have hder : deriv (W₀ b) z = deriv (W₁ b) z :=
-      (show W₀ b =ᶠ[𝓝 z] W₁ b from Filter.eventuallyEq_of_mem (hU.mem_nhds hz) (heq b)).deriv_eq
-    have hrhs : NilpotentVolterra.rhsPath (A₀ b) (A₁ b) (f b) (W₀ b) z =
-        NilpotentVolterra.rhsPath (A₀ b) (A₁ b) (f b) (W₁ b) z := by
-      simp only [NilpotentVolterra.rhsPath, heq b hz, hder]
-    unfold NilpotentVolterra.liftedField
-    rw [hrhs]
-  unfold glue
-  split_ifs
-  · exact hboth false r
-  · exact hboth true (-r)
 
 end NavierStokes.VolterraParity

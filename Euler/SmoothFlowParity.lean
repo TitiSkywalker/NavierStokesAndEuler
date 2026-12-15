@@ -23,9 +23,6 @@ theorem flow_odd (ho : ∀ t, Function.Odd (V.velocity t)) (s t : ℝ) : Functio
 theorem forward_odd (ho : ∀ t, Function.Odd (V.velocity t)) (t : ℝ) :
     Function.Odd (V.forward t) := V.flow_odd ho 0 t
 
-theorem backward_odd (ho : ∀ t, Function.Odd (V.velocity t)) (t : ℝ) :
-    Function.Odd (V.backward t) := V.flow_odd ho t 0
-
 end EulerBoundedLipschitzFlow.Data
 
 namespace EulerSmoothBanachFlow
@@ -38,9 +35,5 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
 theorem forward_odd (ho : ∀ t, Function.Odd (A.field t : E → E)) (t : ℝ) :
     Function.Odd ((flowData T hT A).forward t) :=
   (flowData T hT A).forward_odd (fun r => ho (projIcc 0 T hT r)) t
-
-theorem backward_odd (ho : ∀ t, Function.Odd (A.field t : E → E)) (t : ℝ) :
-    Function.Odd ((flowData T hT A).backward t) :=
-  (flowData T hT A).backward_odd (fun r => ho (projIcc 0 T hT r)) t
 
 end EulerSmoothBanachFlow

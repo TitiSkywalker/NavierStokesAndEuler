@@ -403,29 +403,6 @@ noncomputable def phaseDomain (s : StripData E) : PhaseJetBounds.Domain ℕ E wh
   isOpen _ := s.isOpen_domain
   one_le_scale := s.one_le_slow
 
-theorem EnvelopeJets.memClass {D : PhaseJetBounds.Domain ℕ E}
-    {w : ℕ → E → ℝ} {f : ℕ → E → F} (hf : EnvelopeJets D w f) (s : StripData E)
-    (hscale : ∀ n, D.scale n = s.slow n) (hdom : ∀ n, D.carrier n = s.domain) :
-    MemClass s w 0 f := by
-  refine ⟨fun n x hx => hf.nonneg n x (hdom n ▸ hx),
-    fun n => hdom n ▸ hf.smooth n, ?_⟩
-  intro N
-  obtain ⟨C, hC, m, hm⟩ := hf.bound N
-  refine ⟨C, zero_le_one.trans hC, m, ?_⟩
-  intro n x hx j hj
-  have hw := hf.nonneg n x (hdom n ▸ hx)
-  have hh := hm n x (hdom n ▸ hx) j hj
-  rw [hscale n] at hh
-  apply hh.trans
-  simp only [majorant, Real.rpow_zero, mul_one]
-  exact mul_le_mul_of_nonneg_right
-    (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (zero_le_one.trans (s.one_le_slow n))
-      (s.slow_le_growth n x) m) (zero_le_one.trans hC)) hw
-
-theorem polynomial_memClass (s : StripData E) {f : ℕ → E → F}
-    (hf : PhaseJetBounds.PolynomialJets (phaseDomain s) f) : UnweightedClass s 0 f :=
-  (EnvelopeJets.of_polynomial hf).memClass s (fun _ => rfl) (fun _ => rfl)
-
 end Classes
 
 section FamilyODE
@@ -744,12 +721,6 @@ theorem EnvelopeJets.restrict {D D' : PhaseJetBounds.Domain ι E} {w : ι → E 
   intro i x hx j hj
   simpa only [hscale i] using hm i x (hsub i hx) j hj
 
-theorem polynomial_memClass_of_domain {D : PhaseJetBounds.Domain ℕ E} {f : ℕ → E → F}
-    (hf : PhaseJetBounds.PolynomialJets D f) (s : WeightedClasses.StripData E)
-    (hscale : ∀ i, D.scale i = s.slow i) (hdom : ∀ i, D.carrier i = s.domain) :
-    WeightedClasses.UnweightedClass s 0 f :=
-  (EnvelopeJets.of_polynomial hf).memClass s hscale hdom
-
 end DomainRestriction
 
 section AmbientClass
@@ -758,18 +729,6 @@ open WeightedClasses
 
 variable {Q : Type} [NormedAddCommGroup Q] [NormedSpace ℝ Q]
 variable {s : StripData (Q × ℝ)} {P : ℕ → Q × ℝ → ℝ}
-
-theorem synthesis_memClass {c : Fin 2 → ℕ → Q × ℝ → Space}
-    {z : ℕ → Q × ℝ → State} (hc : ∀ j, UnweightedClass s 0 (c j))
-    (hz : MemClass s P 0 z) :
-    MemClass s P 0 (fun n x => z n x 0 • c 0 n x + z n x 1 • c 1 n x) := by
-  have hz0 := hz.map (PiLp.proj 2 (fun _ : Fin 2 => ℝ) 0)
-  have hz1 := hz.map (PiLp.proj 2 (fun _ : Fin 2 => ℝ) 1)
-  have h0 : MemClass s P 0 (fun n x => z n x 0 • c 0 n x) := by
-    simpa only [PiLp.proj_apply, mul_one, zero_add] using hz0.smul (hc 0)
-  have h1 : MemClass s P 0 (fun n x => z n x 1 • c 1 n x) := by
-    simpa only [PiLp.proj_apply, mul_one, zero_add] using hz1.smul (hc 1)
-  exact h0.add h1
 
 end AmbientClass
 
@@ -839,87 +798,6 @@ theorem weights_eq_normalized (r : ℝ) (H : SmoothCovariance.Mat2)
   rw [SmoothCovariance.weights, normalizedMatrix_det]
   field_simp
 
-/-- Only the normalized matrix's zeroth-order range and determinant gap are
-inputs. All inverse jets follow from the actual integrated matrix entries. -/
-theorem covariance_weights_class
-    {r : ℕ → ℝ} {H : ℕ → E → SmoothCovariance.Mat2}
-    {T : ℕ → E → SmoothCovariance.Vec2} {w : ℕ → E → ℝ}
-    (hr : PhaseJetBounds.PolynomialJets (phaseDomain s) (fun n _ => r n))
-    (hrne : ∀ n, r n ≠ 0)
-    (hH : ∀ i j, PhaseJetBounds.PolynomialJets (phaseDomain s) (fun n x => H n x i j))
-    (hT : ∀ i, MemClass s w 0 (fun n x => T n x i))
-    {b M : ℝ} (hb : 0 < b) (hM : 1 ≤ M)
-    (hdet : ∀ n x, x ∈ s.domain → b ≤ |(normalizedMatrix (r n) (H n x)).det|)
-    (hentry : ∀ n x, x ∈ s.domain → ∀ i j, |r n * H n x i j| ≤ M)
-    (j : Fin 2) :
-    MemClass s w 0 (fun n x => SmoothCovariance.weights (H n x) (T n x) j) := by
-  have hN (i j : Fin 2) := hr.mul (hH i j)
-  have hD : PhaseJetBounds.PolynomialJets (phaseDomain s)
-      (fun n x => (normalizedMatrix (r n) (H n x)).det) := by
-    simpa only [Matrix.det_fin_two, normalizedMatrix] using
-      ((hN 0 0).mul (hN 1 1)).sub ((hN 0 1).mul (hN 1 0))
-  have hDupper : ∀ n x, x ∈ s.domain →
-      |(normalizedMatrix (r n) (H n x)).det| ≤ 2 * M ^ 2 := by
-    intro n x hx
-    simp only [Matrix.det_fin_two, normalizedMatrix]
-    apply (abs_sub _ _).trans
-    have h1 := mul_le_mul (hentry n x hx 0 0) (hentry n x hx 1 1)
-      (abs_nonneg _) (zero_le_one.trans hM)
-    have h2 := mul_le_mul (hentry n x hx 0 1) (hentry n x hx 1 0)
-      (abs_nonneg _) (zero_le_one.trans hM)
-    simp only [abs_mul] at h1 h2 ⊢
-    nlinarith
-  have hinv := hD.inv hb hdet hDupper
-  have hscale : UnweightedClass s 0 (fun n x => r n ^ 2 *
-      (normalizedMatrix (r n) (H n x)).det⁻¹) := polynomial_memClass s ((hr.pow 2).mul hinv)
-  have hP (k l i : Fin 2) : MemClass s w 0 (fun n x => T n x i * H n x k l) := by
-    simpa only [mul_one, zero_add] using (hT i).mul (polynomial_memClass s (hH k l))
-  have hnum : MemClass s w 0 (fun n x => SmoothCovariance.cramerNumerator (H n x) (T n x) j) := by
-    fin_cases j
-    · have h := CurlClassBounds.class_sub (hP 1 1 0) (hP 0 1 1)
-      simp only [SmoothCovariance.cramerNumerator, mul_comm] at h ⊢
-      exact h
-    · have h := CurlClassBounds.class_sub (hP 0 0 1) (hP 1 0 0)
-      simp only [SmoothCovariance.cramerNumerator,
-        mul_comm] at h ⊢
-      exact h
-  apply CurlClassBounds.class_congr (show MemClass s w 0
-      (fun n x => (r n ^ 2 * (normalizedMatrix (r n) (H n x)).det⁻¹) *
-        SmoothCovariance.cramerNumerator (H n x) (T n x) j) from
-      by simpa only [one_mul, zero_add] using hscale.mul hnum)
-  intro n x hx
-  apply (weights_eq_normalized (r n) (H n x) (T n x) (hrne n) _ j).symm
-  intro hz
-  have h := hdet n x hx
-  rw [normalizedMatrix_det, hz, mul_zero, abs_zero] at h
-  linarith
-
-/-- The primary square root retains the edge factor. Positivity is derived
-from the positive edge weight and the order-zero lower bound. -/
-theorem covariance_amplitudes_class
-    {r : ℕ → ℝ} {H : ℕ → E → SmoothCovariance.Mat2}
-    {T : ℕ → E → SmoothCovariance.Vec2} {w : ℕ → E → ℝ}
-    (hr : PhaseJetBounds.PolynomialJets (phaseDomain s) (fun n _ => r n))
-    (hrne : ∀ n, r n ≠ 0)
-    (hH : ∀ i j, PhaseJetBounds.PolynomialJets (phaseDomain s) (fun n x => H n x i j))
-    (hT : ∀ i, MemClass s w 0 (fun n x => T n x i))
-    {b M c : ℝ} (hb : 0 < b) (hM : 1 ≤ M) (hc : 0 < c)
-    (hdet : ∀ n x, x ∈ s.domain → b ≤ |(normalizedMatrix (r n) (H n x)).det|)
-    (hentry : ∀ n x, x ∈ s.domain → ∀ i j, |r n * H n x i j| ≤ M)
-    (hw : ∀ n x, x ∈ s.domain → 0 < w n x)
-    (hlower : ∀ n x, x ∈ s.domain → ∀ j,
-      c * w n x ≤ SmoothCovariance.weights (H n x) (T n x) j)
-    (j : Fin 2) :
-    MemClass s (fun n x => Real.sqrt (w n x)) 0
-      (fun n x => SmoothCovariance.amplitudes (H n x) (T n x) j) := by
-  have hpos : ∀ n x, x ∈ s.domain →
-      0 < SmoothCovariance.weights (H n x) (T n x) j :=
-    fun n x hx => (mul_pos hc (hw n x hx)).trans_le (hlower n x hx j)
-  exact SignedCovariance.sqrt_class hw hpos
-    (covariance_weights_class hr hrne hH hT hb hM hdet hentry j)
-    (SignedCovariance.inverseControl_of_lower hpos hc 0
-      (fun n x hx => by simpa only [pow_zero, div_one] using hlower n x hx j))
-
 /-- The manuscript's normalization r=√S is a frozen polynomial family. -/
 theorem sqrt_slow_polynomial (s : StripData E) :
     PhaseJetBounds.PolynomialJets (phaseDomain s) (fun n _ => Real.sqrt (s.slow n)) := by
@@ -938,92 +816,6 @@ section PrimaryClass
 open WeightedClasses
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-/-- The stripped coefficient uses exactly the positive inverse-weight
-amplitude of the physical covariance construction. -/
-noncomputable def primaryCoefficient (s : StripData E)
-    (H : ℕ → E → SmoothCovariance.Mat2) (T : ℕ → E → SmoothCovariance.Vec2)
-    (mask : ℕ → E → ℝ) (v : ℕ → E → Space) (j : Fin 2) :
-    ℕ → E → HarmonicCalculus.ComplexVector := fun n x =>
-  PartitionedCovariance.amplitude (s.epsilon n) (mask n x) (H n x) (T n x) j •
-    CurlClassBounds.complexify (v n x)
-
-/-- All stripped jets of the constructed amplitude retain √ζ P. The
-half-power comes from the actual √ε factor, not a bound assumed on it. -/
-theorem primaryCoefficient_waveClass
-    {s : StripData E} {P : ℕ → E → ℝ}
-    {H : ℕ → E → SmoothCovariance.Mat2} {T : ℕ → E → SmoothCovariance.Vec2}
-    {mask : ℕ → E → ℝ} {v : ℕ → E → Space}
-    (hH : ∀ i j, PhaseJetBounds.PolynomialJets (phaseDomain s) (fun n x => H n x i j))
-    (hT : ∀ i, MeanClass s 0 (fun n x => T n x i))
-    (hmask : PhaseJetBounds.PolynomialJets (phaseDomain s) mask)
-    (hv : MemClass s P 0 v)
-    {b M c : ℝ} (hb : 0 < b) (hM : 1 ≤ M) (hc : 0 < c)
-    (hdet : ∀ n x, x ∈ s.domain →
-      b ≤ |(normalizedMatrix (Real.sqrt (s.slow n)) (H n x)).det|)
-    (hentry : ∀ n x, x ∈ s.domain → ∀ i j,
-      |Real.sqrt (s.slow n) * H n x i j| ≤ M)
-    (hζ : ∀ x, x ∈ s.domain → 0 < s.zeta x)
-    (hlower : ∀ n x, x ∈ s.domain → ∀ j,
-      c * s.zeta x ≤ SmoothCovariance.weights (H n x) (T n x) j)
-    (j : Fin 2) : WaveClass s P (1 / 2) (primaryCoefficient s H T mask v j) := by
-  have ha := covariance_amplitudes_class (sqrt_slow_polynomial s)
-    (fun n => (Real.sqrt_pos.mpr (zero_lt_one.trans_le (s.one_le_slow n))).ne')
-    hH hT hb hM hc hdet hentry (fun _ x hx => hζ x hx) hlower j
-  have ham : WaveClass s P 0 (fun n x =>
-      SmoothCovariance.amplitudes (H n x) (T n x) j • CurlClassBounds.complexify (v n x)) := by
-    simpa only [zero_add] using ha.smul (hv.map CurlClassBounds.complexify)
-  have hm : WaveClass s P 0 (fun n x => mask n x •
-      (SmoothCovariance.amplitudes (H n x) (T n x) j • CurlClassBounds.complexify (v n x))) := by
-    simpa only [zero_add] using CurlClassBounds.class_mul_real (polynomial_memClass s hmask) ham
-  have hε : BandBound s (1 / 2) (fun n => Real.sqrt (s.epsilon n)) := by
-    simpa only [Real.sqrt_eq_rpow] using bandBound_rpow s (1 / 2)
-  apply CurlClassBounds.class_congr (show WaveClass s P (1 / 2)
-      (fun n x => Real.sqrt (s.epsilon n) • (mask n x •
-        (SmoothCovariance.amplitudes (H n x) (T n x) j • CurlClassBounds.complexify (v n x)))) from
-      by simpa only [zero_add] using hm.band_smul hε)
-  intro n x hx
-  simp only [primaryCoefficient, PartitionedCovariance.amplitude, smul_smul]
-  congr 1
-  ring
-
-/-- The actual normal-cross-product curl correction with the rounded
-carrier and any nonzero integer harmonic. -/
-noncomputable def primaryCurlRemainder (s : StripData E)
-    (N : ℕ → E → Space) (R : E → ℝ) (Vr Vθ Vz : ℕ → E → E)
-    (harmonic : ℕ → ℤ) (a : ℕ → E → HarmonicCalculus.ComplexVector) :
-    ℕ → E → HarmonicCalculus.ComplexVector := fun n =>
-  CurlClassBounds.curlRemainder
-    (CurlClassBounds.carrierFrequency s n * (harmonic n : ℝ)) R (Vr n) (Vθ n) (Vz n)
-    (fun x => CurlClassBounds.normalCoefficient (N n x) (a n x))
-
-theorem primaryCurlRemainder_waveClass
-    {s : StripData E} {P : ℕ → E → ℝ} {κ : ℝ}
-    {N : ℕ → E → Space} {R : E → ℝ} {Vr Vθ Vz : ℕ → E → E}
-    {harmonic : ℕ → ℤ} {a : ℕ → E → HarmonicCalculus.ComplexVector}
-    (hN : PhaseJetBounds.PolynomialJets (phaseDomain s) N)
-    (ha : WaveClass s P (1 / 2) a)
-    {b M : ℝ} (hb : 0 < b)
-    (hlower : ∀ n x, x ∈ s.domain → b ≤ ‖N n x‖)
-    (hupper : ∀ n x, x ∈ s.domain → ‖N n x‖ ≤ M)
-    (hκ : 0 ≤ κ) (hr : UnweightedClass s (-κ) Vr) (hθ : UnweightedClass s 0 Vθ)
-    (hz : UnweightedClass s 1 Vz) (hR : UnweightedClass s 0 (fun _ x => (R x)⁻¹))
-    (hharmonic : ∀ n, harmonic n ≠ 0) :
-    WaveClass s P (1 - κ) (primaryCurlRemainder s N R Vr Vθ Vz harmonic a) := by
-  have h := CurlClassBounds.normalCurlRemainder_class hN ha hb hlower hupper hκ hr hθ hz hR
-    (CurlClassBounds.harmonic_inverse_bandBound s harmonic hharmonic)
-  simp only [show (1 / 2 + 1 / 2 : ℝ) = 1 by norm_num] at h
-  exact h
-
-/-- In particular the exact-curl change meets the cumulative 0.68 budget. -/
-theorem primaryCurlRemainder_budget
-    {s : StripData E} {P : ℕ → E → ℝ} {κ : ℝ}
-    {N : ℕ → E → Space} {R : E → ℝ} {Vr Vθ Vz : ℕ → E → E}
-    {harmonic : ℕ → ℤ} {a : ℕ → E → HarmonicCalculus.ComplexVector}
-    (h : WaveClass s P (1 - κ) (primaryCurlRemainder s N R Vr Vθ Vz harmonic a))
-    (hκ : κ ≤ 8 / 25) :
-    WaveClass s P (17 / 25) (primaryCurlRemainder s N R Vr Vθ Vz harmonic a) :=
-  h.mono_exponent (by linarith)
 
 end PrimaryClass
 
@@ -1300,79 +1092,10 @@ theorem EnvelopeJets.polynomial_smul {D : PhaseJetBounds.Domain ι E}
         (by positivity) (by positivity) (fun l hl => hm i l hl x hx) (hk i x hx)
     _ = _ := by rw [pow_add]; ring
 
-theorem EnvelopeJets.mono_weight {D : PhaseJetBounds.Domain ι E}
-    {w v : ι → E → ℝ} {f : ι → E → F} (hf : EnvelopeJets D w f)
-    (hvw : ∀ i x, x ∈ D.carrier i → w i x ≤ v i x) : EnvelopeJets D v f := by
-  refine ⟨fun i x hx => (hf.nonneg i x hx).trans (hvw i x hx), hf.smooth, ?_⟩
-  intro N
-  obtain ⟨C, hC, m, hm⟩ := hf.bound N
-  refine ⟨C, hC, m, ?_⟩
-  intro i x hx j hj
-  exact (hm i x hx j hj).trans (mul_le_mul_of_nonneg_left (hvw i x hx)
-    (mul_nonneg (zero_le_one.trans hC) (pow_nonneg (zero_le_one.trans (D.one_le_scale i)) m)))
-
 private theorem jet_eq_of_eventuallyEq {f g : E → F} {x : E}
     (h : f =ᶠ[𝓝 x] g) (j : ℕ) : iteratedFDeriv ℝ j f x = iteratedFDeriv ℝ j g x := by
   have h' : f =ᶠ[𝓝[univ] x] g := by simpa using h
   simpa only [iteratedFDerivWithin_univ] using h'.iteratedFDerivWithin_eq h.eq_of_nhds j
-
-/-- A compactly contained cutoff extends the actual slot solution with all
-jets. No smoothness of the uncut solution outside the slot is used. -/
-theorem EnvelopeJets.localize {D D' : PhaseJetBounds.Domain ι E}
-    {w : ι → E → ℝ} {f : ι → E → F} {a : ι → E → ℝ}
-    (hf : EnvelopeJets D w f) (ha : PhaseJetBounds.PolynomialJets D' a)
-    (hscale : ∀ i, D.scale i = D'.scale i) (hsub : ∀ i, D.carrier i ⊆ D'.carrier i)
-    (hw : ∀ i x, x ∈ D'.carrier i → 0 ≤ w i x)
-    (hsupport : ∀ i, tsupport (a i) ∩ D'.carrier i ⊆ D.carrier i) :
-    EnvelopeJets D' w (fun i x => a i x • f i x) := by
-  have hasmall : PhaseJetBounds.PolynomialJets D a := by
-    apply ((EnvelopeJets.of_polynomial ha).restrict (D' := D)
-      (fun i => (hscale i).symm) hsub).to_polynomial
-    intro i x hx
-    rfl
-  have hp := hf.polynomial_smul hasmall
-  have hout (i) (x) (hx : x ∈ D'.carrier i) (hn : x ∉ D.carrier i) :
-      (fun y => a i y • f i y) =ᶠ[𝓝 x] fun _ => (0 : F) := by
-    have hn' : x ∉ tsupport (a i) := fun h => hn (hsupport i ⟨h, hx⟩)
-    filter_upwards [notMem_tsupport_iff_eventuallyEq.mp hn'] with y hy
-    simp only [hy, Pi.zero_apply, zero_smul]
-  refine ⟨hw, ?_, ?_⟩
-  · intro i x hx
-    by_cases hn : x ∈ D.carrier i
-    · exact ((hp.smooth i).contDiffAt ((D.isOpen i).mem_nhds hn)).contDiffWithinAt
-    · exact (contDiffAt_const.congr_of_eventuallyEq (hout i x hx hn)).contDiffWithinAt
-  · intro N
-    obtain ⟨C, hC, m, hm⟩ := hp.bound N
-    refine ⟨C, hC, m, ?_⟩
-    intro i x hx j hj
-    by_cases hn : x ∈ D.carrier i
-    · simpa only [hscale i] using hm i x hn j hj
-    · rw [jet_eq_of_eventuallyEq (hout i x hx hn) j]
-      have hz : ‖iteratedFDeriv ℝ j (fun _ : E => (0 : F)) x‖ = 0 := by
-        cases j with
-        | zero => simp only [norm_iteratedFDeriv_zero, norm_zero]
-        | succ j => simp only [iteratedFDeriv_succ_const, Pi.zero_apply, norm_zero]
-      rw [hz]
-      exact mul_nonneg (mul_nonneg (zero_le_one.trans hC)
-        (pow_nonneg (zero_le_one.trans (D'.one_le_scale i)) m)) (hw i x hx)
-
-/-- All profile jets are obtained from the constructed compact smooth bump. -/
-theorem profile_linear_polynomial (D : PhaseJetBounds.Domain ι E) (L : E →L[ℝ] ℝ) :
-    PhaseJetBounds.PolynomialJets D (fun _ x => GaussianTailFlat.profile (L x)) := by
-  let R : PhaseJetBounds.Domain ι ℝ := {
-    scale := D.scale
-    carrier := fun _ => univ
-    isOpen := fun _ => isOpen_univ
-    one_le_scale := D.one_le_scale }
-  have hp : PhaseJetBounds.PolynomialJets R (fun _ => GaussianTailFlat.profile) := by
-    refine ⟨fun _ => GaussianTailFlat.profile_contDiff.contDiffOn, ?_⟩
-    intro N
-    obtain ⟨C, hC, hc⟩ := GaussianTailFlat.finite_jet_bounds GaussianTailFlat.profile_jet_bounded N
-    refine ⟨C + 1, by linarith, 0, ?_⟩
-    intro i j hj x hx
-    simpa only [pow_zero, mul_one] using (hc j hj x).trans (le_add_of_nonneg_right zero_le_one)
-  simpa only [add_zero] using hp.precomp_affine (D := D) L (fun _ => 0) (fun _ => rfl)
-    (fun _ _ _ => mem_univ _)
 
 end Localization
 
@@ -1383,50 +1106,6 @@ variable {ι : Type*} {Q : Type} [NormedAddCommGroup Q] [NormedSpace ℝ Q]
 noncomputable def cutoffPulse (d : PrimaryODE.FrameData Q) (lam u L : ℝ)
     (z : Q × ℝ) : Space :=
   GaussianTailFlat.profile z.2 • normalizedPulse d lam u L z
-
-omit [NormedSpace ℝ Q] in
-theorem profile_tsupport_slot :
-    tsupport (fun z : Q × ℝ => GaussianTailFlat.profile z.2) ⊆
-      {z : Q × ℝ | z.2 ∈ Ioo (0 : ℝ) 1} := by
-  have hcl : tsupport (fun z : Q × ℝ => GaussianTailFlat.profile z.2) ⊆
-      {z : Q × ℝ | z.2 ∈ Icc (1 / 10 : ℝ) (9 / 10)} := by
-    apply closure_minimal _ (isClosed_Icc.preimage continuous_snd)
-    intro z hz
-    exact ⟨(profile_support_covariance_interval hz).1.le,
-      (profile_support_covariance_interval hz).2⟩
-  intro z hz
-  obtain ⟨hl, hr⟩ := hcl hz
-  constructor <;> linarith
-
-/-- The actual cutoff pulse has global slot-coordinate jets with the
-zero-extended Gaussian envelope. This is the form used in physical charts. -/
-theorem cutoffPulse_envelope_jets
-    (D : PhaseJetBounds.Domain ι Q) (d : ι → PrimaryODE.FrameData Q) (lam u L : ι → ℝ)
-    (hp : EnvelopeJets (productDomain D (fun _ => Ioo (0 : ℝ) 1) (fun _ => isOpen_Ioo))
-      (fun i z => referenceP (lam i) (u i) (L i) (L i * z.2))
-      (fun i => normalizedPulse (d i) (lam i) (u i) (L i))) :
-    EnvelopeJets (productDomain D (fun _ => (univ : Set ℝ)) (fun _ => isOpen_univ))
-      (fun i z => GaussianTailFlat.referenceSlotEnvelope (lam i) (u i) (L i) z.2)
-      (fun i => cutoffPulse (d i) (lam i) (u i) (L i)) := by
-  have hweight : ∀ i (z : Q × ℝ),
-      0 ≤ GaussianTailFlat.referenceSlotEnvelope (lam i) (u i) (L i) z.2 := by
-    intro i z
-    unfold GaussianTailFlat.referenceSlotEnvelope
-    split_ifs
-    · exact (GaussianEnvelope.envelope_pos _ _ _).le
-    · rfl
-  have hp' := hp.mono_weight (v := fun i z =>
-      GaussianTailFlat.referenceSlotEnvelope (lam i) (u i) (L i) z.2) (by
-    intro i z hz
-    rw [GaussianTailFlat.referenceSlotEnvelope, ite_eq_left ⟨hz.2.1.le, hz.2.2.le⟩]
-    rfl)
-  apply hp'.localize
-    (profile_linear_polynomial
-      (productDomain D (fun _ => (univ : Set ℝ)) (fun _ => isOpen_univ))
-      (ContinuousLinearMap.snd ℝ Q ℝ)) (fun _ => rfl)
-      (fun _ z hz => ⟨hz.1, mem_univ _⟩) (fun i z _ => hweight i z)
-  intro i z hz
-  exact ⟨hz.2.1, profile_tsupport_slot hz.1⟩
 
 end CutoffPulse
 
@@ -1498,57 +1177,6 @@ noncomputable def chartCovariance
     (pref : Fin 2 → ℕ → ℝ) (d : Fin 2 → ℕ → PrimaryODE.FrameData Q)
     (lam u L : Fin 2 → ℕ → ℝ) (χ : ℕ → E → Q × ℝ) :
     ℕ → E → SmoothCovariance.Mat2 := fun n x => primaryCovariance pref d lam u L n (χ n x).1
-
-noncomputable def primaryWave (s : StripData E)
-    (pref : Fin 2 → ℕ → ℝ) (d : Fin 2 → ℕ → PrimaryODE.FrameData Q)
-    (lam u L : Fin 2 → ℕ → ℝ) (χ : ℕ → E → Q × ℝ)
-    (T : ℕ → E → SmoothCovariance.Vec2) (mask : ℕ → E → ℝ) (c : Fin 2) :
-    ℕ → E → HarmonicCalculus.ComplexVector :=
-  primaryCoefficient s (chartCovariance pref d lam u L χ) T mask
-    (fun n x => cutoffPulse (d c n) (lam c n) (u c n) (L c n) (χ n x)) c
-
-/-- Assembly with the actual phase-frame pulse, the actual integrated
-covariance matrix, the fixed slot cutoff, and a chart of polynomial scale.
-The remaining matrix hypotheses are strictly order zero. -/
-theorem primaryWave_waveClass
-    (s : StripData E) (D : PhaseJetBounds.Domain ℕ Q)
-    (pref : Fin 2 → ℕ → ℝ) (d : Fin 2 → ℕ → PrimaryODE.FrameData Q)
-    (lam u L : Fin 2 → ℕ → ℝ) (χ : ℕ → E → Q × ℝ)
-    (T : ℕ → E → SmoothCovariance.Vec2) (mask : ℕ → E → ℝ)
-    (hscale : ∀ n, D.scale n = s.slow n)
-    (hχ : PhaseJetBounds.PolynomialJets (phaseDomain s) χ)
-    (hmap : ∀ n x, x ∈ s.domain → (χ n x).1 ∈ D.carrier n)
-    (hpref : ∀ c, PhaseJetBounds.PolynomialJets D (fun n _ => pref c n))
-    (hpulse : ∀ c, EnvelopeJets
-      (productDomain D (fun _ => Ioo (0 : ℝ) 1) (fun _ => isOpen_Ioo))
-      (fun n z => referenceP (lam c n) (u c n) (L c n) (L c n * z.2))
-      (fun n => normalizedPulse (d c n) (lam c n) (u c n) (L c n)))
-    (hlam : ∀ c n, 0 < lam c n) (hu : ∀ c n, 0 < u c n) (hL : ∀ c n, 0 < L c n)
-    (hT : ∀ i, MeanClass s 0 (fun n x => T n x i))
-    (hmask : PhaseJetBounds.PolynomialJets (phaseDomain s) mask)
-    {b M a : ℝ} (hb : 0 < b) (hM : 1 ≤ M) (ha : 0 < a)
-    (hdet : ∀ n x, x ∈ s.domain →
-      b ≤ |(normalizedMatrix (Real.sqrt (s.slow n)) (chartCovariance pref d lam u L χ n x)).det|)
-    (hentry : ∀ n x, x ∈ s.domain → ∀ i j,
-      |Real.sqrt (s.slow n) * chartCovariance pref d lam u L χ n x i j| ≤ M)
-    (hζ : ∀ x, x ∈ s.domain → 0 < s.zeta x)
-    (hlower : ∀ n x, x ∈ s.domain → ∀ j,
-      a * s.zeta x ≤ SmoothCovariance.weights (chartCovariance pref d lam u L χ n x) (T n x) j)
-    (c : Fin 2) :
-    WaveClass s (fun n x => GaussianTailFlat.referenceSlotEnvelope
-      (lam c n) (u c n) (L c n) (χ n x).2) (1 / 2)
-      (primaryWave s pref d lam u L χ T mask c) := by
-  have hH (i j : Fin 2) : PhaseJetBounds.PolynomialJets (phaseDomain s)
-      (fun n x => chartCovariance pref d lam u L χ n x i j) := by
-    apply ((EnvelopeJets.of_polynomial
-      (primaryCovariance_entry_polynomial D pref d lam u L hpref hpulse hlam hu hL i j)).comp
-      (hχ.clm (ContinuousLinearMap.fst ℝ Q ℝ)) hscale hmap).to_polynomial
-    intro n x hx
-    rfl
-  have hp := cutoffPulse_envelope_jets D (d c) (lam c) (u c) (L c) (hpulse c)
-  have hpc := hp.comp hχ hscale (fun n x hx => ⟨hmap n x hx, mem_univ _⟩)
-  have hv := hpc.memClass s (fun _ => rfl) (fun _ => rfl)
-  exact primaryCoefficient_waveClass hH hT hmask hv hb hM ha hdet hentry hζ hlower c
 
 end ChartAssembly
 
@@ -1630,11 +1258,6 @@ theorem PhaseConstruction.pulse_jets {D : Domain ι Slow} (p : PhaseConstruction
     p.lam_pos p.u_pos p.L_pos p.interval p.viscosity_nonneg p.C_nonneg p.E_nonneg
     p.damping_error p.modal_errors
 
-theorem PhaseConstruction.normal_jets {D : Domain ι Slow} (p : PhaseConstruction D) :
-    PolynomialJets (D.slot p.V p.openV) p.phase.normal :=
-  (p.phase.polynomial_jets D p.V p.openV p.baseF p.baseG p.r_pos p.one_le_M p.constants
-    p.epsilon_ne p.radius p.slot).1
-
 theorem PhaseConstruction.normal_range {D : Domain ι Slow} (p : PhaseConstruction D) :
     (∀ i, ∀ z ∈ (D.slot p.V p.openV).carrier i, p.b ≤ ‖p.phase.normal i z‖) ∧
     (∀ i, ∀ z ∈ (D.slot p.V p.openV).carrier i, ‖p.phase.normal i z‖ ≤ p.M ^ 2 + 3 * p.M) := by
@@ -1643,50 +1266,6 @@ theorem PhaseConstruction.normal_range {D : Domain ι Slow} (p : PhaseConstructi
   exact ⟨fun i z hz => (h.1 i z hz).trans (PhaseEstimates.tail_norm_le _), h.2⟩
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-noncomputable def phaseCovariance {D : Domain ℕ Slow} (F : Fin 2 → PhaseConstruction D)
-    (pref : Fin 2 → ℕ → ℝ) : ℕ → Slow → SmoothCovariance.Mat2 :=
-  primaryCovariance pref (fun c => (F c).frame) (fun c => (F c).lam)
-    (fun c => (F c).u) (fun c => (F c).L)
-
-noncomputable def phaseWave (s : StripData E) {D : Domain ℕ Slow}
-    (F : Fin 2 → PhaseConstruction D) (pref : Fin 2 → ℕ → ℝ)
-    (χ : ℕ → E → Slow × ℝ) (T : ℕ → E → SmoothCovariance.Vec2)
-    (mask : ℕ → E → ℝ) (c : Fin 2) : ℕ → E → HarmonicCalculus.ComplexVector :=
-  primaryWave s pref (fun c => (F c).frame) (fun c => (F c).lam)
-    (fun c => (F c).u) (fun c => (F c).L) χ T mask c
-
-/-- End-to-end primary class membership from the actual phase/base inputs.
-The covariance matrix in the hypotheses is the integral of these same
-constructed pulses. Its derivative bounds and all amplitude jets are
-derived in the proof. -/
-theorem phaseWave_waveClass
-    (s : StripData E) (D : Domain ℕ Slow) (F : Fin 2 → PhaseConstruction D)
-    (pref : Fin 2 → ℕ → ℝ) (χ : ℕ → E → Slow × ℝ)
-    (T : ℕ → E → SmoothCovariance.Vec2) (mask : ℕ → E → ℝ)
-    (hscale : ∀ n, D.scale n = s.slow n)
-    (hχ : PolynomialJets (phaseDomain s) χ)
-    (hmap : ∀ n x, x ∈ s.domain → (χ n x).1 ∈ D.carrier n)
-    (hpref : ∀ c, PolynomialJets D (fun n _ => pref c n))
-    (hT : ∀ i, MeanClass s 0 (fun n x => T n x i))
-    (hmask : PolynomialJets (phaseDomain s) mask)
-    {b M a : ℝ} (hb : 0 < b) (hM : 1 ≤ M) (ha : 0 < a)
-    (hdet : ∀ n x, x ∈ s.domain →
-      b ≤ |(normalizedMatrix (Real.sqrt (s.slow n))
-        (phaseCovariance F pref n (χ n x).1)).det|)
-    (hentry : ∀ n x, x ∈ s.domain → ∀ i j,
-      |Real.sqrt (s.slow n) * phaseCovariance F pref n (χ n x).1 i j| ≤ M)
-    (hζ : ∀ x, x ∈ s.domain → 0 < s.zeta x)
-    (hlower : ∀ n x, x ∈ s.domain → ∀ j,
-      a * s.zeta x ≤ SmoothCovariance.weights (phaseCovariance F pref n (χ n x).1) (T n x) j)
-    (c : Fin 2) :
-    WaveClass s (fun n x => GaussianTailFlat.referenceSlotEnvelope
-      ((F c).lam n) ((F c).u n) ((F c).L n) (χ n x).2) (1 / 2)
-      (phaseWave s F pref χ T mask c) :=
-  primaryWave_waveClass s D pref (fun c => (F c).frame) (fun c => (F c).lam)
-    (fun c => (F c).u) (fun c => (F c).L) χ T mask hscale hχ hmap hpref
-    (fun c => (F c).pulse_jets) (fun c => (F c).lam_pos) (fun c => (F c).u_pos)
-    (fun c => (F c).L_pos) hT hmask hb hM ha hdet hentry hζ hlower c
 
 end PhaseConstruction
 
@@ -1746,55 +1325,6 @@ open PhaseJetBounds WeightedClasses
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {s : StripData E} {D : Domain ℕ Slow}
-
-noncomputable def PhaseConstruction.chartNormal (p : PhaseConstruction D)
-    (χ : ℕ → E → Slow × ℝ) (n : ℕ) (x : E) : Space :=
-  p.phase.normal n ((χ n x).1, p.L n * (χ n x).2)
-
-/-- The normal appearing in the curl coefficient is the actual phase
-normal. Its jets and lower bound are derived from the same phase inputs. -/
-theorem PhaseConstruction.chartNormal_bounds (p : PhaseConstruction D)
-    (χ : ℕ → E → Slow × ℝ) (hscale : ∀ n, D.scale n = s.slow n)
-    (hχ : PolynomialJets (phaseDomain s) χ)
-    (hmap : ∀ n x, x ∈ s.domain → (χ n x).1 ∈ D.carrier n)
-    (hslot : ∀ n x, x ∈ s.domain → p.L n * (χ n x).2 ∈ p.V n) :
-    PolynomialJets (phaseDomain s) (p.chartNormal χ) ∧
-    (∀ n x, x ∈ s.domain → p.b ≤ ‖p.chartNormal χ n x‖) ∧
-    (∀ n x, x ∈ s.domain → ‖p.chartNormal χ n x‖ ≤ p.M ^ 2 + 3 * p.M) := by
-  have hL : PolynomialJets (phaseDomain s) (fun n _ => p.L n) := by
-    apply PolynomialJets.const _ (m := 1) p.one_le_M
-    intro n
-    have hh := p.slot n (p.L n) (p.interval n ⟨(p.L_pos n).le, le_rfl⟩)
-    simpa only [phaseDomain, pow_one, Real.norm_eq_abs, hscale n] using hh
-  have hg := (hχ.clm (ContinuousLinearMap.fst ℝ Slow ℝ)).pair
-    (hL.mul (hχ.clm (ContinuousLinearMap.snd ℝ Slow ℝ)))
-  have hmaps : ∀ n, MapsTo (fun x => ((χ n x).1, p.L n * (χ n x).2))
-      s.domain ((D.slot p.V p.openV).carrier n) :=
-    fun n x hx => ⟨hmap n x hx, hslot n x hx⟩
-  have hj := (EnvelopeJets.of_polynomial p.normal_jets).comp hg hscale hmaps
-  refine ⟨hj.to_polynomial (fun _ _ _ => le_rfl), ?_, ?_⟩
-  · intro n x hx
-    exact p.normal_range.1 n _ (hmaps n hx)
-  · intro n x hx
-    exact p.normal_range.2 n _ (hmaps n hx)
-
-/-- The exact-curl remainder bound specializes to the actual phase normal,
-without an assumed normal-jet or propagator estimate. -/
-theorem PhaseConstruction.curlRemainder_waveClass (p : PhaseConstruction D)
-    (χ : ℕ → E → Slow × ℝ) (hscale : ∀ n, D.scale n = s.slow n)
-    (hχ : PolynomialJets (phaseDomain s) χ)
-    (hmap : ∀ n x, x ∈ s.domain → (χ n x).1 ∈ D.carrier n)
-    (hslot : ∀ n x, x ∈ s.domain → p.L n * (χ n x).2 ∈ p.V n)
-    {P : ℕ → E → ℝ} {a : ℕ → E → HarmonicCalculus.ComplexVector}
-    (ha : WaveClass s P (1 / 2) a) {κ : ℝ} (hκ : 0 ≤ κ)
-    {R : E → ℝ} {Vr Vθ Vz : ℕ → E → E} {harmonic : ℕ → ℤ}
-    (hr : UnweightedClass s (-κ) Vr) (hθ : UnweightedClass s 0 Vθ)
-    (hz : UnweightedClass s 1 Vz) (hR : UnweightedClass s 0 (fun _ x => (R x)⁻¹))
-    (hharmonic : ∀ n, harmonic n ≠ 0) :
-    WaveClass s P (1 - κ)
-      (primaryCurlRemainder s (p.chartNormal χ) R Vr Vθ Vz harmonic a) := by
-  obtain ⟨hn, hlo, hup⟩ := p.chartNormal_bounds χ hscale hχ hmap hslot
-  exact primaryCurlRemainder_waveClass hn ha p.b_pos hlo hup hκ hr hθ hz hR hharmonic
 
 end PhaseCurl
 
@@ -1999,66 +1529,6 @@ open WeightedClasses
 
 variable {Q E : Type} [NormedAddCommGroup Q] [NormedSpace ℝ Q]
   [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-noncomputable def uncutPrimaryWave (s : StripData E)
-    (pref : Fin 2 → ℕ → ℝ) (d : Fin 2 → ℕ → PrimaryODE.FrameData Q)
-    (lam u L : Fin 2 → ℕ → ℝ) (χ : ℕ → E → Q × ℝ)
-    (T : ℕ → E → SmoothCovariance.Vec2) (mask : ℕ → E → ℝ) (c : Fin 2) :
-    ℕ → E → HarmonicCalculus.ComplexVector :=
-  primaryCoefficient s (chartCovariance pref d lam u L χ) T mask
-    (fun n x => normalizedPulse (d c n) (lam c n) (u c n) (L c n) (χ n x)) c
-
-omit [NormedAddCommGroup Q] [NormedSpace ℝ Q] in
-/-- The slot cutoff occurs exactly once. This identity matches a linear-wave
-coefficient's external `withCutoff` operation to the physical primary. -/
-theorem primaryWave_eq_cutoff (s : StripData E)
-    (pref : Fin 2 → ℕ → ℝ) (d : Fin 2 → ℕ → PrimaryODE.FrameData Q)
-    (lam u L : Fin 2 → ℕ → ℝ) (χ : ℕ → E → Q × ℝ)
-    (T : ℕ → E → SmoothCovariance.Vec2) (mask : ℕ → E → ℝ) (c : Fin 2) (n : ℕ) (x : E) :
-    primaryWave s pref d lam u L χ T mask c n x =
-      GaussianTailFlat.profile (χ n x).2 • uncutPrimaryWave s pref d lam u L χ T mask c n x := by
-  simp only [primaryWave, uncutPrimaryWave, primaryCoefficient, cutoffPulse, map_smul,
-    smul_smul, mul_comm]
-
-/-- The same quantitative estimate before applying the external Gaussian
-slot cutoff. This is the class used for the homogeneous principal equation. -/
-theorem uncutPrimaryWave_waveClass
-    (s : StripData E) (D : PhaseJetBounds.Domain ℕ Q)
-    (pref : Fin 2 → ℕ → ℝ) (d : Fin 2 → ℕ → PrimaryODE.FrameData Q)
-    (lam u L : Fin 2 → ℕ → ℝ) (χ : ℕ → E → Q × ℝ)
-    (T : ℕ → E → SmoothCovariance.Vec2) (mask : ℕ → E → ℝ)
-    (hscale : ∀ n, D.scale n = s.slow n)
-    (hχ : PhaseJetBounds.PolynomialJets (phaseDomain s) χ)
-    (hmap : ∀ n x, x ∈ s.domain → (χ n x) ∈ D.carrier n ×ˢ Ioo (0 : ℝ) 1)
-    (hpref : ∀ c, PhaseJetBounds.PolynomialJets D (fun n _ => pref c n))
-    (hpulse : ∀ c, EnvelopeJets
-      (productDomain D (fun _ => Ioo (0 : ℝ) 1) (fun _ => isOpen_Ioo))
-      (fun n z => referenceP (lam c n) (u c n) (L c n) (L c n * z.2))
-      (fun n => normalizedPulse (d c n) (lam c n) (u c n) (L c n)))
-    (hlam : ∀ c n, 0 < lam c n) (hu : ∀ c n, 0 < u c n) (hL : ∀ c n, 0 < L c n)
-    (hT : ∀ i, MeanClass s 0 (fun n x => T n x i))
-    (hmask : PhaseJetBounds.PolynomialJets (phaseDomain s) mask)
-    {b M a : ℝ} (hb : 0 < b) (hM : 1 ≤ M) (ha : 0 < a)
-    (hdet : ∀ n x, x ∈ s.domain →
-      b ≤ |(normalizedMatrix (Real.sqrt (s.slow n)) (chartCovariance pref d lam u L χ n x)).det|)
-    (hentry : ∀ n x, x ∈ s.domain → ∀ i j,
-      |Real.sqrt (s.slow n) * chartCovariance pref d lam u L χ n x i j| ≤ M)
-    (hζ : ∀ x, x ∈ s.domain → 0 < s.zeta x)
-    (hlower : ∀ n x, x ∈ s.domain → ∀ j,
-      a * s.zeta x ≤ SmoothCovariance.weights (chartCovariance pref d lam u L χ n x) (T n x) j)
-    (c : Fin 2) :
-    WaveClass s (fun n x => referenceP (lam c n) (u c n) (L c n) (L c n * (χ n x).2))
-      (1 / 2) (uncutPrimaryWave s pref d lam u L χ T mask c) := by
-  have hH (i j : Fin 2) : PhaseJetBounds.PolynomialJets (phaseDomain s)
-      (fun n x => chartCovariance pref d lam u L χ n x i j) := by
-    apply ((EnvelopeJets.of_polynomial
-      (primaryCovariance_entry_polynomial D pref d lam u L hpref hpulse hlam hu hL i j)).comp
-      (hχ.clm (ContinuousLinearMap.fst ℝ Q ℝ)) hscale (fun n x hx => (hmap n x hx).1)).to_polynomial
-    intro n x hx
-    rfl
-  have hp := (hpulse c).comp hχ hscale hmap
-  have hv := hp.memClass s (fun _ => rfl) (fun _ => rfl)
-  exact primaryCoefficient_waveClass hH hT hmask hv hb hM ha hdet hentry hζ hlower c
 
 end CutoffFactorization
 

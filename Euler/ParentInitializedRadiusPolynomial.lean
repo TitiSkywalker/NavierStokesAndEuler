@@ -64,16 +64,6 @@ theorem sourcePolynomial_eval (X : ℝ) : sourcePolynomial.eval X=sourceEnvelope
   simp only [sourcePolynomial,sourceEnvelope,Polynomial.eval_comp,
     sourceRadiusPolynomial_eval,inputPolynomial_eval]
 
-def sourceConstant : ℝ := coefficientCost sourcePolynomial
-def sourcePower : ℕ := sourcePolynomial.natDegree
-
-theorem sourceConstant_pos : 0 < sourceConstant := coefficientCost_pos _
-
-theorem sourceEnvelope_power (X : ℝ) (hX : 1 ≤ X) :
-    sourceEnvelope X ≤ sourceConstant*X^sourcePower := by
-  rw [← sourcePolynomial_eval]
-  exact (le_abs_self _).trans (eval_bound sourcePolynomial X hX)
-
 def parameterSize (K Ti TiTotal Cp B δ N : ℝ) : ℝ := 1+K+Ti+TiTotal+Cp+B+δ⁻¹+N
 
 theorem parameterSize_bounds (K Ti TiTotal Cp B δ N : ℝ)
@@ -86,25 +76,6 @@ theorem parameterSize_bounds (K Ti TiTotal Cp B δ N : ℝ)
   have hi := (inv_pos.mpr hδ).le
   unfold parameterSize
   exact ⟨by linarith,by linarith,by linarith,by linarith,by linarith,by linarith,by linarith,by linarith⟩
-
-def fullEnvelope (X : ℝ) : ℝ := radiusEnvelope (sourceEnvelope X)
-
-def fullPolynomial : Polynomial ℝ :=
-  radiusPolynomial.comp (sourceRadiusPolynomial.comp inputPolynomial)
-
-theorem fullPolynomial_eval (X : ℝ) : fullPolynomial.eval X=fullEnvelope X := by
-  simp only [fullPolynomial,fullEnvelope,sourceEnvelope,Polynomial.eval_comp,radiusPolynomial_eval,
-    sourceRadiusPolynomial_eval,inputPolynomial_eval]
-
-def fullConstant : ℝ := coefficientCost fullPolynomial
-def fullPower : ℕ := fullPolynomial.natDegree
-
-theorem fullConstant_pos : 0 < fullConstant := coefficientCost_pos _
-
-theorem fullEnvelope_power (X : ℝ) (hX : 1 ≤ X) :
-    fullEnvelope X ≤ fullConstant*X^fullPower := by
-  rw [← fullPolynomial_eval]
-  exact (le_abs_self _).trans (eval_bound fullPolynomial X hX)
 
 end EulerParentInitializedRadius
 
@@ -133,9 +104,6 @@ local notation "J" => L.joinedInputs H m hm R S hS τ hτ hτT Ti Cp hτ1 hTi hC
   g hg hg0 Ω hΩ hΩo hsub hΩball hphysical TiTotal hT1 hTiTotal
 local notation "BC" => joinedCoefficientBudget period (G.meanData H) (G.transverseData m hm R S hS)
   rfl τ hτ hτT (G.historyOn H m hm R S hS τ hτ hτT) (JoinedInputs.normal J)
-
-def canonicalInitializedRadius (δ : ℝ) (ξ : U) : ℝ :=
-  initializedRadius (J).mean (J).linear (J).normal BC δ ξ
 
 theorem joined_radius_primitives (δ : ℝ) (ξ : U) (X : ℝ)
     (hKX : L.K ≤ X) (hTiX : Ti ≤ X) (hTiTotalX : TiTotal ≤ X)
@@ -216,40 +184,5 @@ theorem joined_radius_primitives (δ : ℝ) (ξ : U) (X : ℝ)
     coefficient_cost := hBC.2.trans (hb.2.2.2.1.trans hWV)
     delta_inverse := hδX.trans hXV
     terminal := hξX.trans hXV }
-
-theorem canonicalInitializedRadius_power (δ : ℝ) (hδ : 0 < δ) (ξ : U) (X : ℝ)
-    (hKX : L.K ≤ X) (hTiX : Ti ≤ X) (hTiTotalX : TiTotal ≤ X)
-    (hCpX : Cp ≤ X) (hLX : H.L ≤ X) (hδX : δ⁻¹ ≤ X) (hξX : ‖ξ‖ ≤ X) :
-    L.canonicalInitializedRadius H m hm R S hS τ hτ hτT Ti Cp hτ1 hTi hCp
-      g hg hg0 Ω hΩ hΩo hsub hΩball hphysical TiTotal hT1 hTiTotal δ ξ ≤ fullConstant*X^fullPower := by
-  have hp := L.joined_radius_primitives H m hm R S hS τ hτ hτT Ti Cp hτ1 hTi hCp
-    g hg hg0 Ω hΩ hΩo hsub hΩball hphysical TiTotal hT1 hTiTotal δ ξ X
-    hKX hTiX hTiTotalX hCpX hLX hδX hξX
-  exact (initializedRadius_le_envelope (J).mean (J).linear (J).normal BC δ ξ
-    (sourceRadiusEnvelope (inputEnvelope X)) hδ hp).trans
-      (fullEnvelope_power X (L.K_one.trans hKX))
-
-theorem joined_radius_primitive_polynomial (δ : ℝ) (hδ : 0 < δ) (ξ : U) :
-    let X := parameterSize L.K Ti TiTotal Cp H.L δ ‖ξ‖
-    RadiusPrimitives (J).mean (J).linear (J).normal BC δ ξ (sourceEnvelope X) ∧
-      sourceEnvelope X ≤ sourceConstant*X^sourcePower := by
-  have hL0 : 0 ≤ H.L := (mul_nonneg boundaryLocalizationC1_nonneg H.Bc_nonneg).trans H.L_lower
-  obtain ⟨h1,hK,hI,hIT,hC,hB,hD,hN⟩ := parameterSize_bounds L.K Ti TiTotal Cp H.L δ ‖ξ‖
-    (zero_le_one.trans L.K_one) ((inv_pos.mpr hτ).le.trans hTi)
-    ((inv_pos.mpr G.T_pos).le.trans hTiTotal) hCp hL0 hδ (norm_nonneg ξ)
-  exact ⟨L.joined_radius_primitives H m hm R S hS τ hτ hτT Ti Cp hτ1 hTi hCp
-    g hg hg0 Ω hΩ hΩo hsub hΩball hphysical TiTotal hT1 hTiTotal δ ξ _ hK hI hIT hC hB hD hN,
-    sourceEnvelope_power _ h1⟩
-
-theorem canonicalInitializedRadius_polynomial (δ : ℝ) (hδ : 0 < δ) (ξ : U) :
-    L.canonicalInitializedRadius H m hm R S hS τ hτ hτT Ti Cp hτ1 hTi hCp
-      g hg hg0 Ω hΩ hΩo hsub hΩball hphysical TiTotal hT1 hTiTotal δ ξ ≤
-        fullConstant*(parameterSize L.K Ti TiTotal Cp H.L δ ‖ξ‖)^fullPower := by
-  have hL0 : 0 ≤ H.L := (mul_nonneg boundaryLocalizationC1_nonneg H.Bc_nonneg).trans H.L_lower
-  obtain ⟨_,hK,hI,hIT,hC,hB,hD,hN⟩ := parameterSize_bounds L.K Ti TiTotal Cp H.L δ ‖ξ‖
-    (zero_le_one.trans L.K_one) ((inv_pos.mpr hτ).le.trans hTi)
-    ((inv_pos.mpr G.T_pos).le.trans hTiTotal) hCp hL0 hδ (norm_nonneg ξ)
-  exact L.canonicalInitializedRadius_power H m hm R S hS τ hτ hτT Ti Cp hτ1 hTi hCp
-    g hg hg0 Ω hΩ hΩo hsub hΩball hphysical TiTotal hT1 hTiTotal δ hδ ξ _ hK hI hIT hC hB hD hN
 
 end EulerParentPacketFrames.LabelData

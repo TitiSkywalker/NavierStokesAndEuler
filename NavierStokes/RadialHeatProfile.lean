@@ -238,15 +238,6 @@ theorem profile_derivative_bound {a : ℝ} (ha : 1 < a) (n : ℕ) {z : ℝ} (hz 
     abs_of_pos (moment_pos ha n hz)]
   exact mul_le_mul_of_nonneg_left (moment_le_gamma ha n hz) (abs_nonneg _)
 
-theorem iteratedDeriv_profile {a z : ℝ} (ha : 1 < a) (n : ℕ) (hz : 0 < z) :
-    iteratedDeriv n (profile a) z = profileJet a n z := by
-  have hc : ContDiffAt ℝ n (profile a) z :=
-    ((profile_contDiffOn ha).contDiffAt (Ici_mem_nhds hz)).of_le
-      (WithTop.coe_le_coe.mpr le_top)
-  have he := iteratedFDerivWithin_eq_iteratedFDeriv (uniqueDiffOn_Ici 0) hc hz.le
-  simpa only [iteratedDerivWithin, iteratedDeriv, he] using
-    iteratedDerivWithin_profile ha n hz.le
-
 /-! ## The vanishing boundary term and the actual ODE -/
 
 def boundaryTerm (a z v : ℝ) : ℝ :=
@@ -344,22 +335,6 @@ theorem profileJet_ode {a z : ℝ} (ha : 1 < a) (hz : 0 ≤ z) :
       ring
     _ = 0 := by rw [moment_ode ha hz, mul_zero]
 
-/-- The stated ODE holds at the endpoint with derivatives within the half-line. -/
-theorem profile_ode_within {a z : ℝ} (ha : 1 < a) (hz : 0 ≤ z) :
-    z ^ 2 * iteratedDerivWithin 2 (profile a) (Ici 0) z +
-      (1 + 2 * a * z) * derivWithin (profile a) (Ici 0) z +
-      a * (a - 1) * profile a z = 0 := by
-  rw [← iteratedDerivWithin_one, iteratedDerivWithin_profile ha 1 hz,
-    iteratedDerivWithin_profile ha 2 hz]
-  exact profileJet_ode ha hz
-
-/-- On the open half-line these are the ordinary first and second derivatives. -/
-theorem profile_ode {a z : ℝ} (ha : 1 < a) (hz : 0 < z) :
-    z ^ 2 * iteratedDeriv 2 (profile a) z + (1 + 2 * a * z) * deriv (profile a) z +
-      a * (a - 1) * profile a z = 0 := by
-  rw [← iteratedDeriv_one, iteratedDeriv_profile ha 1 hz, iteratedDeriv_profile ha 2 hz]
-  exact profileJet_ode ha hz.le
-
 /-! ## Strict slope control and a quantitative first-order estimate -/
 
 theorem kernel_slope_gap_pos (a : ℝ) {z v : ℝ} (hz : 0 ≤ z) (hv : 0 < v) :
@@ -414,11 +389,6 @@ theorem profile_derivWithin {a z : ℝ} (ha : 1 < a) (hz : 0 ≤ z) :
       (Real.Gamma a)⁻¹ * (1 - a) * moment a 1 z := by
   simpa [profileJet, derivativeCoeff] using
     (profile_hasDerivWithinAt ha hz).derivWithin ((uniqueDiffOn_Ici 0) z hz)
-
-theorem profile_deriv {a z : ℝ} (ha : 1 < a) (hz : 0 < z) :
-    deriv (profile a) z = (Real.Gamma a)⁻¹ * (1 - a) * moment a 1 z := by
-  simpa [profileJet, derivativeCoeff] using
-    ((profile_hasDerivWithinAt ha hz.le).hasDerivAt (Ici_mem_nhds hz)).deriv
 
 theorem profile_derivWithin_neg {a z : ℝ} (ha : 1 < a) (hz : 0 ≤ z) :
     derivWithin (profile a) (Ici 0) z < 0 := by
@@ -684,12 +654,6 @@ theorem radialProfile_joint_contDiffOn {a : ℝ} (ha : 1 < a) :
     (((contDiff_fst.pow 2).div_const 2).prodMk contDiff_snd).contDiffOn
   intro p hp
   exact ⟨div_pos (sq_pos_of_pos hp.1) (by norm_num), hp.2⟩
-
-/-- This is exactly the displayed integral in Lemma 4.4. -/
-theorem profile_eq_integral (a z : ℝ) :
-    profile a z = (Real.Gamma a)⁻¹ *
-      ∫ v in Ioi (0 : ℝ), Real.exp (-v) * v ^ (a - 1) * (1 + z * v) ^ (1 - a) := by
-  simp only [profile, moment, kernel, Nat.cast_zero, add_zero, sub_zero]
 
 /-- The physical power is exactly `s^(-A)`, where `A = 1/2 + h`. -/
 theorem radialProfile_source_formula (h τ r : ℝ) :

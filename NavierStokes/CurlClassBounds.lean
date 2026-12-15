@@ -58,34 +58,6 @@ theorem class_sub {f g : ℕ → D → E} (hf : MemClass s w α f) (hg : MemClas
 theorem class_component {a : ℕ → D → ComplexVector} (ha : MemClass s w α a) (i : Fin 3) :
     MemClass s w α (fun n x => a n x i) := ha.map (ContinuousLinearMap.proj i)
 
-theorem class_vector {a : ℕ → D → ComplexVector}
-    (ha : ∀ i : Fin 3, MemClass s w α (fun n x => a n x i)) : MemClass s w α a := by
-  have hsum := MemClass.sum (s := s) (w := w) (α := α) Finset.univ
-    (fun i n x => (ContinuousLinearMap.single ℝ (fun _ : Fin 3 => ℂ) i) (a n x i))
-    (ha 0).weight_nonneg
-    (fun i _ => (ha i).map (ContinuousLinearMap.single ℝ (fun _ : Fin 3 => ℂ) i))
-  apply class_congr hsum
-  intro n x hx
-  ext i
-  simp
-
-/-- A genuine directional derivative consumes the class of its vector field. -/
-theorem class_along {V : ℕ → D → D} {f : ℕ → D → E}
-    (hV : UnweightedClass s β V) (hf : MemClass s w α f) :
-    MemClass s w (α + β) (fun n => HarmonicCalculus.along (V n) (f n)) := by
-  have h := hf.fderiv.bilinear hV (ContinuousLinearMap.apply ℝ E).flip
-  simp only [mul_one] at h
-  exact h
-
-theorem class_mul_real {r : ℕ → D → ℝ} {f : ℕ → D → E}
-    (hr : UnweightedClass s β r) (hf : MemClass s w α f) :
-    MemClass s w (β + α) (fun n x => r n x • f n x) := by
-  simpa only [one_mul] using hr.smul hf
-
-theorem class_const_complex {f : ℕ → D → ComplexVector} (hf : MemClass s w α f) (c : ℂ) :
-    MemClass s w α (fun n x => c • f n x) := by
-  simpa using hf.map (c • ContinuousLinearMap.id ℝ ComplexVector)
-
 /-- The phase-jet domain corresponding to the actual strip data. -/
 noncomputable def phaseDomain (s : StripData D) : PhaseJetBounds.Domain ℕ D where
   scale := s.slow
@@ -178,35 +150,6 @@ section Coefficients
 variable {D : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D]
   {s : StripData D} {w : ℕ → D → ℝ} {α : ℝ}
 
-/-- The inverse-square normalization is derived from normal jets and a
-separated bounded range. It is not an assumed coefficient estimate. -/
-theorem normalInverse_unweighted {N : ℕ → D → RealVector}
-    (hN : PhaseJetBounds.PolynomialJets (phaseDomain s) N) {b M : ℝ} (hb : 0 < b)
-    (hlower : ∀ n x, x ∈ s.domain → b ≤ ‖N n x‖)
-    (hupper : ∀ n x, x ∈ s.domain → ‖N n x‖ ≤ M) :
-    UnweightedClass s 0 (fun n x => (‖N n x‖ ^ 2)⁻¹) := by
-  apply polynomialJets_unweighted
-  apply hN.norm_sq.inv (b := b ^ 2) (M := M ^ 2) (by positivity)
-  · intro n x hx
-    rw [abs_of_nonneg (sq_nonneg _)]
-    exact (sq_le_sq₀ hb.le (norm_nonneg _)).2 (hlower n x hx)
-  · intro n x hx
-    rw [abs_of_nonneg (sq_nonneg _)]
-    exact (sq_le_sq₀ (norm_nonneg _) ((norm_nonneg _).trans (hupper n x hx))).2
-      (hupper n x hx)
-
-theorem normalCoefficient_class {N : ℕ → D → RealVector} {a : ℕ → D → ComplexVector}
-    (hN : PhaseJetBounds.PolynomialJets (phaseDomain s) N) (ha : MemClass s w α a)
-    {b M : ℝ} (hb : 0 < b)
-    (hlower : ∀ n x, x ∈ s.domain → b ≤ ‖N n x‖)
-    (hupper : ∀ n x, x ∈ s.domain → ‖N n x‖ ≤ M) :
-    MemClass s w α (fun n x => normalCoefficient (N n x) (a n x)) := by
-  have hcross : MemClass s w α (fun n x => normalCross (N n x) (a n x)) := by
-    simpa only [one_mul, zero_add, normalCross] using
-      ((polynomialJets_unweighted hN).map complexify).bilinear ha complexCrossLinear
-  simpa only [zero_add, normalCoefficient] using
-    class_mul_real (normalInverse_unweighted hN hb hlower hupper) hcross
-
 end Coefficients
 
 /-- Actual cylindrical curl, including the frame connection in its axial component. -/
@@ -225,44 +168,6 @@ variable {D : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D]
   {s : StripData D} {w : ℕ → D → ℝ} {α κ : ℝ}
   {R : D → ℝ} {Vr Vθ Vz : ℕ → D → D} {a : ℕ → D → ComplexVector}
 
-theorem cylindricalCurl_class (ha : MemClass s w α a) (hκ : 0 ≤ κ)
-    (hr : UnweightedClass s (-κ) Vr) (hθ : UnweightedClass s 0 Vθ)
-    (hz : UnweightedClass s 1 Vz) (hR : UnweightedClass s 0 (fun _ x => (R x)⁻¹)) :
-    MemClass s w (α - κ) (fun n => cylindricalCurl R (Vr n) (Vθ n) (Vz n) (a n)) := by
-  have hDr (i : Fin 3) : MemClass s w (α - κ)
-      (fun n => HarmonicCalculus.along (Vr n) (fun x => a n x i)) := by
-    simpa only [sub_eq_add_neg] using class_along hr (class_component ha i)
-  have hDz (i : Fin 3) : MemClass s w (α - κ)
-      (fun n => HarmonicCalculus.along (Vz n) (fun x => a n x i)) :=
-    (class_along hz (class_component ha i)).mono_exponent (by linarith)
-  have hDθ (i : Fin 3) : MemClass s w (α - κ)
-      (fun n x => (R x)⁻¹ • HarmonicCalculus.along (Vθ n) (fun y => a n y i) x) := by
-    apply (class_mul_real hR (class_along hθ (class_component ha i))).mono_exponent
-    linarith
-  have hconn (i : Fin 3) : MemClass s w (α - κ) (fun n x => (R x)⁻¹ • a n x i) :=
-    (class_mul_real hR (class_component ha i)).mono_exponent (by linarith)
-  apply class_vector
-  intro i
-  fin_cases i
-  · exact class_sub (hDθ 2) (hDz 1)
-  · exact class_sub (hDz 0) (hDr 2)
-  · exact class_sub ((hDr 1).add (hconn 1)) (hDθ 0)
-
-theorem strippedDivergence_class (ha : MemClass s w α a) (hκ : 0 ≤ κ)
-    (hr : UnweightedClass s (-κ) Vr) (hz : UnweightedClass s 1 Vz)
-    (hR : UnweightedClass s 0 (fun _ x => (R x)⁻¹)) :
-    MemClass s w (α - κ)
-      (fun n => HarmonicCalculus.strippedDivergence R (Vr n) (Vz n) (a n)) := by
-  have hDr : MemClass s w (α - κ)
-      (fun n => HarmonicCalculus.along (Vr n) (fun x => a n x 0)) := by
-    simpa only [sub_eq_add_neg] using class_along hr (class_component ha 0)
-  have hDz : MemClass s w (α - κ)
-      (fun n => HarmonicCalculus.along (Vz n) (fun x => a n x 2)) :=
-    (class_along hz (class_component ha 2)).mono_exponent (by linarith)
-  have hconn : MemClass s w (α - κ) (fun n x => (R x)⁻¹ • a n x 0) :=
-    (class_mul_real hR (class_component ha 0)).mono_exponent (by linarith)
-  exact (hDr.add hconn).add hDz
-
 end CurlClass
 
 /-- The inverse frequency is the only band factor in the stripped curl error. -/
@@ -275,31 +180,6 @@ section RemainderClasses
 variable {D : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D]
   {s : StripData D} {w : ℕ → D → ℝ} {α κ : ℝ}
   {R : D → ℝ} {Vr Vθ Vz : ℕ → D → D} {K : ℕ → ℝ}
-
-theorem curlRemainder_class {B : ℕ → D → ComplexVector} (hB : MemClass s w α B)
-    (hκ : 0 ≤ κ) (hr : UnweightedClass s (-κ) Vr) (hθ : UnweightedClass s 0 Vθ)
-    (hz : UnweightedClass s 1 Vz) (hR : UnweightedClass s 0 (fun _ x => (R x)⁻¹))
-    (hK : BandBound s (1 / 2) (fun n => 1 / K n)) :
-    MemClass s w (α + 1 / 2 - κ)
-      (fun n => curlRemainder (K n) R (Vr n) (Vθ n) (Vz n) (B n)) := by
-  have h := (class_const_complex (cylindricalCurl_class hB hκ hr hθ hz hR) Complex.I).band_smul hK
-  have he : α - κ + 1 / 2 = α + 1 / 2 - κ := by ring
-  simp only [he] at h
-  exact h
-
-/-- The all-jet estimate is derived for the actual normalized vector potential. -/
-theorem normalCurlRemainder_class {N : ℕ → D → RealVector} {a : ℕ → D → ComplexVector}
-    (hN : PhaseJetBounds.PolynomialJets (phaseDomain s) N) (ha : MemClass s w α a)
-    {b M : ℝ} (hb : 0 < b)
-    (hlower : ∀ n x, x ∈ s.domain → b ≤ ‖N n x‖)
-    (hupper : ∀ n x, x ∈ s.domain → ‖N n x‖ ≤ M)
-    (hκ : 0 ≤ κ) (hr : UnweightedClass s (-κ) Vr) (hθ : UnweightedClass s 0 Vθ)
-    (hz : UnweightedClass s 1 Vz) (hR : UnweightedClass s 0 (fun _ x => (R x)⁻¹))
-    (hK : BandBound s (1 / 2) (fun n => 1 / K n)) :
-    MemClass s w (α + 1 / 2 - κ) (fun n =>
-      curlRemainder (K n) R (Vr n) (Vθ n) (Vz n)
-        (fun x => normalCoefficient (N n x) (a n x))) :=
-  curlRemainder_class (normalCoefficient_class hN ha hb hlower hupper) hκ hr hθ hz hR hK
 
 noncomputable def carrierFrequency (s : StripData D) (n : ℕ) : ℝ :=
   Scaling.carrierFrequency (s.epsilon n)
@@ -324,26 +204,6 @@ theorem harmonic_inverse_bandBound (s : StripData D) (j : ℕ → ℤ) (hj : ∀
     _ ≤ Real.sqrt (s.epsilon n) :=
       (Scaling.reciprocal_frequency_bounds (s.epsilon_pos n) (s.epsilon_le_one n)).2
     _ = _ := Real.sqrt_eq_rpow _
-
-theorem graphVector_class {ρ : D → ℝ} {M : ℕ → ℝ}
-    (hρ : UnweightedClass s 0 (fun _ => ρ)) (hM : BandBound s (-κ) M) (hκ : 0 ≤ κ)
-    (e v : D) :
-    UnweightedClass s (-κ) (fun n x => e + M n • (ρ x • v)) := by
-  have hv : UnweightedClass s 0 (fun _ x => ρ x • v) := by
-    have h := hρ.smul (unweighted_const s v)
-    simp only [zero_add, one_mul] at h
-    exact h
-  have hm : UnweightedClass s (-κ) (fun n x => M n • (ρ x • v)) := by
-    have h := hv.band_smul hM
-    simp only [zero_add] at h
-    exact h
-  exact ((unweighted_const s e).mono_exponent (by linarith)).add hm
-
-theorem axialVector_class (s : StripData D) (z : D) :
-    UnweightedClass s 1 (fun n _ => s.epsilon n • z) := by
-  have h := (unweighted_const s z).band_smul (bandBound_rpow s 1)
-  simp only [zero_add, Real.rpow_one] at h
-  exact h
 
 end RemainderClasses
 
@@ -505,51 +365,6 @@ section ExplicitGraph
 
 variable {A : Type*} [NormedAddCommGroup A] [NormedSpace ℝ A]
 
-noncomputable def radialField (K : ℝ → ℝ) (v : A) (x : ℝ × A) : ℝ × A :=
-  (1, K x.1 • v)
-
-theorem radialField_aux_derivative {K : ℝ → ℝ} (v w : A) {x : ℝ × A}
-    (hK : DifferentiableAt ℝ K x.1) : fderiv ℝ (radialField K v) x (0, w) = 0 := by
-  have hd := (hasFDerivAt_const (1 : ℝ) x).prodMk
-    ((hK.hasFDerivAt.comp x hasFDerivAt_fst).smul_const v)
-  dsimp only [Function.comp_def] at hd
-  change fderiv ℝ (fun y : ℝ × A => (1, K y.1 • v)) x (0, w) = 0
-  rw [hd.fderiv]
-  simp
-
-/-- Concrete graph directions commute because their radial coefficient only
-depends on the radius. No operator commutation is assumed in this constructor. -/
-theorem explicitGraph_geometry {U : Set (ℝ × A)} (hU : IsOpen U)
-    {K : ℝ → ℝ} (v θ z : A)
-    (hK : ∀ x ∈ U, ContDiffAt ℝ ∞ K x.1) (hR : ∀ x ∈ U, x.1 ≠ 0) :
-    CylindricalGeometry U Prod.fst (radialField K v)
-      (fun _ => (0, θ)) (fun _ => (0, z)) := by
-  refine ⟨hU, contDiffOn_fst, hR, ?_, contDiffOn_const, contDiffOn_const,
-    ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro x hx
-    exact (contDiffAt_const.prodMk (((hK x hx).comp x contDiffAt_fst).smul
-      contDiffAt_const)).contDiffWithinAt
-  · intro x hx
-    change fderiv ℝ (ContinuousLinearMap.fst ℝ ℝ A) x (1, K x.1 • v) = 1
-    rw [ContinuousLinearMap.fderiv]
-    rfl
-  · intro x hx
-    change fderiv ℝ (ContinuousLinearMap.fst ℝ ℝ A) x (0, θ) = 0
-    rw [ContinuousLinearMap.fderiv]
-    rfl
-  · intro x hx
-    change fderiv ℝ (ContinuousLinearMap.fst ℝ ℝ A) x (0, z) = 0
-    rw [ContinuousLinearMap.fderiv]
-    rfl
-  · intro x hx
-    rw [radialField_aux_derivative v θ ((hK x hx).differentiableAt (by simp))]
-    simp
-  · intro x hx
-    rw [radialField_aux_derivative v z ((hK x hx).differentiableAt (by simp))]
-    simp
-  · intro x hx
-    simp
-
 end ExplicitGraph
 
 section Realization
@@ -681,69 +496,9 @@ section Longitudinal
 
 variable {D : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D]
 
-/-- Solving the actual harmonic divergence identity gives the same inverse
-carrier as in the curl remainder. This equality includes normal derivatives
-when differentiated; there is no pointwise-only estimate here. -/
-theorem longitudinal_eq_inverseCarrier (R : D → ℝ) (Vr Vθ Vz : D → D)
-    {K : ℝ} (hK : K ≠ 0) {Φ : D → ℝ} {a : D → ComplexVector} {x : D}
-    (hΦ : DifferentiableAt ℝ Φ x) (ha : ∀ i, DifferentiableAt ℝ (fun y => a y i) x)
-    (hθ : HarmonicCalculus.along Vθ (fun y => a y 1) x = 0)
-    (hdiv : HarmonicCalculus.cylindricalDivergence R Vr Vθ Vz
-      (HarmonicCalculus.vectorMode K Φ a) x = 0) :
-    HarmonicCalculus.normalDot (HarmonicCalculus.phaseNormal R Vr Vθ Vz Φ x) (a x) =
-      inverseCarrier K * HarmonicCalculus.strippedDivergence R Vr Vz a x := by
-  have h := congrArg (fun z : ℂ => inverseCarrier K * z)
-    (HarmonicCalculus.longitudinal_identity R Vr Vθ Vz K hΦ ha hθ hdiv)
-  rw [← mul_assoc, inverseCarrier_phaseFactor hK] at h
-  simpa only [neg_one_mul, mul_neg, neg_inj] using h
-
 variable {s : StripData D} {w : ℕ → D → ℝ} {α κ : ℝ}
   {R : D → ℝ} {Vr Vθ Vz : ℕ → D → D} {K : ℕ → ℝ}
   {Φ : ℕ → D → ℝ} {a : ℕ → D → ComplexVector}
-
-/-- Actual all-order longitudinal contraction bounds from harmonic
-solenoidality and primitive coefficient/direction classes. -/
-theorem longitudinal_class (ha : MemClass s w α a) (hκ : 0 ≤ κ)
-    (hr : UnweightedClass s (-κ) Vr) (hz : UnweightedClass s 1 Vz)
-    (hR : UnweightedClass s 0 (fun _ x => (R x)⁻¹))
-    (hK : ∀ n, K n ≠ 0) (hfreq : BandBound s (1 / 2) (fun n => 1 / K n))
-    (hΦ : ∀ n, DifferentiableOn ℝ (Φ n) s.domain)
-    (hθ : ∀ n x, x ∈ s.domain → HarmonicCalculus.along (Vθ n) (fun y => a n y 1) x = 0)
-    (hdiv : ∀ n x, x ∈ s.domain → HarmonicCalculus.cylindricalDivergence R
-      (Vr n) (Vθ n) (Vz n) (HarmonicCalculus.vectorMode (K n) (Φ n) (a n)) x = 0) :
-    MemClass s w (α + 1 / 2 - κ) (fun n x => HarmonicCalculus.normalDot
-      (HarmonicCalculus.phaseNormal R (Vr n) (Vθ n) (Vz n) (Φ n) x) (a n x)) := by
-  have hS := strippedDivergence_class ha hκ hr hz hR
-  have hI := (hS.map (Complex.I • ContinuousLinearMap.id ℝ ℂ)).band_smul hfreq
-  have he : α - κ + 1 / 2 = α + 1 / 2 - κ := by ring
-  rw [he] at hI
-  apply class_congr hI
-  intro n x hx
-  dsimp only
-  rw [longitudinal_eq_inverseCarrier R (Vr n) (Vθ n) (Vz n) (hK n)
-    ((hΦ n x hx).differentiableAt (s.isOpen_domain.mem_nhds hx))
-    (fun i => ((class_component ha i).contDiffAt n hx 1).differentiableAt (by norm_num))
-    (hθ n x hx) (hdiv n x hx)]
-  simp [inverseCarrier, Complex.real_smul, div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc]
-
-/-- The divergence premise is discharged by a genuine smooth vector
-potential. Equality is required on the open strip so all derivatives transfer. -/
-theorem longitudinal_from_curl_class (ha : MemClass s w α a) (hκ : 0 ≤ κ)
-    (hr : UnweightedClass s (-κ) Vr) (hz : UnweightedClass s 1 Vz)
-    (hR : UnweightedClass s 0 (fun _ x => (R x)⁻¹))
-    (hK : ∀ n, K n ≠ 0) (hfreq : BandBound s (1 / 2) (fun n => 1 / K n))
-    (hΦ : ∀ n, DifferentiableOn ℝ (Φ n) s.domain)
-    (hθ : ∀ n x, x ∈ s.domain → HarmonicCalculus.along (Vθ n) (fun y => a n y 1) x = 0)
-    (G : ∀ n, CylindricalGeometry s.domain R (Vr n) (Vθ n) (Vz n))
-    (A : ℕ → D → ComplexVector) (hA : ∀ n, ContDiffOn ℝ ∞ (A n) s.domain)
-    (hreal : ∀ n, EqOn (HarmonicCalculus.vectorMode (K n) (Φ n) (a n))
-      (cylindricalCurl R (Vr n) (Vθ n) (Vz n) (A n)) s.domain) :
-    MemClass s w (α + 1 / 2 - κ) (fun n x => HarmonicCalculus.normalDot
-      (HarmonicCalculus.phaseNormal R (Vr n) (Vθ n) (Vz n) (Φ n) x) (a n x)) := by
-  apply longitudinal_class ha hκ hr hz hR hK hfreq hΦ hθ
-  intro n x hx
-  rw [cylindricalDivergence_congr s.isOpen_domain R (Vr n) (Vθ n) (Vz n) (hreal n) hx]
-  exact divergence_curl_zero (G n) (hA n) hx
 
 end Longitudinal
 
@@ -753,35 +508,6 @@ variable {D : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D]
   {s : StripData D} {P : ℕ → D → ℝ} {α κ : ℝ}
   {R : D → ℝ} {Vr Vθ Vz : ℕ → D → D} {K : ℕ → ℝ}
   {Φ : ℕ → D → ℝ} {a : ℕ → D → ComplexVector}
-
-/-- Lemma 9.2's curl remainder, with the original wave weight unchanged. -/
-theorem curlRemainder_waveClass
-    (hN : PhaseJetBounds.PolynomialJets (phaseDomain s)
-      (fun n => HarmonicCalculus.phaseNormal R (Vr n) (Vθ n) (Vz n) (Φ n)))
-    (ha : WaveClass s P α a) {b M : ℝ} (hb : 0 < b)
-    (hlower : ∀ n x, x ∈ s.domain → b ≤ ‖HarmonicCalculus.phaseNormal R (Vr n) (Vθ n) (Vz n) (Φ n) x‖)
-    (hupper : ∀ n x, x ∈ s.domain → ‖HarmonicCalculus.phaseNormal R (Vr n) (Vθ n) (Vz n) (Φ n) x‖ ≤ M)
-    (hκ : 0 ≤ κ) (hr : UnweightedClass s (-κ) Vr) (hθ : UnweightedClass s 0 Vθ)
-    (hz : UnweightedClass s 1 Vz) (hR : UnweightedClass s 0 (fun _ x => (R x)⁻¹))
-    (hK : BandBound s (1 / 2) (fun n => 1 / K n)) :
-    WaveClass s P (α + 1 / 2 - κ) (fun n =>
-      curlRemainder (K n) R (Vr n) (Vθ n) (Vz n)
-        (coefficient R (Vr n) (Vθ n) (Vz n) (Φ n) (a n))) :=
-  normalCurlRemainder_class hN ha hb hlower hupper hκ hr hθ hz hR hK
-
-theorem realizedCoefficient_waveClass
-    (hN : PhaseJetBounds.PolynomialJets (phaseDomain s)
-      (fun n => HarmonicCalculus.phaseNormal R (Vr n) (Vθ n) (Vz n) (Φ n)))
-    (ha : WaveClass s P α a) {b M : ℝ} (hb : 0 < b)
-    (hlower : ∀ n x, x ∈ s.domain → b ≤ ‖HarmonicCalculus.phaseNormal R (Vr n) (Vθ n) (Vz n) (Φ n) x‖)
-    (hupper : ∀ n x, x ∈ s.domain → ‖HarmonicCalculus.phaseNormal R (Vr n) (Vθ n) (Vz n) (Φ n) x‖ ≤ M)
-    (hκ : 0 ≤ κ) (hκhalf : κ ≤ 1 / 2)
-    (hr : UnweightedClass s (-κ) Vr) (hθ : UnweightedClass s 0 Vθ)
-    (hz : UnweightedClass s 1 Vz) (hR : UnweightedClass s 0 (fun _ x => (R x)⁻¹))
-    (hK : BandBound s (1 / 2) (fun n => 1 / K n)) :
-    WaveClass s P α (fun n => realizedCoefficient (K n) R (Vr n) (Vθ n) (Vz n) (Φ n) (a n)) := by
-  have hrem := curlRemainder_waveClass hN ha hb hlower hupper hκ hr hθ hz hR hK
-  exact ha.add (hrem.mono_exponent (by linarith))
 
 end WaveClasses
 
@@ -814,22 +540,6 @@ theorem cylindricalCurl_tsupport_subset (R : D → ℝ) (Vr Vθ Vz : D → D)
   ext i
   fin_cases i <;> simp [cylindricalCurl, HarmonicCalculus.along, hderiv, hval]
 
-theorem vectorPotential_tsupport_subset (K : ℝ) (R : D → ℝ) (Vr Vθ Vz : D → D)
-    (Φ : D → ℝ) (a : D → ComplexVector) :
-    tsupport (vectorPotential K R Vr Vθ Vz Φ a) ⊆ tsupport a := by
-  apply closure_mono
-  intro x hx ha
-  apply hx
-  ext i
-  simp [vectorPotential, HarmonicCalculus.vectorMode, HarmonicCalculus.mode,
-    coefficient, normalCoefficient, normalCross, ha]
-
-theorem realizedWave_tsupport_subset (K : ℝ) (R : D → ℝ) (Vr Vθ Vz : D → D)
-    (Φ : D → ℝ) (a : D → ComplexVector) :
-    tsupport (cylindricalCurl R Vr Vθ Vz (vectorPotential K R Vr Vθ Vz Φ a)) ⊆ tsupport a :=
-  (cylindricalCurl_tsupport_subset R Vr Vθ Vz _).trans
-    (vectorPotential_tsupport_subset K R Vr Vθ Vz Φ a)
-
 end Support
 
 section PhysicalCurl
@@ -838,46 +548,6 @@ open ProblemStatement
 
 variable {s : StripData SpaceTime} {w : ℕ → SpaceTime → ℝ} {α : ℝ}
   {B : ℕ → VelocityField} {K : ℕ → ℝ}
-
-/-- Direct compatibility with the actual Euclidean spatial curl. All input
-jets here are physical spacetime jets, so no separate graph factor occurs. -/
-theorem physicalCurl_class (hB : MemClass s w α B) :
-    MemClass s w α (fun n => SpatialCurl.spatialCurl (B n)) := by
-  apply class_congr (hB.fderiv.map
-    (SpatialCurl.curlLinear.comp (ResidualStability.spaceRestriction Space)))
-  intro n x hx
-  change SpatialCurl.curlLinear (ResidualStability.spaceRestriction Space (fderiv ℝ (B n) x)) =
-    SpatialCurl.curlLinear (fderiv ℝ (fun y => B n (x.1, y)) x.2)
-  rw [ResidualStability.space_fderiv_eq_full ((hB.contDiffAt n hx 1).differentiableAt (by norm_num))]
-
-theorem physical_strippedRemainder_class (hB : MemClass s w α B)
-    (hK : BandBound s (1 / 2) (fun n => 1 / K n)) :
-    MemClass s w (α + 1 / 2) (fun n => OscillatoryCurl.strippedRemainder (K n) (B n)) :=
-  (physicalCurl_class hB).band_smul hK
-
-theorem physical_normalCoefficient_class {N a : ℕ → VelocityField}
-    (hN : PhaseJetBounds.PolynomialJets (phaseDomain s) N) (ha : MemClass s w α a)
-    {b M : ℝ} (hb : 0 < b)
-    (hlower : ∀ n x, x ∈ s.domain → b ≤ ‖N n x‖)
-    (hupper : ∀ n x, x ∈ s.domain → ‖N n x‖ ≤ M) :
-    MemClass s w α (fun n x => OscillatoryCurl.normalCoefficient (N n x) (a n x)) := by
-  have hcross : MemClass s w α (fun n x => OscillatoryCurl.cross (N n x) (a n x)) := by
-    simpa only [one_mul, zero_add, OscillatoryCurl.cross] using
-      (polynomialJets_unweighted hN).bilinear ha OscillatoryCurl.crossLinear
-  simpa only [zero_add, OscillatoryCurl.normalCoefficient] using
-    class_mul_real (normalInverse_unweighted hN hb hlower hupper) hcross
-
-/-- The remainder in the existing physical exact-curl theorem belongs to the
-claimed class once its actual normal and amplitude jets are supplied. -/
-theorem physical_actualRemainder_class {Φ : ℕ → PressureField} {a : ℕ → VelocityField}
-    (hN : PhaseJetBounds.PolynomialJets (phaseDomain s) (fun n => OscillatoryCurl.phaseNormal (Φ n)))
-    (ha : MemClass s w α a) {b M : ℝ} (hb : 0 < b)
-    (hlower : ∀ n x, x ∈ s.domain → b ≤ ‖OscillatoryCurl.phaseNormal (Φ n) x‖)
-    (hupper : ∀ n x, x ∈ s.domain → ‖OscillatoryCurl.phaseNormal (Φ n) x‖ ≤ M)
-    (hK : BandBound s (1 / 2) (fun n => 1 / K n)) :
-    MemClass s w (α + 1 / 2) (fun n =>
-      OscillatoryCurl.strippedRemainder (K n) (OscillatoryCurl.coefficient (Φ n) (a n))) :=
-  physical_strippedRemainder_class (physical_normalCoefficient_class hN ha hb hlower hupper) hK
 
 end PhysicalCurl
 

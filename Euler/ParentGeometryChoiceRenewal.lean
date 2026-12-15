@@ -63,26 +63,6 @@ theorem renewal_matches : RenewalAtTarget (I.geometry.lowGeometry I.halfBall) Pn
   unfold renewal
   apply SmoothState.forwardTargetRenewal_matches
 
-theorem renewal_costs : (Pnew).G=K ∧ (Pnew).error=k^(-(1/4 : ℝ)) := ⟨rfl,rfl⟩
-
-theorem renewal_parameters (hTilt : (I.geometry.lowGeometry I.halfBall).tiltError ≤ 1/2) :
-    (Pnew).shear=I.geometry.hchild ∧ 0 < (Pnew).a ∧
-    |(Pnew).a/I.frame.a-1| ≤ (I.geometry.lowGeometry I.halfBall).couplingError ∧
-    0 < (Pnew).sigma ∧
-    |(I.geometry.y⁻¹)^2*(Pnew).sigma^2-1| ≤ (I.geometry.lowGeometry I.halfBall).tiltError := by
-  have H := F.renewal_matches hSym CM CH K hCM0 hK hMK hHK hCM hCH m hm R support hSupport
-  exact ⟨H.shear_eq I.delta_pos,H.coupling_pos,H.coupling_error,H.sigma_pos hTilt,H.tilt_error hTilt⟩
-
-theorem renewal_compression (e : ℝ) (he : e ≤ 1) :
-    ⟪(Pnew).B (I.geometry.lowGeometry I.halfBall).targetTime
-      (unit ((Pnew).m (I.geometry.lowGeometry I.halfBall).targetTime)),
-      unit ((Pnew).m (I.geometry.lowGeometry I.halfBall).targetTime)⟫_ℝ+e < 0 := by
-  have H := F.renewal_matches hSym CM CH K hCM0 hK hMK hHK hCM hCH m hm R support hSupport
-  rw [H.background_compression_eq]
-  have hm := (I.geometry.lowGeometry I.halfBall).compression_margin he
-  have hc := (I.geometry.lowGeometry I.halfBall).nextCompression_le
-  linarith only [hm,hc]
-
 end EulerParentPacketFrames.GeometryForwardChoice
 
 namespace EulerParentPacketFrames.GeometryJoinedChoice
@@ -120,25 +100,5 @@ local notation "Pnew" => F.renewal hSym CM CH K hCM0 hK hMK hHK hCM hCH m hm R s
 theorem renewal_matches : RenewalAtTarget (I.geometry.lowGeometry I.halfBall) Pnew := by
   unfold renewal
   apply SmoothState.joinedTargetRenewal_matches
-
-theorem renewal_costs : (Pnew).G=K ∧ (Pnew).error=k^(-(1/4 : ℝ)) := ⟨rfl,rfl⟩
-
-theorem renewal_parameters (hTilt : (I.geometry.lowGeometry I.halfBall).tiltError ≤ 1/2) :
-    (Pnew).shear=I.geometry.hchild ∧ 0 < (Pnew).a ∧
-    |(Pnew).a/I.frame.a-1| ≤ (I.geometry.lowGeometry I.halfBall).couplingError ∧
-    0 < (Pnew).sigma ∧
-    |(I.geometry.y⁻¹)^2*(Pnew).sigma^2-1| ≤ (I.geometry.lowGeometry I.halfBall).tiltError := by
-  have H := F.renewal_matches hSym CM CH K hCM0 hK hMK hHK hCM hCH m hm R support hSupport
-  exact ⟨H.shear_eq I.delta_pos,H.coupling_pos,H.coupling_error,H.sigma_pos hTilt,H.tilt_error hTilt⟩
-
-theorem renewal_compression (e : ℝ) (he : e ≤ 1) :
-    ⟪(Pnew).B (I.geometry.lowGeometry I.halfBall).targetTime
-      (unit ((Pnew).m (I.geometry.lowGeometry I.halfBall).targetTime)),
-      unit ((Pnew).m (I.geometry.lowGeometry I.halfBall).targetTime)⟫_ℝ+e < 0 := by
-  have H := F.renewal_matches hSym CM CH K hCM0 hK hMK hHK hCM hCH m hm R support hSupport
-  rw [H.background_compression_eq]
-  have hm := (I.geometry.lowGeometry I.halfBall).compression_margin he
-  have hc := (I.geometry.lowGeometry I.halfBall).nextCompression_le
-  linarith only [hm,hc]
 
 end EulerParentPacketFrames.GeometryJoinedChoice

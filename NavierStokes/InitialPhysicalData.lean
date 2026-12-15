@@ -252,9 +252,6 @@ noncomputable def gap (L : PhysicalWaveSum.BandLabel) : ℕ :=
 noncomputable def geometry (L : PhysicalWaveSum.BandLabel) : CommonCoverSolve.Geometry :=
   ActualSignedPhysicalData.geometry ActualPrimary.slots L.val (gap L)
 
-theorem geometry_bandLabel (l : SignedLabel B N0) :
-    geometry (bandLabel l) = ActualPrimary.chartGeometry (BaseChartJets.cellBand l.2) l.1 l.2 := rfl
-
 noncomputable def selectedCarrier (l : SignedLabel B N0) (k : Frequency) : PhysicalWaveSum.CarrierData :=
   ActualSignedPhysicalData.carrier (h := ActualPrimary.h) (spatialLabel l) k
     ((ActualPrimary.phases B N0 l.1).phase.p l.2)
@@ -1333,11 +1330,6 @@ theorem pressureWaveData_pressure (B N0 : ℕ) :
 theorem potential_smooth (B N0 : ℕ) :
     ContDiffOn ℝ ∞ (potential B N0) PhysicalWaveSum.preterminal :=
   (potentialWaveData B N0).vector_smooth ActualPrimary.outgoing.data.h_pos
-    ActualPrimary.outgoing.data.h_lt_half
-
-theorem pressure_smooth (B N0 : ℕ) :
-    ContDiffOn ℝ ∞ (pressure B N0) PhysicalWaveSum.preterminal :=
-  (pressureWaveData B N0).pressure_smooth ActualPrimary.outgoing.data.h_pos
     ActualPrimary.outgoing.data.h_lt_half
 
 end PhysicalData
@@ -2443,26 +2435,6 @@ theorem periodized_sum_eq_active (f : PhysicalCopyBounds.CopyFamily 1 Frequency)
       exact ActualPrimary.activeLabels_cover n hx l.1 l.2 hm
     _ = _ := Finset.sum_image (fun l _ l' _ he => primaryIndex_injective he)
 
-theorem potential_sum_eq_active (i : Fin 3) (n d : ℕ) (w : ProblemStatement.SpaceTime)
-    (hw : w ∈ PhysicalWaveSum.preterminal)
-    (hx : PhysicalMeanJetBounds.graph ActualPrimary.h n d w ∈ strip.domain) :
-    (potentialFamily B N0 i).sum innerRadius ActualPrimary.h ActualPrimary.slots.radius w =
-      ∑ l ∈ ActualPrimary.activeLabels ActualPrimary.standardRegion B N0 n,
-        (potentialFamily B N0 i).periodized innerRadius ActualPrimary.h ActualPrimary.slots.radius
-          (primaryIndex l) w :=
-  periodized_sum_eq_active _ (potential_periodized_index i)
-    (potential_support B N0 i).periodized_support n d w hw hx
-
-theorem pressure_sum_eq_active (n d : ℕ) (w : ProblemStatement.SpaceTime)
-    (hw : w ∈ PhysicalWaveSum.preterminal)
-    (hx : PhysicalMeanJetBounds.graph ActualPrimary.h n d w ∈ strip.domain) :
-    (pressureFamily B N0).sum innerRadius ActualPrimary.h ActualPrimary.slots.radius w =
-      ∑ l ∈ ActualPrimary.activeLabels ActualPrimary.standardRegion B N0 n,
-        (pressureFamily B N0).periodized innerRadius ActualPrimary.h ActualPrimary.slots.radius
-          (primaryIndex l) w :=
-  periodized_sum_eq_active _ pressure_periodized_index
-    (pressure_support B N0).periodized_support n d w hw hx
-
 theorem vectorSum_apply {H : ℕ} {K : Type*} (f : Fin 3 → PhysicalCopyBounds.CopyFamily H K)
     (a h r0 : ℝ) (w : ProblemStatement.SpaceTime) (i : Fin 3) :
     PhysicalCopyBounds.vectorSum f a h r0 w i = ((f i).sum a h r0 w).re := by
@@ -2470,24 +2442,6 @@ theorem vectorSum_apply {H : ℕ} {K : Type*} (f : Fin 3 → PhysicalCopyBounds.
   rw [Fin.sum_univ_three]
   fin_cases i <;> simp [PhysicalWaveSum.realCoordinate_apply,
     ProblemStatement.coordinateVector]
-
-theorem graph_smooth_of_strip (n d : ℕ) {w : ProblemStatement.SpaceTime}
-    (hx : PhysicalMeanJetBounds.graph ActualPrimary.h n d w ∈ strip.domain) :
-    ContDiffAt ℝ ∞ (PhysicalMeanJetBounds.graph ActualPrimary.h n d) w := by
-  have hr := BaseContextAssembly.nativeStrip_radius ActualPrimary.nominal region hx
-  have hne : PhysicalGraphBounds.scaledRadial n w ≠ 0 := by
-    intro he
-    rw [PhysicalMeanJetBounds.graph_radius, he] at hr
-    simp [PolarCharts.radius] at hr
-  let a := ‖PhysicalGraphBounds.scaledRadial n w‖
-  have ha : 0 < a := norm_pos_iff.mpr hne
-  have hann : PhysicalGraphBounds.scaledRadial n w ∈ PhysicalGraphBounds.annulus a a := by
-    constructor
-    · change dist (PhysicalGraphBounds.scaledRadial n w) 0 ≤ a
-      rw [dist_zero_right]
-    · change a ≤ ‖PhysicalGraphBounds.scaledRadial n w‖
-      exact le_rfl
-  exact PhysicalMeanJetBounds.graph_smoothAt ha ActualPrimary.h n d hann
 
 theorem spatialCurl_finset_sum {I : Type*} (s : Finset I)
     (A : I → ProblemStatement.VelocityField) {w : ProblemStatement.SpaceTime}
@@ -2509,105 +2463,6 @@ theorem primary_cartesianCurl_sum (s : Finset (ActualPrimary.Label B N0 × Fin 2
   intro l hl
   exact ((ActualPrimaryCoherence.cartesianPotential_smooth l.2 l.1).contDiffAt
     (PhysicalWaveSum.preterminal_open.mem_nhds hw)).differentiableAt (by simp)
-
-/-- The constructed global potential is the literal finite primary sum on
-every valid current-band chart. -/
-theorem potential_eq_active (n d : ℕ) (w : ProblemStatement.SpaceTime)
-    (hw : w ∈ PhysicalWaveSum.preterminal)
-    (hx : PhysicalMeanJetBounds.graph ActualPrimary.h n d w ∈ strip.domain) :
-    potential B N0 w =
-      ∑ l ∈ ActualPrimary.activeLabels ActualPrimary.standardRegion B N0 n,
-        ActualPrimaryCoherence.cartesianPotential l.2 l.1 w := by
-  ext i
-  change PhysicalCopyBounds.vectorSum (potentialFamily B N0) innerRadius ActualPrimary.h
-    ActualPrimary.slots.radius w i = _
-  rw [vectorSum_apply, potential_sum_eq_active i n d w hw hx]
-  change Complex.reCLM (∑ l ∈ ActualPrimary.activeLabels ActualPrimary.standardRegion B N0 n,
-    (potentialFamily B N0 i).periodized innerRadius ActualPrimary.h ActualPrimary.slots.radius
-      (primaryIndex l) w) =
-    AxisymmetricFields.projection i (∑ l ∈ ActualPrimary.activeLabels ActualPrimary.standardRegion B N0 n,
-      ActualPrimaryCoherence.cartesianPotential l.2 l.1 w)
-  rw [map_sum, map_sum]
-  apply Finset.sum_congr rfl
-  intro l hl
-  exact potential_periodized_eq (l.2, l.1) i w hw
-
-/-- The same fixed finite family represents the potential on a full
-spacetime neighborhood; hence its spatial curl may be taken termwise. -/
-theorem potential_germ_eq_active (n d : ℕ) {w : ProblemStatement.SpaceTime}
-    (hw : w ∈ PhysicalWaveSum.preterminal)
-    (hx : PhysicalMeanJetBounds.graph ActualPrimary.h n d w ∈ strip.domain) :
-    potential B N0 =ᶠ[𝓝 w] fun z =>
-      ∑ l ∈ ActualPrimary.activeLabels ActualPrimary.standardRegion B N0 n,
-        ActualPrimaryCoherence.cartesianPotential l.2 l.1 z := by
-  have hn := (graph_smooth_of_strip n d hx).continuousAt (strip.isOpen_domain.mem_nhds hx)
-  filter_upwards [PhysicalWaveSum.preterminal_open.mem_nhds hw, hn] with z hzt hzx
-  exact potential_eq_active n d z hzt hzx
-
-theorem curl_eq_active (n d : ℕ) {w : ProblemStatement.SpaceTime}
-    (hw : w ∈ PhysicalWaveSum.preterminal)
-    (hx : PhysicalMeanJetBounds.graph ActualPrimary.h n d w ∈ strip.domain) :
-    SpatialCurl.spatialCurl (potential B N0) w =
-      ∑ l ∈ ActualPrimary.activeLabels ActualPrimary.standardRegion B N0 n,
-        ActualPrimaryCoherence.cartesianVelocity l.2 l.1 w := by
-  rw [PhysicalCurlCovariance.spatialCurl_congr (potential_germ_eq_active n d hw hx)]
-  exact primary_cartesianCurl_sum _ hw
-
-theorem pressure_eq_active (n d : ℕ) (z : ProblemStatement.SpaceTime)
-    (ht : z.1 < 1) (hr : 0 < z.2 0)
-    (hx : PhysicalMeanJetBounds.graph ActualPrimary.h n d
-      (z.1, CylindricalResidual.chart z.2) ∈ strip.domain) :
-    pressure B N0 (z.1, CylindricalResidual.chart z.2) =
-      ∑ l ∈ ActualPrimary.activeLabels ActualPrimary.standardRegion B N0 n,
-        ActualPrimaryCoherence.physicalPressure l.2 l.1 z := by
-  change Complex.reCLM ((pressureFamily B N0).sum innerRadius ActualPrimary.h
-    ActualPrimary.slots.radius (z.1, CylindricalResidual.chart z.2)) = _
-  rw [pressure_sum_eq_active n d (z.1, CylindricalResidual.chart z.2) ht hx, map_sum]
-  apply Finset.sum_congr rfl
-  intro l hl
-  exact pressure_periodized_eq (l.2, l.1) z ht hr
-
-/-- Exact normalized velocity of the initialized primary aggregate. The
-right side is the curl of the actual Cartesian potential constructed above. -/
-theorem velocity_chart (n d : ℕ) (z : ProblemStatement.SpaceTime)
-    (ht : z.1 < 1) (hr : 0 < z.2 0)
-    (hx : PhysicalMeanJetBounds.graph ActualPrimary.h n d
-      (z.1, CylindricalResidual.chart z.2) ∈ strip.domain) (i : Fin 3) :
-    (∑ l ∈ ActualPrimary.activeLabels ActualPrimary.standardRegion B N0 n,
-      (ActualPrimary.piece ActualPrimary.standardRegion l.2 l.1).velocity n
-        (PhysicalResidualTZ.swapCylinder
-          ((PhysicalResidualBridge.commonGraph (ChartScales.Q n) ActualPrimary.h
-            (CommonWindow.index ActualPrimary.h n)).map z)) i) =
-      ChartScales.Q n ^ CoordinateAlgebra.A ActualPrimary.h *
-        CylindricalResidual.frame (-(z.2 1))
-          (SpatialCurl.spatialCurl (potential B N0) (z.1, CylindricalResidual.chart z.2)) i := by
-  rw [curl_eq_active n d (w := (z.1, CylindricalResidual.chart z.2)) ht hx]
-  change _ = ChartScales.Q n ^ CoordinateAlgebra.A ActualPrimary.h *
-    AxisymmetricFields.projection i
-      (CylindricalResidual.frame (-(z.2 1))
-        (∑ l ∈ ActualPrimary.activeLabels ActualPrimary.standardRegion B N0 n,
-          ActualPrimaryCoherence.cartesianVelocity l.2 l.1 (z.1, CylindricalResidual.chart z.2)))
-  rw [map_sum, map_sum, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro l hl
-  exact ActualPrimaryCoherence.piece_cartesian_velocity ActualPrimary.standardRegion l.2 l.1 n ht hr i
-
-theorem pressure_chart (n d : ℕ) (z : ProblemStatement.SpaceTime)
-    (ht : z.1 < 1) (hr : 0 < z.2 0)
-    (hx : PhysicalMeanJetBounds.graph ActualPrimary.h n d
-      (z.1, CylindricalResidual.chart z.2) ∈ strip.domain) :
-    (∑ l ∈ ActualPrimary.activeLabels ActualPrimary.standardRegion B N0 n,
-      (ActualPrimary.piece ActualPrimary.standardRegion l.2 l.1).pressure n
-        (PhysicalResidualTZ.swapCylinder
-          ((PhysicalResidualBridge.commonGraph (ChartScales.Q n) ActualPrimary.h
-            (CommonWindow.index ActualPrimary.h n)).map z))) =
-      ChartScales.Q n ^ (2 * CoordinateAlgebra.A ActualPrimary.h) *
-        pressure B N0 (z.1, CylindricalResidual.chart z.2) := by
-  rw [pressure_eq_active n d z ht hr hx, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro l hl
-  exact ActualPrimaryCoherence.piece_physical_pressure ActualPrimary.standardRegion l.2 l.1 n hr
-
 
 end FiniteAggregation
 

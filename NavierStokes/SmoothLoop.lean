@@ -60,12 +60,6 @@ theorem angularMean_div_const (f : ℝ → ℝ) (c : ℝ) :
     angularMean (fun θ => f θ / c) = angularMean f / c := by
   simp only [div_eq_mul_inv, mul_comm _ c⁻¹, angularMean_const_mul]
 
-theorem angularMean_nonneg (f : ℝ → ℝ) (hf : ∀ θ, 0 ≤ f θ) :
-    0 ≤ angularMean f := by
-  exact div_nonneg
-    (intervalIntegral.integral_nonneg_of_forall (le_of_lt period_pos) hf)
-    (le_of_lt period_pos)
-
 theorem angularMean_pos (f : ℝ → ℝ) (hf : Continuous f) (hpos : ∀ θ, 0 < f θ) :
     0 < angularMean f := by
   exact div_pos (intervalIntegral.intervalIntegral_pos_of_pos
@@ -91,12 +85,6 @@ theorem cosineTilt_contDiff (m amplitude : ℝ) :
     ContDiff ℝ (∞ : WithTop ℕ∞) (cosineTilt m amplitude) := by
   exact contDiff_const.add (contDiff_const.mul Real.contDiff_cos)
 
-/-- Joint smoothness in mean, amplitude, and angle. -/
-theorem cosineTilt_joint_contDiff :
-    ContDiff ℝ (∞ : WithTop ℕ∞) (fun x : (ℝ × ℝ) × ℝ =>
-      cosineTilt x.1.1 x.1.2 x.2) := by
-  exact (contDiff_fst.fst).add ((contDiff_fst.snd).mul (Real.contDiff_cos.comp contDiff_snd))
-
 theorem cosineTilt_mean (m amplitude : ℝ) : angularMean (cosineTilt m amplitude) = m := by
   unfold cosineTilt
   rw [angularMean_add _ _ continuous_const (continuous_const.fun_mul Real.continuous_cos),
@@ -112,61 +100,6 @@ theorem cosineTilt_variance (m amplitude : ℝ) :
     ring
   rw [heq, angularMean_const_mul, angularMean_cos_sq]
   ring
-
-/-- Actual smooth periodic functions realize every nonnegative variance. -/
-theorem exists_cosine_moments (m V : ℝ) (hV : 0 ≤ V) :
-    ∃ t : ℝ → ℝ, ContDiff ℝ (∞ : WithTop ℕ∞) t ∧
-      Function.Periodic t (2 * Real.pi) ∧ angularMean t = m ∧
-      angularMean (fun θ => (t θ - m) ^ 2) = V := by
-  refine ⟨cosineTilt m (Real.sqrt (2 * V)), cosineTilt_contDiff _ _,
-    cosineTilt_periodic _ _, cosineTilt_mean _ _, ?_⟩
-  rw [cosineTilt_variance, Real.sq_sqrt (mul_nonneg (by norm_num) hV)]
-  ring
-
-/-- The full range is controlled by the amplitude, uniformly in the angle. -/
-theorem cosineTilt_projection_bound (p₁ p₂ m amplitude θ : ℝ) :
-    p₁ + p₂ * m - |p₂ * amplitude| ≤ p₁ + p₂ * cosineTilt m amplitude θ := by
-  have habs : |(p₂ * amplitude) * Real.cos θ| ≤ |p₂ * amplitude| := by
-    calc
-      |(p₂ * amplitude) * Real.cos θ| = |p₂ * amplitude| * |Real.cos θ| := abs_mul _ _
-      _ ≤ |p₂ * amplitude| * 1 :=
-        mul_le_mul_of_nonneg_left (Real.abs_cos_le_one θ) (abs_nonneg _)
-      _ = |p₂ * amplitude| := mul_one _
-  have hlow := (abs_le.mp habs).1
-  dsimp [cosineTilt]
-  nlinarith
-
-theorem cosineTilt_stress_positive (p₁ p₂ m amplitude : ℝ)
-    (hmargin : 2 + |p₂ * amplitude| < p₁ + p₂ * m) :
-    ∀ θ, 2 < p₁ + p₂ * cosineTilt m amplitude θ := by
-  intro θ
-  have hbound := cosineTilt_projection_bound p₁ p₂ m amplitude θ
-  linarith
-
-/-- Sufficient projection margin for the explicit prescribed-variance loop.
-The margin is an additional hypothesis, not a consequence of `P>2`. -/
-theorem exists_cosine_moments_with_projection (p₁ p₂ m V : ℝ) (hV : 0 ≤ V)
-    (hmargin : 2 + |p₂ * Real.sqrt (2 * V)| < p₁ + p₂ * m) :
-    ∃ t : ℝ → ℝ, ContDiff ℝ (∞ : WithTop ℕ∞) t ∧
-      Function.Periodic t (2 * Real.pi) ∧ angularMean t = m ∧
-      angularMean (fun θ => (t θ - m) ^ 2) = V ∧
-      ∀ θ, 2 < p₁ + p₂ * t θ := by
-  refine ⟨cosineTilt m (Real.sqrt (2 * V)), cosineTilt_contDiff _ _,
-    cosineTilt_periodic _ _, cosineTilt_mean _ _, ?_,
-    cosineTilt_stress_positive p₁ p₂ m _ hmargin⟩
-  rw [cosineTilt_variance, Real.sq_sqrt (mul_nonneg (by norm_num) hV)]
-  ring
-
-/-- Smooth parameter data remain smooth when the chosen signed amplitude is
-smooth. In particular, a smooth square root of a variance correction can be
-used without asserting that square root is smooth on all of `[0,∞)`. -/
-theorem cosineTilt_smooth_family {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (m amplitude : E → ℝ)
-    (hm : ContDiff ℝ (∞ : WithTop ℕ∞) m)
-    (hamp : ContDiff ℝ (∞ : WithTop ℕ∞) amplitude) :
-    ContDiff ℝ (∞ : WithTop ℕ∞) (fun x : E × ℝ => cosineTilt (m x.1) (amplitude x.1) x.2) := by
-  exact (hm.comp contDiff_fst).add
-    ((hamp.comp contDiff_fst).mul (Real.contDiff_cos.comp contDiff_snd))
 
 /-- Variance expansion for actual angular integrals. -/
 theorem angular_variance_identity (t : ℝ → ℝ) (m : ℝ)
@@ -431,13 +364,6 @@ def phaseHomeomorph (d : CircleDensity) : ℝ ≃ₜ ℝ :=
 theorem phaseHomeomorph_apply (d : CircleDensity) (θ : ℝ) :
     phaseHomeomorph d θ = phaseMap d θ := rfl
 
-theorem phaseInverse_contDiff (d : CircleDensity) :
-    ContDiff ℝ (∞ : WithTop ℕ∞) (phaseHomeomorph d).symm := by
-  apply (phaseHomeomorph d).contDiff_symm_deriv
-    (fun θ => ne_of_gt (d.positive θ))
-  · exact phaseMap_hasDerivAt d
-  · exact phaseMap_contDiff d
-
 theorem phaseInverse_add_one (d : CircleDensity) (φ : ℝ) :
     (phaseHomeomorph d).symm (φ + 1) = (phaseHomeomorph d).symm φ + 2 * Real.pi := by
   apply (phaseHomeomorph d).injective
@@ -447,10 +373,6 @@ theorem phaseInverse_add_one (d : CircleDensity) (φ : ℝ) :
 
 def rephase (d : CircleDensity) (f : ℝ → ℝ) (φ : ℝ) : ℝ :=
   f ((phaseHomeomorph d).symm φ)
-
-theorem rephase_contDiff (d : CircleDensity) (f : ℝ → ℝ)
-    (hf : ContDiff ℝ (∞ : WithTop ℕ∞) f) :
-    ContDiff ℝ (∞ : WithTop ℕ∞) (rephase d f) := hf.comp (phaseInverse_contDiff d)
 
 theorem rephase_periodic (d : CircleDensity) (f : ℝ → ℝ)
     (hf : Function.Periodic f (2 * Real.pi)) : Function.Periodic (rephase d f) 1 := by
@@ -489,114 +411,6 @@ def densityOfTilt (t : ℝ → ℝ) (a m ρ v : ℝ)
     rw [intervalIntegral.integral_div]
     exact (angular_rephasing_moments t a m ρ v (ne_of_gt ha) (ne_of_gt hv)
       ht.continuous hmean hvar hspeed).1
-
-open LoopMoments in
-/-- A complete reparametrization theorem: ordinary mean/variance data produce
-actual smooth period-one shear functions with the prescribed unweighted
-integrals. The radial-speed identity is pointwise. No cone condition is
-included, since that requires further inequalities on the chosen tilts. -/
-theorem exists_rephased_shear_loop (t : ℝ → ℝ) (a m ρ v : ℝ)
-    (ha : 0 < a) (hv : 0 < v) (ht : ContDiff ℝ (∞ : WithTop ℕ∞) t)
-    (hperiodic : Function.Periodic t (2 * Real.pi))
-    (hmean : angularMean t = m)
-    (hvar : angularMean (fun θ => (t θ - m) ^ 2) = ρ / a)
-    (hspeed : v = a * (1 + m ^ 2) + ρ) :
-    ∃ A C : ℝ → ℝ,
-      ContDiff ℝ (∞ : WithTop ℕ∞) A ∧ ContDiff ℝ (∞ : WithTop ℕ∞) C ∧
-      Function.Periodic A 1 ∧ Function.Periodic C 1 ∧
-      (∫ φ in (0 : ℝ)..1, A φ) = a ∧ (∫ φ in (0 : ℝ)..1, C φ) = a * m ∧
-      ∀ φ, 0 < A φ ∧ A φ * (1 + (C φ / A φ) ^ 2) = v := by
-  let d := densityOfTilt t a m ρ v ha hv ht hperiodic hmean hvar hspeed
-  let fA := fun θ => loopA v (t θ)
-  let fC := fun θ => loopC v (t θ)
-  have hsm := smooth_loop_shears t v ht
-  have hper := periodic_loop_shears t v hperiodic
-  have hmom := angular_rephasing_moments t a m ρ v (ne_of_gt ha) (ne_of_gt hv)
-    ht.continuous hmean hvar hspeed
-  refine ⟨rephase d fA, rephase d fC, rephase_contDiff d fA hsm.1,
-    rephase_contDiff d fC hsm.2, rephase_periodic d fA hper.1,
-    rephase_periodic d fC hper.2, ?_, ?_, ?_⟩
-  · rw [integral_rephase d fA hsm.1.continuous]
-    change (∫ θ in (0 : ℝ)..(2 * Real.pi),
-      loopA v (t θ) * (phaseDensity a v (t θ) / (2 * Real.pi))) = a
-    simp_rw [← mul_div_assoc, mul_comm (loopA v (t _)) (phaseDensity a v (t _))]
-    rw [intervalIntegral.integral_div]
-    exact hmom.2.1
-  · rw [integral_rephase d fC hsm.2.continuous]
-    change (∫ θ in (0 : ℝ)..(2 * Real.pi),
-      loopC v (t θ) * (phaseDensity a v (t θ) / (2 * Real.pi))) = a * m
-    simp_rw [← mul_div_assoc, mul_comm (loopC v (t _)) (phaseDensity a v (t _))]
-    rw [intervalIntegral.integral_div]
-    exact hmom.2.2
-  · intro φ
-    dsimp [rephase, fA, fC]
-    refine ⟨loopA_pos _ _ hv, ?_⟩
-    rw [loop_slope _ _ (ne_of_gt hv), loop_speed]
-
-open LoopMoments in
-theorem rephase_slope (d : CircleDensity) (t : ℝ → ℝ) (v φ : ℝ) (hv : v ≠ 0) :
-    rephase d (fun θ => loopC v (t θ)) φ /
-      rephase d (fun θ => loopA v (t θ)) φ = t ((phaseHomeomorph d).symm φ) := by
-  exact loop_slope v (t ((phaseHomeomorph d).symm φ)) hv
-
-open LoopMoments in
-/-- Any verified slope condition survives the constructed phase change. -/
-theorem rephase_preserves_slope_condition (d : CircleDensity) (t : ℝ → ℝ) (v : ℝ)
-    (hv : v ≠ 0) (R : ℝ → Prop) (hR : ∀ θ, R (t θ)) :
-    ∀ φ, R (rephase d (fun θ => loopC v (t θ)) φ /
-      rephase d (fun θ => loopA v (t θ)) φ) := by
-  intro φ
-  rw [rephase_slope d t v φ hv]
-  exact hR _
-
-open LoopMoments in
-theorem rephase_projection_positive (d : CircleDensity) (t : ℝ → ℝ) (p₁ p₂ v : ℝ)
-    (hv : v ≠ 0) (hprojection : ∀ θ, 2 < p₁ + p₂ * t θ) :
-    ∀ φ, 2 < p₁ + p₂ * (rephase d (fun θ => loopC v (t θ)) φ /
-      rephase d (fun θ => loopA v (t θ)) φ) := by
-  exact rephase_preserves_slope_condition d t v hv (fun z => 2 < p₁ + p₂ * z) hprojection
-
-/-- A fully constructed period-one shear loop for arbitrary positive first
-mean and nonnegative variance increment. No seed function or inverse is
-assumed. The speed increase is exactly the specified `ρ`. -/
-theorem exists_prescribed_mean_shear_loop (a b ρ : ℝ) (ha : 0 < a) (hρ : 0 ≤ ρ) :
-    ∃ A C : ℝ → ℝ,
-      ContDiff ℝ (∞ : WithTop ℕ∞) A ∧ ContDiff ℝ (∞ : WithTop ℕ∞) C ∧
-      Function.Periodic A 1 ∧ Function.Periodic C 1 ∧
-      (∫ φ in (0 : ℝ)..1, A φ) = a ∧ (∫ φ in (0 : ℝ)..1, C φ) = -b ∧
-      ∀ φ, 0 < A φ ∧
-        A φ * (1 + (C φ / A φ) ^ 2) = a * (1 + (-b / a) ^ 2) + ρ := by
-  let m := -b / a
-  let v := a * (1 + m ^ 2) + ρ
-  have hV : 0 ≤ ρ / a := div_nonneg hρ (le_of_lt ha)
-  obtain ⟨t, hts, htp, htm, htv⟩ := exists_cosine_moments m (ρ / a) hV
-  have hv : 0 < v := by
-    dsimp [v]
-    exact add_pos_of_pos_of_nonneg
-      (mul_pos ha (LoopMoments.one_add_sq_pos m)) hρ
-  obtain ⟨A, C, hA, hC, hpA, hpC, hmA, hmC, hs⟩ :=
-    exists_rephased_shear_loop t a m ρ v ha hv hts htp htm htv rfl
-  refine ⟨A, C, hA, hC, hpA, hpC, hmA, ?_, hs⟩
-  rw [hmC]
-  dsimp [m]
-  field_simp
-
-theorem rephase_const (d : CircleDensity) (c : ℝ) :
-    rephase d (fun _ => c) = fun _ => c := rfl
-
-open LoopMoments in
-/-- At zero amplitude the loop shears are exactly the nominal constants,
-independently of the phase parametrization. -/
-theorem zero_amplitude_is_nominal (d : CircleDensity) (a m : ℝ) :
-    rephase d (fun θ => loopA (a * (1 + m ^ 2)) (cosineTilt m 0 θ)) = (fun _ => a) ∧
-    rephase d (fun θ => loopC (a * (1 + m ^ 2)) (cosineTilt m 0 θ)) = (fun _ => a * m) := by
-  constructor <;> funext φ <;> dsimp [rephase, loopA, loopC, cosineTilt]
-  · have hnz := ne_of_gt (LoopMoments.one_add_sq_pos m)
-    simp only [zero_mul, add_zero]
-    exact mul_div_cancel_right₀ a hnz
-  · have hnz := ne_of_gt (LoopMoments.one_add_sq_pos m)
-    simp only [zero_mul, add_zero]
-    field_simp
 
 end
 

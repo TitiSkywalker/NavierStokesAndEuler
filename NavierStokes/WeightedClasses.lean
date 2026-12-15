@@ -42,8 +42,6 @@ structure StripData (D : Type*) [NormedAddCommGroup D] [NormedSpace ℝ D] where
   zeta_smooth : ContDiffOn ℝ ∞ zeta domain
   zeta_nonneg : ∀ x ∈ domain, 0 ≤ zeta x
 
-abbrev EuclideanStripData (d : ℕ) := StripData (EuclideanSpace ℝ (Fin d))
-
 /-- A common polynomial degree in `S` and the inverse edge distance is enough:
 separate finite degrees can always be increased to their sum.  The maximum
 permits arbitrary positive `delta`, agreeing with `delta⁻¹` when `delta ≤ 1`. -/
@@ -61,19 +59,6 @@ theorem StripData.slow_le_growth (s : StripData D) (n : ℕ) (x : D) :
     s.slow n ≤ s.growth n x := by
   exact le_mul_of_one_le_right ((zero_le_one.trans (s.one_le_slow n)))
     (le_max_left _ _)
-
-theorem StripData.separate_powers_le_growth (s : StripData D) (p q n : ℕ) (x : D) :
-    s.slow n ^ p * (max 1 (s.delta x)⁻¹) ^ q ≤ s.growth n x ^ (p + q) := by
-  have he0 : 0 ≤ max 1 (s.delta x)⁻¹ := zero_le_one.trans (le_max_left _ _)
-  have he : max 1 (s.delta x)⁻¹ ≤ s.growth n x := by
-    calc
-      _ = 1 * max 1 (s.delta x)⁻¹ := (one_mul _).symm
-      _ ≤ s.slow n * max 1 (s.delta x)⁻¹ :=
-        mul_le_mul_of_nonneg_right (s.one_le_slow n) he0
-  rw [pow_add]
-  exact mul_le_mul
-    (pow_le_pow_left₀ (zero_le_one.trans (s.one_le_slow n)) (s.slow_le_growth n x) p)
-    (pow_le_pow_left₀ he0 he q) (pow_nonneg he0 q) (pow_nonneg (s.growth_nonneg n x) p)
 
 def majorant (s : StripData D) (w : ℕ → D → ℝ) (α C : ℝ) (p n : ℕ) (x : D) : ℝ :=
   C * s.epsilon n ^ α * s.growth n x ^ p * w n x
@@ -122,10 +107,6 @@ abbrev WaveClass (s : StripData D) (P : ℕ → D → ℝ) (α : ℝ)
 abbrev UnweightedClass (s : StripData D) (α : ℝ) (f : ℕ → D → E) : Prop :=
   MemClass s (fun _ _ => 1) α f
 
-/-- Stage constants are deliberately not uniform in the stage index. -/
-def StageClasses (s : StripData D) (w : ℕ → D → ℝ) (α : ℕ → ℝ)
-    (f : ℕ → ℕ → D → E) : Prop := ∀ stage, MemClass s w (α stage) (f stage)
-
 /-- A bound on a band-dependent scalar. There is no spatial derivative of
 the discrete band index. -/
 def BandBound (s : StripData D) (β : ℝ) (a : ℕ → ℝ) : Prop :=
@@ -141,31 +122,6 @@ theorem contDiffAt (hf : MemClass s w α f) (n : ℕ) {x : D}
     (hx : x ∈ s.domain) (m : ℕ) : ContDiffAt ℝ m (f n) x :=
   ((hf.smooth n).contDiffAt (s.isOpen_domain.mem_nhds hx)).of_le
     (ENat.natCast_le_of_coe_top_le_withTop le_rfl m)
-
-/-- The common-degree definition accepts the manuscript's separate
-logarithmic and inverse-edge polynomial degrees. -/
-theorem of_separate_bounds
-    (hw : ∀ n x, x ∈ s.domain → 0 ≤ w n x)
-    (hsmooth : ∀ n, ContDiffOn ℝ ∞ (f n) s.domain)
-    (hb : ∀ m : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∃ p q : ℕ,
-      ∀ n x, x ∈ s.domain → ∀ j : ℕ, j ≤ m →
-        ‖iteratedFDeriv ℝ j (f n) x‖ ≤
-          C * s.epsilon n ^ α * s.slow n ^ p * (max 1 (s.delta x)⁻¹) ^ q * w n x) :
-    MemClass s w α f := by
-  refine ⟨hw, hsmooth, ?_⟩
-  intro m
-  obtain ⟨C, hC, p, q, h⟩ := hb m
-  refine ⟨C, hC, p + q, ?_⟩
-  intro n x hx j hj
-  apply (h n x hx j hj).trans
-  calc
-    _ = (C * s.epsilon n ^ α) *
-        (s.slow n ^ p * (max 1 (s.delta x)⁻¹) ^ q) * w n x := by ring
-    _ ≤ (C * s.epsilon n ^ α) * s.growth n x ^ (p + q) * w n x :=
-      mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_left (s.separate_powers_le_growth p q n x)
-          (mul_nonneg hC (Real.rpow_pos_of_pos (s.epsilon_pos n) α).le)) (hw n x hx)
-    _ = _ := rfl
 
 theorem zero (hw : ∀ n x, x ∈ s.domain → 0 ≤ w n x) :
     MemClass s w α (fun _ _ => (0 : E)) := by
@@ -220,10 +176,6 @@ theorem add (hf : MemClass s w α f) (hg : MemClass s w α g) :
         (majorant_mono_degree s w α hB (Nat.le_add_left q p) n x
           (hf.weight_nonneg n x hx))
     _ = _ := by unfold majorant; ring
-
-theorem add_min (hf : MemClass s w α f) (hg : MemClass s w β g) :
-    MemClass s w (min α β) (fun n x => f n x + g n x) :=
-  (hf.mono_exponent (min_le_left _ _)).add (hg.mono_exponent (min_le_right _ _))
 
 theorem fderiv (hf : MemClass s w α f) :
     MemClass s w α (fun n => _root_.fderiv ℝ (f n)) := by
@@ -407,35 +359,6 @@ theorem bandBound_rpow (s : StripData D) (β : ℝ) :
   intro n
   simp [Real.norm_eq_abs, abs_of_pos (Real.rpow_pos_of_pos (s.epsilon_pos n) β)]
 
-/-- Wave products have the mean weight. This uses the actual Leibniz estimate
-on coefficients, followed by `(sqrt ζ * P)^2 ≤ ζ`; no derivative identity for
-the envelope `P` is postulated. -/
-theorem WaveClass.bilinear_mean {s : StripData D} {P : ℕ → D → ℝ}
-    {α β : ℝ} {f : ℕ → D → E} {g : ℕ → D → F}
-    (hf : WaveClass s P α f) (hg : WaveClass s P β g)
-    (hP0 : ∀ n x, x ∈ s.domain → 0 ≤ P n x)
-    (hP1 : ∀ n x, x ∈ s.domain → P n x ≤ 1)
-    (L : E →L[ℝ] F →L[ℝ] G) :
-    MeanClass s (α + β) (fun n x => L (f n x) (g n x)) := by
-  apply (MemClass.bilinear hf hg L).mono_weight (fun _ x hx => s.zeta_nonneg x hx)
-  intro n x hx
-  have hP2 : P n x * P n x ≤ 1 := by
-    nlinarith [hP0 n x hx, hP1 n x hx]
-  calc
-    _ = (Real.sqrt (s.zeta x)) ^ 2 * (P n x * P n x) := by ring
-    _ = s.zeta x * (P n x * P n x) := by rw [Real.sq_sqrt (s.zeta_nonneg x hx)]
-    _ ≤ s.zeta x * 1 := mul_le_mul_of_nonneg_left hP2 (s.zeta_nonneg x hx)
-    _ = _ := mul_one _
-
-theorem WaveClass.mul_mean {s : StripData D} {P : ℕ → D → ℝ}
-    {α β : ℝ} {f g : ℕ → D → ℝ}
-    (hf : WaveClass s P α f) (hg : WaveClass s P β g)
-    (hP0 : ∀ n x, x ∈ s.domain → 0 ≤ P n x)
-    (hP1 : ∀ n x, x ∈ s.domain → P n x ≤ 1) :
-    MeanClass s (α + β) (fun n x => f n x * g n x) := by
-  simpa only [ContinuousLinearMap.lsmul_apply, smul_eq_mul] using
-    hf.bilinear_mean hg hP0 hP1 (ContinuousLinearMap.lsmul ℝ ℝ)
-
 /-- A normalized bounded radial weight makes the mean class an algebra. -/
 theorem MeanClass.bilinear {s : StripData D} {α β : ℝ}
     {f : ℕ → D → E} {g : ℕ → D → F}
@@ -447,28 +370,11 @@ theorem MeanClass.bilinear {s : StripData D} {α β : ℝ}
   simpa only [mul_one] using
     mul_le_mul_of_nonneg_left (hζ x hx) (s.zeta_nonneg x hx)
 
-theorem MeanClass.bilinear_wave {s : StripData D} {P : ℕ → D → ℝ}
-    {α β : ℝ} {f : ℕ → D → E} {g : ℕ → D → F}
-    (hf : MeanClass s α f) (hg : WaveClass s P β g)
-    (hζ : ∀ x ∈ s.domain, s.zeta x ≤ 1) (L : E →L[ℝ] F →L[ℝ] G) :
-    WaveClass s P (α + β) (fun n x => L (f n x) (g n x)) := by
-  apply (MemClass.bilinear hf hg L).mono_weight hg.weight_nonneg
-  intro n x hx
-  simpa only [one_mul] using
-    mul_le_mul_of_nonneg_right (hζ x hx) (hg.weight_nonneg n x hx)
-
 /-- An explicit radial graph operator with a band coefficient `M` and a
 spatial coefficient `a`. The two directions can be radial and auxiliary. -/
 noncomputable def graphDerivative (M : ℕ → ℝ) (a : D → ℝ) (e v : D)
     (f : ℕ → D → E) : ℕ → D → E :=
   fun n x => fderiv ℝ (f n) x e + M n • (a x • fderiv ℝ (f n) x v)
-
-/-- The expanded operator really is differentiation along its graph vector. -/
-theorem graphDerivative_eq_along (M : ℕ → ℝ) (a : D → ℝ) (e v : D)
-    (f : ℕ → D → E) (n : ℕ) (x : D) :
-    graphDerivative M a e v f n x =
-      fderiv ℝ (f n) x (e + M n • (a x • v)) := by
-  simp [graphDerivative]
 
 /-- One explicit graph derivative loses at most `κ` in the band exponent.
 The coefficient hypothesis is an actual all-jet bound on `a`, not a claim
@@ -486,31 +392,6 @@ theorem MemClass.graphDerivative {s : StripData D} {w : ℕ → D → ℝ}
       (fun n x => M n • (a x • _root_.fderiv ℝ (f n) x v)) := by
     simpa only [sub_eq_add_neg] using hv.band_smul hM
   exact he.add hmv
-
-noncomputable def graphIterate (M : ℕ → ℝ) (a : D → ℝ) (e v : D)
-    (f : ℕ → D → E) : ℕ → ℕ → D → E
-  | 0 => f
-  | j + 1 => graphDerivative M a e v (graphIterate M a e v f j)
-
-/-- Every finite number of explicit graph derivatives has its finite loss.
-Arbitrarily high *additional stripped jets* are still controlled at the same
-resulting exponent, as recorded by `MemClass`. -/
-theorem MemClass.graphIterate {s : StripData D} {w : ℕ → D → ℝ}
-    {α κ : ℝ} {f : ℕ → D → E} {M : ℕ → ℝ} {a : D → ℝ}
-    (hf : MemClass s w α f) (ha : UnweightedClass s 0 (fun _ => a))
-    (hM : BandBound s (-κ) M) (hκ : 0 ≤ κ) (e v : D) (j : ℕ) :
-    MemClass s w (α - (j : ℝ) * κ) (graphIterate M a e v f j) := by
-  induction j with
-  | zero =>
-    unfold WeightedClasses.graphIterate
-    simpa only [Nat.cast_zero, zero_mul, sub_zero] using hf
-  | succ j ih =>
-      have h := ih.graphDerivative ha hM hκ e v
-      have he : (α - (j : ℝ) * κ) - κ = α - ((j + 1 : ℕ) : ℝ) * κ := by
-        push_cast
-        ring
-      rw [he] at h
-      exact h
 
 end
 

@@ -165,15 +165,6 @@ theorem continuousCoordinateVelocity_eq (ξ : U) (t : Icc (0 : ℝ) T) :
   exact reconstruction_eq_path T hTpos _ _ _ hreg.1 hreg.2.1 hreg.2.2 t
 
 include hd₁ hframe hTpos in
-theorem historyVelocity_eq (ξ : U) (t : Icc (0 : ℝ) T) :
-    historyVelocity T hT Q Q₁ H c hc hQ hd K hK hH hsmall ξ t =
-      Q t (coordinateVelocityPath T hT Q Q₁ c hc hQ H
-        (fixedEndpointDerivative T hT Q Q₁ H c hc hQ hd K hK hH hsmall
-          (affineTrial T hT Q Q₁) ξ) t) := by
-  change Q t (continuousCoordinateVelocity T hT Q Q₁ H c hc hQ hd K hK hH hsmall ξ t) = _
-  rw [continuousCoordinateVelocity_eq T hT Q Q₁ H c hc hQ hd K hK hH hsmall Q₂ hTpos hd₁ hframe]
-
-include hd₁ hframe hTpos in
 theorem continuousCoordinateVelocity_hasDerivWithinAt_generator (ξ : U) (t : Icc (0 : ℝ) T) :
     HasDerivWithinAt
       (extendPath T hT (continuousCoordinateVelocity T hT Q Q₁ H c hc hQ hd K hK hH hsmall ξ))
@@ -186,21 +177,6 @@ theorem continuousCoordinateVelocity_hasDerivWithinAt_generator (ξ : U) (t : Ic
   intro s hs
   simpa only [extendPath, projIcc_of_mem hT hs] using
     continuousCoordinateVelocity_eq T hT Q Q₁ H c hc hQ hd K hK hH hsmall Q₂ hTpos hd₁ hframe ξ ⟨s, hs⟩
-
-include hd₁ hframe hTpos in
-/-- The affine-terminal coordinate history coincides with the actual
-homogeneous forward solver with its own initial velocity. -/
-theorem continuousCoordinateVelocity_eq_forward
-    (evolution : Evolution T hT (generator T Q Q₁ c hc hQ))
-    (ξ : U) (t : Icc (0 : ℝ) T) :
-    continuousCoordinateVelocity T hT Q Q₁ H c hc hQ hd K hK hH hsmall ξ t =
-      coordinates T hT Q Q₁ c hc hQ evolution 0
-        (continuousCoordinateVelocity T hT Q Q₁ H c hc hQ hd K hK hH hsmall ξ ⟨0, le_rfl, hT⟩) t := by
-  rw [continuousCoordinateVelocity_eq T hT Q Q₁ H c hc hQ hd K hK hH hsmall Q₂ hTpos hd₁ hframe ξ t,
-    continuousCoordinateVelocity_eq T hT Q Q₁ H c hc hQ hd K hK hH hsmall Q₂ hTpos hd₁ hframe ξ ⟨0, le_rfl, hT⟩]
-  exact coordinateVelocity_eq_forward T hT Q Q₁ Q₂ c hc hQ H hTpos hd hd₁ hframe _
-    (fixedEndpointDerivative_weak T hT Q Q₁ H c hc hQ hd K hK hH hsmall _ ξ)
-    (coordinateSlope_range T hT Q Q₁ H c hc hQ hd K hK hH hsmall ξ) evolution t
 
 end Regularity
 

@@ -52,12 +52,6 @@ theorem profileExtension_smoothAt {a : ℕ → ℕ} (ha : StrictMono a) {h : ℝ
   exact (hc.fst.rpow_const_of_ne hq.ne').smul
     ((slowSum_smoothAt ha hf h hq).comp p hc)
 
-theorem profileExtension_smoothOn {a : ℕ → ℕ} (ha : StrictMono a) {h : ℝ}
-    (hh : 0 < h) (hh1 : h < 1 / 2) {f : ℕ → Inner → V}
-    (hf : ∀ j, ContDiff ℝ ∞ (f j)) (b : ℝ) :
-    ContDiffOn ℝ ∞ (profileExtension a h b f) (EndpointCoordinates.domain h) :=
-  fun _ hp => (profileExtension_smoothAt ha hh hh1 hf b hp).contDiffWithinAt
-
 theorem profileExtension_eq_physical (a : ℕ → ℕ) {h : ℝ}
     (hh : 0 < h) (hh1 : h < 1 / 2) (b : ℝ) (f : ℕ → Inner → V)
     {p : PhysicalPoint} (hp : p.1 < 1) :
@@ -85,34 +79,6 @@ theorem cartesianProfileExtension_smoothOn {a : ℕ → ℕ} (ha : StrictMono a)
     (hf : ∀ j, ContDiff ℝ ∞ (f j)) (b : ℝ) :
     ContDiffOn ℝ ∞ (cartesianProfileExtension a h b f) (EndpointCoordinates.cartesianDomain h) :=
   fun _ hz => (cartesianProfileExtension_smoothAt ha hh hh1 hf b hz).contDiffWithinAt
-
-/-- One neighborhood and one finite index work for every coefficient
-family.  In particular the seven bundled fields keep the same schedule. -/
-theorem endpoint_common_finite_index {a : ℕ → ℕ} (ha : StrictMono a) {h : ℝ}
-    (hh : 0 < h) (hh1 : h < 1 / 2) {x : Space} (hx : x 2 ≠ 0) :
-    ∃ U : Set SpaceTime, IsOpen U ∧ (1, x) ∈ U ∧
-      U ⊆ EndpointCoordinates.cartesianDomain h ∧ ∃ N : ℕ,
-      ∀ z ∈ U, ∀ f : ℕ → Inner → V,
-        (∀ j : ℕ, N ≤ j → slowStage a h f j (EndpointCoordinates.cartesianExtension h z) = 0) ∧
-        slowSum a h f (EndpointCoordinates.cartesianExtension h z) =
-          f 0 (EndpointCoordinates.cartesianExtension h z).2 +
-            ∑ j ∈ Finset.range N, slowStage a h f j (EndpointCoordinates.cartesianExtension h z) := by
-  obtain ⟨U, hU, hxU, hsub, _, hroot, hq⟩ :=
-    EndpointCoordinates.cartesian_endpoint_neighborhood hh hh1 hx
-  obtain ⟨N, hN⟩ := SmoothCutoffs.scaledCutoffs_zero_on_common_neighborhood
-    (fun j => (a j : ℝ)) (SolenoidalDiagonal.realScales_tendsto ha)
-    (EndpointCoordinates.endpointRoot_pos (2 * h) hx)
-  refine ⟨U, hU, hxU, hsub, N, ?_⟩
-  intro z hz f
-  have hzero : ∀ j : ℕ, N ≤ j →
-      slowStage a h f j (EndpointCoordinates.cartesianExtension h z) = 0 := by
-    intro j hj
-    simp only [slowStage, SolenoidalDiagonal.cutStage,
-      hN j hj _ (hq z hz).1, zero_smul]
-  refine ⟨hzero, ?_⟩
-  change f 0 _ + (∑' j, slowStage a h f j _) = _
-  rw [tsum_eq_sum (s := Finset.range N) (fun j hj =>
-    hzero j (Nat.le_of_not_gt (by simpa only [Finset.mem_range] using hj)))]
 
 end LocallyFiniteProfiles
 
@@ -184,19 +150,6 @@ theorem pressureExtension_eventuallyEq (a : ℕ → ℕ) {h : ℝ} (hh : 0 < h) 
   filter_upwards [(isOpen_lt continuous_fst continuous_const).mem_nhds hz] with y hy
   exact profileExtension_eq_physical a hh hh1 (-2 * CoordinateAlgebra.A h)
     (bundleComponent C d 2) hy
-
-/-- The original forward-integral potential extends at every nonzero
-axial endpoint, with exactly the original cutoff schedule. -/
-noncomputable def potentialNonzeroAxial {a : ℕ → ℕ} (ha : StrictMono a) {h : ℝ}
-    (hh : 0 < h) (hh1 : h < 1 / 2) {d : Coefficients} (hd : SmoothCoefficients d)
-    (C : ℝ) {x : Space} (hx : x 2 ≠ 0) :
-    JointResidualLimits.OneSidedExtension (BaseResidual.summedPotential a h C d) x where
-  value := potentialExtension a h C d
-  domain := EndpointCoordinates.cartesianDomain h
-  isOpen := EndpointCoordinates.cartesianDomain_open h
-  mem := EndpointCoordinates.cartesian_endpoint_mem hh hh1 hx
-  smooth := potentialExtension_smoothOn ha hh hh1 hd C
-  agrees := fun _ hz => potentialExtension_eq a hh hh1 C d hz.2.1
 
 noncomputable def velocityNonzeroAxial {a : ℕ → ℕ} (ha : StrictMono a) {h : ℝ}
     (hh : 0 < h) (hh1 : h < 1 / 2) {d : Coefficients} (hd : SmoothCoefficients d)
@@ -388,14 +341,6 @@ variable {F : OutgoingProfile.Profile} {W : NominalProfile.Witness F}
     (H : NominalConeAssembly.Certificate W) {ld : ModulatedProfileAssembly.LoopData W}
     (v : ModulatedProfileAssembly.Witness ld)
 
-/-- The original potential of the actual entrance-aligned base extends at
-nonzero axial coordinate, with its selected scale sequence unchanged. -/
-noncomputable def finalPotentialNonzeroAxial (upper : ℝ) (B : ℕ) {x : Space}
-    (hx : x 2 ≠ 0) :
-    JointResidualLimits.OneSidedExtension (FinalSlowBase.vectorPotential H v upper B) x :=
-  potentialNonzeroAxial (FinalSlowBase.scales_strictMono H v upper B)
-    F.data.h_pos F.data.h_lt_half (FinalSlowBase.coefficients_smooth H v) W.axis.normalization hx
-
 noncomputable def finalVelocityNonzeroAxial (upper : ℝ) (B : ℕ) {x : Space}
     (hx : x 2 ≠ 0) :
     JointResidualLimits.OneSidedExtension (FinalSlowBase.velocity H v upper B) x :=
@@ -408,14 +353,6 @@ noncomputable def finalPressureNonzeroAxial (upper : ℝ) (B : ℕ) {x : Space}
   pressureNonzeroAxial (FinalSlowBase.scales_strictMono H v upper B)
     F.data.h_pos F.data.h_lt_half (FinalSlowBase.coefficients_smooth H v) W.axis.normalization hx
 
-noncomputable def finalAnchoredPotentialNonzeroAxial (upper : ℝ) (B : ℕ) {x : Space}
-    (hx : x 2 ≠ 0) :
-    JointResidualLimits.OneSidedExtension
-      (anchoredPotential (FinalSlowBase.scales H v upper B) F.data.h W.axis.normalization
-        (FinalSlowBase.coefficients H v)) x :=
-  anchoredPotentialNonzeroAxial (FinalSlowBase.scales_strictMono H v upper B)
-    F.data.h_pos F.data.h_lt_half (FinalSlowBase.coefficients_smooth H v) W.axis.normalization hx
-
 /-- This includes the central plane and the spatial axis away from zero.
 The inputs are the actual finite profile witnesses, not endpoint assumptions. -/
 theorem final_fields_awayExtensions (upper : ℝ) (B : ℕ) :
@@ -425,25 +362,6 @@ theorem final_fields_awayExtensions (upper : ℝ) (B : ℕ) :
     (FinalSlowBase.realizesScheme H v) (EntranceAlignedBase.modulated_base_eq H v)
     (EntranceAlignedBase.modulated_outer H v) (FinalSlowBase.coefficients_smooth H v)
     (ModulatedExterior.actual_squared_swirl_restored v) (FinalSlowBase.scales_strictMono H v upper B)
-
-theorem final_potential_jets_tendsto (upper : ℝ) (B : ℕ) {x : Space}
-    (hx : x 2 ≠ 0) (n : ℕ) :
-    Tendsto (iteratedFDeriv ℝ n (FinalSlowBase.vectorPotential H v upper B))
-      (𝓝[SpacetimeEndpoint.openPast 1] (1, x))
-      (𝓝 (iteratedFDeriv ℝ n (finalPotentialNonzeroAxial H v upper B hx).value (1, x))) :=
-  (finalPotentialNonzeroAxial H v upper B hx).jet_tendsto n
-
-/-- The already constructed finite profile gives actual endpoint
-extensions for the selected slow base without another profile input. -/
-theorem constructed_fields_awayExtensions (upper : ℝ) (B : ℕ) :
-    JointResidualLimits.AwayExtensions
-        (FinalSlowBase.velocity FinalSlowBase.actualProfile.certificate
-          FinalSlowBase.actualProfile.modulation upper B) ∧
-      JointResidualLimits.AwayExtensions
-        (FinalSlowBase.pressure FinalSlowBase.actualProfile.certificate
-          FinalSlowBase.actualProfile.modulation upper B) :=
-  final_fields_awayExtensions FinalSlowBase.actualProfile.certificate
-    FinalSlowBase.actualProfile.modulation upper B
 
 end FinalBase
 

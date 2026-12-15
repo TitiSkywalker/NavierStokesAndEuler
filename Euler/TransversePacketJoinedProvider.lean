@@ -107,38 +107,6 @@ theorem highSolve_eq : highSolve (P := P) τ hτ hτT B raw =
 
 variable (h : Nonempty (Forcing P D raw))
 
-def highVectorField : Field P D.T (highSolve (P := P) τ hτ hτT B raw).1 :=
-  (vectorField τ hτ hτT B (Classical.choice h)).congr (fun t x θ => by
-    rw [highSolve_of_admissible τ hτ hτT B h])
-
-def highDerivativeField : Field P D.T (vectorDerivative τ hτ hτT B (Classical.choice h)) :=
-  vectorDerivativeField τ hτ hτT B (Classical.choice h)
-
-theorem highVectorField_time : TimeDerivative D.T_pos.le
-    (highVectorField τ hτ hτT B h) (highDerivativeField τ hτ hτT B h) :=
-  vectorField_time τ hτ hτT B (Classical.choice h)
-
-def highPressureGradientField : Field P D.T (pressureGradient (highSolve (P := P) τ hτ hτT B raw).2) :=
-  (scalarGradientField τ hτ hτT B (Classical.choice h)).congr (fun t x θ => by
-    rw [highSolve_of_admissible τ hτ hτT B h])
-
-def highCorrectorField : Field P D.T (D.curlCorrector P (highSolve (P := P) τ hτ hτT B raw).1) where
-  path := correctorPath τ hτ hτT B (Classical.choice h)
-  orbit := correctorPath_orbit τ hτ hτT B (Classical.choice h)
-  raw_eq t x θ := by
-    rw [highSolve_of_admissible τ hτ hτT B h]
-    exact (correctorField τ hτ hτT B (Classical.choice h)).raw_eq t x θ
-
-def highCorrectorDerivativeField : Field P D.T (correctorDerivative τ hτ hτT B (Classical.choice h)) where
-  path := correctorTimePath τ hτ hτT B (Classical.choice h)
-  orbit := correctorTimePath_orbit τ hτ hτT B (Classical.choice h)
-  raw_eq t x θ := (correctorDerivativeField τ hτ hτT B (Classical.choice h)).raw_eq t x θ
-
-theorem highCorrectorField_time : TimeDerivative D.T_pos.le
-    (highCorrectorField τ hτ hτT B h) (highCorrectorDerivativeField τ hτ hτT B h) := by
-  intro t
-  exact correctorPath_time τ hτ hτT B (Classical.choice h) t
-
 include h in
 theorem highSolve_equation (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
     linearPart (D.strain (t,(x,θ)))
@@ -147,20 +115,5 @@ theorem highSolve_equation (t : Icc (0 : ℝ) D.T) (x : Space) (θ : ℝ) :
         (pressureJet (highSolve (P := P) τ hτ hτT B raw).2 (t,(x,θ))) = raw (t,(x,θ)) := by
   rw [highSolve_of_admissible τ hτ hτT B h]
   exact jet_equation τ hτ hτT B (Classical.choice h) t x θ
-
-include h in
-theorem highSolve_parity
-    (hSym : ∀ x, -x ∈ D.support ↔ x ∈ D.support)
-    (hF : ∀ t x, D.F.field t (-x) = D.F.field t x)
-    (hM : ∀ t x, D.M.field t (-x) = D.M.field t x)
-    (hH : ∀ t x, B.H.field t (-x) = B.H.field t x)
-    (hraw : ∀ (t : Icc (0 : ℝ) D.T) x θ, raw (t,(-x,-θ)) = -raw (t,(x,θ))) :
-    (∀ (t : Icc (0 : ℝ) D.T) x θ, (highSolve (P := P) τ hτ hτT B raw).1 (t,(-x,-θ)) =
-      -(highSolve (P := P) τ hτ hτT B raw).1 (t,(x,θ))) ∧
-    (∀ (t : Icc (0 : ℝ) D.T) x θ, (highSolve (P := P) τ hτ hτT B raw).2 (t,(-x,-θ)) =
-      (highSolve (P := P) τ hτ hτT B raw).2 (t,(x,θ))) := by
-  rw [highSolve_of_admissible τ hτ hτT B h]
-  exact ⟨vector_odd τ hτ hτT B (Classical.choice h) hSym hF hM hH hraw,
-    scalar_even τ hτ hτT B (Classical.choice h) hSym hF hM hH hraw⟩
 
 end EulerTransversePacketJoin

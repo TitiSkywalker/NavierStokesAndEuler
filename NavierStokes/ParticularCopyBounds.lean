@@ -274,83 +274,9 @@ theorem coefficients_jets
   have hpi := forced_projectedPressure hN hNd hA hui (hf.map imagPart) hweight hb hl hh hfrequency
   exact hpr.add (hpi.map ((ContinuousLinearMap.mul ℝ ℂ) Complex.I)) hweight
 
-/-- The common cutoff is applied once, before the periodized sum and the
-exact curl. These are the native hypotheses of `common_bounds_from_native`. -/
-theorem coefficients_localized_jets
-    (hr : ModalControl s α d (fun n => realData (t n) (source n)) harmonic g L envelope cells)
-    (hi : ModalControl s α d (fun n => imagData (t n) (source n)) harmonic g L envelope cells)
-    (hW : ∀ n x, x ∈ s.domain → 0 ≤ W n x)
-    (hcompare : ∀ n k x, x ∈ s.domain → x ∈ cells n k →
-      envelope n ((g n).coordinates k x.2).2 ≤ W n x)
-    (hN : LocalJets s (fun _ _ => 1) 0 cells
-      (fun n k x => (t n).normal (nativePoint (g n) k x)))
-    (hNd : LocalJets s (fun _ _ => 1) 0 cells
-      (fun n k x => (t n).normalDot (nativePoint (g n) k x)))
-    (hA : LocalJets s (fun _ _ => 1) 0 cells
-      (fun n k x => (t n).action (nativePoint (g n) k x)))
-    (hf : LocalJets s (fun n x => Real.sqrt (s.zeta x) * W n x) α cells (fun n _ => source n))
-    {b M : ℝ} (hb : 0 < b)
-    (hl : ∀ n k x, x ∈ s.domain → x ∈ cells n k → b ≤ ‖(t n).normal (nativePoint (g n) k x)‖)
-    (hh : ∀ n k x, x ∈ s.domain → x ∈ cells n k → ‖(t n).normal (nativePoint (g n) k x)‖ ≤ M)
-    (hfrequency : BandBound s (1/2) (fun n => 1 / base.frequency n))
-    (cutoff : Frequency → ℕ → P × Plane → ℝ)
-    (hcutoff : LocalJets s (fun _ _ => 1) 0 cells (fun n k => cutoff k n)) :
-    LocalJets s (fun n x => Real.sqrt (s.zeta x) * W n x) α cells
-      (fun n k => ((complexCopyCoefficients base t source g (fun _ => k) L hL).withCutoff (cutoff k)).amplitude n) ∧
-    LocalJets s (fun n x => Real.sqrt (s.zeta x) * W n x) (α+1/2) cells
-      (fun n k => ((complexCopyCoefficients base t source g (fun _ => k) L hL).withCutoff (cutoff k)).pressure n) := by
-  obtain ⟨ha, hp⟩ := coefficients_jets base t source g L hL envelope W d harmonic cells
-    hr hi hW hcompare hN hNd hA hf hb hl hh hfrequency
-  have hw n x hx := mul_nonneg (Real.sqrt_nonneg (s.zeta x)) (hW n x hx)
-  refine ⟨hcutoff.smul ha hw, ?_⟩
-  simpa only [WaveCoefficients.withCutoff, Complex.real_smul] using hcutoff.smul hp hw
-
 end ActualComplex
 
 section NativeEnvelope
-
-/-- The reference envelope of the unique active native copy.  This
-majorant need not be smooth; the actual fields carry the smoothness. -/
-noncomputable def nativeEnvelope (K : Cells (P × Plane) Frequency)
-    (g : ℕ → Geometry) (envelope : ℕ → ℝ → ℝ) (n : ℕ) (x : P × Plane) : ℝ := by
-  classical
-  exact if h : ∃ k, x ∈ K.carrier n k then
-    envelope n ((g n).coordinates (Classical.choose h) x.2).2 else 0
-
-omit [NormedSpace ℝ P] in
-theorem nativeEnvelope_eq (K : Cells (P × Plane) Frequency)
-    (g : ℕ → Geometry) (envelope : ℕ → ℝ → ℝ) {n : ℕ} {k : Frequency} {x : P × Plane}
-    (hx : x ∈ K.carrier n k) :
-    nativeEnvelope K g envelope n x = envelope n ((g n).coordinates k x.2).2 := by
-  classical
-  let hex : ∃ j : Frequency, x ∈ K.carrier n j := ⟨k,hx⟩
-  unfold nativeEnvelope
-  rw [dite_eq_left hex]
-  have hchoose : Classical.choose hex = k :=
-    K.unique n (Classical.choose hex) k x (Classical.choose_spec hex) hx
-  rw [hchoose]
-
-omit [NormedSpace ℝ P] in
-theorem nativeEnvelope_nonneg (K : Cells (P × Plane) Frequency)
-    (g : ℕ → Geometry) (envelope : ℕ → ℝ → ℝ)
-    (he : ∀ n v, 0 ≤ envelope n v) (n : ℕ) (x : P × Plane) :
-    0 ≤ nativeEnvelope K g envelope n x := by
-  classical
-  unfold nativeEnvelope
-  split_ifs
-  · exact he _ _
-  · exact le_rfl
-
-omit [NormedSpace ℝ P] in
-theorem nativeEnvelope_le_one (K : Cells (P × Plane) Frequency)
-    (g : ℕ → Geometry) (envelope : ℕ → ℝ → ℝ)
-    (he : ∀ n k x, x ∈ K.carrier n k → envelope n ((g n).coordinates k x.2).2 ≤ 1)
-    (n : ℕ) (x : P × Plane) : nativeEnvelope K g envelope n x ≤ 1 := by
-  classical
-  unfold nativeEnvelope
-  split_ifs with h
-  · exact he n _ x (Classical.choose_spec h)
-  · norm_num
 
 end NativeEnvelope
 
@@ -450,18 +376,6 @@ noncomputable def pull (h : UniformModalControl s α d t harmonic g L envelope c
     obtain ⟨C, hC, m, hb⟩ := h.input_jets N
     exact ⟨C, hC, m, fun n => hb (e n).2 (e n).1⟩
 
-theorem localJets [Countable Label] [Nonempty Label]
-    (h : UniformModalControl s α d t harmonic g L envelope cells)
-    (hL : ∀ l n, 0 < L l n) (W : Label → ℕ → P × Plane → ℝ)
-    (hW : ∀ l n k x, x ∈ s.domain → x ∈ cells l n k →
-      envelope l n ((g l n).coordinates k x.2).2 ≤ W l n x) :
-    UniformLocalJets s (fun l n x => Real.sqrt (s.zeta x) * W l n x) α cells
-      (fun l n k => (t l n).linearData.copySolve (g l n) (hL l n).le k) := by
-  let e := UniformPrimaryWeights.enumeration Label
-  apply SignedCopyBounds.uniform_local_of_pull (UniformPrimaryWeights.enumeration_surjective Label)
-  exact (h.pull e).localJets (fun n => hL (e n).2 (e n).1)
-    (fun n => W (e n).2 (e n).1) (fun n => hW (e n).2 (e n).1)
-
 end UniformModalControl
 
 noncomputable def reindexedBase {D : Type*} (base : Label → LinearWaveBounds.WaveCoefficients D)
@@ -523,141 +437,11 @@ theorem uniform_coefficients_jets
     (UniformPrimaryWeights.pull_bandBound hfrequency e)
   exact ⟨uniform_local_of_pull he hboth.1, uniform_local_of_pull he hboth.2⟩
 
-theorem uniform_coefficients_localized_jets
-    (hr : UniformModalControl s α d (fun l n => realData (t l n) (source l n)) harmonic g L envelope cells)
-    (hi : UniformModalControl s α d (fun l n => imagData (t l n) (source l n)) harmonic g L envelope cells)
-    (hW : ∀ l n x, x ∈ s.domain → 0 ≤ W l n x)
-    (hcompare : ∀ l n k x, x ∈ s.domain → x ∈ cells l n k →
-      envelope l n ((g l n).coordinates k x.2).2 ≤ W l n x)
-    (hN : UniformLocalJets s (fun _ _ _ => 1) 0 cells
-      (fun l n k x => (t l n).normal (nativePoint (g l n) k x)))
-    (hNd : UniformLocalJets s (fun _ _ _ => 1) 0 cells
-      (fun l n k x => (t l n).normalDot (nativePoint (g l n) k x)))
-    (hA : UniformLocalJets s (fun _ _ _ => 1) 0 cells
-      (fun l n k x => (t l n).action (nativePoint (g l n) k x)))
-    (hf : UniformLocalJets s (fun l n x => Real.sqrt (s.zeta x) * W l n x) α cells (fun l n _ => source l n))
-    {b M : ℝ} (hb : 0 < b)
-    (hl : ∀ l n k x, x ∈ s.domain → x ∈ cells l n k → b ≤ ‖(t l n).normal (nativePoint (g l n) k x)‖)
-    (hh : ∀ l n k x, x ∈ s.domain → x ∈ cells l n k → ‖(t l n).normal (nativePoint (g l n) k x)‖ ≤ M)
-    (hfrequency : UniformPrimaryWeights.UniformBandBound s (1/2) (fun l n => 1 / (base l).frequency n))
-    (cutoff : Label → Frequency → ℕ → P × Plane → ℝ)
-    (hcutoff : UniformLocalJets s (fun _ _ _ => 1) 0 cells (fun l n k => cutoff l k n)) :
-    UniformLocalJets s (fun l n x => Real.sqrt (s.zeta x) * W l n x) α cells
-      (fun l n k => ((complexCopyCoefficients (base l) (t l) (source l) (g l)
-        (fun _ => k) (L l) (hL l)).withCutoff (cutoff l k)).amplitude n) ∧
-    UniformLocalJets s (fun l n x => Real.sqrt (s.zeta x) * W l n x) (α+1/2) cells
-      (fun l n k => ((complexCopyCoefficients (base l) (t l) (source l) (g l)
-        (fun _ => k) (L l) (hL l)).withCutoff (cutoff l k)).pressure n) := by
-  obtain ⟨ha, hp⟩ := uniform_coefficients_jets base t source g L hL envelope W d harmonic cells
-    hr hi hW hcompare hN hNd hA hf hb hl hh hfrequency
-  have hw l n x hx := mul_nonneg (Real.sqrt_nonneg (s.zeta x)) (hW l n x hx)
-  refine ⟨uniform_smul hcutoff ha hw, ?_⟩
-  simpa only [WaveCoefficients.withCutoff, Complex.real_smul] using uniform_smul hcutoff hp hw
-
 end UniformLabels
 
 section PeriodicTranslation
 
 open HarmonicCalculus
-
-theorem jets_of_translate {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup V] [NormedSpace ℝ V] {f g : E → V} (a : E)
-    (he : ∀ y, f (y+a) = g y) (m : ℕ) (x : E) :
-    iteratedFDeriv ℝ m f (x+a) = iteratedFDeriv ℝ m g x := by
-  rw [← iteratedFDeriv_comp_add_right]
-  exact congrArg (fun f => iteratedFDeriv ℝ m f x) (funext he)
-
-/-- Periodic translation preserves every full jet of the actual solution.
-The copy index moves by the genuine common-cover index map. -/
-theorem velocity_jets_deck (t : TangentData P ProblemStatement.Space)
-    (source : P × Plane → ComplexVector) (g : Geometry) {a b : ℝ} (hab : a ≤ b)
-    (hperiodic : ∀ p, PeriodicAt source p) (k q : Frequency) (m : ℕ) (x : P × Plane) :
-    iteratedFDeriv ℝ m (complexCopyVelocity t source g hab (k+coverIndex g.gap q))
-      (x + (0,TorusAverages.latticePoint q)) =
-      iteratedFDeriv ℝ m (complexCopyVelocity t source g hab k) x :=
-  jets_of_translate (0,TorusAverages.latticePoint q)
-    (fun y => by
-      rcases y with ⟨p,Y⟩
-      simpa only [Prod.mk_add_mk, add_zero] using
-        complexCopyVelocity_deck t source g hab k q p (hperiodic p) Y) m x
-
-theorem pressure_jets_deck (t : TangentData P ProblemStatement.Space)
-    (source : P × Plane → ComplexVector) (g : Geometry) {a b : ℝ} (hab : a ≤ b)
-    (hperiodic : ∀ p, PeriodicAt source p) (frequency : ℝ) (k q : Frequency) (m : ℕ) (x : P × Plane) :
-    iteratedFDeriv ℝ m (complexCopyPressure t source g hab (k+coverIndex g.gap q) frequency)
-      (x + (0,TorusAverages.latticePoint q)) =
-      iteratedFDeriv ℝ m (complexCopyPressure t source g hab k frequency) x :=
-  jets_of_translate (0,TorusAverages.latticePoint q)
-    (fun y => by
-      rcases y with ⟨p,Y⟩
-      simpa only [Prod.mk_add_mk, add_zero] using
-        complexCopyPressure_deck t source g hab k q frequency p (hperiodic p) Y) m x
-
-/-- A zero-gap cover permits reduction to the zero copy. For a refined
-cover the preceding deck theorem retains its actual index subgroup. -/
-theorem velocity_jets_zero_copy (t : TangentData P ProblemStatement.Space)
-    (source : P × Plane → ComplexVector) (g : Geometry) (hgap : g.gap = 0)
-    {a b : ℝ} (hab : a ≤ b) (hperiodic : ∀ p, PeriodicAt source p)
-    (q : Frequency) (m : ℕ) (x : P × Plane) :
-    iteratedFDeriv ℝ m (complexCopyVelocity t source g hab q) (x + (0,TorusAverages.latticePoint q)) =
-      iteratedFDeriv ℝ m (complexCopyVelocity t source g hab 0) x := by
-  simpa only [coverIndex, hgap, Function.iterate_zero, id_eq, zero_add] using
-    velocity_jets_deck t source g hab hperiodic 0 q m x
-
-theorem coefficient_jets_deck (d : PrimaryODE.FrameData (P × ℝ)) (g : Geometry)
-    (harmonic : ℤ) (k q : Frequency) (m : ℕ) (x : (P × Plane) × ℝ) :
-    iteratedFDeriv ℝ m ((PrimaryCopyBridge.copyFrame d g (k+coverIndex g.gap q)).coefficient harmonic)
-      (x + ((0,TorusAverages.latticePoint q),0)) =
-      iteratedFDeriv ℝ m ((PrimaryCopyBridge.copyFrame d g k).coefficient harmonic) x := by
-  apply jets_of_translate
-  rintro ⟨⟨p,Y⟩,v⟩
-  simp only [Prod.mk_add_mk, add_zero]
-  change d.coefficient harmonic ((p, (g.coordinates (k+coverIndex g.gap q)
-      (Y+TorusAverages.latticePoint q)).1), v) =
-    d.coefficient harmonic ((p, (g.coordinates k Y).1), v)
-  rw [g.coordinates_deck]
-
-theorem source_jets_deck (source : P × Plane → ProblemStatement.Space) (g : Geometry)
-    (hperiodic : ∀ p, PeriodicAt source p) (k q : Frequency) (m : ℕ) (x : (P × Plane) × ℝ) :
-    iteratedFDeriv ℝ m (PrimaryCopyBridge.copySource source g (k+coverIndex g.gap q))
-      (x + ((0,TorusAverages.latticePoint q),0)) =
-      iteratedFDeriv ℝ m (PrimaryCopyBridge.copySource source g k) x := by
-  apply jets_of_translate
-  rintro ⟨⟨p,Y⟩,v⟩
-  simp only [Prod.mk_add_mk, add_zero]
-  change source (p, g.path (k+coverIndex g.gap q) (Y+TorusAverages.latticePoint q) v) =
-    source (p, g.path k Y v)
-  rw [g.path_deck, hperiodic]
-
-theorem synthesis_jets_deck (d : PrimaryODE.FrameData (P × ℝ)) (g : Geometry)
-    (i : Fin 2) (k q : Frequency) (m : ℕ) (x : (P × Plane) × ℝ) :
-    iteratedFDeriv ℝ m (synthesisColumn (PrimaryCopyBridge.copyFrame d g (k+coverIndex g.gap q)) i)
-      (x + ((0,TorusAverages.latticePoint q),0)) =
-      iteratedFDeriv ℝ m (synthesisColumn (PrimaryCopyBridge.copyFrame d g k) i) x := by
-  apply jets_of_translate
-  rintro ⟨⟨p,Y⟩,v⟩
-  simp only [Prod.mk_add_mk, add_zero]
-  change synthesisColumn d i ((p, (g.coordinates (k+coverIndex g.gap q)
-      (Y+TorusAverages.latticePoint q)).1), v) =
-    synthesisColumn d i ((p, (g.coordinates k Y).1), v)
-  rw [g.coordinates_deck]
-
-theorem forcing_jets_deck (d : PrimaryODE.FrameData (P × ℝ))
-    (source : P × Plane → ProblemStatement.Space) (g : Geometry)
-    (hperiodic : ∀ p, PeriodicAt source p) (k q : Frequency) (m : ℕ) (x : (P × Plane) × ℝ) :
-    iteratedFDeriv ℝ m ((PrimaryCopyBridge.copyFrame d g (k+coverIndex g.gap q)).forcing
-      (PrimaryCopyBridge.copySource source g (k+coverIndex g.gap q)))
-      (x + ((0,TorusAverages.latticePoint q),0)) =
-      iteratedFDeriv ℝ m ((PrimaryCopyBridge.copyFrame d g k).forcing
-        (PrimaryCopyBridge.copySource source g k)) x := by
-  apply jets_of_translate
-  rintro ⟨⟨p,Y⟩,v⟩
-  simp only [Prod.mk_add_mk, add_zero]
-  change frameForcingLinear d ((p, (g.coordinates (k+coverIndex g.gap q)
-      (Y+TorusAverages.latticePoint q)).1), v)
-      (source (p, g.path (k+coverIndex g.gap q) (Y+TorusAverages.latticePoint q) v)) =
-    frameForcingLinear d ((p, (g.coordinates k Y).1), v) (source (p, g.path k Y v))
-  rw [g.coordinates_deck, g.path_deck, hperiodic]
 
 end PeriodicTranslation
 

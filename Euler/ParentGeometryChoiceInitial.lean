@@ -14,11 +14,6 @@ open Set EulerSmoothLimit EulerPacketTerminalDatum EulerPacketSourceFrequency
 
 namespace SmoothState
 
-theorem velocityIncrement_restrictTime {A B : Parent} (S : SmoothState A) (T : SmoothState B)
-    (s : ℝ) (hs : 0 < s) (hA : s ≤ A.T) (hB : s ≤ B.T) :
-    (S.restrictTime s hs hA).velocityIncrement (T.restrictTime s hs hB) =
-      S.velocityIncrement T := rfl
-
 end SmoothState
 
 variable {U : Type} [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U]
@@ -73,10 +68,6 @@ theorem state_velocity_initial :
   have he := congrFun (initial_increment_eq I S k hk nextEll hnext hnext1 F hSym) x
   change (T).evolution.velocity (0,x)-S.evolution.velocity (0,x)=(I.high k+I.mean k) x at he
   exact (sub_eq_iff_eq_add.mp he).trans (add_comm _ _)
-
-theorem restricted_initial_increment (s : ℝ) (hs : 0 < s) (hT : s ≤ I.parent.T) :
-    (S.restrictTime s hs hT).velocityIncrement ((T).restrictTime s hs hT) 0 =
-      I.high k+I.mean k := initial_increment_eq I S k hk nextEll hnext hnext1 F hSym
 
 end GeometryJoinedChoice
 
@@ -152,10 +143,6 @@ theorem state_velocity_initial :
   have he := congrFun (initial_increment_eq I S k hk nextEll hnext hnext1 F hSym) x
   change (T).evolution.velocity (0,x)-S.evolution.velocity (0,x)=(I.high k+I.mean k) x at he
   exact (sub_eq_iff_eq_add.mp he).trans (add_comm _ _)
-
-theorem restricted_initial_increment (s : ℝ) (hs : 0 < s) (hT : s ≤ I.parent.T) :
-    (S.restrictTime s hs hT).velocityIncrement ((T).restrictTime s hs hT) 0 =
-      I.high k+I.mean k := initial_increment_eq I S k hk nextEll hnext hnext1 F hSym
 
 end GeometryForwardChoice
 end EulerParentPacketFrames

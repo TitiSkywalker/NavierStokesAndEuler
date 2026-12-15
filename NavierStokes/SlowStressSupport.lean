@@ -70,18 +70,6 @@ theorem parameter_hasDerivAt {S : Set ℝ} (hS : IsOpen S) {f : Field} (hf : Smo
   ProfileHistories.parameterPartial_hasDerivAt (PositiveOrderMoments.parameterDomain S hS)
     hf (p := w) ⟨mem_univ _, hw⟩
 
-theorem dr_mul {S : Set ℝ} (hS : IsOpen S) {f g : Field}
-    (hf : Smooth S f) (hg : Smooth S g) {w : ℝ × ℝ} (hw : w.2 ∈ S) :
-    dr (fun p => f p * g p) w = dr f w * g w + f w * dr g w :=
-  (radial_hasDerivAt hS (hf.mul hg) hw).unique
-    ((radial_hasDerivAt hS hf hw).mul (radial_hasDerivAt hS hg hw))
-
-theorem de_mul {S : Set ℝ} (hS : IsOpen S) {f g : Field}
-    (hf : Smooth S f) (hg : Smooth S g) {w : ℝ × ℝ} (hw : w.2 ∈ S) :
-    de (fun p => f p * g p) w = de f w * g w + f w * de g w :=
-  (parameter_hasDerivAt hS (hf.mul hg) hw).unique
-    ((parameter_hasDerivAt hS hf hw).mul (parameter_hasDerivAt hS hg hw))
-
 theorem de_weighted {S : Set ℝ} (hS : IsOpen S) {f : Field}
     (hf : Smooth S f) (m : ℕ) {w : ℝ × ℝ} (hw : w.2 ∈ S) :
     de (weighted m f) w = w.1 ^ m * de f w :=
@@ -201,14 +189,6 @@ theorem exterior_axialOp {S : Set ℝ} (hS : IsOpen S) {f : Field} (hf : Smooth 
   simp [axialOp, hs eta heta R hR, exterior_dr hS hf hs eta heta R hR,
     exterior_de hS hf hs eta heta R hR]
 
-theorem axialOp_mul {S : Set ℝ} (hS : IsOpen S) {f g : Field}
-    (hf : Smooth S f) (hg : Smooth S g) (h b c : ℝ)
-    {w : ℝ × ℝ} (hw : w.2 ∈ S) :
-    axialOp h (b + c) (fun p => f p * g p) w =
-      axialOp h b f w * g w + f w * axialOp h c g w := by
-  simp only [axialOp, de_mul hS hf hg hw, dr_mul hS hf hg hw]
-  ring
-
 /-- The weighted axial derivative is the actual derivative of the weighted
 moment, with its exact scaling coefficient and radial boundary term. -/
 theorem moment_axialOp {S : Set ℝ} (hS : IsOpen S) {f : Field} (hf : Smooth S f)
@@ -304,24 +284,8 @@ theorem orderExponent_pair (h : ℝ) {i j n : ℕ} (hij : i + j = n) :
   rw [← hij, SlowExpansionResidual.slowOrder_add]
   ring
 
-/-- At a fixed convolution order the physical power is independent of the split. -/
-theorem physical_product_power {q : ℝ} (hq : 0 < q) (h b c : ℝ)
-    {i j n : ℕ} (hij : i + j = n) :
-    q ^ (b + SlowExpansionResidual.slowOrder h i) * q ^ (c + SlowExpansionResidual.slowOrder h j) =
-      q ^ (b + c + SlowExpansionResidual.slowOrder h n) := by
-  rw [SlowExpansionResidual.rpow_product_order hq, hij]
-
 noncomputable def conv (n : ℕ) (u v : History) (w : ℝ × ℝ) : ℝ :=
   ∑ i ∈ Finset.range (n + 1), u i w * v (n - i) w
-
-theorem conv_eq_actual (n : ℕ) (u v : History) (w : ℝ × ℝ) :
-    conv n u v w = PositiveOrderMoments.cauchy n (PositiveOrderMoments.slice u w.2)
-      (PositiveOrderMoments.slice v w.2) w.1 := rfl
-
-theorem conv_eq_antidiagonal (n : ℕ) (u v : History) (w : ℝ × ℝ) :
-    conv n u v w = SlowExpansionResidual.convolution (fun i j => u i w * v j w) n := by
-  symm
-  exact Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => u i w * v j w) n
 
 theorem smooth_conv {S : Set ℝ} {n : ℕ} {u v : History}
     (hu : ∀ j, j ≤ n → Smooth S (u j)) (hv : ∀ j, j ≤ n → Smooth S (v j)) :
@@ -787,28 +751,6 @@ theorem stress_weighted_hasDerivAt {S : Set ℝ} (hS : IsOpen S) {F : Field} (hF
   rw [stress_of_pos m F (w := (r, eta)) hr]
   field_simp [pow_ne_zero m (ne_of_gt (show 0 < r from hr))]
 
-theorem stress_radial_identity {S : Set ℝ} (hS : IsOpen S) {F : Field} (hF : Smooth S F)
-    (m : ℕ) {a : ℝ} (ha : 0 < a)
-    (hinner : ∀ eta ∈ S, ∀ R ∈ Icc 0 a, F (R, eta) = 0)
-    {w : ℝ × ℝ} (hR : 0 < w.1) (heta : w.2 ∈ S) :
-    (m : ℝ) * w.1 ^ (m - 1) * stress m F w + w.1 ^ m * dr (stress m F) w = -F w := by
-  have ht := stress_smooth hS hF m ha hinner
-  have hd := (radial_hasDerivAt hS (smooth_weighted ht m) heta).unique
-    (stress_weighted_hasDerivAt hS hF m hR heta)
-  rw [dr_weighted hS ht m heta] at hd
-  exact hd
-
-theorem stress_slice_support (m : ℕ) {F : Field} {S : Set ℝ} {a B : ℝ} (hB : 0 ≤ B)
-    (hinner : ∀ eta ∈ S, ∀ R ∈ Icc 0 a, F (R, eta) = 0)
-    (hs : exterior B S F) (hm : ∀ eta ∈ S, moment B 0 F eta = 0)
-    {eta : ℝ} (heta : eta ∈ S) : support (fun R => stress m F (R, eta)) ⊆ Icc a B := by
-  intro R hR
-  constructor
-  · by_contra hh
-    exact hR (stress_inner m hinner (le_of_not_ge hh) heta)
-  · by_contra hh
-    exact hR (stress_exterior m hB hs hm (le_of_not_ge hh) heta)
-
 noncomputable def radialSupport (S : Set ℝ) (a b : ℝ) (f : Field) : Prop :=
   ∀ eta ∈ S, ∀ R, R ∉ Icc a b → f (R, eta) = 0
 
@@ -817,12 +759,6 @@ theorem support_eventually_zero {S : Set ℝ} (hS : IsOpen S) {a b : ℝ} {f : F
     f =ᶠ[𝓝 w] fun _ => 0 := by
   filter_upwards [(isClosed_Icc.isOpen_compl.prod hS).mem_nhds ⟨hR, hw⟩] with p hp
   exact hs p.2 hp.2 p.1 hp.1
-
-theorem jet_eq_zero_of_eventually {f : Field} {w : ℝ × ℝ}
-    (hf : f =ᶠ[𝓝 w] fun _ => 0) (k : ℕ) : iteratedFDeriv ℝ k f w = 0 := by
-  have hh : f =ᶠ[𝓝[univ] w] fun _ => (0 : ℝ) := by simpa only [nhdsWithin_univ] using hf
-  have he := hh.iteratedFDerivWithin_eq (𝕜 := ℝ) hf.self_of_nhds k
-  simpa only [iteratedFDerivWithin_univ, iteratedFDeriv_fun_zero, Pi.zero_apply] using he
 
 theorem interior_quotient_smooth {S : Set ℝ} (hS : IsOpen S) {f : Field} (hf : Smooth S f)
     {a b l r : ℝ} (hs : radialSupport S a b f) (hab : Icc a b ⊆ Ioo l r)
@@ -838,83 +774,6 @@ theorem interior_quotient_smooth {S : Set ℝ} (hS : IsOpen S) {f : Field} (hf :
     apply (contDiffAt_const (c := (0 : ℝ))).congr_of_eventuallyEq
     filter_upwards [support_eventually_zero hS hs hw.2 ho] with p hp
     simp [hp]
-
-/-- Every actual derivative tensor has a weighted bound because its support
-lies in one fixed compact subinterval of the positive-weight region. No
-stress norm bound is an input. The constant may depend on the derivative order. -/
-theorem interior_weighted_jets {S K : Set ℝ} (hS : IsOpen S) (hK : IsCompact K) (hKS : K ⊆ S)
-    {f : Field} (hf : Smooth S f) {a b l r : ℝ}
-    (hs : radialSupport S a b f) (hab : Icc a b ⊆ Ioo l r)
-    {zeta : ℝ → ℝ} (hz : ContinuousOn zeta (Ioo l r))
-    (hz0 : ∀ R ∈ Ioo l r, 0 < zeta R) (k : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ R ∈ Ioo l r, ∀ eta ∈ K,
-      ‖iteratedFDeriv ℝ k f (R, eta)‖ ≤ C * zeta R := by
-  have hcj : ContinuousOn (iteratedFDeriv ℝ k f) (Icc a b ×ˢ K) := by
-    intro w hw
-    have hh := hf.contDiffAt ((isOpen_univ.prod hS).mem_nhds ⟨mem_univ _, hKS hw.2⟩)
-    exact (hh.iteratedFDeriv_right (m := 0) (by
-      simp only [zero_add]
-      exact_mod_cast (le_top : (k : ℕ∞) ≤ ⊤))).continuousAt.continuousWithinAt
-  have hcz : ContinuousOn (fun w : ℝ × ℝ => zeta w.1) (Icc a b ×ˢ K) :=
-    hz.comp continuous_fst.continuousOn (fun w hw => hab hw.1)
-  have hc : ContinuousOn (fun w : ℝ × ℝ => ‖iteratedFDeriv ℝ k f w‖ / zeta w.1)
-      (Icc a b ×ˢ K) := hcj.norm.div hcz (fun w hw => (hz0 w.1 (hab hw.1)).ne')
-  obtain ⟨C, hC⟩ := (isCompact_Icc.prod hK).exists_bound_of_continuousOn hc
-  refine ⟨max C 0, le_max_right _ _, ?_⟩
-  intro R hR eta heta
-  by_cases hi : R ∈ Icc a b
-  · apply (div_le_iff₀ (hz0 R hR)).mp
-    exact (le_abs_self _).trans ((hC (R, eta) ⟨hi, heta⟩).trans (le_max_left _ _))
-  · have hj := jet_eq_zero_of_eventually (support_eventually_zero hS hs (w := (R, eta)) (hKS heta) hi) k
-    rw [hj, norm_zero]
-    exact mul_nonneg (le_max_right _ _) (hz0 R hR).le
-
-theorem stress_radialSupport (m : ℕ) {F : Field} {S : Set ℝ} {a B : ℝ} (hB : 0 ≤ B)
-    (hinner : ∀ eta ∈ S, ∀ R ∈ Icc 0 a, F (R, eta) = 0)
-    (hs : exterior B S F) (hm : ∀ eta ∈ S, moment B 0 F eta = 0) :
-    radialSupport S a B (stress m F) := by
-  intro eta heta R hR
-  by_contra hn
-  exact hR (stress_slice_support m hB hinner hs hm heta hn)
-
-/-- A fixed interior support interval gives all weighted stress jets on
-every compact parameter subinterval, as well as a smooth normalized stress. -/
-theorem stress_weighted_jets {S K : Set ℝ} (hS : IsOpen S) (hK : IsCompact K) (hKS : K ⊆ S)
-    {F : Field} (hF : Smooth S F) (m : ℕ) {a B l r : ℝ} (ha : 0 < a) (hB : 0 ≤ B)
-    (hab : Icc a B ⊆ Ioo l r)
-    (hinner : ∀ eta ∈ S, ∀ R ∈ Icc 0 a, F (R, eta) = 0)
-    (hs : exterior B S F) (hm : ∀ eta ∈ S, moment B 0 F eta = 0)
-    {zeta : ℝ → ℝ} (hz : ContDiffOn ℝ ∞ zeta (Ioo l r))
-    (hz0 : ∀ R ∈ Ioo l r, 0 < zeta R) :
-    Smooth S (fun w => stress m F w / zeta w.1) ∧
-      ∀ k : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ R ∈ Ioo l r, ∀ eta ∈ K,
-        ‖iteratedFDeriv ℝ k (stress m F) (R, eta)‖ ≤ C * zeta R := by
-  have ht := stress_smooth hS hF m ha hinner
-  have hts := stress_radialSupport m hB hinner hs hm
-  exact ⟨interior_quotient_smooth hS ht hts hab hz (fun R hR => (hz0 R hR).ne'),
-    interior_weighted_jets hS hK hKS ht hts hab hz.continuousOn hz0⟩
-
-theorem smooth_angularDensity {S : Set ℝ} (hS : IsOpen S) {n : ℕ}
-    {v u e : History} (hv : ∀ j, j ≤ n → Smooth S (v j))
-    (hu : ∀ j, j ≤ n → Smooth S (u j)) (he : ∀ j, j ≤ n → Smooth S (e j))
-    (h : ℝ) (hell : ∀ eta ∈ S, PositiveAxisSystem.ell h eta ≠ 0) :
-    Smooth S (angularDensity h n v u e) :=
-  (((((contDiffOn_fst.pow 2).mul (smooth_timeOp hS (he n le_rfl) h _ hell)).add
-    (smooth_dr hS (smooth_weighted (smooth_conv hv he) 1))).add
-      ((contDiffOn_fst.pow 2).mul (smooth_axialOp hS (smooth_conv hu he) h _ hell))).sub
-        (smooth_dr hS (smooth_angularViscousFlux hS (he n le_rfl)))).sub
-          ((contDiffOn_fst.pow 2).mul (smooth_axialOp2 hS (he (n - 1) (Nat.sub_le _ _)) h _ hell))
-
-theorem smooth_axialDensity {S : Set ℝ} (hS : IsOpen S) {n : ℕ}
-    {v u : History} {p : Field} (hv : ∀ j, j ≤ n → Smooth S (v j))
-    (hu : ∀ j, j ≤ n → Smooth S (u j)) (hp : Smooth S p)
-    (h : ℝ) (hell : ∀ eta ∈ S, PositiveAxisSystem.ell h eta ≠ 0) :
-    Smooth S (axialDensity h n v u p) :=
-  ((((contDiffOn_fst.mul (smooth_timeOp hS (hu n le_rfl) h _ hell)).add
-    (smooth_dr hS (smooth_conv hv hu))).add
-      (contDiffOn_fst.mul (smooth_axialOp hS ((smooth_conv hu hu).add hp) h _ hell))).sub
-        (smooth_dr hS (smooth_axialViscousFlux hS (hu n le_rfl)))).sub
-          (contDiffOn_fst.mul (smooth_axialOp2 hS (hu (n - 1) (Nat.sub_le _ _)) h _ hell))
 
 theorem exterior_weighted {S : Set ℝ} {B : ℝ} {f : Field} (hf : exterior B S f) (m : ℕ) :
     exterior B S (weighted m f) := by
@@ -970,174 +829,5 @@ theorem exterior_axialDensity {S : Set ℝ} (hS : IsOpen S) {n : ℕ}
   intro eta heta R hR
   simp [axialDensity, exterior_timeOp hS (hu n le_rfl) (hU n le_rfl) h (orderExponent h n) eta heta R hR,
     hr eta heta R hR, hz eta heta R hR, hk eta heta R hR, hprev eta heta R hR]
-
-noncomputable def angularStress (h : ℝ) (n : ℕ) (v u e : History) : Field :=
-  stress 2 (angularDensity h n v u e)
-
-noncomputable def axialStress (h : ℝ) (n : ℕ) (v u : History) (p : Field) : Field :=
-  stress 1 (axialDensity h n v u p)
-
-/-- For n≥2 all the angular hypotheses below are supplied by ordinary
-positive-order moments and compact positive-order profiles. -/
-theorem angular_stress_support {S : Set ℝ} (hS : IsOpen S) {n : ℕ} (hn : 2 ≤ n)
-    {v u e : History} (hv : ∀ j, j ≤ n → Smooth S (v j))
-    (hu : ∀ j, j ≤ n → Smooth S (u j)) (he : ∀ j, j ≤ n → Smooth S (e j))
-    (h a B : ℝ) (ha : 0 < a) (hB : 0 ≤ B)
-    (hell : ∀ eta ∈ S, PositiveAxisSystem.ell h eta ≠ 0)
-    (hV : ∀ j, j ≤ n → exterior B S (v j)) (hU : ∀ j, j ≤ n → exterior B S (u j))
-    (hE : ∀ j, 0 < j → j ≤ n → exterior B S (e j))
-    (hem : ∀ eta ∈ S, moment B 2 (e n) eta = 0)
-    (hum : ∀ eta ∈ S, moment B 2 (conv n u e) eta = 0)
-    (hprev : ∀ eta ∈ S, moment B 2 (e (n - 1)) eta = 0)
-    (hdiv : ∀ w : ℝ × ℝ, w.2 ∈ S → ∀ j, j ≤ n →
-      dr (v j) w = -w.1 * axialOp h (orderExponent h j) (u j) w)
-    (hinner : ∀ eta ∈ S, ∀ R ∈ Icc 0 a, angularWeighted h n v u e (R, eta) = 0) :
-    Smooth S (angularStress h n v u e) ∧ radialSupport S a B (angularStress h n v u e) ∧
-      ∀ eta ∈ S, ∀ R, 0 < R → HasDerivAt (fun r => r ^ 2 * angularStress h n v u e (r, eta))
-        (-angularWeighted h n v u e (R, eta)) R := by
-  have hen := hE n (by omega) le_rfl
-  have hep := hE (n - 1) (by omega) (Nat.sub_le _ _)
-  have hsm := smooth_angularDensity hS hv hu he h hell
-  have htotal : ∀ eta ∈ S, moment B 0 (angularDensity h n v u e) eta = 0 :=
-    fun eta heta => angular_integral_zero hS hv hu he h B hell hen hV hem hum
-      (exterior_conv_left hU) hep hprev heta
-  have hout := exterior_angularDensity hS hv hu he h B hV hU hen
-    (exterior_axialOp2 hS (he (n - 1) (Nat.sub_le _ _)) hep h _ hell)
-  have hin : ∀ eta ∈ S, ∀ R ∈ Icc 0 a, angularDensity h n v u e (R, eta) = 0 := by
-    intro eta heta R hR
-    rw [← angularWeighted_eq_density hS hv hu he h heta (hdiv _ heta)]
-    exact hinner eta heta R hR
-  refine ⟨stress_smooth hS hsm 2 ha hin, stress_radialSupport 2 hB hin hout htotal, ?_⟩
-  intro eta heta R hR
-  rw [angularWeighted_eq_density hS hv hu he h heta (hdiv _ heta)]
-  exact stress_weighted_hasDerivAt hS hsm 2 hR heta
-
-theorem axial_stress_support {S : Set ℝ} (hS : IsOpen S) {n : ℕ} (hn : 0 < n)
-    {v u : History} {p : Field} (hv : ∀ j, j ≤ n → Smooth S (v j))
-    (hu : ∀ j, j ≤ n → Smooth S (u j)) (hp : Smooth S p)
-    (h a B : ℝ) (ha : 0 < a) (hB : 0 ≤ B)
-    (hell : ∀ eta ∈ S, PositiveAxisSystem.ell h eta ≠ 0)
-    (hV : ∀ j, j ≤ n → exterior B S (v j)) (hU : ∀ j, j ≤ n → exterior B S (u j))
-    (hP : exterior B S p) (haxis : ∀ eta ∈ S, ∀ j, j ≤ n → v j (0, eta) = 0)
-    (hum : ∀ eta ∈ S, moment B 1 (u n) eta = 0)
-    (hflux : ∀ eta ∈ S, moment B 1 (fun w => conv n u u w + p w) eta = 0)
-    (hprev : ∀ eta ∈ S, moment B 1 (u (n - 1)) eta = 0)
-    (hdiv : ∀ w : ℝ × ℝ, w.2 ∈ S → ∀ j, j ≤ n →
-      dr (v j) w = -w.1 * axialOp h (orderExponent h j) (u j) w)
-    (hinner : ∀ eta ∈ S, ∀ R ∈ Icc 0 a, axialWeighted h n v u p (R, eta) = 0) :
-    Smooth S (axialStress h n v u p) ∧ radialSupport S a B (axialStress h n v u p) ∧
-      ∀ eta ∈ S, ∀ R, 0 < R → HasDerivAt (fun r => r * axialStress h n v u p (r, eta))
-        (-axialWeighted h n v u p (R, eta)) R := by
-  have hprev_le : n - 1 ≤ n := (Nat.sub_lt hn (by decide : 0 < 1)).le
-  have hsm := smooth_axialDensity hS hv hu hp h hell
-  have hax : ∀ eta ∈ S, conv n v u (0, eta) = 0 := by
-    intro eta heta
-    unfold conv
-    apply Finset.sum_eq_zero
-    intro j hj
-    rw [haxis eta heta j (Nat.le_of_lt_succ (Finset.mem_range.mp hj)), zero_mul]
-  have hfB : ∀ eta ∈ S, conv n u u (B, eta) + p (B, eta) = 0 := by
-    intro eta heta
-    rw [exterior_conv_left hU eta heta B le_rfl, hP eta heta B le_rfl, add_zero]
-  have htotal : ∀ eta ∈ S, moment B 0 (axialDensity h n v u p) eta = 0 :=
-    fun eta heta => axial_integral_zero hS hv hu hp h B hell (hU n le_rfl) hV hax hum hflux hfB
-      (hU (n - 1) hprev_le) hprev heta
-  have hout := exterior_axialDensity hS hv hu hp h B hV hU hP
-    (exterior_axialOp2 hS (hu (n - 1) (Nat.sub_le _ _)) (hU (n - 1) (Nat.sub_le _ _)) h _ hell)
-  have hin : ∀ eta ∈ S, ∀ R ∈ Icc 0 a, axialDensity h n v u p (R, eta) = 0 := by
-    intro eta heta R hR
-    rw [← axialWeighted_eq_density hS hv hu hp h heta (hdiv _ heta)]
-    exact hinner eta heta R hR
-  refine ⟨stress_smooth hS hsm 1 ha hin, stress_radialSupport 1 hB hin hout htotal, ?_⟩
-  intro eta heta R hR
-  rw [axialWeighted_eq_density hS hv hu hp h heta (hdiv _ heta)]
-  unfold axialStress
-  simpa only [pow_one] using stress_weighted_hasDerivAt hS hsm 1 hR heta
-
-/-- The order-one angular input is a moment of the actual axial viscosity,
-not a condition on the total residual. It is supplied by differentiating
-the restored renormalized order-zero physical angular moment. -/
-noncomputable def LowerAngularViscosityMoment (S : Set ℝ) (B h : ℝ) (e₀ : Field) : Prop :=
-  ∀ eta ∈ S, moment B 2 (axialOp2 h (orderExponent h 0) e₀) eta = 0
-
-theorem order_one_angular_stress_support {S : Set ℝ} (hS : IsOpen S)
-    {v u e : History} (hv : ∀ j, j ≤ 1 → Smooth S (v j))
-    (hu : ∀ j, j ≤ 1 → Smooth S (u j)) (he : ∀ j, j ≤ 1 → Smooth S (e j))
-    (h a B : ℝ) (ha : 0 < a) (hB : 0 ≤ B)
-    (hell : ∀ eta ∈ S, PositiveAxisSystem.ell h eta ≠ 0)
-    (hV : ∀ j, j ≤ 1 → exterior B S (v j)) (hU : ∀ j, j ≤ 1 → exterior B S (u j))
-    (hE : exterior B S (e 1))
-    (hem : ∀ eta ∈ S, moment B 2 (e 1) eta = 0)
-    (hum : ∀ eta ∈ S, moment B 2 (conv 1 u e) eta = 0)
-    (hvisc : LowerAngularViscosityMoment S B h (e 0))
-    (hviscExterior : exterior B S (axialOp2 h (orderExponent h 0) (e 0)))
-    (hdiv : ∀ w : ℝ × ℝ, w.2 ∈ S → ∀ j, j ≤ 1 →
-      dr (v j) w = -w.1 * axialOp h (orderExponent h j) (u j) w)
-    (hinner : ∀ eta ∈ S, ∀ R ∈ Icc 0 a, angularWeighted h 1 v u e (R, eta) = 0) :
-    Smooth S (angularStress h 1 v u e) ∧ radialSupport S a B (angularStress h 1 v u e) ∧
-      ∀ eta ∈ S, ∀ R, 0 < R → HasDerivAt (fun r => r ^ 2 * angularStress h 1 v u e (r, eta))
-        (-angularWeighted h 1 v u e (R, eta)) R := by
-  have hsm := smooth_angularDensity hS hv hu he h hell
-  have htotal : ∀ eta ∈ S, moment B 0 (angularDensity h 1 v u e) eta = 0 := by
-    intro eta heta
-    rw [angular_integral_balance hS hv hu he h B hell hE hV hem hum (exterior_conv_left hU) heta]
-    simp only [Nat.sub_self, hvisc eta heta, neg_zero]
-  have hout := exterior_angularDensity hS hv hu he h B hV hU hE hviscExterior
-  have hin : ∀ eta ∈ S, ∀ R ∈ Icc 0 a, angularDensity h 1 v u e (R, eta) = 0 := by
-    intro eta heta R hR
-    rw [← angularWeighted_eq_density hS hv hu he h heta (hdiv _ heta)]
-    exact hinner eta heta R hR
-  refine ⟨stress_smooth hS hsm 2 ha hin, stress_radialSupport 2 hB hin hout htotal, ?_⟩
-  intro eta heta R hR
-  rw [angularWeighted_eq_density hS hv hu he h heta (hdiv _ heta)]
-  exact stress_weighted_hasDerivAt hS hsm 2 hR heta
-
-/-- A concrete two-edge weight of the form prescribed in (20). -/
-noncomputable def logFlatWeight (l r cL cR R : ℝ) : ℝ :=
-  if R ∈ Ioo l r then
-    FlatCutoff.edge cL (Real.log (R / l)) * FlatCutoff.edge cR (Real.log (r / R))
-  else 0
-
-theorem logFlatWeight_pos {l r : ℝ} (hl : 0 < l) (cL cR : ℝ)
-    {R : ℝ} (hR : R ∈ Ioo l r) : 0 < logFlatWeight l r cL cR R := by
-  rw [logFlatWeight, ite_eq_left hR]
-  apply mul_pos
-  · exact FlatCutoff.edge_pos cL (Real.log_pos ((one_lt_div hl).mpr hR.1))
-  · exact FlatCutoff.edge_pos cR (Real.log_pos ((one_lt_div (hl.trans hR.1)).mpr hR.2))
-
-theorem logFlatWeight_contDiffOn {l r cL cR : ℝ} (hl : 0 < l)
-    (hcL : 0 < cL) (hcR : 0 < cR) :
-    ContDiffOn ℝ ∞ (logFlatWeight l r cL cR) (Ioo l r) := by
-  intro R hR
-  apply ContDiffAt.contDiffWithinAt
-  have hp := hl.trans hR.1
-  have hr := hp.trans hR.2
-  have hleft : ContDiffAt ℝ ∞ (fun x : ℝ => Real.log (x / l)) R :=
-    (contDiffAt_id.div_const l).log (div_ne_zero hp.ne' hl.ne')
-  have hright : ContDiffAt ℝ ∞ (fun x : ℝ => Real.log (r / x)) R :=
-    (contDiffAt_const.div contDiffAt_id hp.ne').log (div_ne_zero hr.ne' hp.ne')
-  have hs : ContDiffAt ℝ ∞ (fun x =>
-      FlatCutoff.edge cL (Real.log (x / l)) * FlatCutoff.edge cR (Real.log (r / x))) R :=
-    ((FlatCutoff.edge_contDiff hcL).contDiffAt.comp R hleft).mul
-      ((FlatCutoff.edge_contDiff hcR).contDiffAt.comp R hright)
-  apply hs.congr_of_eventuallyEq
-  filter_upwards [isOpen_Ioo.mem_nhds hR] with x hx
-  exact ite_eq_left hx
-
-/-- In particular the prescribed logarithmic Gaussian weight controls every
-jet, with inverse-edge loss zero, for a field supported strictly inside both
-fixed edges. The constants are obtained from compactness. -/
-theorem logarithmic_weighted_jets {S K : Set ℝ} (hS : IsOpen S) (hK : IsCompact K) (hKS : K ⊆ S)
-    {f : Field} (hf : Smooth S f) {a b l r cL cR : ℝ}
-    (hs : radialSupport S a b f) (hab : Icc a b ⊆ Ioo l r)
-    (hl : 0 < l) (hcL : 0 < cL) (hcR : 0 < cR) :
-    Smooth S (fun w => f w / logFlatWeight l r cL cR w.1) ∧
-      ∀ k : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ R ∈ Ioo l r, ∀ eta ∈ K,
-        ‖iteratedFDeriv ℝ k f (R, eta)‖ ≤ C * logFlatWeight l r cL cR R := by
-  have hz := logFlatWeight_contDiffOn (r := r) hl hcL hcR
-  have hp : ∀ R ∈ Ioo l r, 0 < logFlatWeight l r cL cR R :=
-    fun R hR => logFlatWeight_pos hl cL cR hR
-  exact ⟨interior_quotient_smooth hS hf hs hab hz (fun R hR => (hp R hR).ne'),
-    interior_weighted_jets hS hK hKS hf hs hab hz.continuousOn hp⟩
 
 end NavierStokes.SlowStressSupport

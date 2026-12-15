@@ -251,31 +251,4 @@ theorem of_localized_fields {A B : VelocityField} {P : PressureField} {f : Veloc
   of_periodic_local_model h (velocity_supported A B) (pressure_supported P)
     (velocity_locally_eq A B) (pressure_locally_eq P)
 
-/-- Every compact whole-space force constructed here satisfies the exact
-spatial and temporal decay requirements of the comparator. -/
-theorem Properties.forceConditionDecay {u : VelocityField} {p : PressureField} {f : VelocityField}
-    (h : Properties u p f) : Comparator.ForceConditionDecay (ComparatorBridge.toComparator f) := by
-  obtain ⟨K, hK, hsupport⟩ := h.force_support
-  exact CompactSpatialForceDecay.forceConditionDecay hK h.force_smooth hsupport h.force_time_support
-
-/-- After equality with the compact candidate has been proved, smoothness on
-a compact space-time neighborhood of time one gives the contradiction. -/
-theorem Properties.not_global_agreement {u : VelocityField} {p : PressureField} {f : VelocityField}
-    (h : Properties u p f) {v : VelocityField} (hv : ContDiffOn ℝ ∞ v futureDomain) :
-    ¬ (∀ t ∈ Ico (0 : ℝ) 1, ∀ x, u (t, x) = v (t, x)) := by
-  intro heq
-  obtain ⟨K, hK, hs⟩ := h.velocity_support
-  have hsub : Icc (0 : ℝ) 1 ×ˢ K ⊆ futureDomain := fun _ hz => ⟨hz.1.1, mem_univ _⟩
-  obtain ⟨M, hM⟩ := (isCompact_Icc.prod hK).exists_bound_of_continuousOn
-    (hv.continuousOn.mono hsub)
-  have hpos : 0 < max M 1 := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
-  obtain ⟨t, x, ht, _, hlarge⟩ := h.speed_unbounded (max M 1) hpos 1 zero_lt_one
-  have hx : x ∈ K := by
-    by_contra hnot
-    rw [hs t ⟨ht.1.le, ht.2⟩ x hnot, norm_zero] at hlarge
-    exact (not_lt_of_ge hpos.le) hlarge
-  have hb := hM (t, x) ⟨⟨ht.1.le, ht.2.le⟩, hx⟩
-  rw [heq t ⟨ht.1.le, ht.2⟩ x] at hlarge
-  exact (not_lt_of_ge (hb.trans (le_max_left M 1))) hlarge
-
 end NavierStokes.R3CompactCandidate

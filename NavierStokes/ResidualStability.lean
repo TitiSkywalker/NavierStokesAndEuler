@@ -24,35 +24,6 @@ section Scalar
 
 variable {X : Type*} {l : Filter X} {q f g : X → ℝ}
 
-theorem scalarFlat_mono (hf : Flatness.PowerFlat l q f)
-    (hgf : ∀ᶠ x in l, |g x| ≤ |f x|) : Flatness.PowerFlat l q g := by
-  intro N
-  obtain ⟨C, hC, hb⟩ := hf N
-  exact ⟨C, hC, by filter_upwards [hgf, hb] with x h₁ h₂; exact h₁.trans h₂⟩
-
-theorem scalarFlat_const_mul (c : ℝ) (hf : Flatness.PowerFlat l q f) :
-    Flatness.PowerFlat l q (fun x => c * f x) := by
-  intro N
-  obtain ⟨C, hC, hb⟩ := hf N
-  refine ⟨|c| * C, mul_nonneg (abs_nonneg c) hC, ?_⟩
-  filter_upwards [hb] with x hx
-  simpa only [abs_mul, mul_assoc] using mul_le_mul_of_nonneg_left hx (abs_nonneg c)
-
-theorem scalarFlat_zero : Flatness.PowerFlat l q (fun _ => 0) := by
-  intro N
-  exact ⟨0, le_rfl, Filter.Eventually.of_forall (fun _ => by simp)⟩
-
-theorem scalarFlat_sum {ι : Type*} (s : Finset ι) (f : ι → X → ℝ)
-    (hf : ∀ i ∈ s, Flatness.PowerFlat l q (f i)) :
-    Flatness.PowerFlat l q (fun x => ∑ i ∈ s, f i x) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using (scalarFlat_zero (l := l) (q := q))
-  | @insert i s hi ih =>
-      simpa only [Finset.sum_insert hi] using
-        (hf i (Finset.mem_insert_self _ _)).add
-          (ih (fun j hj => hf j (Finset.mem_insert_of_mem hj)))
-
 end Scalar
 
 section Jets
@@ -63,31 +34,7 @@ variable {D E F G : Type*}
   [NormedAddCommGroup F] [NormedSpace ℝ F]
   [NormedAddCommGroup G] [NormedSpace ℝ G]
 
-/-- Every actual derivative decays faster than each fixed natural power. -/
-def AllJetsFlat (l : Filter D) (q : D → ℝ) (f : D → E) : Prop :=
-  ∀ m : ℕ, Flatness.PowerFlat l q (fun x => ‖iteratedFDeriv ℝ m f x‖)
-
-/-- Each actual derivative has a fixed inverse-power bound. The power and
-constant may depend on the derivative order, but not on the point. -/
-def AllJetsGrowth (l : Filter D) (q : D → ℝ) (f : D → E) : Prop :=
-  ∀ m : ℕ, ∃ K : ℕ, ∃ C : ℝ, 0 ≤ C ∧
-    ∀ᶠ x in l, ‖iteratedFDeriv ℝ m f x‖ ≤ C / |q x| ^ K
-
 variable {l : Filter D} {q : D → ℝ} {f : D → E} {g : D → F} {U : Set D}
-
-theorem AllJetsFlat.fderiv (hf : AllJetsFlat l q f) : AllJetsFlat l q (fderiv ℝ f) := by
-  intro m
-  simpa only [norm_iteratedFDeriv_fderiv] using hf (m + 1)
-
-theorem AllJetsGrowth.fderiv (hf : AllJetsGrowth l q f) :
-    AllJetsGrowth l q (fderiv ℝ f) := by
-  intro m
-  simpa only [norm_iteratedFDeriv_fderiv] using hf (m + 1)
-
-theorem AllJetsFlat.growth (hf : AllJetsFlat l q f) : AllJetsGrowth l q f := by
-  intro m
-  obtain ⟨C, hC, hb⟩ := hf m 0
-  exact ⟨0, C, hC, by simpa only [abs_norm, pow_zero, mul_one, div_one] using hb⟩
 
 theorem iteratedFDeriv_eqOn {f g : D → E} (hU : IsOpen U) (hfg : EqOn f g U)
     (m : ℕ) : EqOn (iteratedFDeriv ℝ m f) (iteratedFDeriv ℝ m g) U := by
@@ -99,23 +46,6 @@ theorem iteratedFDeriv_eqOn {f g : D → E} (hU : IsOpen U) (hfg : EqOn f g U)
   simpa only [iteratedFDerivWithin_univ] using
     h'.iteratedFDerivWithin_eq h.self_of_nhds m
 
-theorem AllJetsFlat.congr_on {g : D → E} (hf : AllJetsFlat l q f)
-    (hU : IsOpen U) (hl : ∀ᶠ x in l, x ∈ U) (hfg : EqOn f g U) :
-    AllJetsFlat l q g := by
-  intro m
-  apply scalarFlat_mono (hf m)
-  filter_upwards [hl] with x hx
-  rw [iteratedFDeriv_eqOn hU hfg m hx]
-
-theorem AllJetsGrowth.congr_on {g : D → E} (hf : AllJetsGrowth l q f)
-    (hU : IsOpen U) (hl : ∀ᶠ x in l, x ∈ U) (hfg : EqOn f g U) :
-    AllJetsGrowth l q g := by
-  intro m
-  obtain ⟨K, C, hC, hb⟩ := hf m
-  refine ⟨K, C, hC, ?_⟩
-  filter_upwards [hl, hb] with x hx hbound
-  rwa [iteratedFDeriv_eqOn hU hfg m hx] at hbound
-
 theorem norm_jet_linear_map (L : E →L[ℝ] F) (hU : IsOpen U)
     (hf : ContDiffOn ℝ ∞ f U) {x : D} (hx : x ∈ U) (m : ℕ) :
     ‖iteratedFDeriv ℝ m (fun y => L (f y)) x‖ ≤ ‖L‖ * ‖iteratedFDeriv ℝ m f x‖ := by
@@ -123,104 +53,6 @@ theorem norm_jet_linear_map (L : E →L[ℝ] F) (hU : IsOpen U)
   rw [L.iteratedFDeriv_comp_left (hf.contDiffAt (hU.mem_nhds hx))
     (ENat.natCast_le_of_coe_top_le_withTop le_rfl m)]
   exact L.norm_compContinuousMultilinearMap_le _
-
-theorem AllJetsFlat.linear_map (hf : AllJetsFlat l q f) (L : E →L[ℝ] F)
-    (hU : IsOpen U) (hl : ∀ᶠ x in l, x ∈ U) (hs : ContDiffOn ℝ ∞ f U) :
-    AllJetsFlat l q (fun x => L (f x)) := by
-  intro m
-  apply scalarFlat_mono (scalarFlat_const_mul ‖L‖ (hf m))
-  filter_upwards [hl] with x hx
-  rw [abs_norm]
-  exact (norm_jet_linear_map L hU hs hx m).trans (le_abs_self _)
-
-theorem AllJetsGrowth.linear_map (hf : AllJetsGrowth l q f) (L : E →L[ℝ] F)
-    (hU : IsOpen U) (hl : ∀ᶠ x in l, x ∈ U) (hs : ContDiffOn ℝ ∞ f U) :
-    AllJetsGrowth l q (fun x => L (f x)) := by
-  intro m
-  obtain ⟨K, C, hC, hb⟩ := hf m
-  refine ⟨K, ‖L‖ * C, mul_nonneg (norm_nonneg _) hC, ?_⟩
-  filter_upwards [hl, hb] with x hx hbound
-  calc
-    _ ≤ ‖L‖ * ‖iteratedFDeriv ℝ m f x‖ := norm_jet_linear_map L hU hs hx m
-    _ ≤ ‖L‖ * (C / |q x| ^ K) := mul_le_mul_of_nonneg_left hbound (norm_nonneg _)
-    _ = (‖L‖ * C) / |q x| ^ K := by ring
-
-theorem AllJetsFlat.add {g : D → E} (hf : AllJetsFlat l q f) (hg : AllJetsFlat l q g)
-    (hU : IsOpen U) (hl : ∀ᶠ x in l, x ∈ U)
-    (hsf : ContDiffOn ℝ ∞ f U) (hsg : ContDiffOn ℝ ∞ g U) :
-    AllJetsFlat l q (fun x => f x + g x) := by
-  intro m
-  apply scalarFlat_mono ((hf m).add (hg m))
-  filter_upwards [hl] with x hx
-  have hfm := (hsf.contDiffAt (hU.mem_nhds hx)).of_le
-    (ENat.natCast_le_of_coe_top_le_withTop le_rfl m)
-  have hgm := (hsg.contDiffAt (hU.mem_nhds hx)).of_le
-    (ENat.natCast_le_of_coe_top_le_withTop le_rfl m)
-  rw [abs_norm, fun_iteratedFDeriv_add_apply hfm hgm]
-  exact (norm_add_le _ _).trans (le_abs_self _)
-
-theorem AllJetsFlat.neg (hf : AllJetsFlat l q f)
-    (hU : IsOpen U) (hl : ∀ᶠ x in l, x ∈ U) (hs : ContDiffOn ℝ ∞ f U) :
-    AllJetsFlat l q (fun x => -f x) := by
-  simpa using hf.linear_map (-ContinuousLinearMap.id ℝ E) hU hl hs
-
-theorem AllJetsFlat.sub {g : D → E} (hf : AllJetsFlat l q f) (hg : AllJetsFlat l q g)
-    (hU : IsOpen U) (hl : ∀ᶠ x in l, x ∈ U)
-    (hsf : ContDiffOn ℝ ∞ f U) (hsg : ContDiffOn ℝ ∞ g U) :
-    AllJetsFlat l q (fun x => f x - g x) := by
-  simpa only [sub_eq_add_neg] using hf.add (hg.neg hU hl hsg) hU hl hsf hsg.neg
-
-theorem AllJetsFlat.zero : AllJetsFlat l q (fun _ : D => (0 : E)) := by
-  intro m
-  simpa only [iteratedFDeriv_fun_zero, Pi.zero_apply, norm_zero] using
-    (scalarFlat_zero (l := l) (q := q))
-
-theorem AllJetsFlat.sum {ι : Type*} (s : Finset ι) (f : ι → D → E)
-    (hU : IsOpen U) (hl : ∀ᶠ x in l, x ∈ U)
-    (hs : ∀ i ∈ s, ContDiffOn ℝ ∞ (f i) U) (hf : ∀ i ∈ s, AllJetsFlat l q (f i)) :
-    AllJetsFlat l q (fun x => ∑ i ∈ s, f i x) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using (AllJetsFlat.zero (l := l) (q := q) (E := E))
-  | @insert i s hi ih =>
-      simpa only [Finset.sum_insert hi] using
-        (hf i (Finset.mem_insert_self _ _)).add
-          (ih (fun j hj => hs j (Finset.mem_insert_of_mem hj))
-            (fun j hj => hf j (Finset.mem_insert_of_mem hj))) hU hl
-          (hs i (Finset.mem_insert_self _ _))
-          (ContDiffOn.sum (fun j hj => hs j (Finset.mem_insert_of_mem hj)))
-
-/-- Leibniz plus a fixed power loss in one factor gives flatness of the actual
-bilinear product. The bound uses only jets through the requested order. -/
-theorem AllJetsFlat.bilinear_growth_left (hg : AllJetsFlat l q g)
-    (hf : AllJetsGrowth l q f) (L : E →L[ℝ] F →L[ℝ] G)
-    (hU : IsOpen U) (hl : ∀ᶠ x in l, x ∈ U) (hq : ∀ᶠ x in l, q x ≠ 0)
-    (hsf : ContDiffOn ℝ ∞ f U) (hsg : ContDiffOn ℝ ∞ g U) :
-    AllJetsFlat l q (fun x => L (f x) (g x)) := by
-  intro m
-  have hterm (i : ℕ) : Flatness.PowerFlat l q (fun x => (m.choose i : ℝ) *
-      ‖iteratedFDeriv ℝ i f x‖ * ‖iteratedFDeriv ℝ (m - i) g x‖) := by
-    obtain ⟨K, C, hC, hb⟩ := hf i
-    have hprod := (hg (m - i)).mul_of_power_bound
-      (g := fun x => ‖iteratedFDeriv ℝ i f x‖) hq K hC
-      (by simpa only [abs_norm] using hb)
-    have hscale := scalarFlat_const_mul (m.choose i : ℝ) hprod
-    convert! hscale using 1
-    ext x
-    ring
-  apply scalarFlat_mono (scalarFlat_const_mul ‖L‖
-    (scalarFlat_sum (Finset.range (m + 1)) _ (fun i _ => hterm i)))
-  filter_upwards [hl] with x hx
-  rw [abs_norm]
-  exact (JetBounds.norm_iteratedFDeriv_bilinear_le_on L hU hsf hsg hx
-    (ENat.natCast_le_of_coe_top_le_withTop le_rfl m)).trans (le_abs_self _)
-
-theorem AllJetsFlat.bilinear_growth_right (hf : AllJetsFlat l q f)
-    (hg : AllJetsGrowth l q g) (L : E →L[ℝ] F →L[ℝ] G)
-    (hU : IsOpen U) (hl : ∀ᶠ x in l, x ∈ U) (hq : ∀ᶠ x in l, q x ≠ 0)
-    (hsf : ContDiffOn ℝ ∞ f U) (hsg : ContDiffOn ℝ ∞ g U) :
-    AllJetsFlat l q (fun x => L (f x) (g x)) :=
-  hf.bilinear_growth_left hg L.flip hU hl hq hsg hsf
 
 end Jets
 
@@ -249,64 +81,6 @@ theorem temporalDerivative_eq_full {f : VelocityField} {z : SpaceTime}
   exact congrArg (fun L : ℝ →L[ℝ] Space => L 1) h
 
 variable {l : Filter SpaceTime} {q : SpaceTime → ℝ} {U : Set SpaceTime}
-
-theorem AllJetsFlat.space_fderiv {f : SpaceTime → V} (hf : AllJetsFlat l q f)
-    (hU : IsOpen U) (hl : ∀ᶠ z in l, z ∈ U) (hs : ContDiffOn ℝ ∞ f U) :
-    AllJetsFlat l q (fun z => _root_.fderiv ℝ (fun y : Space => f (z.1, y)) z.2) := by
-  have hfull : ContDiffOn ℝ ∞ (_root_.fderiv ℝ f) U := hs.fderiv_of_isOpen hU (by simp)
-  apply (hf.fderiv.linear_map (spaceRestriction V) hU hl hfull).congr_on hU hl
-  intro z hz
-  exact (space_fderiv_eq_full ((hs.contDiffAt (hU.mem_nhds hz)).differentiableAt (by simp))).symm
-
-theorem AllJetsGrowth.space_fderiv {f : SpaceTime → V} (hf : AllJetsGrowth l q f)
-    (hU : IsOpen U) (hl : ∀ᶠ z in l, z ∈ U) (hs : ContDiffOn ℝ ∞ f U) :
-    AllJetsGrowth l q (fun z => _root_.fderiv ℝ (fun y : Space => f (z.1, y)) z.2) := by
-  have hfull : ContDiffOn ℝ ∞ (_root_.fderiv ℝ f) U := hs.fderiv_of_isOpen hU (by simp)
-  apply (hf.fderiv.linear_map (spaceRestriction V) hU hl hfull).congr_on hU hl
-  intro z hz
-  exact (space_fderiv_eq_full ((hs.contDiffAt (hU.mem_nhds hz)).differentiableAt (by simp))).symm
-
-theorem AllJetsFlat.temporalDerivative {f : VelocityField} (hf : AllJetsFlat l q f)
-    (hU : IsOpen U) (hl : ∀ᶠ z in l, z ∈ U) (hs : ContDiffOn ℝ ∞ f U) :
-    AllJetsFlat l q (fun z => temporalDerivative f z.1 z.2) := by
-  have hfull : ContDiffOn ℝ ∞ (_root_.fderiv ℝ f) U := hs.fderiv_of_isOpen hU (by simp)
-  apply (hf.fderiv.linear_map (ContinuousLinearMap.apply ℝ Space (1, 0)) hU hl hfull).congr_on hU hl
-  intro z hz
-  exact (temporalDerivative_eq_full
-    ((hs.contDiffAt (hU.mem_nhds hz)).differentiableAt (by simp))).symm
-
-theorem AllJetsFlat.pressureGradient {p : PressureField} (hp : AllJetsFlat l q p)
-    (hU : IsOpen U) (hl : ∀ᶠ z in l, z ∈ U) (hs : ContDiffOn ℝ ∞ p U) :
-    AllJetsFlat l q (fun z => pressureGradient p z.1 z.2) := by
-  have hD := ResidualRegularity.contDiffOn_space_fderiv hU hs (m := ∞) (by simp)
-  have hflatD := hp.space_fderiv hU hl hs
-  unfold ProblemStatement.pressureGradient
-  apply AllJetsFlat.sum Finset.univ _ hU hl
-  · intro i _
-    exact (hD.clm_apply contDiffOn_const).smul contDiffOn_const
-  · intro i _
-    have hi := hflatD.linear_map (ContinuousLinearMap.apply ℝ ℝ (coordinateVector i)) hU hl hD
-    exact hi.linear_map ((ContinuousLinearMap.id ℝ ℝ).smulRight (coordinateVector i))
-      hU hl (hD.clm_apply contDiffOn_const)
-
-theorem AllJetsFlat.spatialLaplacian {f : VelocityField} (hf : AllJetsFlat l q f)
-    (hU : IsOpen U) (hl : ∀ᶠ z in l, z ∈ U) (hs : ContDiffOn ℝ ∞ f U) :
-    AllJetsFlat l q (fun z => spatialLaplacian f z.1 z.2) := by
-  have hD := ResidualRegularity.contDiffOn_spatialDerivative hU hs
-  have hflatD := hf.space_fderiv hU hl hs
-  unfold ProblemStatement.spatialLaplacian
-  apply AllJetsFlat.sum Finset.univ _ hU hl
-  · intro i _
-    exact (ResidualRegularity.contDiffOn_space_fderiv hU
-      (hD.clm_apply contDiffOn_const) (m := ∞) (by simp)).clm_apply contDiffOn_const
-  · intro i _
-    have hi := hflatD.linear_map (ContinuousLinearMap.apply ℝ Space (coordinateVector i)) hU hl hD
-    have his : ContDiffOn ℝ ∞
-        (fun z => spatialDerivative f z.1 z.2 (coordinateVector i)) U :=
-      hD.clm_apply contDiffOn_const
-    exact (hi.space_fderiv hU hl his).linear_map
-      (ContinuousLinearMap.apply ℝ Space (coordinateVector i)) hU hl
-      (ResidualRegularity.contDiffOn_space_fderiv hU his (m := ∞) (by simp))
 
 theorem spatialSlice_differentiable {f : SpaceTime → V}
     (hU : IsOpen U) (hf : ContDiffOn ℝ ∞ f U) {z : SpaceTime} (hz : z ∈ U) :
@@ -376,44 +150,6 @@ theorem residual_add_sub_on {u w : VelocityField} {p r : PressureField}
 def residualDifference (u w : VelocityField) (p r : PressureField) : VelocityField :=
   fun z => navierStokesResidual (fun y => u y + w y) (fun y => p y + r y) z.1 z.2 -
     navierStokesResidual u p z.1 z.2
-
-/-- Flat perturbations preserve all-jet residual flatness relative to any
-smooth background with fixed-power jet growth. No residual estimate is an
-input. The linear terms use at most two extra derivatives of the perturbation;
-the transport products use at most one extra derivative. -/
-theorem allJetsFlat_residualDifference {u w : VelocityField} {p r : PressureField}
-    (hU : IsOpen U) (hl : ∀ᶠ z in l, z ∈ U) (hq : ∀ᶠ z in l, q z ≠ 0)
-    (hu : ContDiffOn ℝ ∞ u U) (hw : ContDiffOn ℝ ∞ w U)
-    (hp : ContDiffOn ℝ ∞ p U) (hr : ContDiffOn ℝ ∞ r U)
-    (hgrowth : AllJetsGrowth l q u) (hwflat : AllJetsFlat l q w)
-    (hrflat : AllJetsFlat l q r) : AllJetsFlat l q (residualDifference u w p r) := by
-  let L : (Space →L[ℝ] Space) →L[ℝ] Space →L[ℝ] Space :=
-    (ContinuousLinearMap.apply ℝ Space).flip
-  have hDu := ResidualRegularity.contDiffOn_spatialDerivative hU hu
-  have hDw := ResidualRegularity.contDiffOn_spatialDerivative hU hw
-  have hDug := hgrowth.space_fderiv hU hl hu
-  have hDwf := hwflat.space_fderiv hU hl hw
-  have hcross₁ : AllJetsFlat l q (fun z => spatialDerivative u z.1 z.2 (w z)) :=
-    hwflat.bilinear_growth_left hDug L hU hl hq hDu hw
-  have hcross₂ : AllJetsFlat l q (fun z => spatialDerivative w z.1 z.2 (u z)) :=
-    hDwf.bilinear_growth_right hgrowth L hU hl hq hDw hu
-  have hself : AllJetsFlat l q (fun z => spatialDerivative w z.1 z.2 (w z)) :=
-    hwflat.bilinear_growth_left hDwf.growth L hU hl hq hDw hw
-  have htime := ResidualRegularity.contDiffOn_temporalDerivative hU hw
-  have hlap := ResidualRegularity.contDiffOn_spatialLaplacian hU hw
-  have hgrad := ResidualRegularity.contDiffOn_pressureGradient hU hr
-  have hlinear := ((hwflat.temporalDerivative hU hl hw).sub
-    (hwflat.spatialLaplacian hU hl hw) hU hl htime hlap).add
-      (hrflat.pressureGradient hU hl hr) hU hl (htime.sub hlap) hgrad
-  have hfirst := hlinear.add hcross₁ hU hl ((htime.sub hlap).add hgrad) (hDu.clm_apply hw)
-  have hsecond := hfirst.add hcross₂ hU hl
-    (((htime.sub hlap).add hgrad).add (hDu.clm_apply hw)) (hDw.clm_apply hu)
-  have hall := hsecond.add hself hU hl
-    ((((htime.sub hlap).add hgrad).add (hDu.clm_apply hw)).add (hDw.clm_apply hu))
-    (hDw.clm_apply hw)
-  apply hall.congr_on hU hl
-  intro z hz
-  exact (residual_add_sub_on hU hu hw hp hr hz).symm
 
 end PhysicalOperators
 
@@ -682,34 +418,6 @@ end FullJetExpression
 section ScaleDomain
 
 open ProblemStatement
-
-/-- Approach `q = 0` through positive scales while staying in the domain. -/
-def scaleFilter (U : Set SpaceTime) (q : SpaceTime → ℝ) : Filter SpaceTime :=
-  Filter.principal U ⊓ Filter.comap q (𝓝[>] (0 : ℝ))
-
-theorem eventually_mem_scaleFilter (U : Set SpaceTime) (q : SpaceTime → ℝ) :
-    ∀ᶠ z in scaleFilter U q, z ∈ U :=
-  (show ∀ᶠ z in Filter.principal U, z ∈ U from by simp).filter_mono inf_le_left
-
-theorem tendsto_scaleFilter (U : Set SpaceTime) (q : SpaceTime → ℝ) :
-    Tendsto q (scaleFilter U q) (𝓝[>] (0 : ℝ)) :=
-  tendsto_comap.mono_left inf_le_right
-
-/-- Domain/scale form of the actual nonlinear stability theorem. All
-asymptotics concern the displayed norms of actual physical derivatives. -/
-theorem residualDifference_flat_at_scale {U : Set SpaceTime} {q : SpaceTime → ℝ}
-    {u w : VelocityField} {p r : PressureField} (hU : IsOpen U)
-    (hq : ∀ z ∈ U, 0 < q z)
-    (hu : ContDiffOn ℝ ∞ u U) (hw : ContDiffOn ℝ ∞ w U)
-    (hp : ContDiffOn ℝ ∞ p U) (hr : ContDiffOn ℝ ∞ r U)
-    (hgrowth : AllJetsGrowth (scaleFilter U q) q u)
-    (hwflat : AllJetsFlat (scaleFilter U q) q w)
-    (hrflat : AllJetsFlat (scaleFilter U q) q r) :
-    AllJetsFlat (scaleFilter U q) q (residualDifference u w p r) := by
-  apply allJetsFlat_residualDifference hU (eventually_mem_scaleFilter U q) _
-    hu hw hp hr hgrowth hwflat hrflat
-  filter_upwards [eventually_mem_scaleFilter U q] with z hz
-  exact ne_of_gt (hq z hz)
 
 end ScaleDomain
 

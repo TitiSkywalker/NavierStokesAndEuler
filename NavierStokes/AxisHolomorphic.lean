@@ -456,50 +456,6 @@ theorem complexProfile_hasDerivAt_Y (I : Window) {ε R s : ℝ} (hε : 0 < ε)
       (fun n => normalizedJet_bound I hε hR hs hs1 A k n hY.le z.re))
     (abs_lt.mp hY)
 
-/-- Every member of the holomorphic family is the actual corresponding radial derivative. -/
-theorem complexProfile_iteratedDeriv_Y (I : Window) {ε R s : ℝ} (hε : 0 < ε)
-    (hR : 1 ≤ R) (hs : R / 20 < s) (hs1 : s < 1) (A : AxisSpace I ε)
-    (k r : ℕ) {Y : ℝ} (hY : |Y| < R) {z : ℂ}
-    (hz : z ∈ parameterStrip I (ε * (1 - s))) :
-    iteratedDeriv r (fun y => complexProfile I ε A k y z) Y =
-      complexProfile I ε A (k + r) Y z := by
-  induction r generalizing Y with
-  | zero => simp
-  | succ r ih =>
-      rw [iteratedDeriv_succ]
-      have heq : (iteratedDeriv r (fun y => complexProfile I ε A k y z)) =ᶠ[𝓝 Y]
-          (fun y => complexProfile I ε A (k + r) y z) := by
-        filter_upwards [Ioo_mem_nhds (abs_lt.mp hY).1 (abs_lt.mp hY).2] with y hy
-        exact ih (abs_lt.mpr hy)
-      rw [heq.deriv_eq, (complexProfile_hasDerivAt_Y I hε hR hs hs1 A (k + r) hY hz).deriv]
-      simp only [Nat.add_assoc]
-
-/-- On the real axis, every genuine complex derivative is the corresponding
-already constructed compatible parameter jet. -/
-theorem complexProfile_iteratedDeriv_ofReal (I : Window) {ε R s : ℝ} (hε : 0 < ε)
-    (hR : 1 ≤ R) (hs : R / 20 < s) (hs1 : s < 1) (A : AxisSpace I ε)
-    (k m : ℕ) {Y x : ℝ} (hY : |Y| ≤ R) (hx : x ∈ Ioo I.left I.right) :
-    iteratedDeriv m (complexProfile I ε A k Y) (x : ℂ) =
-      (mixedSeries I ε A k m (Y, x) : ℂ) := by
-  have hY20 : |Y| < 20 := hY.trans_lt (by linarith)
-  have ha : 0 < ε * (1 - s) := mul_pos hε (by linarith)
-  induction m generalizing x with
-  | zero => simpa only [iteratedDeriv_zero] using complexProfile_ofReal I ε A k Y x
-  | succ m ih =>
-      rw [iteratedDeriv_succ]
-      have hx' : (x : ℂ) ∈ parameterStrip I (ε * (1 - s)) := by
-        exact ⟨hx, by simpa only [Complex.ofReal_im, abs_zero] using half_pos ha⟩
-      have han : AnalyticAt ℂ (iteratedDeriv m (complexProfile I ε A k Y)) (x : ℂ) := by
-        simpa only [iteratedDeriv_eq_iterate] using
-          ((complexProfile_analytic I hε hR hs hs1 A k hY) (x : ℂ) hx').iterated_deriv m
-      have heq : (fun t : ℝ => iteratedDeriv m (complexProfile I ε A k Y) (t : ℂ)) =ᶠ[𝓝 x]
-          (fun t : ℝ => (mixedSeries I ε A k m (Y, t) : ℂ)) := by
-        filter_upwards [Ioo_mem_nhds hx.1 hx.2] with t ht
-        exact ih ht
-      have hreal := (mixedSeries_hasDerivAt_eta I hε A k m (abs_lt.mp hY20) hx).ofReal_comp
-      exact han.differentiableAt.hasDerivAt.comp_ofReal.unique
-        (hreal.congr_of_eventuallyEq heq)
-
 /-- The open complex tube around a closed real window. -/
 noncomputable def parameterTube (J : Window) (δ : ℝ) : Set ℂ :=
   {z | ∃ x ∈ J.interval, dist z (x : ℂ) < δ}
@@ -529,44 +485,5 @@ theorem exists_parameterTube_subset (I J : Window) (hleft : I.left < J.left)
   have hx' : J.left ≤ x ∧ x ≤ J.right := hx
   have hz' := abs_le.mp hre
   exact ⟨⟨by linarith, by linarith⟩, by linarith⟩
-
-/-- A common, explicitly constructed holomorphic extension exists on a positive
-tube over every strictly smaller real window and compact radial interval.
-
-The tube and all bound constants are chosen before the coefficient vector.
-Every radial derivative uses this same tube, and all complex parameter jets
-match the genuine real jets. -/
-theorem exists_common_holomorphic_extension (I J : Window) (hleft : I.left < J.left)
-    (hright : J.right < I.right) {ε R : ℝ} (hε : 0 < ε) (hR20 : R < 20) :
-    ∃ δ : ℝ, 0 < δ ∧ ∃ B : ℕ → ℝ, (∀ k, 0 ≤ B k) ∧
-      ∀ (A : AxisSpace I ε) (Y : ℝ), |Y| ≤ R → ∀ k : ℕ,
-        AnalyticOnNhd ℂ (complexProfile I ε A k Y) (parameterTube J δ) ∧
-        (∀ z ∈ parameterTube J δ, ‖complexProfile I ε A k Y z‖ ≤ B k * ‖A‖) ∧
-        (∀ z ∈ parameterTube J δ,
-          iteratedDeriv k (fun y => complexProfile I ε A 0 y z) Y =
-            complexProfile I ε A k Y z) ∧
-        (∀ (m : ℕ) (x : ℝ), x ∈ J.interval →
-          iteratedDeriv m (complexProfile I ε A k Y) (x : ℂ) =
-            (mixedSeries I ε A k m (Y, x) : ℂ)) := by
-  obtain ⟨S, hS, hS20⟩ := exists_between (max_lt (by norm_num : (1 : ℝ) < 20) hR20)
-  have hS1 : 1 ≤ S := (le_max_left 1 R).trans hS.le
-  have hRS : R < S := (le_max_right 1 R).trans_lt hS
-  obtain ⟨s, hs, hs1⟩ := exists_between (show S / 20 < 1 by linarith)
-  have ha : 0 < ε * (1 - s) := mul_pos hε (by linarith)
-  obtain ⟨δ, hδ, htube⟩ := exists_parameterTube_subset I J hleft hright ha
-  refine ⟨δ, hδ, (fun k => 2 * jetConstant S s k), ?_, ?_⟩
-  · intro k
-    exact mul_nonneg (by norm_num) (jetConstant_nonneg hS1 hs hs1 k)
-  · intro A Y hY k
-    have hYS : |Y| < S := hY.trans_lt hRS
-    refine ⟨(complexProfile_analytic I hε hS1 hs hs1 A k hYS.le).mono htube, ?_, ?_, ?_⟩
-    · intro z hz
-      exact complexProfile_bound I hε hS1 hs hs1 A k hYS.le (htube hz).2.le
-    · intro z hz
-      simpa only [Nat.zero_add] using
-        complexProfile_iteratedDeriv_Y I hε hS1 hs hs1 A 0 k hYS (htube hz)
-    · intro m x hx
-      exact complexProfile_iteratedDeriv_ofReal I hε hS1 hs hs1 A k m hYS.le
-        ⟨hleft.trans_le hx.1, hx.2.trans_lt hright⟩
 
 end NavierStokes.AxisHolomorphic

@@ -36,99 +36,11 @@ variable {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
   (mask factor cutoff : ℕ → D → ℝ) (unit Ndot : ℕ → D → Space)
   (A : ℕ → D → Space →L[ℝ] Space) (j : Fin 2)
 
-theorem repartition_amplitude (n : ℕ) (x : D) :
-    ((SignedWaveUpdate.coefficients a s d H T R (fun n x => mask n x * factor n x)
-      unit Ndot A j).withCutoff cutoff).amplitude n x =
-    ((SignedWaveUpdate.coefficients a s d H T R mask unit Ndot A j).withCutoff
-      (fun n x => cutoff n x * factor n x)).amplitude n x := by
-  simp only [WaveCoefficients.withCutoff,
-    ActualPeriodizedSignedRealization.coefficients_amplitude_at,
-    ActualPeriodizedSignedRealization.signedScalar_mul_mask, mul_smul]
-
-theorem repartition_pressure (n : ℕ) (x : D) :
-    ((SignedWaveUpdate.coefficients a s d H T R (fun n x => mask n x * factor n x)
-      unit Ndot A j).withCutoff cutoff).pressure n x =
-    ((SignedWaveUpdate.coefficients a s d H T R mask unit Ndot A j).withCutoff
-      (fun n x => cutoff n x * factor n x)).pressure n x := by
-  simp only [WaveCoefficients.withCutoff,
-    ActualPeriodizedSignedRealization.coefficients_pressure_at,
-    ActualPeriodizedSignedRealization.signedScalar_mul_mask,
-    Complex.real_smul, Complex.ofReal_mul]
-  ring
-
-/-- Moving a scalar cutoff from the raw signed mask to the final cutoff
-preserves both coefficients, before any differentiation. -/
-theorem coefficients_repartition :
-    (SignedWaveUpdate.coefficients a s d H T R (fun n x => mask n x * factor n x)
-      unit Ndot A j).withCutoff cutoff =
-    (SignedWaveUpdate.coefficients a s d H T R mask unit Ndot A j).withCutoff
-      (fun n x => cutoff n x * factor n x) := by
-  let u := (SignedWaveUpdate.coefficients a s d H T R (fun n x => mask n x * factor n x)
-    unit Ndot A j).withCutoff cutoff
-  let v := (SignedWaveUpdate.coefficients a s d H T R mask unit Ndot A j).withCutoff
-    (fun n x => cutoff n x * factor n x)
-  have ha : u.amplitude = v.amplitude := funext fun n => funext fun x =>
-    repartition_amplitude a s d H T R mask factor cutoff unit Ndot A j n x
-  have hp : u.pressure = v.pressure := funext fun n => funext fun x =>
-    repartition_pressure a s d H T R mask factor cutoff unit Ndot A j n x
-  calc
-    u = {a with amplitude := u.amplitude, pressure := u.pressure} := rfl
-    _ = {a with amplitude := v.amplitude, pressure := v.pressure} := by rw [ha, hp]
-    _ = v := rfl
-
-/-- The outer bump is one on the Gaussian support, so it can be removed
-from the raw mask without changing the actual once-cutoff signed wave. -/
-theorem coefficients_outer (clock : ℕ → D → ℝ) :
-    (SignedWaveUpdate.coefficients a s d H T R
-      (fun n x => mask n x * PrimaryCopyBounds.outerCutoff (clock n x))
-      unit Ndot A j).withCutoff (fun n x => GaussianTailFlat.profile (clock n x)) =
-    (SignedWaveUpdate.coefficients a s d H T R mask unit Ndot A j).withCutoff
-      (fun n x => GaussianTailFlat.profile (clock n x)) := by
-  rw [coefficients_repartition]
-  have he : (fun n x => GaussianTailFlat.profile (clock n x) * PrimaryCopyBounds.outerCutoff (clock n x)) =
-      (fun n x => GaussianTailFlat.profile (clock n x)) :=
-    funext fun n => funext fun x => PrimaryCopyBounds.profile_mul_outerCutoff (clock n x)
-  rw [he]
-
-theorem corrected_outer (clock : ℕ → D → ℝ) :
-    (SignedWaveUpdate.coefficients a s d H T R
-      (fun n x => mask n x * PrimaryCopyBounds.outerCutoff (clock n x))
-      unit Ndot A j).corrected s d (fun n x => GaussianTailFlat.profile (clock n x)) =
-    (SignedWaveUpdate.coefficients a s d H T R mask unit Ndot A j).corrected s d
-      (fun n x => GaussianTailFlat.profile (clock n x)) := by
-  simp only [WaveCoefficients.corrected, coefficients_outer]
-
 end Repartition
 
 section Copies
 
 variable {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D] {K : Type}
-
-omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
-/-- Equality of every actual localized copy is enough for equality of the
-whole common coefficients.  Summability is not assumed here. -/
-theorem common_eq_of_localized (f g : PeriodizedWaveBounds.CopyData D K)
-    (hb : f.background = g.background) (he : ∀ k, f.localized k = g.localized k) :
-    f.common = g.common := by
-  have ha : f.common.amplitude = g.common.amplitude := by
-    funext n x
-    change (∑' k, (f.localized k).amplitude n x) = ∑' k, (g.localized k).amplitude n x
-    exact tsum_congr fun k => congrArg (fun a : WaveCoefficients D => a.amplitude n x) (he k)
-  have hp : f.common.pressure = g.common.pressure := by
-    funext n x
-    change (∑' k, (f.localized k).pressure n x) = ∑' k, (g.localized k).pressure n x
-    exact tsum_congr fun k => congrArg (fun a : WaveCoefficients D => a.pressure n x) (he k)
-  calc
-    f.common = {f.background with amplitude := f.common.amplitude, pressure := f.common.pressure} := rfl
-    _ = {g.background with amplitude := g.common.amplitude, pressure := g.common.pressure} := by rw [hb, ha, hp]
-    _ = g.common := rfl
-
-theorem commonCorrected_eq_of_localized (f g : PeriodizedWaveBounds.CopyData D K)
-    (hb : f.background = g.background) (he : ∀ k, f.localized k = g.localized k)
-    (s : StripData D) (d : GraphDirections D) :
-    f.commonCorrected s d = g.commonCorrected s d := by
-  unfold PeriodizedWaveBounds.CopyData.commonCorrected
-  rw [common_eq_of_localized f g hb he]
 
 end Copies
 
@@ -308,46 +220,6 @@ noncomputable def dynamicCopyData (request : ℕ → Cylinder → Vec2) (j : Fin
       (layout sys hh label hl gap).nativeGaussian reference k (V.map n x).1.2.2
   source := fun _ _ => 0
 
-theorem dynamic_localized_eq (request : ℕ → Cylinder → Vec2) (j : Fin 2) (k : Frequency) :
-    (dynamicCopyData sys hh label hl gap B V request j).localized k =
-      (ActualPeriodizedSignedRealization.copyData B (layout sys hh label hl gap) V request j).localized k := by
-  have hm : ActualPeriodizedSignedRealization.copyMask B (layout sys hh label hl gap) V k =
-      fun n x => ActualPeriodizedSignedRealization.sharedMask B V n x *
-        nativeMask sys label ((geometry sys label gap).coordinates k (V.map n x).1.2.2) := rfl
-  change ((dynamicCoefficients sys hh label hl gap B V request j k).withCutoff _) =
-    ((ActualPeriodizedSignedRealization.nativeCoefficients B (layout sys hh label hl gap) V request j k).withCutoff _)
-  unfold dynamicCoefficients ActualPeriodizedSignedRealization.nativeCoefficients
-  rw [hm]
-  unfold ActualPeriodizedSignedRealization.coefficientsWith
-  rw [coefficients_repartition]
-  congr 1
-  funext n x
-  change PartitionedCovariance.cutoff sys.radius
-      ((geometry sys label gap).coordinates k (V.map n x).1.2.2).1 *
-    GaussianTailFlat.profile (((geometry sys label gap).coordinates k (V.map n x).1.2.2).2 /
-      ChartScales.slotLength sys.radius h label.1) =
-    GaussianTailFlat.profile (((geometry sys label gap).coordinates k (V.map n x).1.2.2).2 /
-      ChartScales.slotLength sys.radius h label.1) *
-      (PartitionedCovariance.cutoff sys.radius
-        ((geometry sys label gap).coordinates k (V.map n x).1.2.2).1 *
-        PrimaryCopyBounds.outerCutoff (((geometry sys label gap).coordinates k (V.map n x).1.2.2).2 /
-          ChartScales.slotLength sys.radius h label.1))
-  rw [mul_left_comm, PrimaryCopyBounds.profile_mul_outerCutoff]
-
-theorem dynamic_common_eq (request : ℕ → Cylinder → Vec2) (j : Fin 2) :
-    (dynamicCopyData sys hh label hl gap B V request j).common =
-      (ActualPeriodizedSignedRealization.copyData B (layout sys hh label hl gap) V request j).common :=
-  common_eq_of_localized _ _ rfl (dynamic_localized_eq sys hh label hl gap B V request j)
-
-theorem dynamic_commonCorrected_eq (request : ℕ → Cylinder → Vec2) (j : Fin 2) :
-    (dynamicCopyData sys hh label hl gap B V request j).commonCorrected V.strip V.directions =
-      (ActualPeriodizedSignedRealization.views B (layout sys hh label hl gap) V).exactCoefficients request j := by
-  rw [commonCorrected_eq_of_localized
-    (dynamicCopyData sys hh label hl gap B V request j)
-    (ActualPeriodizedSignedRealization.copyData B (layout sys hh label hl gap) V request j) rfl
-    (dynamic_localized_eq sys hh label hl gap B V request j),
-    ActualPeriodizedSignedRealization.commonCorrected_eq]
-
 end ActualCopies
 
 /-! ## Literal physical copies of the same signed reference data -/
@@ -404,11 +276,6 @@ theorem rotationMap_apply (Y : Plane) (v : ComplexVector) : rotationMap Y v = ro
 theorem rotateCoefficient_real_smul (Y : Plane) (c : ℝ) (v : ComplexVector) :
     rotateCoefficient Y (c • v) = c • rotateCoefficient Y v := by
   simpa only [rotationMap_apply] using (rotationMap Y).map_smul c v
-
-theorem rotateCoefficient_complex_smul (Y : Plane) (c : ℂ) (v : ComplexVector) :
-    rotateCoefficient Y (c • v) = c • rotateCoefficient Y v := by
-  ext i
-  fin_cases i <;> simp [rotateCoefficient, Complex.real_smul, Pi.smul_apply, smul_eq_mul] <;> ring
 
 theorem rotateCoefficient_vectorMode (Y : Plane) (K : ℝ) (Phi : Cylinder → ℝ)
     (v : Cylinder → ComplexVector) (x : Cylinder) (i : Fin 3) :
@@ -889,30 +756,6 @@ theorem pressure_commonWave (L : NativeLabel f.active) (k : Frequency)
     congr 1
     ring
 
-/-- The complete copy sum is exactly the same reference pressure mode. -/
-theorem pressure_periodized (L : NativeLabel f.active) {a b : ℝ} (ha : 0 < a)
-    (w : SpaceTime) (hw : PhysicalGraphBounds.scaledRadial L.val.1 w ∈ PhysicalGraphBounds.annulus a b) :
-    (pressureFamily sys hh f).periodized a h sys.radius (positiveIndex L) w =
-      (ChartScales.Q L.val.1 ^ (-(2 * CoordinateAlgebra.A h)) : ℝ) •
-        HarmonicCalculus.mode ((f.primary L).base.frequency L.val.1)
-          ((f.primary L).base.phase L.val.1)
-          ((ActualPeriodizedSignedRealization.periodizedPrimary (f.primary L)
-            (layout sys hh L.val L.property 0)).rawPressure (f.state L).referenceRequest (f.column L) L.val.1)
-          (cylinderAt a (PhysicalWaveSum.chooseChart a (PhysicalGraphBounds.scaledRadial L.val.1 w))
-            (PhysicalGraphBounds.physicalLift h L.val.1 w)) := by
-  have hc := PhysicalWaveSum.chooseChart_valid ha hw
-  unfold PhysicalCopyBounds.CopyFamily.periodized
-  simp_rw [pressure_term_active]
-  change (∑' k, PhysicalWaveSum.commonWave a h L.val.1 0 sys.radius
-    ((selectedCarrier (h := h) f L k).withChart
-      (PhysicalWaveSum.chooseChart a (PhysicalGraphBounds.scaledRadial L.val.1 w)))
-    ((pressureFamily sys hh f).amplitude k (positiveIndex L)) 1 w) = _
-  simp_rw [pressure_commonWave sys hh f G L _ ha _ w hc]
-  rw [tsum_mul_right, tsum_const_smul'']
-  rw [HarmonicCalculus.mode, signed_pressure_eq_sum sys hh f L]
-  exact smul_mul_assoc _ _ _
-
-
 theorem potential_commonWave (L : NativeLabel f.active) (k : Frequency) (i : Fin 3)
     {a : ℝ} (ha : 0 < a) (chart : PolarCharts.Index) (w : SpaceTime)
     (hchart : PhysicalGraphBounds.scaledRadial L.val.1 w ∈ PolarCharts.chartDomain a chart) :
@@ -961,37 +804,6 @@ theorem rotatedPotential_sum (L : NativeLabel f.active) (x : Cylinder) (Y : Plan
     rotationMap_apply] at he
   rw [← signed_potential_eq_sum sys hh f L x] at he
   exact he.symm
-
-/-- The complete vector-potential copy sum retains the same reference
-coefficient.  The rotation acts on the actual sum, not a surrogate field. -/
-theorem potential_periodized (L : NativeLabel f.active) (i : Fin 3)
-    {a b : ℝ} (ha : 0 < a) (w : SpaceTime)
-    (hw : PhysicalGraphBounds.scaledRadial L.val.1 w ∈ PhysicalGraphBounds.annulus a b) :
-    (potentialFamily sys hh f i).periodized a h sys.radius (positiveIndex L) w =
-      (ChartScales.Q L.val.1 ^ (-h) : ℝ) •
-        (rotateCoefficient (PhysicalGraphBounds.liftXY (PhysicalGraphBounds.physicalLift h L.val.1 w))
-          (referencePotentialCoefficient sys hh f L
-            (cylinderAt a (PhysicalWaveSum.chooseChart a (PhysicalGraphBounds.scaledRadial L.val.1 w))
-              (PhysicalGraphBounds.physicalLift h L.val.1 w))) i *
-        HarmonicCalculus.carrier ((f.primary L).base.frequency L.val.1)
-          ((f.primary L).base.phase L.val.1)
-          (cylinderAt a (PhysicalWaveSum.chooseChart a (PhysicalGraphBounds.scaledRadial L.val.1 w))
-            (PhysicalGraphBounds.physicalLift h L.val.1 w))) := by
-  have hc := PhysicalWaveSum.chooseChart_valid ha hw
-  unfold PhysicalCopyBounds.CopyFamily.periodized
-  simp_rw [potential_term_active]
-  change (∑' k, PhysicalWaveSum.commonWave a h L.val.1 0 sys.radius
-    ((selectedCarrier (h := h) f L k).withChart
-      (PhysicalWaveSum.chooseChart a (PhysicalGraphBounds.scaledRadial L.val.1 w)))
-    ((potentialFamily sys hh f i).amplitude k (positiveIndex L)) 1 w) = _
-  simp_rw [potential_commonWave sys hh f G L _ i ha _ w hc]
-  rw [tsum_mul_right, tsum_const_smul'']
-  rw [← rotatedPotential_sum sys hh f L
-    (cylinderAt a (PhysicalWaveSum.chooseChart a (PhysicalGraphBounds.scaledRadial L.val.1 w))
-      (PhysicalGraphBounds.physicalLift h L.val.1 w))
-    (PhysicalGraphBounds.liftXY (PhysicalGraphBounds.physicalLift h L.val.1 w)) i]
-  exact smul_mul_assoc _ _ _
-
 
 omit hh in
 theorem angular_integer (L : NativeLabel f.active) (k : Frequency) :
@@ -1060,127 +872,6 @@ theorem potential_periodized_of_chart (L : NativeLabel f.active) (i : Fin 3)
   rw [← rotatedPotential_sum sys hh f L (cylinderAt a j (PhysicalGraphBounds.physicalLift h L.val.1 w))
     (PhysicalGraphBounds.liftXY (PhysicalGraphBounds.physicalLift h L.val.1 w)) i]
   exact smul_mul_assoc _ _ _
-
-/-- Equality with the original Cartesian signed pressure, not merely a
-newly defined coefficient sum. -/
-theorem pressure_periodized_physical (L : NativeLabel f.active) {a b delta : ℝ}
-    (ha : 0 < a) (hdelta : 0 < delta) (j : PolarCharts.Index) (z : SpaceTime)
-    (hz : z ∈ PhysicalCurlCovariance.validCylindrical delta j)
-    (hw : PhysicalGraphBounds.scaledRadial L.val.1 (z.1, CylindricalResidual.chart z.2) ∈
-      PhysicalGraphBounds.annulus a b)
-    (hj : PhysicalGraphBounds.scaledRadial L.val.1 (z.1, CylindricalResidual.chart z.2) ∈
-      PolarCharts.chartDomain a j) :
-    ((pressureFamily sys hh f).periodized a h sys.radius (positiveIndex L)
-      (z.1, CylindricalResidual.chart z.2)).re =
-      ActualPeriodizedSignedRealization.physicalPressure (f.primary L)
-        (layout sys hh L.val L.property 0) (f.view L) (f.state L) (f.column L) delta
-        (z.1, CylindricalResidual.chart z.2) := by
-  rw [pressure_periodized_of_chart sys hh f G L ha _ hw j hj,
-    cylinderAt_physical_forward h L.val.1 ha j z hz.1 hz.2.1 hj]
-  have hK : (f.primary L).base.frequency L.val.1 ≠ 0 := by
-    rw [G.frequency L]
-    exact PartitionedCovariance.actual_carrier_ne_zero _ _
-  have hG : PhysicalSignedWave.ChartGeometry
-      (ActualPeriodizedSignedRealization.periodizedPrimary (f.primary L) (layout sys hh L.val L.property 0)).base
-      (ActualPeriodizedSignedRealization.periodizedPrimary (f.primary L) (layout sys hh L.val L.property 0)).strip
-      (ActualPeriodizedSignedRealization.periodizedPrimary (f.primary L) (layout sys hh L.val L.property 0)).directions
-      L.val.1 (f.view L).exponent (f.view L).referenceScale (f.view L).referenceCover := by
-    simp only [G.exponent L, G.scale L, G.cover L]
-    exact G.chart L
-  have he := (ActualPeriodizedSignedRealization.views (f.primary L)
-    (layout sys hh L.val L.property 0) (f.view L)).physicalPressure_forward
-      (ActualPeriodizedSignedRealization.periodizedAngular (f.primary L)
-        (layout sys hh L.val L.property 0) (G.angular L)) hK hG (f.column L) hdelta j hz
-  change _ = (ActualPeriodizedSignedRealization.views (f.primary L)
-    (layout sys hh L.val L.property 0) (f.view L)).physicalPressure
-      (f.state L).referenceRequest (f.column L) delta (z.1, CylindricalResidual.chart z.2)
-  rw [he]
-  simp only [PhysicalSignedWave.PrimaryData.Views.complexPhysicalPressure,
-    PhysicalSignedWave.PrimaryData.Views.physicalPressureCoefficient,
-    ActualPeriodizedSignedRealization.views, G.exponent L, G.scale L, G.cover L,
-    HarmonicCalculus.mode, smul_mul_assoc]
-  rfl
-
-
-/-- The original physical potential is the pulled-back native coefficient
-mode, with the potential scale derived by the actual curl construction. -/
-theorem referencePotential_eq_mode (L : NativeLabel f.active)
-    (hPhi : ContDiffOn ℝ ∞ ((f.primary L).base.phase L.val.1) (f.primary L).strip.domain)
-    (z : SpaceTime) (hr : 0 < z.2 0)
-    (hz : (PhysicalResidualBridge.commonGraph (ChartScales.Q L.val.1) h
-      (ChartScales.nativeIndex h L.val.1)).map z ∈ (f.primary L).strip.domain) :
-    (ActualPeriodizedSignedRealization.views (f.primary L) (layout sys hh L.val L.property 0)
-      (f.view L)).referencePotential (f.state L).referenceRequest (f.column L) z =
-      (ChartScales.Q L.val.1 ^ (-h) : ℝ) • HarmonicCalculus.vectorMode
-        ((f.primary L).base.frequency L.val.1) ((f.primary L).base.phase L.val.1)
-        (referencePotentialCoefficient sys hh f L)
-        ((PhysicalResidualBridge.commonGraph (ChartScales.Q L.val.1) h
-          (ChartScales.nativeIndex h L.val.1)).map z) := by
-  let V := ActualPeriodizedSignedRealization.views (f.primary L)
-    (layout sys hh L.val L.property 0) (f.view L)
-  have hK : (f.primary L).base.frequency L.val.1 ≠ 0 := by
-    rw [G.frequency L]
-    exact PartitionedCovariance.actual_carrier_ne_zero _ _
-  have hx : z ∈ (PhysicalResidualBridge.commonGraph (f.view L).referenceScale
-      (f.view L).exponent (f.view L).referenceCover).source (f.primary L).strip.domain := by
-    simp only [G.scale L, G.exponent L, G.cover L]
-    exact And.intro hr hz
-  have he := PhysicalCurlCovariance.referencePotential_eq_on (f.view L).referenceScale_pos
-    (f.view L).exponent (f.view L).referenceCover (f.primary L).strip.isOpen_domain
-    hK hK hPhi
-    ((ActualPeriodizedSignedRealization.periodizedPrimary (f.primary L)
-      (layout sys hh L.val L.property 0)).raw (f.state L).referenceRequest (f.column L) L.val.1)
-    V.physicalPhase (V.physicalRaw (f.state L).referenceRequest (f.column L))
-    (fun _ _ => rfl) (fun _ _ => rfl) hx
-  simp only [G.scale L, G.exponent L, G.cover L] at he
-  change V.referencePotential (f.state L).referenceRequest (f.column L) z = _ at he
-  simp only [CurlClassBounds.vectorPotential, CurlClassBounds.coefficient,
-    ← (G.chart L).normal] at he ⊢
-  exact he
-
-/-- Equality with the same signed Cartesian potential. Every native copy,
-cutoff and the potential's actual derivative normalization is retained. -/
-theorem potential_periodized_physical (L : NativeLabel f.active) (i : Fin 3)
-    (hPhi : ContDiffOn ℝ ∞ ((f.primary L).base.phase L.val.1) (f.primary L).strip.domain)
-    {a b delta : ℝ} (ha : 0 < a) (hdelta : 0 < delta) (j : PolarCharts.Index) (z : SpaceTime)
-    (hz : z ∈ PhysicalCurlCovariance.validCylindrical delta j)
-    (hsource : (PhysicalResidualBridge.commonGraph (ChartScales.Q L.val.1) h
-      (ChartScales.nativeIndex h L.val.1)).map z ∈ (f.primary L).strip.domain)
-    (hw : PhysicalGraphBounds.scaledRadial L.val.1 (z.1, CylindricalResidual.chart z.2) ∈
-      PhysicalGraphBounds.annulus a b)
-    (hj : PhysicalGraphBounds.scaledRadial L.val.1 (z.1, CylindricalResidual.chart z.2) ∈
-      PolarCharts.chartDomain a j) :
-    ((potentialFamily sys hh f i).periodized a h sys.radius (positiveIndex L)
-      (z.1, CylindricalResidual.chart z.2)).re =
-      ActualPeriodizedSignedRealization.physicalPotential (f.primary L)
-        (layout sys hh L.val L.property 0) (f.view L) (f.state L) (f.column L) delta
-        (z.1, CylindricalResidual.chart z.2) i := by
-  let V := ActualPeriodizedSignedRealization.views (f.primary L)
-    (layout sys hh L.val L.property 0) (f.view L)
-  have hK : (f.primary L).base.frequency L.val.1 ≠ 0 := by
-    rw [G.frequency L]
-    exact PartitionedCovariance.actual_carrier_ne_zero _ _
-  have hmap := cylinderAt_physical_forward h L.val.1 ha j z hz.1 hz.2.1 hj
-  have hc : PhysicalGraphBounds.liftXY
-      (PhysicalGraphBounds.physicalLift h L.val.1 (z.1, CylindricalResidual.chart z.2)) ∈
-      PolarCharts.chartDomain a j := by simpa only [PhysicalGraphBounds.liftXY_physicalLift] using hj
-  have hangle : (PolarCharts.chart a j (PhysicalGraphBounds.liftXY
-      (PhysicalGraphBounds.physicalLift h L.val.1 (z.1, CylindricalResidual.chart z.2)))).2 = z.2 1 :=
-    congrArg Prod.snd hmap
-  rw [potential_periodized_of_chart sys hh f G L i ha _ hw j hj,
-    ← rotateCoefficient_vectorMode]
-  have he := rotateCoefficient_chart_re ha j hc
-    ((ChartScales.Q L.val.1 ^ (-h) : ℝ) • HarmonicCalculus.vectorMode
-      ((f.primary L).base.frequency L.val.1) ((f.primary L).base.phase L.val.1)
-      (referencePotentialCoefficient sys hh f L)
-      (cylinderAt a j (PhysicalGraphBounds.physicalLift h L.val.1 (z.1, CylindricalResidual.chart z.2)))) i
-  rw [rotateCoefficient_real_smul, Pi.smul_apply] at he
-  rw [he, hangle, hmap, ← referencePotential_eq_mode sys hh f G L hPhi z hz.1 hsource]
-  have hf := (PhysicalCurlCovariance.globalCartesianPotential_forward_germ hdelta j
-    (V.referencePotential (f.state L).referenceRequest (f.column L))
-    (V.referencePotential_periodic (ActualPeriodizedSignedRealization.periodizedAngular
-      (f.primary L) (layout sys hh L.val L.property 0) (G.angular L)) hK (f.column L)) hz).eq_of_nhds
-  exact (congrArg (fun v : Space => v i) hf).symm
 
 end PhysicalFamilies
 
@@ -1396,13 +1087,6 @@ theorem primitive_annulus (hh0 : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a) (hb : 0 <
     change max ‖x.1.1‖ ‖x.1.2.2.2‖ ≤ 2 at hslow
     simpa only [max_comm] using hslow
 
-theorem primitive_domain (L : NativeLabel f.active) (x : LiftPoint)
-    (hm : (f.primary L).mask L.val.1 (cylinderZero x) ≠ 0)
-    (hT : (f.primary L).target L.val.1 (cylinderZero x) ≠ 0) :
-    PhysicalClassBounds.cylindricalMap x ∈ s.domain :=
-  hloc.domain L _ (Real.sqrt_nonneg _) hm hT
-
-
 theorem potential_support (G : ReferenceGeometry sys f) (hh0 : 0 < h) (hh1 : h < 1 / 2)
     (ha : 0 < a) (hb : 0 < b) (i : Fin 3) :
     LocalPhysicalCopyBounds.SupportData (potentialFamily sys hh f i) (a / 4) (2 * b) h sys.radius 2 0 where
@@ -1434,37 +1118,6 @@ theorem potential_support (G : ReferenceGeometry sys f) (hh0 : 0 < h) (hh1 : h <
     rw [← hloc.mask_pullback ⟨I.1.val, I.1.property, hL⟩ w hw]
     exact hm
 
-theorem pressure_support (G : ReferenceGeometry sys f) (hh0 : 0 < h) (hh1 : h < 1 / 2)
-    (ha : 0 < a) (hb : 0 < b) :
-    LocalPhysicalCopyBounds.SupportData (pressureFamily sys hh f) (a / 4) (2 * b) h sys.radius 2 0 where
-  gap_le _ := le_rfl
-  gap_native _ := Nat.zero_le _
-  angular_integer k L := by
-    by_cases hL : L ∈ f.active
-    · refine ⟨(G.angular ⟨L.val, L.property, hL⟩).mode, ?_⟩
-      simpa only [pressureFamily, extendedCarrier, dite_eq_left hL] using
-        angular_integer sys f G ⟨L.val, L.property, hL⟩ k
-    · exact ⟨0, by simp [pressureFamily, extendedCarrier, hL, carrier]⟩
-  geometry_support k I w hw := by
-    change (pressureFamily sys hh f).amplitude k I (PhysicalWaveSum.commonLift h I.1.val.1 0 w) ≠ 0 at hw
-    rw [commonLift_zero] at hw
-    obtain ⟨hL, _, hm, hT⟩ := pressure_amplitude_inputs sys hh f k I _ hw
-    have hn := primitive_annulus (f := f) hloc hh0 hh1 ha hb ⟨I.1.val, I.1.property, hL⟩ _ hm hT
-    refine ⟨?_, hn.2, ?_⟩
-    · simpa only [PhysicalGraphBounds.liftXY_physicalLift] using hn.1
-    · have hs := pressure_amplitude_mem sys hh f k I _ hw
-      have hwidth := width_on_core sys I.1.val 0 k (PhysicalGraphBounds.physicalLift h I.1.val.1 w).2 hs
-      change |PhysicalGraphBounds.etaCoordinate
-        (PhysicalGraphBounds.nativeGraph h I.1.val.1 w - (extendedCarrier (h := h) f I.1 k).center)| ≤ sys.radius
-      rw [extendedCarrier_center]
-      exact hwidth
-  mask_support k I w hw hne := by
-    change (pressureFamily sys hh f).amplitude k I (PhysicalWaveSum.commonLift h I.1.val.1 0 w) ≠ 0 at hne
-    rw [commonLift_zero] at hne
-    obtain ⟨hL, _, hm, _⟩ := pressure_amplitude_inputs sys hh f k I _ hne
-    rw [← hloc.mask_pullback ⟨I.1.val, I.1.property, hL⟩ w hw]
-    exact hm
-
 /-- The actual vector-potential sum is an axis-preserving copy potential,
 with the same fixed outer radius used by the physical stage estimates. -/
 noncomputable def copyPotential (G : ReferenceGeometry sys f) (hh0 : 0 < h) (hh1 : h < 1 / 2)
@@ -1481,57 +1134,11 @@ noncomputable def copyPotential (G : ReferenceGeometry sys f) (hh0 : 0 < h) (hh1
   support := potential_support sys hh f hloc G hh0 hh1 ha hb
   cells := potentialCells sys hh f
 
-theorem copyPotential_field (G : ReferenceGeometry sys f) (hh0 : 0 < h) (hh1 : h < 1 / 2)
-    (ha : 0 < a) (hb : 0 < b) :
-    (copyPotential sys hh f hloc G hh0 hh1 ha hb).field =
-      PhysicalCopyBounds.vectorSum (potentialFamily sys hh f) (a / 4) h sys.radius := rfl
-
 end NativeSources
 
 
 
 /-! ## A fixed native region for the selected carrier profiles -/
-
-noncomputable def carrierRegion (h a b : ℝ) : Set PhysicalGraphBounds.Slow :=
-  {p | p.1 ∈ Ioo (a / 8) (4 * b + 1) ∧
-    (p.2.2, p.2.1) ∈ PhysicalMeanDomain.normalizedSlowDomain (2 * h) (1 / 4) 4}
-
-theorem carrierRegion_open {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) (a b : ℝ) :
-    IsOpen (carrierRegion h a b) :=
-  (isOpen_Ioo.preimage continuous_fst).inter
-    ((PhysicalMeanDomain.normalizedSlowDomain_open (by linarith : 0 < 2 * h)
-      (by linarith : 2 * h < 1) (1 / 4) 4).preimage
-      (continuous_snd.snd.prodMk continuous_snd.fst))
-
-/-- Carrier profile arguments lie in a fixed open native region. The
-native phase center affects the clock, but not this slow argument. -/
-theorem carrierRegion_contains {h a b : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a)
-    (c : PhysicalWaveSum.CarrierData) (r0 : ℝ) (L : PhysicalWaveSum.BandLabel)
-    (w : SpaceTime) (hw : w ∈ PhysicalWaveSum.preterminal)
-    (hregion : PhysicalWaveSum.physicalParams h w ∈
-      PhysicalWaveSum.labelRegion (CoordinateAlgebra.D h) L.val)
-    (hann : PhysicalGraphBounds.scaledRadial L.val.1 w ∈ PhysicalGraphBounds.annulus (a / 4) (2 * b))
-    (j : PolarCharts.Index)
-    (hj : PhysicalGraphBounds.scaledRadial L.val.1 w ∈ PolarCharts.chartDomain (a / 4) j) :
-    LocalPhysicalCopyBounds.slotSlow (c.withChart j) (a / 4) h L.val.1 r0 w ∈ carrierRegion h a b := by
-  have ha4 : 0 < a / 4 := by positivity
-  have hrel := PhysicalWaveSum.labelRegion_active_relation hregion
-  have hs := PhysicalMeanJetBounds.graph_slow_normalized hh hh1 L.val.1 0 hw hrel.1 hrel.2
-  have hn : ‖PhysicalGraphBounds.scaledRadial L.val.1 w‖ ≤ 2 * b := by
-    simpa only [Metric.mem_closedBall, dist_zero_right] using hann.1
-  have hl : a / 4 ≤ ‖PhysicalGraphBounds.scaledRadial L.val.1 w‖ := hann.2
-  have hrlo := PolarCharts.norm_le_radius (PhysicalGraphBounds.scaledRadial L.val.1 w)
-  have hrhi := PolarCharts.radius_le_two_norm (PhysicalGraphBounds.scaledRadial L.val.1 w)
-  change ((PhysicalGraphBounds.slotMap (PolarCharts.chart (a / 4) j)
-    (ChartScales.timeCoefficient h L.val.1) c.center r0
-      (PhysicalGraphBounds.physicalLift h L.val.1 w)).1).1 ∈ Ioo (a / 8) (4 * b + 1) ∧ _
-  rw [PhysicalGraphBounds.slotMap_formula, PhysicalGraphBounds.liftXY_physicalLift,
-    chart_radius ha4 j hj]
-  constructor
-  · exact ⟨by linarith, by linarith⟩
-  · simpa only [LocalPhysicalCopyBounds.slotSlow, PhysicalGraphBounds.slotMap_formula,
-      PhysicalMeanJetBounds.graph, Function.comp_apply, commonLift_zero,
-      PhysicalClassBounds.cylindricalMap, PhysicalClassBounds.slowFast_apply] using hs
 
 /-- Support of one full native carrier implies closed label membership,
 including the edge of the actual zero-extended coefficient. -/
@@ -1636,32 +1243,6 @@ structure NativeRegular : Prop where
 
 variable {a b : ℝ} (ha : 0 < a) (hp : NativeProfiles (h := h) f)
 
-noncomputable def potentialCarrier (i : Fin 3) :
-    PhysicalCopyBounds.CarrierBounds (potentialFamily sys hh f i) (localizedPotentialCells sys hh f i)
-      (a / 4) (2 * b) h sys.radius where
-  region _ L := hp.region L
-  open_region _ L := hp.region_open L
-  jets := hp.jets
-  contains _ I w hw hr _ hc j hj := by
-    change LocalPhysicalCopyBounds.slotSlow ((extendedCarrier (h := h) f I.1 _).withChart j)
-      (a / 4) h I.1.val.1 sys.radius w ∈ hp.region I.1
-    rw [slotSlow_eq_nativeSlow (div_pos ha (by norm_num)) _ _ _ _ _ _ hj]
-    apply hp.covers I.1 w hw hr
-    simpa only [potentialFamily, commonLift_zero] using hc.2
-
-noncomputable def pressureCarrier :
-    PhysicalCopyBounds.CarrierBounds (pressureFamily sys hh f) (localizedPressureCells sys hh f)
-      (a / 4) (2 * b) h sys.radius where
-  region _ L := hp.region L
-  open_region _ L := hp.region_open L
-  jets := hp.jets
-  contains _ I w hw hr _ hc j hj := by
-    change LocalPhysicalCopyBounds.slotSlow ((extendedCarrier (h := h) f I.1 _).withChart j)
-      (a / 4) h I.1.val.1 sys.radius w ∈ hp.region I.1
-    rw [slotSlow_eq_nativeSlow (div_pos ha (by norm_num)) _ _ _ _ _ _ hj]
-    apply hp.covers I.1 w hw hr
-    simpa only [pressureFamily, commonLift_zero] using hc.2
-
 noncomputable def liftedNativePast (a b : ℝ) : Set LiftPoint :=
   PhysicalClassBounds.cylindricalDomain (a / 4) (2 * b) ∩
     PhysicalClassBounds.cylindricalMap ⁻¹' nativePast
@@ -1718,54 +1299,6 @@ variable {s : StripData Native} (hloc : PrimitiveLocalization (h := h) f a b s)
 
 include hp hloc G hh0 hh1 hb
 
-theorem potentialSmooth (i : Fin 3) :
-    LocalPhysicalCopyBounds.SmoothData (potentialFamily sys hh f i) (a / 4) h sys.radius := by
-  let hr := potential_support sys hh f hloc G hh0 hh1 ha hb i
-  constructor
-  · intro k I w hw ht
-    exact LocalPhysicalCopyBounds.SmoothNear.of_open (liftedNativePast_open a b)
-      (potential_amplitude_smooth sys hh f ha hn i k I)
-      (commonLift_mem_liftedNativePast ha _ hw (hr.tsupport_geometry I k ht).1)
-  · intro k I w hw ht j hj
-    have hc := (localizedPotentialCells sys hh f i).term_tsupport_mem
-      (div_pos ha (by norm_num)) I k (hr.tsupport_geometry I k ht).1 ht
-    have hl := term_tsupport_labelRegion hr hh0 hh1 I k hw ht
-    have hp' := hp.covers I.1 w hw hl
-      (by simpa only [potentialFamily, commonLift_zero] using hc.2)
-    change LocalPhysicalCopyBounds.SmoothNear (extendedCarrier (h := h) f I.1 k).F
-        (LocalPhysicalCopyBounds.slotSlow ((extendedCarrier (h := h) f I.1 k).withChart j) _ _ _ _ _) ∧
-      LocalPhysicalCopyBounds.SmoothNear (extendedCarrier (h := h) f I.1 k).G
-        (LocalPhysicalCopyBounds.slotSlow ((extendedCarrier (h := h) f I.1 k).withChart j) _ _ _ _ _)
-    rw [slotSlow_eq_nativeSlow (div_pos ha (by norm_num)) _ _ _ _ _ _ hj]
-    exact ⟨LocalPhysicalCopyBounds.SmoothNear.of_open (hp.region_open I.1)
-      (hp.jets.smooth (k, I.1)).fst hp',
-      LocalPhysicalCopyBounds.SmoothNear.of_open (hp.region_open I.1)
-      (hp.jets.smooth (k, I.1)).snd hp'⟩
-
-theorem pressureSmooth :
-    LocalPhysicalCopyBounds.SmoothData (pressureFamily sys hh f) (a / 4) h sys.radius := by
-  let hr := pressure_support sys hh f hloc G hh0 hh1 ha hb
-  constructor
-  · intro k I w hw ht
-    exact LocalPhysicalCopyBounds.SmoothNear.of_open (liftedNativePast_open a b)
-      (pressure_amplitude_smooth sys hh f ha hn k I)
-      (commonLift_mem_liftedNativePast ha _ hw (hr.tsupport_geometry I k ht).1)
-  · intro k I w hw ht j hj
-    have hc := (localizedPressureCells sys hh f).term_tsupport_mem
-      (div_pos ha (by norm_num)) I k (hr.tsupport_geometry I k ht).1 ht
-    have hl := term_tsupport_labelRegion hr hh0 hh1 I k hw ht
-    have hp' := hp.covers I.1 w hw hl
-      (by simpa only [pressureFamily, commonLift_zero] using hc.2)
-    change LocalPhysicalCopyBounds.SmoothNear (extendedCarrier (h := h) f I.1 k).F
-        (LocalPhysicalCopyBounds.slotSlow ((extendedCarrier (h := h) f I.1 k).withChart j) _ _ _ _ _) ∧
-      LocalPhysicalCopyBounds.SmoothNear (extendedCarrier (h := h) f I.1 k).G
-        (LocalPhysicalCopyBounds.slotSlow ((extendedCarrier (h := h) f I.1 k).withChart j) _ _ _ _ _)
-    rw [slotSlow_eq_nativeSlow (div_pos ha (by norm_num)) _ _ _ _ _ _ hj]
-    exact ⟨LocalPhysicalCopyBounds.SmoothNear.of_open (hp.region_open I.1)
-      (hp.jets.smooth (k, I.1)).fst hp',
-      LocalPhysicalCopyBounds.SmoothNear.of_open (hp.region_open I.1)
-      (hp.jets.smooth (k, I.1)).snd hp'⟩
-
 end NativeBounds
 
 /-! ## From native source estimates to actual physical wave data -/
@@ -1798,37 +1331,6 @@ theorem componentSourceBounds {ι X : Type} [NormedAddCommGroup X] [NormedSpace 
   · obtain ⟨c, hc, hb⟩ := hf.weight_le
     exact ⟨c, hc, fun q => hb q.2⟩
 
-/-- An identity source chart, with its closure property derived from the
-actual amplitude support. No physical derivative bound is an input. -/
-noncomputable def identitySourceChart {N : ℕ} {K I : Type}
-    (f : PhysicalCopyBounds.CopyFamily N K) (cells : PhysicalCopyBounds.SupportCells f)
-    {a b h r Z σ : ℝ} {gap : ℕ} (ha : 0 < a)
-    (hs : LocalPhysicalCopyBounds.SupportData f a b h r Z gap)
-    (s : StripData LiftPoint) (source : I → ℕ → LiftPoint → ℂ)
-    (idx : K → PhysicalWaveSum.WaveIndex N → I)
-    (he : ∀ k J x, f.amplitude k J x =
-      ChartScales.Q J.1.val.1 ^ σ • source (idx k J) J.1.val.1 x)
-    (hd : ∀ k J x, f.amplitude k J x ≠ 0 → x ∈ s.domain) :
-    LocalPhysicalCopyBounds.CommonChart f cells a b h r σ source where
-  sourceIndex := idx
-  map _ _ := id
-  domain _ _ := s.domain
-  open_domain _ _ := s.isOpen_domain
-  smooth _ _ := contDiffOn_id
-  positive_jets m := by
-    refine ⟨1, le_rfl, 0, ?_⟩
-    intro k J x hx j hj hjm
-    simp only [pow_zero, mul_one]
-    exact (PhysicalGraphBounds.norm_positive_jet_linear_le
-        (ContinuousLinearMap.id ℝ LiftPoint) x hj).trans (by simp)
-  amplitude_eq k J x _ := he k J x
-  contains k J z _ _ _ _ hz := by
-    have hrad := (hs.tsupport_geometry J k hz).1
-    have hm := (PhysicalWaveSum.commonLift_smoothAt h J.1.val.1 (f.gap J.1)
-      (PhysicalGraphBounds.scaledRadial_ne_zero (PhysicalGraphBounds.annulus_axisFree ha hrad))).continuousAt
-    exact hm.continuousWithinAt.mem_closure hz
-      (fun y hy => hd k J _ (PhysicalWaveSum.globalWave_ne_zero_amp hy))
-
 section WaveData
 
 variable {D h : ℝ}
@@ -1839,28 +1341,6 @@ variable {D h : ℝ}
   (ha : 0 < a) (hb : 0 < b)
 
 include hloc hh0 hh1 ha hb
-
-theorem potential_source_domain (i : Fin 3) (k : Frequency) (I : PhysicalWaveSum.WaveIndex 1)
-    (x : LiftPoint) (hx : (potentialFamily sys hh f i).amplitude k I x ≠ 0) :
-    x ∈ (CartesianCopySource.pullStrip s (a / 4) (2 * b) (div_pos ha (by norm_num))).domain := by
-  obtain ⟨hL, _, hm, ht⟩ := potential_amplitude_inputs sys hh f i k I x hx
-  have hg := primitive_annulus (f := f) hloc hh0 hh1 ha hb ⟨I.1.val, I.1.property, hL⟩ x hm ht
-  refine ⟨?_, primitive_domain (f := f) hloc ⟨I.1.val, I.1.property, hL⟩ x hm ht⟩
-  have hu : ‖PhysicalGraphBounds.liftXY x‖ ≤ 2 * b := by
-    simpa only [Metric.mem_closedBall, dist_zero_right] using hg.1.1
-  have hl : a / 4 ≤ ‖PhysicalGraphBounds.liftXY x‖ := hg.1.2
-  exact ⟨by change a / 4 / 2 < _; linarith, by change _ < 2 * b + 1; linarith⟩
-
-theorem pressure_source_domain (k : Frequency) (I : PhysicalWaveSum.WaveIndex 1)
-    (x : LiftPoint) (hx : (pressureFamily sys hh f).amplitude k I x ≠ 0) :
-    x ∈ (CartesianCopySource.pullStrip s (a / 4) (2 * b) (div_pos ha (by norm_num))).domain := by
-  obtain ⟨hL, _, hm, ht⟩ := pressure_amplitude_inputs sys hh f k I x hx
-  have hg := primitive_annulus (f := f) hloc hh0 hh1 ha hb ⟨I.1.val, I.1.property, hL⟩ x hm ht
-  refine ⟨?_, primitive_domain (f := f) hloc ⟨I.1.val, I.1.property, hL⟩ x hm ht⟩
-  have hu : ‖PhysicalGraphBounds.liftXY x‖ ≤ 2 * b := by
-    simpa only [Metric.mem_closedBall, dist_zero_right] using hg.1.1
-  have hl : a / 4 ≤ ‖PhysicalGraphBounds.liftXY x‖ := hg.1.2
-  exact ⟨by change a / 4 / 2 < _; linarith, by change _ < 2 * b + 1; linarith⟩
 
 omit sys hh hloc G hh0 hh1 ha hb in
 theorem carrier_frequencies {P : ℝ} (hP : 1 ≤ P)
@@ -1886,121 +1366,12 @@ variable (hp : NativeProfiles (h := h) f) (hn : NativeRegular sys hh f)
       |((f.primary L).pulse (f.column L)).phase.x0 L.val.1| ≤ P)
   {α : ℝ} {w : SourceIndex → ℕ → Native → ℝ}
 
-/-- The physical potential estimate is constructed from the literal cut
-native potential, Cartesian rotation, and the actual copy geometry. -/
-noncomputable def potentialWaveData
-    (hs : LocalPhysicalCopyBounds.LocalSourceBounds s h α w (nativePotentialSource sys hh f)) :
-    PhysicalStageBounds.WaveData h LiftPoint (Fin 3 × SourceIndex) Frequency (Fin 3) where
-  lowerRadius := a / 4
-  upperRadius := 2 * b
-  nativeWidth := sys.radius
-  slowBound := 2
-  frequencyBound := P
-  alpha := α
-  shift := -h
-  harmonics := 1
-  gapBound := 0
-  lower_pos := div_pos ha (by norm_num)
-  width_nonneg := sys.radius_pos.le
-  slow_nonneg := by norm_num
-  frequency_one_le := hP
-  strip := CartesianCopySource.pullStrip s (a / 4) (2 * b) (div_pos ha (by norm_num))
-  weight I n x := w I.2 n (PhysicalClassBounds.cylindricalMap x)
-  source I n x := CartesianCopySource.rotatedSource (nativePotentialSource sys hh f) I.2 n x I.1
-  source_bounds := componentSourceBounds (CartesianCopySource.sourceBounds_rotated
-    (b := 2 * b) (div_pos ha (by norm_num)) hs)
-  copies := potentialFamily sys hh f
-  cells := localizedPotentialCells sys hh f
-  chart i := identitySourceChart _ _ (div_pos ha (by norm_num))
-    (potential_support sys hh f hloc G hh0 hh1 ha hb i) _ _ (fun k I => (i, I, k))
-    (potential_amplitude_eq_source sys hh f i)
-    (potential_source_domain sys hh f hloc hh0 hh1 ha hb i)
-  chart_maps _ _ _ := fun _ hx => hx
-  carrier := potentialCarrier sys hh f ha hp
-  support := potential_support sys hh f hloc G hh0 hh1 ha hb
-  smooth := potentialSmooth sys hh f ha hp hn hloc G hh0 hh1 hb
-  frequencies _ := carrier_frequencies f hP hf
-
-/-- Pressure retains its own physical factor, exactly once. -/
-noncomputable def pressureWaveData
-    (hs : LocalPhysicalCopyBounds.LocalSourceBounds s h α w (nativePressureSource sys hh f)) :
-    PhysicalStageBounds.WaveData h LiftPoint SourceIndex Frequency Unit where
-  lowerRadius := a / 4
-  upperRadius := 2 * b
-  nativeWidth := sys.radius
-  slowBound := 2
-  frequencyBound := P
-  alpha := α
-  shift := -(2 * CoordinateAlgebra.A h)
-  harmonics := 1
-  gapBound := 0
-  lower_pos := div_pos ha (by norm_num)
-  width_nonneg := sys.radius_pos.le
-  slow_nonneg := by norm_num
-  frequency_one_le := hP
-  strip := CartesianCopySource.pullStrip s (a / 4) (2 * b) (div_pos ha (by norm_num))
-  weight I n x := w I n (PhysicalClassBounds.cylindricalMap x)
-  source I n x := nativePressureSource sys hh f I n (PhysicalClassBounds.cylindricalMap x)
-  source_bounds := CartesianCopySource.sourceBounds_pullback (b := 2 * b)
-    (div_pos ha (by norm_num)) hs
-  copies _ := pressureFamily sys hh f
-  cells _ := localizedPressureCells sys hh f
-  chart _ := identitySourceChart _ _ (div_pos ha (by norm_num))
-    (pressure_support sys hh f hloc G hh0 hh1 ha hb) _ _ (fun k I => (I, k))
-    (pressure_amplitude_eq_source sys hh f)
-    (pressure_source_domain sys hh f hloc hh0 hh1 ha hb)
-  chart_maps _ _ _ := fun _ hx => hx
-  carrier _ := pressureCarrier sys hh f ha hp
-  support _ := pressure_support sys hh f hloc G hh0 hh1 ha hb
-  smooth _ := pressureSmooth sys hh f ha hp hn hloc G hh0 hh1 hb
-  frequencies _ := carrier_frequencies f hP hf
-
 variable
   (hpotential : LocalPhysicalCopyBounds.LocalSourceBounds s h α w (nativePotentialSource sys hh f))
   (hpressure : LocalPhysicalCopyBounds.LocalSourceBounds s h α w (nativePressureSource sys hh f))
 
-theorem potentialWaveData_vector :
-    (potentialWaveData sys hh f hloc G hh0 hh1 ha hb hp hn hP hf hpotential).vector =
-      PhysicalCopyBounds.vectorSum (potentialFamily sys hh f) (a / 4) h sys.radius := rfl
-
-theorem pressureWaveData_pressure :
-    (pressureWaveData sys hh f hloc G hh0 hh1 ha hb hp hn hP hf hpressure).pressure =
-      fun x => ((pressureFamily sys hh f).sum (a / 4) h sys.radius x).re := rfl
-
-theorem potentialWaveData_copyPotential :
-    (potentialWaveData sys hh f hloc G hh0 hh1 ha hb hp hn hP hf hpotential).vector =
-      (copyPotential sys hh f hloc G hh0 hh1 ha hb).field := rfl
-
-theorem potentialWaveData_outer :
-    (potentialWaveData sys hh f hloc G hh0 hh1 ha hb hp hn hP hf hpotential).upperRadius =
-      2 * b := rfl
-
-theorem pressureWaveData_outer :
-    (pressureWaveData sys hh f hloc G hh0 hh1 ha hb hp hn hP hf hpressure).upperRadius =
-      2 * b := rfl
-
 /- Every fixed physical jet is controlled by the supplied native exponent,
 with the physical potential scaling retained exactly. -/
-include G hp hn hP hf hpotential in
-theorem potential_physical_bound (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ x ∈ PhysicalWaveSum.preterminal,
-      PhysicalWaveSum.physicalQ h x ≤ 1 →
-      ‖iteratedFDeriv ℝ m
-        (PhysicalCopyBounds.vectorSum (potentialFamily sys hh f) (a / 4) h sys.radius) x‖ ≤
-        C * PhysicalWaveSum.physicalQ h x ^
-          (h * α - PhysicalClassBounds.physicalLoss h (-h) m) :=
-  (potentialWaveData sys hh f hloc G hh0 hh1 ha hb hp hn hP hf hpotential).vector_bound hh0 hh1 m
-
-include G hp hn hP hf hpressure in
-theorem pressure_physical_bound (m : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ x ∈ PhysicalWaveSum.preterminal,
-      PhysicalWaveSum.physicalQ h x ≤ 1 →
-      ‖iteratedFDeriv ℝ m
-        (fun y => ((pressureFamily sys hh f).sum (a / 4) h sys.radius y).re) x‖ ≤
-        C * PhysicalWaveSum.physicalQ h x ^
-          (h * α - PhysicalClassBounds.physicalLoss h (-(2 * CoordinateAlgebra.A h)) m) :=
-  (pressureWaveData sys hh f hloc G hh0 hh1 ha hb hp hn hP hf hpressure).pressure_bound hh0 hh1 m
-
 end WaveData
 
 /-! ## Cartesian germs of the original reference fields -/
@@ -2048,98 +1419,11 @@ variable {D h : ℝ}
   (sys : PartitionedCovariance.SlotSystem D h ActualSignedGeometry.radialVector ActualSignedGeometry.temporalVector)
   (hh : 0 ≤ h) {U : PhaseJetBounds.Domain ℕ PhaseCalculus.Slow} (f : SignedFamily U)
 
-noncomputable def labelPotential (L : NativeLabel f.active) (a : ℝ) : VelocityField :=
-  fun x => PhysicalCurlCovariance.realVector (fun i =>
-    (potentialFamily sys hh f i).periodized a h sys.radius (positiveIndex L) x)
-
-noncomputable def labelPressure (L : NativeLabel f.active) (a : ℝ) : PressureField :=
-  fun x => ((pressureFamily sys hh f).periodized a h sys.radius (positiveIndex L) x).re
-
-/-- Only coordinate domains and the original native phase domain occur in
-this set. Its definition contains no output-field equality. -/
-noncomputable def referencePatch (L : NativeLabel f.active) (a b delta : ℝ)
-    (j : PolarCharts.Index) : Set SpaceTime :=
-  {x | PhysicalGraphBounds.radialProjection x ∈ PolarCharts.chartDomain delta j ∧
-    PhysicalGraphBounds.scaledRadial L.val.1 x ∈ PhysicalGraphBounds.annulus a b ∧
-    PhysicalGraphBounds.scaledRadial L.val.1 x ∈ PolarCharts.chartDomain a j ∧
-    (PhysicalResidualBridge.commonGraph (ChartScales.Q L.val.1) h
-      (ChartScales.nativeIndex h L.val.1)).map (PhysicalCurlCovariance.polarCoordinates delta j x) ∈
-        (f.primary L).strip.domain}
-
 variable (G : ReferenceGeometry sys f) (L : NativeLabel f.active)
   (hPhi : ContDiffOn ℝ ∞ ((f.primary L).base.phase L.val.1) (f.primary L).strip.domain)
   {a b delta : ℝ} (ha : 0 < a) (hd : 0 < delta) (j : PolarCharts.Index)
 
 include G ha hd
-
-include hPhi in
-theorem labelPotential_eq_reference {x : SpaceTime}
-    (hx : x ∈ referencePatch (h := h) f L a b delta j) :
-    labelPotential sys hh f L a x =
-      ActualPeriodizedSignedRealization.physicalPotential (f.primary L)
-        (layout sys hh L.val L.property 0) (f.view L) (f.state L) (f.column L) delta x := by
-  let z := PhysicalCurlCovariance.polarCoordinates delta j x
-  have hz : z ∈ PhysicalCurlCovariance.validCylindrical delta j := polarCoordinates_valid hd j hx.1
-  have he : (z.1, CylindricalResidual.chart z.2) = x := polarCoordinates_backward hd j hx.1
-  ext i
-  simp only [labelPotential, PhysicalCurlCovariance.realVector_apply]
-  have hb' : PhysicalGraphBounds.scaledRadial L.val.1 (z.1, CylindricalResidual.chart z.2) ∈
-      PhysicalGraphBounds.annulus a b := by simpa only [he] using hx.2.1
-  have hj' : PhysicalGraphBounds.scaledRadial L.val.1 (z.1, CylindricalResidual.chart z.2) ∈
-      PolarCharts.chartDomain a j := by simpa only [he] using hx.2.2.1
-  have H := potential_periodized_physical sys hh f G L i hPhi ha hd j z hz hx.2.2.2 hb' hj'
-  simp only [he] at H
-  exact H
-
-theorem labelPressure_eq_reference {x : SpaceTime}
-    (hx : x ∈ referencePatch (h := h) f L a b delta j) :
-    labelPressure sys hh f L a x =
-      ActualPeriodizedSignedRealization.physicalPressure (f.primary L)
-        (layout sys hh L.val L.property 0) (f.view L) (f.state L) (f.column L) delta x := by
-  let z := PhysicalCurlCovariance.polarCoordinates delta j x
-  have hz : z ∈ PhysicalCurlCovariance.validCylindrical delta j := polarCoordinates_valid hd j hx.1
-  have he : (z.1, CylindricalResidual.chart z.2) = x := polarCoordinates_backward hd j hx.1
-  have hb' : PhysicalGraphBounds.scaledRadial L.val.1 (z.1, CylindricalResidual.chart z.2) ∈
-      PhysicalGraphBounds.annulus a b := by simpa only [he] using hx.2.1
-  have hj' : PhysicalGraphBounds.scaledRadial L.val.1 (z.1, CylindricalResidual.chart z.2) ∈
-      PolarCharts.chartDomain a j := by simpa only [he] using hx.2.2.1
-  have H := pressure_periodized_physical sys hh f G L ha hd j z hz hb' hj'
-  simp only [he] at H
-  exact H
-
-include hPhi in
-theorem labelPotential_germ {x : SpaceTime}
-    (hx : x ∈ interior (referencePatch (h := h) f L a b delta j)) :
-    labelPotential sys hh f L a =ᶠ[𝓝 x]
-      ActualPeriodizedSignedRealization.physicalPotential (f.primary L)
-        (layout sys hh L.val L.property 0) (f.view L) (f.state L) (f.column L) delta :=
-  eventually_of_mem (isOpen_interior.mem_nhds hx) (fun _ hy =>
-    labelPotential_eq_reference sys hh f G L hPhi ha hd j (interior_subset hy))
-
-theorem labelPressure_germ {x : SpaceTime}
-    (hx : x ∈ interior (referencePatch (h := h) f L a b delta j)) :
-    labelPressure sys hh f L a =ᶠ[𝓝 x]
-      ActualPeriodizedSignedRealization.physicalPressure (f.primary L)
-        (layout sys hh L.val L.property 0) (f.view L) (f.state L) (f.column L) delta :=
-  eventually_of_mem (isOpen_interior.mem_nhds hx) (fun _ hy =>
-    labelPressure_eq_reference sys hh f G L ha hd j (interior_subset hy))
-
-include hPhi in
-theorem labelVelocity_eq_reference {x : SpaceTime}
-    (hx : x ∈ interior (referencePatch (h := h) f L a b delta j)) :
-    SpatialCurl.spatialCurl (labelPotential sys hh f L a) x =
-      ActualPeriodizedSignedRealization.physicalVelocity (f.primary L)
-        (layout sys hh L.val L.property 0) (f.view L) (f.state L) (f.column L) delta x :=
-  PhysicalCurlCovariance.spatialCurl_congr (labelPotential_germ sys hh f G L hPhi ha hd j hx)
-
-include hPhi in
-theorem labelPotential_jets_eq_reference {x : SpaceTime}
-    (hx : x ∈ interior (referencePatch (h := h) f L a b delta j)) (m : ℕ) :
-    iteratedFDeriv ℝ m (labelPotential sys hh f L a) x =
-      iteratedFDeriv ℝ m (ActualPeriodizedSignedRealization.physicalPotential (f.primary L)
-        (layout sys hh L.val L.property 0) (f.view L) (f.state L) (f.column L) delta) x :=
-  PhysicalWaveSum.iteratedFDeriv_eq_of_eventuallyEq
-    (labelPotential_germ sys hh f G L hPhi ha hd j hx) m
 
 end ReferenceGerms
 

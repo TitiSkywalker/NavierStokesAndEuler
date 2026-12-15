@@ -88,24 +88,6 @@ theorem contDiffOn_residual {s : Set SpaceTime} {u : VelocityField} {p : Pressur
   (((contDiffOn_temporalDerivative hs hu).add (contDiffOn_advection hs hu)).sub
     (contDiffOn_spatialLaplacian hs hu)).add (contDiffOn_pressureGradient hs hp)
 
-theorem contDiffOn_residual_product {times : Set ℝ} {u : VelocityField} {p : PressureField}
-    (ht : IsOpen times) (hu : ContDiffOn ℝ ∞ u (times ×ˢ (univ : Set Space)))
-    (hp : ContDiffOn ℝ ∞ p (times ×ˢ (univ : Set Space))) :
-    ContDiffOn ℝ ∞ (fun z => navierStokesResidual u p z.1 z.2)
-      (times ×ˢ (univ : Set Space)) :=
-  contDiffOn_residual (ht.prod isOpen_univ) hu hp
-
-/-- The candidate's relative smoothness hypotheses suffice at all interior times. -/
-theorem contDiffOn_residual_interior {u : VelocityField} {p : PressureField}
-    (hu : ContDiffOn ℝ ∞ u preSingularDomain)
-    (hp : ContDiffOn ℝ ∞ p preSingularDomain) :
-    ContDiffOn ℝ ∞ (fun z => navierStokesResidual u p z.1 z.2)
-      (Ioo (0 : ℝ) 1 ×ˢ (univ : Set Space)) := by
-  have hsub : Ioo (0 : ℝ) 1 ×ˢ (univ : Set Space) ⊆ preSingularDomain := by
-    intro z hz
-    exact ⟨⟨hz.1.1.le, hz.1.2⟩, hz.2⟩
-  exact contDiffOn_residual_product isOpen_Ioo (hu.mono hsub) (hp.mono hsub)
-
 /-! ## Exact spatial periods -/
 
 /-- A spatial unit period passes to the actual derivative of the spatial
@@ -185,17 +167,6 @@ theorem residual_periods {u : VelocityField} {p : PressureField} {times : Set �
   unfold navierStokesResidual
   dsimp only at htime hadv hlap hgrad ⊢
   rw [htime, hadv, hlap, hgrad]
-
-theorem residual_periods_interior {u : VelocityField} {p : PressureField}
-    (hu : UnitSpatialPeriodsOn (Ico (0 : ℝ) 1) u)
-    (hp : UnitSpatialPeriodsOn (Ico (0 : ℝ) 1) p) :
-    UnitSpatialPeriodsOn (Ioo (0 : ℝ) 1)
-      (fun z => navierStokesResidual u p z.1 z.2) := by
-  apply residual_periods isOpen_Ioo
-  · intro t ht x i
-    exact hu t ⟨ht.1.le, ht.2⟩ x i
-  · intro t ht x i
-    exact hp t ⟨ht.1.le, ht.2⟩ x i
 
 /-! ## Locality, without differentiability assumptions -/
 
@@ -283,12 +254,6 @@ theorem residual_eq_zero_of_eventually_zero {u : VelocityField} {p : PressureFie
     {z : SpaceTime} (hu : u =ᶠ[𝓝 z] (fun _ => 0))
     (hp : p =ᶠ[𝓝 z] (fun _ => 0)) : navierStokesResidual u p z.1 z.2 = 0 := by
   simpa only [zero_residual] using residual_congr hu hp
-
-theorem residual_eventually_zero {u : VelocityField} {p : PressureField}
-    {z : SpaceTime} (hu : u =ᶠ[𝓝 z] (fun _ => 0))
-    (hp : p =ᶠ[𝓝 z] (fun _ => 0)) :
-    (fun w => navierStokesResidual u p w.1 w.2) =ᶠ[𝓝 z] (fun _ => 0) := by
-  simpa only [zero_residual] using residual_eventuallyEq hu hp
 
 end
 

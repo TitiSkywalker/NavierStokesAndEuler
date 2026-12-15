@@ -50,8 +50,6 @@ def bump : ContDiffBump (0 : ℝ) where
 
 def translatedBump (k : ℤ) (x : ℝ) : ℝ := bump (x - k)
 
-theorem translatedBump_nonneg (k : ℤ) (x : ℝ) : 0 ≤ translatedBump k x := bump.nonneg
-
 theorem translatedBump_smooth (k : ℤ) : ContDiff ℝ ∞ (translatedBump k) :=
   bump.contDiff.comp (contDiff_id.sub contDiff_const)
 
@@ -112,9 +110,6 @@ theorem denominatorSquared_smooth : ContDiff ℝ ∞ denominatorSquared :=
 def lineMask (k : ℤ) (x : ℝ) : ℝ :=
   translatedBump k x / Real.sqrt (denominatorSquared x)
 
-theorem lineMask_nonneg (k : ℤ) (x : ℝ) : 0 ≤ lineMask k x :=
-  div_nonneg (translatedBump_nonneg k x) (Real.sqrt_nonneg _)
-
 theorem lineMask_smooth (k : ℤ) : ContDiff ℝ ∞ (lineMask k) :=
   (translatedBump_smooth k).div
     (denominatorSquared_smooth.sqrt (fun x => (denominatorSquared_pos x).ne'))
@@ -132,10 +127,6 @@ theorem lineMask_support (k : ℤ) :
 theorem lineMask_tsupport (k : ℤ) :
     tsupport (lineMask k) = Icc ((k : ℝ) - 1) ((k : ℝ) + 1) := by
   rw [tsupport, lineMask_support, closure_Ioo (by linarith : (k : ℝ) - 1 ≠ k + 1)]
-
-theorem lineMask_compactSupport (k : ℤ) : HasCompactSupport (lineMask k) := by
-  rw [HasCompactSupport, lineMask_tsupport]
-  exact isCompact_Icc
 
 theorem lineMask_locallyFinite : LocallyFinite fun k => tsupport (lineMask k) := by
   simpa only [lineMask_tsupport] using integer_intervals_locallyFinite
@@ -172,9 +163,6 @@ theorem lineMask_eq_translate (k : ℤ) (x : ℝ) :
   simp only [lineMask, translatedBump, Int.cast_zero, sub_zero, denominatorSquared_sub_int]
 
 def gridMask (δ : ℝ) (k : ℤ) (x : ℝ) : ℝ := lineMask k (x / δ)
-
-theorem gridMask_nonneg (δ : ℝ) (k : ℤ) (x : ℝ) : 0 ≤ gridMask δ k x :=
-  lineMask_nonneg _ _
 
 theorem gridMask_smooth (δ : ℝ) (k : ℤ) : ContDiff ℝ ∞ (gridMask δ k) :=
   (lineMask_smooth k).comp (contDiff_id.div_const δ)
@@ -221,10 +209,6 @@ theorem locallyFinite_iInter {ι κ X : Type*} [Fintype ι] [TopologicalSpace X]
 
 def productMask {d : ℕ} (δ : ℝ) (k : Fin d → ℤ) (x : Fin d → ℝ) : ℝ :=
   ∏ j, gridMask δ (k j) (x j)
-
-theorem productMask_nonneg {d : ℕ} (δ : ℝ) (k : Fin d → ℤ) (x : Fin d → ℝ) :
-    0 ≤ productMask δ k x :=
-  Finset.prod_nonneg fun _ _ => gridMask_nonneg _ _ _
 
 theorem productMask_smooth {d : ℕ} (δ : ℝ) (k : Fin d → ℤ) :
     ContDiff ℝ ∞ (productMask δ k) := by
@@ -326,20 +310,6 @@ theorem rescale_jet_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
       mul_le_mul (hC _) (pow_le_pow_left₀ (norm_nonneg g) hg m)
         (pow_nonneg (norm_nonneg g) _) ((norm_nonneg _).trans (hC x))
 
-theorem gridMask_all_jet_bounds (m : ℕ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (δ : ℝ), 0 < δ → ∀ (k : ℤ) (x : ℝ),
-      ‖iteratedFDeriv ℝ m (gridMask δ k) x‖ ≤ C / δ ^ m := by
-  obtain ⟨C, hC, hbound⟩ := exists_uniform_jet_bound (lineMask_smooth 0) (lineMask_compactSupport 0) m
-  refine ⟨C, hC, fun δ hδ k x => ?_⟩
-  have heq : gridMask δ k = fun y => lineMask 0 (δ⁻¹ • y - (k : ℝ)) := by
-    funext y
-    rw [gridMask, lineMask_eq_translate]
-    congr 1
-    simp [div_eq_mul_inv, mul_comm]
-  rw [heq]
-  simpa [abs_inv, abs_of_pos hδ, div_eq_mul_inv] using
-    rescale_jet_bound (lineMask_smooth 0) hbound δ⁻¹ (k : ℝ) x
-
 theorem productMask_eq_rescale {d : ℕ} (δ : ℝ) (k : Fin d → ℤ) (x : Fin d → ℝ) :
     productMask δ k x = productMask 1 0 (δ⁻¹ • x - fun j => (k j : ℝ)) := by
   unfold productMask gridMask
@@ -387,10 +357,6 @@ theorem logCoordinate_window {q : ℝ} (hq : 0 < q) :
 /-- A single compact annular profile; its zero extension is smooth at zero. -/
 def dyadicProfile (q : ℝ) : ℝ := if 0 < q then lineMask 0 (logCoordinate q) else 0
 
-theorem dyadicProfile_nonneg (q : ℝ) : 0 ≤ dyadicProfile q := by
-  unfold dyadicProfile
-  split_ifs <;> first | exact lineMask_nonneg _ _ | exact le_rfl
-
 theorem dyadicProfile_support : support dyadicProfile = Ioo (1 / 2 : ℝ) 2 := by
   ext q
   by_cases hq : 0 < q
@@ -425,10 +391,6 @@ theorem dyadicProfile_smooth : ContDiff ℝ ∞ dyadicProfile := by
 theorem dyadicProfile_tsupport : tsupport dyadicProfile = Icc (1 / 2 : ℝ) 2 := by
   rw [tsupport, dyadicProfile_support, closure_Ioo (by norm_num : (1 / 2 : ℝ) ≠ 2)]
 
-theorem dyadicProfile_compactSupport : HasCompactSupport dyadicProfile := by
-  rw [HasCompactSupport, dyadicProfile_tsupport]
-  exact isCompact_Icc
-
 def integerQ (n : ℤ) : ℝ := (2 : ℝ) ^ (-(n : ℝ))
 
 theorem integerQ_pos (n : ℤ) : 0 < integerQ n := Real.rpow_pos_of_pos (by norm_num) _
@@ -440,8 +402,6 @@ theorem integerQ_nat (n : ℕ) : integerQ (n : ℤ) = ChartScales.Q n := by
   simp [integerQ, ChartScales.Q, SlotColoring.dyadicQ]
 
 def dyadicMask (n : ℤ) (q : ℝ) : ℝ := dyadicProfile (q / integerQ n)
-
-theorem dyadicMask_nonneg (n : ℤ) (q : ℝ) : 0 ≤ dyadicMask n q := dyadicProfile_nonneg _
 
 theorem dyadicMask_smooth (n : ℤ) : ContDiff ℝ ∞ (dyadicMask n) :=
   dyadicProfile_smooth.comp (contDiff_id.div_const _)
@@ -491,18 +451,6 @@ theorem dyadicMask_locallyFinite :
   ext q
   change dyadicMask n q ≠ 0 ↔ lineMask n (logCoordinate q) ≠ 0
   rw [dyadicMask_eq_line n q.property]
-
-theorem dyadicMask_all_jet_bounds (m : ℕ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (n : ℤ) (q : ℝ),
-      ‖iteratedFDeriv ℝ m (dyadicMask n) q‖ ≤ C / integerQ n ^ m := by
-  obtain ⟨C, hC, hbound⟩ := exists_uniform_jet_bound dyadicProfile_smooth dyadicProfile_compactSupport m
-  refine ⟨C, hC, fun n q => ?_⟩
-  have heq : dyadicMask n = fun y => dyadicProfile ((integerQ n)⁻¹ • y - 0) := by
-    funext y
-    simp [dyadicMask, div_eq_mul_inv, mul_comm]
-  rw [heq]
-  simpa [abs_inv, abs_of_pos (integerQ_pos n), div_eq_mul_inv] using
-    rescale_jet_bound dyadicProfile_smooth hbound (integerQ n)⁻¹ (0 : ℝ) q
 
 theorem dyadicMask_zero_of_neg {q : ℝ} (hq : 0 < q) (hq1 : q ≤ 1)
     {n : ℤ} (hn : n < 0) : dyadicMask n q = 0 := by
@@ -569,9 +517,6 @@ theorem nativeSpacing_pos {n : ℕ} (hn : 1 ≤ n) : 0 < nativeSpacing n :=
 def slowMask (n : ℕ) (k : SlotColoring.Grid) (x : SlotColoring.Position) : ℝ :=
   productMask (nativeSpacing n) k x
 
-theorem slowMask_nonneg (n : ℕ) (k : SlotColoring.Grid) (x : SlotColoring.Position) :
-    0 ≤ slowMask n k x := productMask_nonneg _ _ _
-
 theorem slowMask_smooth (n : ℕ) (k : SlotColoring.Grid) : ContDiff ℝ ∞ (slowMask n k) :=
   productMask_smooth _ _
 
@@ -582,18 +527,10 @@ theorem slowMask_locallyFinite (n : ℕ) :
     LocallyFinite fun k : SlotColoring.Grid => tsupport (slowMask n k) :=
   (productMask_locallyFinite _).closure
 
-theorem slowMask_compactSupport {n : ℕ} (hn : 1 ≤ n) (k : SlotColoring.Grid) :
-    HasCompactSupport (slowMask n k) := productMask_compactSupport _ (nativeSpacing_pos hn) _
-
 theorem slowMask_tsupport_subset {n : ℕ} (hn : 1 ≤ n) (k : SlotColoring.Grid) :
     tsupport (slowMask n k) ⊆ Set.pi univ (fun j =>
       Icc (nativeSpacing n * k j - nativeSpacing n) (nativeSpacing n * k j + nativeSpacing n)) :=
   productMask_tsupport_subset _ (nativeSpacing_pos hn) _
-
-theorem slowMask_jet_tsupport_subset {n : ℕ} (hn : 1 ≤ n) (k : SlotColoring.Grid) (m : ℕ) :
-    tsupport (iteratedFDeriv ℝ m (slowMask n k)) ⊆ Set.pi univ (fun j =>
-      Icc (nativeSpacing n * k j - nativeSpacing n) (nativeSpacing n * k j + nativeSpacing n)) :=
-  (tsupport_iteratedFDeriv_subset m).trans (slowMask_tsupport_subset hn k)
 
 /-- Every fixed jet costs the fixed power `S^(3m)`, uniformly in all grid nodes. -/
 theorem slowMask_all_jet_bounds (m : ℕ) :
@@ -616,10 +553,6 @@ theorem slowCoordinates_smooth (D : ℝ) (n : ℕ) : ContDiff ℝ ∞ (slowCoord
 
 def physicalSlowMask (D : ℝ) (n : ℕ) (k : SlotColoring.Grid) (x : SlotColoring.Position) : ℝ :=
   slowMask n k (slowCoordinates D n x)
-
-theorem physicalSlowMask_smooth (D : ℝ) (n : ℕ) (k : SlotColoring.Grid) :
-    ContDiff ℝ ∞ (physicalSlowMask D n k) :=
-  (slowMask_smooth n k).comp (slowCoordinates_smooth D n)
 
 theorem physicalSlowMask_sum_sq (D : ℝ) (n : ℕ) (x : SlotColoring.Position) :
     (∑ᶠ k : SlotColoring.Grid, physicalSlowMask D n k x ^ 2) = 1 :=
@@ -659,11 +592,6 @@ theorem physicalSlowMask_tsupport_smallBox (D : ℝ) {n : ℕ} (hn : 1 ≤ n)
     constructor <;> nlinarith
   · exact (isCompact_univ_pi fun _ => isCompact_Icc).isClosed
 
-theorem physicalSlowMask_compactSupport (D : ℝ) {n : ℕ} (hn : 1 ≤ n)
-    (k : SlotColoring.Grid) : HasCompactSupport (physicalSlowMask D n k) :=
-  (isCompact_univ_pi fun _ => isCompact_Icc).of_isClosed_subset isClosed_closure
-    (physicalSlowMask_tsupport_smallBox D hn k)
-
 /-- The constructed masks fit inside the exact enlarged boxes already colored
 in `SlotColoring`, for either pulse sign. -/
 theorem physicalSlowMask_tsupport_subset_physicalBox (D : ℝ) {n : ℕ} (hn : 1 ≤ n)
@@ -675,31 +603,6 @@ theorem physicalSlowMask_tsupport_subset_physicalBox (D : ℝ) {n : ℕ} (hn : 1
   change |x j - SlotColoring.width D j n * (k j : ℝ)| ≤ 2 * SlotColoring.width D j n
   rw [abs_le]
   constructor <;> linarith [hj.1, hj.2]
-
-theorem physicalSlowMask_jet_tsupport_subset_physicalBox (D : ℝ) {n : ℕ} (hn : 1 ≤ n)
-    (k : SlotColoring.Grid) (sign : Bool) (m : ℕ) :
-    tsupport (iteratedFDeriv ℝ m (physicalSlowMask D n k)) ⊆
-      SlotColoring.physicalBox D (n, k, sign) :=
-  (tsupport_iteratedFDeriv_subset m).trans (physicalSlowMask_tsupport_subset_physicalBox D hn k sign)
-
-def labelMask (n : ℕ) (k : SlotColoring.Grid) (p : ℝ × SlotColoring.Position) : ℝ :=
-  dyadicMask (n : ℤ) p.1 * slowMask n k p.2
-
-theorem labelMask_nonneg (n : ℕ) (k : SlotColoring.Grid) (p : ℝ × SlotColoring.Position) :
-    0 ≤ labelMask n k p := mul_nonneg (dyadicMask_nonneg _ _) (slowMask_nonneg _ _ _)
-
-theorem labelMask_smooth (n : ℕ) (k : SlotColoring.Grid) : ContDiff ℝ ∞ (labelMask n k) :=
-  ((dyadicMask_smooth _).comp contDiff_fst).mul ((slowMask_smooth _ _).comp contDiff_snd)
-
-theorem labelMask_compactSupport {n : ℕ} (hn : 1 ≤ n) (k : SlotColoring.Grid) :
-    HasCompactSupport (labelMask n k) := by
-  have hc : IsCompact (tsupport (dyadicMask (n : ℤ)) ×ˢ tsupport (slowMask n k)) :=
-    (dyadicMask_compactSupport _).prod (slowMask_compactSupport hn k)
-  apply hc.of_isClosed_subset isClosed_closure
-  apply closure_minimal _ hc.isClosed
-  intro p hp
-  have h := mul_ne_zero_iff.mp hp
-  exact ⟨subset_closure h.1, subset_closure h.2⟩
 
 theorem locallyFinite_pair_inter {ι κ X : Type*} [TopologicalSpace X]
     {U : ι → Set X} {V : ι → κ → Set X}
@@ -718,24 +621,6 @@ theorem locallyFinite_pair_inter {ι κ X : Type*} [TopologicalSpace X]
   apply Finset.mem_biUnion.mpr
   refine ⟨i, hi, Finset.mem_image.mpr ⟨k, ?_, rfl⟩⟩
   exact (hfW i).mem_toFinset.mpr ⟨y, hyV, mem_iInter₂.mp hyW i hi⟩
-
-theorem labelMask_locallyFinite :
-    LocallyFinite fun p : ℕ × SlotColoring.Grid =>
-      support (fun z : Ioi (0 : ℝ) × SlotColoring.Position => labelMask p.1 p.2 (z.1, z.2)) := by
-  have hnat : LocallyFinite fun n : ℕ =>
-      support (fun q : Ioi (0 : ℝ) => dyadicMask (n : ℤ) q) :=
-    dyadicMask_locallyFinite.comp_injective Int.ofNat_injective
-  have houter := hnat.preimage_continuous
-    (continuous_fst : Continuous (Prod.fst : Ioi (0 : ℝ) × SlotColoring.Position → Ioi (0 : ℝ)))
-  have hinner (n : ℕ) : LocallyFinite fun k : SlotColoring.Grid =>
-      (Prod.snd : Ioi (0 : ℝ) × SlotColoring.Position → SlotColoring.Position) ⁻¹'
-        support (slowMask n k) :=
-    ((slowMask_locallyFinite n).subset fun _ => subset_closure).preimage_continuous continuous_snd
-  have h := locallyFinite_pair_inter houter hinner
-  convert! h using 1
-  funext p
-  ext z
-  simp only [mem_support, labelMask, mul_ne_zero_iff, mem_inter_iff, mem_preimage]
 
 /-- Finite support makes an ordinary sum over pairs equal its iterated sum. -/
 theorem finsum_pair_eq {ι κ : Type*} {f : ι × κ → ℝ} (hf : (support f).Finite) :
@@ -764,40 +649,5 @@ theorem finsum_pair_eq {ι κ : Type*} {f : ι × κ → ℝ} (hf : (support f).
   apply Finset.sum_congr rfl
   intro i _
   exact (finsum_eq_sum_of_support_subset _ (fun k hk => hB hk)).symm
-
-/-- The exact normalized squared partition obtained by multiplying dyadic and
-slow-grid masks; any lower band cutoff can be imposed by shrinking `q`. -/
-theorem labelMask_tail_sum_sq (N : ℕ) {p : ℝ × SlotColoring.Position}
-    (hq : 0 < p.1) (hqN : p.1 ≤ ChartScales.Q N) :
-    (∑ᶠ n : ℕ, ∑ᶠ k : SlotColoring.Grid, labelMask (n + N) k p ^ 2) = 1 := by
-  have hs (n : ℕ) : (∑ᶠ k : SlotColoring.Grid, labelMask n k p ^ 2) = dyadicMask (n : ℤ) p.1 ^ 2 := by
-    have hfinite : (support (fun k : SlotColoring.Grid => slowMask n k p.2 ^ 2)).Finite := by
-      apply ((productMask_locallyFinite (nativeSpacing n)).point_finite p.2).subset
-      intro k hk hz
-      exact hk (by simp [slowMask, hz])
-    simp only [labelMask, mul_pow]
-    rw [← mul_finsum _ _, slowMask_sum_sq, mul_one]
-  simp_rw [hs]
-  exact dyadicMask_tail_sum_sq N hq hqN
-
-theorem labelMask_tail_total_sum_sq (N : ℕ) {p : ℝ × SlotColoring.Position}
-    (hq : 0 < p.1) (hqN : p.1 ≤ ChartScales.Q N) :
-    (∑ᶠ a : ℕ × SlotColoring.Grid, labelMask (a.1 + N) a.2 p ^ 2) = 1 := by
-  have hf : (support (fun a : ℕ × SlotColoring.Grid => labelMask a.1 a.2 p)).Finite :=
-    labelMask_locallyFinite.point_finite (⟨p.1, hq⟩, p.2)
-  have hinj : Function.Injective (fun a : ℕ × SlotColoring.Grid => (a.1 + N, a.2)) := by
-    intro a b h
-    apply Prod.ext
-    · have he := congrArg Prod.fst h
-      exact Nat.add_right_cancel he
-    · simpa only [] using congrArg (fun z : ℕ × SlotColoring.Grid => z.2) h
-  have hp := hf.preimage hinj.injOn
-  have hs : (support (fun a : ℕ × SlotColoring.Grid => labelMask (a.1 + N) a.2 p ^ 2)).Finite := by
-    apply hp.subset
-    intro a ha hzero
-    change labelMask (a.1 + N) a.2 p = 0 at hzero
-    exact ha (by change labelMask (a.1 + N) a.2 p ^ 2 = 0; rw [hzero]; norm_num)
-  rw [finsum_pair_eq hs]
-  exact labelMask_tail_sum_sq N hq hqN
 
 end NavierStokes.SquaredPartition

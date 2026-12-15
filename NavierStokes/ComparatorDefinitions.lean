@@ -74,19 +74,6 @@ theorem divergence_const (c : ℝ^n) (x : ℝ^n) :
     ∇⬝ (fun _ : ℝ^n => c) x = 0 := by
   simp [divergence]
 
-/-- Divergence is additive at points where both vector fields are differentiable. -/
-theorem divergence_add {v w : ℝ^n → ℝ^n} {x : ℝ^n}
-    (hv : DifferentiableAt ℝ v x) (hw : DifferentiableAt ℝ w x) :
-    ∇⬝ (fun y => v y + w y) x = ∇⬝ v x + ∇⬝ w x := by
-  rw [divergence, fderiv_fun_add hv hw]
-  exact map_add _ _ _
-
-/-- Divergence commutes with scalar multiplication at differentiability points. -/
-theorem divergence_smul (c : ℝ) {v : ℝ^n → ℝ^n} {x : ℝ^n}
-    (hv : DifferentiableAt ℝ v x) : ∇⬝ (fun y => c • v y) x = c * ∇⬝ v x := by
-  rw [divergence, fderiv_fun_const_smul hv c]
-  simp [divergence]
-
 /--
 A function $f : \mathbb{R}^n \to \alpha$ is 1-periodic if it is periodic in each
 coordinate with period $1$, i.e. $f(x + e_i) = f(x)$ for each unit vector $e_i$.

@@ -287,16 +287,6 @@ theorem curlRemainder_contDiffAt (K : ℝ) {R : D → ℝ} {Vr Vθ Vz : D → D}
   rw [he]
   exact (cylindricalCurl_contDiffAt hR hRn hr hθ hz hB).const_smul (inverseCarrier K)
 
-theorem realizedCoefficient_contDiffAt (K : ℝ) {R : D → ℝ} {Vr Vθ Vz : D → D}
-    {Φ : D → ℝ} {a : D → ComplexVector} {x : D}
-    (hR : ContDiffAt ℝ ∞ R x) (hRn : R x ≠ 0)
-    (hr : ContDiffAt ℝ ∞ Vr x) (hθ : ContDiffAt ℝ ∞ Vθ x) (hz : ContDiffAt ℝ ∞ Vz x)
-    (hΦ : ContDiffAt ℝ ∞ Φ x) (ha : ContDiffAt ℝ ∞ a x)
-    (hn : phaseNormal R Vr Vθ Vz Φ x ≠ 0) :
-    ContDiffAt ℝ ∞ (realizedCoefficient K R Vr Vθ Vz Φ a) x :=
-  ha.add (curlRemainder_contDiffAt K hR hRn hr hθ hz
-    (normalCoefficient_contDiffAt (phaseNormal_contDiffAt hR hRn hr hθ hz hΦ) ha hn))
-
 /-- Curl realization itself uses the first coefficient derivatives and
 tangency at the selected point, with no surrounding geometric identities. -/
 theorem cylindricalCurl_vectorPotential_of_differentiable
@@ -420,50 +410,6 @@ theorem realizedCoefficient_divergence_at {K : ℝ} (hK : K ≠ 0)
     G.radial_smooth G.angular_smooth G.axial_smooth hΦ ha hn ht)]
   exact divergence_curl_zero_at G (vectorPotential_contDiffAt K G.radius_smooth G.radius_ne
     G.radial_smooth G.angular_smooth G.axial_smooth hΦ ha hn)
-
-theorem cylindricalDivergence_contDiffAt {R : D → ℝ} {Vr Vθ Vz : D → D}
-    {a : D → ComplexVector} {x : D}
-    (hR : ContDiffAt ℝ ∞ R x) (hRn : R x ≠ 0)
-    (hr : ContDiffAt ℝ ∞ Vr x) (hθ : ContDiffAt ℝ ∞ Vθ x) (hz : ContDiffAt ℝ ∞ Vz x)
-    (ha : ContDiffAt ℝ ∞ a x) : ContDiffAt ℝ ∞ (cylindricalDivergence R Vr Vθ Vz a) x := by
-  have hai := contDiffAt_pi.mp ha
-  exact (((contDiffAt_along hr (hai 0)).add ((hR.inv hRn).smul (hai 0))).add
-    ((hR.inv hRn).smul (contDiffAt_along hθ (hai 1)))).add (contDiffAt_along hz (hai 2))
-
-omit [NormedSpace ℝ D] in
-theorem eq_zero_of_mem_closure {E : Type*} [NormedAddCommGroup E]
-    {f : D → E} {C : Set D} {x : D} (hf : ContinuousAt f x)
-    (hx : x ∈ closure C) (hzero : EqOn f (fun _ => 0) C) : f x = 0 := by
-  have hm := mem_closure_image hf hx
-  have hs : f '' C ⊆ ({0} : Set E) := by
-    rintro y ⟨z, hz, rfl⟩
-    exact hzero hz
-  have he := closure_mono hs hm
-  simpa only [closure_singleton, mem_singleton_iff] using he
-
-/-- A second legitimate boundary interface: tangency on a set whose interior
-approaches the selected point.  Continuity of the actual divergence is derived
-from the supplied ambient jets. -/
-theorem realizedCoefficient_divergence_of_mem_closure_interior {K : ℝ} (hK : K ≠ 0)
-    {R : D → ℝ} {Vr Vθ Vz : D → D} {Φ : D → ℝ} {a : D → ComplexVector} {C : Set D} {x : D}
-    (hG : ∀ y ∈ C, GeometryAt R Vr Vθ Vz y)
-    (hΦ : ∀ y ∈ C, ContDiffAt ℝ ∞ Φ y) (ha : ∀ y ∈ C, ContDiffAt ℝ ∞ a y)
-    (hn : ∀ y ∈ C, phaseNormal R Vr Vθ Vz Φ y ≠ 0)
-    (ht : ∀ y ∈ C, normalDot (phaseNormal R Vr Vθ Vz Φ y) (a y) = 0)
-    (hx : x ∈ C) (hclosure : x ∈ closure (interior C)) :
-    cylindricalDivergence R Vr Vθ Vz
-      (vectorMode K Φ (realizedCoefficient K R Vr Vθ Vz Φ a)) x = 0 := by
-  have G := hG x hx
-  have hc := realizedCoefficient_contDiffAt K G.radius_smooth G.radius_ne
-    G.radial_smooth G.angular_smooth G.axial_smooth (hΦ x hx) (ha x hx) (hn x hx)
-  apply eq_zero_of_mem_closure
-    (cylindricalDivergence_contDiffAt G.radius_smooth G.radius_ne G.radial_smooth G.angular_smooth
-      G.axial_smooth (vectorMode_contDiffAt K (hΦ x hx) hc)).continuousAt hclosure
-  intro y hy
-  have hyC := interior_subset hy
-  apply realizedCoefficient_divergence_at hK (hG y hyC) (hΦ y hyC) (ha y hyC) (hn y hyC)
-  filter_upwards [isOpen_interior.mem_nhds hy] with z hz
-  exact ht z (interior_subset hz)
 
 end Curl
 
@@ -611,36 +557,6 @@ section Copies
 
 variable {I : Type} {a : PeriodizedWaveBounds.CopyData D I} {s : StripData D}
   {d : GraphDirections D} {C : ℕ → I → Set D} {P : ℕ → I → D → ℝ} {α κ : ℝ}
-
-theorem rawJets_of_localInput
-    (h : LocalizedWaveBounds.InputBounds s C P α κ d (LocalizedWaveBounds.rawFamily a))
-    (hψ : LocalizedWaveBounds.LocalUnweighted s C 0 a.cutoff)
-    (n : ℕ) (i : I) {x : D} (hx : x ∈ s.domain) (hi : x ∈ C n i)
-    (hΦ : ContDiffAt ℝ ∞ (a.background.phase n) x)
-    (hR : a.background.radius n x ≠ 0) (hN : a.background.normal s d n x ≠ 0) :
-    RawJetsAt (a.raw i) s d (fun n => a.cutoff n i) n x :=
-  ⟨h.radial_profile.smooth n i x hx hi, hΦ, h.radius.smooth n i x hx hi,
-    (h.radial_base.smooth n i x hx hi).differentiableAt (by simp),
-    (h.frequency_base.smooth n i x hx hi).differentiableAt (by simp),
-    (h.axial_base.smooth n i x hx hi).differentiableAt (by simp),
-    contDiffAt_pi.mpr (fun j => (h.amplitude j).smooth n i x hx hi),
-    (h.pressure.smooth n i x hx hi).differentiableAt (by simp),
-    hψ.smooth n i x hx hi, hR, hN⟩
-
-theorem native_cancellation_of_principal
-    (h : LocalizedWaveBounds.InputBounds s C P α κ d (LocalizedWaveBounds.rawFamily a))
-    (hψ : LocalizedWaveBounds.LocalUnweighted s C 0 a.cutoff)
-    (n : ℕ) (i : I) {x : D} (hx : x ∈ s.domain) (hi : x ∈ C n i)
-    (hΦ : ContDiffAt ℝ ∞ (a.background.phase n) x)
-    (hR : a.background.radius n x ≠ 0) (hN : a.background.normal s d n x ≠ 0)
-    (g : AngularData (a.raw i) s d (fun n => a.cutoff n i) n)
-    (hDr : along (d.radialField n) (a.background.radius n) x = 1)
-    (hsolve : (a.raw i).principal s d n x = -a.source n x) :
-    (a.corrected s d i).harmonicResidual s d n x +
-        (fun j => a.source n x j * carrier (a.background.frequency n) (a.background.phase n) x) =
-      (fun j => (a.localGood s d n i x j + a.localGaussian d n i x j) *
-        carrier (a.background.frequency n) (a.background.phase n) x) :=
-  (rawJets_of_localInput h hψ n i hx hi hΦ hR hN).cancellation g hDr a.source hsolve
 
 theorem native_realizes_curl_at (n : ℕ) (i : I) (x : D)
     (h : RawJetsAt (a.raw i) s d (fun n => a.cutoff n i) n x)

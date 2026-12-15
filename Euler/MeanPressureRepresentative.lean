@@ -39,11 +39,6 @@ theorem pathRepresentative_ae (T : ℝ) (p : C(Icc (0 : ℝ) T,L2))
     (hp : ContDiff ℝ ∞ (fun a : Space => pathTranslation T a p)) (t : Icc (0 : ℝ) T) :
     (p t : Space → Space) =ᵐ[volume] pathRepresentative T p hp t := representative_ae _ _
 
-theorem pathRepresentative_continuous (T : ℝ) (p : C(Icc (0 : ℝ) T,L2))
-    (hp : ContDiff ℝ ∞ (fun a : Space => pathTranslation T a p)) :
-    Continuous (fun z : Icc (0 : ℝ) T × Space => pathRepresentative T p hp z.1 z.2) :=
-  path_representative_joint_continuous T p hp
-
 /-- An actual L² equation between continuous spatial representatives holds everywhere. -/
 theorem representative_equation (B D R f : L2)
     (hB : SmoothOrbit B) (hD : SmoothOrbit D) (hR : SmoothOrbit R) (hf : SmoothOrbit f)
@@ -109,14 +104,6 @@ theorem pressureScalar_spec (t : Icc (0 : ℝ) T) :
     (s.pressurePath c hc hLower fC t) (s.pressurePath_gradient c hc hLower fC t)
     (pathRepresentative T (s.pressurePath c hc hLower fC) hR t)
     (pathRepresentative_ae T _ hR t) (hAdj.clm_apply (pathRepresentative_smooth T _ hR t))
-
-/-- The source mean pressure has no angular dependence. -/
-def pressureProfile (t : Icc (0 : ℝ) T) (x : Space) (_θ : ℝ) : ℝ :=
-  pressureScalar T hT F F₁ FInv s c hc hLower fC hR t x
-
-theorem pressureProfile_angle_derivative (t : Icc (0 : ℝ) T) (x : Space) (θ : ℝ) :
-    HasDerivAt (pressureProfile T hT F F₁ FInv s c hc hLower fC hR t x) 0 θ :=
-  hasDerivAt_const θ _
 
 /-- The physical pressure force is exactly the actual residual, because the
 inverse-transpose cancels the transpose of the given frame. -/

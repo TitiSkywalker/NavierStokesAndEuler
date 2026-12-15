@@ -41,10 +41,6 @@ theorem position_smooth : ContDiff ℝ ∞ position := by
   · exact contDiff_snd.fst
   · exact contDiff_snd.snd
 
-theorem slow_smooth : ContDiff ℝ ∞ slow :=
-  (contDiff_apply ℝ ℝ 0).prodMk
-    ((contDiff_apply ℝ ℝ 1).prodMk (contDiff_apply ℝ ℝ 2))
-
 theorem norm_slow_sub_le {x y : Position} {c : ℝ}
     (h : ∀ j, |x j - y j| ≤ c) : ‖slow x - slow y‖ ≤ c := by
   change max |x 0 - y 0| (max |x 1 - y 1| |x 2 - y 2|) ≤ c
@@ -109,14 +105,6 @@ theorem representative_enlarged_distance (K : Set Slow) (L : ActiveLabel K)
   simpa only [show (2 : ℝ) + 1 = 3 by norm_num, SquaredPartition.nativeSpacing,
     div_eq_mul_inv] using gridBox_distance hq h₀
 
-theorem representative_support_distance (K : Set Slow) (L : ActiveLabel K)
-    {q : Slow} (hq : q ∈ tsupport (nativeMask L.val.1 L.val.2)) :
-    ‖q - representative K L‖ ≤ 2 / ChartScales.S L.val.1 ^ 3 := by
-  have h₀ := nativeMask_tsupport_subset L.property.1 L.val.2 (representative_mem_tsupport K L)
-  have hq' := nativeMask_tsupport_subset L.property.1 L.val.2 hq
-  simpa only [show (1 : ℝ) + 1 = 2 by norm_num, SquaredPartition.nativeSpacing,
-    div_eq_mul_inv] using gridBox_distance hq' h₀
-
 noncomputable def normalizedSlow (D : ℝ) (n : ℕ) (x : Position) : Slow :=
   slow (SquaredPartition.slowCoordinates D n x)
 
@@ -126,26 +114,6 @@ theorem width_eq_scaled_spacing (D : ℝ) (n : ℕ) (j : Fin 3) :
   unfold SlotColoring.width
   rw [SlotColoring.spacing_eq_scaled_mesh]
   simp only [ChartScales.Q, SquaredPartition.nativeSpacing, ChartScales.S, one_div]
-
-theorem physicalBox_normalizes (D : ℝ) (L : SlotColoring.Label) {x : Position}
-    (hx : x ∈ SlotColoring.physicalBox D L) :
-    normalizedSlow D L.1 x ∈ gridBox L.1 L.2.1 2 := by
-  intro j
-  have hp : 0 < ChartScales.Q L.1 ^ SlotColoring.axisExponent D j :=
-    Real.rpow_pos_of_pos (ChartScales.Q_pos _) _
-  have he : position (normalizedSlow D L.1 x) j -
-      SquaredPartition.nativeSpacing L.1 * (L.2.1 j : ℝ) =
-      (x j - SlotColoring.width D j L.1 * (L.2.1 j : ℝ)) /
-        (ChartScales.Q L.1 ^ SlotColoring.axisExponent D j) := by
-    simp only [normalizedSlow, position_slow, SquaredPartition.slowCoordinates,
-      width_eq_scaled_spacing]
-    field_simp
-  rw [he, abs_div, abs_of_pos hp]
-  apply (div_le_iff₀ hp).mpr
-  have hj := hx j
-  rw [width_eq_scaled_spacing] at hj
-  rw [width_eq_scaled_spacing]
-  nlinarith
 
 theorem physicalMask_nativeMask (D : ℝ) (L : Label) (q : ℝ) (x : Position) :
     PartitionedCovariance.mask D L q x = SquaredPartition.dyadicMask (L.1 : ℤ) q *
@@ -172,18 +140,6 @@ theorem grid_mesh_tendsto_zero :
   have hi : Tendsto (fun n : ℕ => (ChartScales.S n ^ 3)⁻¹) atTop (𝓝 (0 : ℝ)) :=
     hS.inv_tendsto_atTop
   simpa only [div_eq_mul_inv, mul_zero] using hi.const_mul (3 : ℝ)
-
-/-- All enlarged boxes of active sufficiently fine labels lie in a single
-prescribed open base-control chart. -/
-theorem enlarged_eventually_in_chart {K U : Set Slow} (hK : IsCompact K)
-    (hU : IsOpen U) (hKU : K ⊆ U) :
-    ∃ N : ℕ, ∀ L : ActiveLabel K, N ≤ L.val.1 → gridBox L.val.1 L.val.2 2 ⊆ U := by
-  obtain ⟨r, hr, hsub⟩ := hK.exists_cthickening_subset_open hU hKU
-  obtain ⟨N, hN⟩ := eventually_atTop.mp ((tendsto_order.1 grid_mesh_tendsto_zero).2 r hr)
-  refine ⟨N, fun L hL q hq => hsub ?_⟩
-  apply Metric.mem_cthickening_of_dist_le q (representative K L) r K (representative_mem K L)
-  simpa only [dist_eq_norm] using
-    (representative_enlarged_distance K L hq).trans (hN _ hL).le
 
 /-! ## Reference frame and exact unstable-mode parameters -/
 
@@ -252,11 +208,6 @@ theorem ReferenceCone.coupling_neg {F : ℝ} {g : Plane} (h : ReferenceCone F g)
   rw [coupling_eq]
   exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (by linarith [h.frequency_pos]) h.theta_neg)
     (norm_pos_iff.mpr h.shear_ne_zero)
-
-theorem ReferenceCone.normalDirection_theta_neg {F : ℝ} {g : Plane} (h : ReferenceCone F g) :
-    normalDirection g 0 < 0 := by
-  rw [normalDirection_theta]
-  exact div_neg_of_neg_of_pos h.theta_neg (norm_pos_iff.mpr h.shear_ne_zero)
 
 theorem ReferenceCone.coupling_add_norm_pos {F : ℝ} {g : Plane} (h : ReferenceCone F g) :
     0 < coupling F g + ‖g‖ := by
@@ -398,14 +349,6 @@ theorem ParameterBounds.positive_lower {M R F : ℝ} {g : Plane}
     reciprocal_lower hM0 hc.lambda0_pos h.lambda_inv,
     reciprocal_lower hM0 (abs_pos.mpr hc.c0_neg.ne) h.ratio_inv⟩
 
-theorem representative_parameter_bounds {K : Set Slow} (hK : IsCompact K)
-    {F : Slow → ℝ} {g : Slow → Plane} (hF : ContinuousOn F K) (hg : ContinuousOn g K)
-    (hR : ∀ q ∈ K, 0 < q.1) (hc : ∀ q ∈ K, ReferenceCone (F q) (g q)) :
-    ∃ M : ℝ, 1 ≤ M ∧ ∀ L : ActiveLabel K,
-      ParameterBounds M (representative K L).1 (F (representative K L)) (g (representative K L)) := by
-  obtain ⟨M, hM, hb⟩ := compact_parameter_bounds hK hF hg hR hc
-  exact ⟨M, hM, fun L => hb _ (representative_mem K L)⟩
-
 /-! ## A fixed compact set from the actual normalized similarity range -/
 
 /-- Normalized active points, including the limiting time face `T = 0`. -/
@@ -473,9 +416,6 @@ noncomputable def baseChart (a b : ℝ) : Set Slow :=
 theorem baseChart_open (a b : ℝ) : IsOpen (baseChart a b) :=
   isOpen_Ioo.prod (isOpen_Ioo.prod isOpen_Ioo)
 
-theorem baseChart_convex (a b : ℝ) : Convex ℝ (baseChart a b) :=
-  (convex_Ioo _ _).prod ((convex_Ioo _ _).prod (convex_Ioo _ _))
-
 theorem referenceCompact_subset_baseChart {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h < 1 / 2)
     (ha : 0 < a) (hab : a ≤ b) : referenceCompact h a b ⊆ baseChart a b := by
   intro q hq
@@ -484,13 +424,6 @@ theorem referenceCompact_subset_baseChart {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h 
   exact ⟨⟨by linarith [hR.1], by linarith [hR.2]⟩,
     ⟨⟨by linarith [hZ.1], by linarith [hZ.2]⟩,
       ⟨by linarith [hT.1], by linarith [hT.2]⟩⟩⟩
-
-theorem reference_enlarged_eventually_in_chart {h a b : ℝ} (hh : 0 ≤ h)
-    (hh1 : h < 1 / 2) (ha : 0 < a) (hab : a ≤ b) :
-    ∃ N : ℕ, ∀ L : ActiveLabel (referenceCompact h a b), N ≤ L.val.1 →
-      gridBox L.val.1 L.val.2 2 ⊆ baseChart a b :=
-  enlarged_eventually_in_chart (referenceCompact_isCompact hh hh1 ha hab)
-    (baseChart_open a b) (referenceCompact_subset_baseChart hh hh1 ha hab)
 
 theorem normalizedSlow_coordinates (D : ℝ) (n : ℕ) (x : Position) :
     normalizedSlow D n x =
@@ -538,15 +471,6 @@ theorem physicalMask_normalized_mem {h a b : ℝ} (L : Label) {q : ℝ} {x : Pos
   refine ⟨div_nonneg hR (Real.rpow_pos_of_pos hQ _).le, div_nonneg hT hQ.le,
     q / ChartScales.Q L.1, hqn, hnormeq, ?_⟩
   simpa only [hratio] using hX
-
-theorem physicalMask_has_representative {h a b : ℝ} (L : Label) (hL : 1 ≤ L.1)
-    {q : ℝ} {x : Position} (hq : 0 < q) (hR : 0 ≤ x 0) (hT : 0 ≤ x 2)
-    (he : SimilarityCoordinates.forwardScalar (2 * h) (x 1) q = x 2)
-    (hX : x 0 ^ 2 / (2 * q) ∈ Icc a b)
-    (hm : PartitionedCovariance.mask (CoordinateAlgebra.D h) L q x ≠ 0) :
-    ∃ A : ActiveLabel (referenceCompact h a b), A.val = L :=
-  physicalMask_active (referenceCompact h a b) (CoordinateAlgebra.D h) L hL
-    (physicalMask_normalized_mem L hq hR hT he hX hm) hm
 
 /-! ## One target-direction parameter, with uniform mixed-point slack -/
 
@@ -690,25 +614,6 @@ theorem compact_mixed_target {K : Set Slow} (hK : IsCompact K)
   apply (div_lt_iff₀ (neg_pos.mpr hneg)).mpr
   exact sub_pos.mp (hpb q₀ h₀ q hq (hdist.trans_le (min_le_right _ _)))
 
-/-- A single `u` works for the actual selected representatives and every
-active target point in the enlarged boxes of all sufficiently fine labels. -/
-theorem representative_target_choice {K : Set Slow} (hK : IsCompact K)
-    {F : Slow → ℝ} {g T : Slow → Plane}
-    (hF : ContinuousOn F K) (hg : ContinuousOn g K) (hT : ContinuousOn T K)
-    (hc : ∀ q ∈ K, ReferenceCone (F q) (g q))
-    (ht : ∀ q ∈ K, TargetCone (F q) (g q) (T q)) :
-    ∃ u : ℝ, 0 < u ∧ ∃ N : ℕ, ∀ L : ActiveLabel K, N ≤ L.val.1 →
-      ∀ q ∈ K, q ∈ gridBox L.val.1 L.val.2 2 →
-      ⟪T q, normalDirection (g (representative K L))⟫_ℝ < 0 ∧
-      |c0 (F (representative K L)) (g (representative K L)) *
-        ⟪T q, transverseDirection (g (representative K L))⟫_ℝ /
-        ⟪T q, normalDirection (g (representative K L))⟫_ℝ| < slopeRatio u := by
-  obtain ⟨u, δ, hu, hδ, hb⟩ := compact_mixed_target hK hF hg hT hc ht
-  obtain ⟨N, hN⟩ := eventually_atTop.mp ((tendsto_order.1 grid_mesh_tendsto_zero).2 δ hδ)
-  refine ⟨u, hu, N, fun L hL q hq hbox => hb _ (representative_mem K L) q hq ?_⟩
-  simpa only [dist_eq_norm] using
-    (representative_enlarged_distance K L hbox).trans_lt (hN _ hL)
-
 /-- The mixed-point cone has a positive numerical margin independent of
 both points. The single selected `u` is strictly above the supremum. -/
 theorem compact_mixed_target_margin {K : Set Slow} (hK : IsCompact K)
@@ -748,23 +653,6 @@ theorem compact_mixed_target_margin {K : Set Slow} (hK : IsCompact K)
     _ ≤ slopeRatio u₀ + (slopeRatio u - slopeRatio u₀) :=
       add_le_add_right (half_le_self (sub_pos.mpr hgap).le) _
     _ = slopeRatio u := by ring
-
-theorem representative_target_margin {K : Set Slow} (hK : IsCompact K)
-    {F : Slow → ℝ} {g T : Slow → Plane}
-    (hF : ContinuousOn F K) (hg : ContinuousOn g K) (hT : ContinuousOn T K)
-    (hc : ∀ q ∈ K, ReferenceCone (F q) (g q))
-    (ht : ∀ q ∈ K, TargetCone (F q) (g q) (T q)) :
-    ∃ u η : ℝ, 0 < u ∧ 0 < η ∧ ∃ N : ℕ, ∀ L : ActiveLabel K, N ≤ L.val.1 →
-      ∀ q ∈ K, q ∈ gridBox L.val.1 L.val.2 2 →
-      ⟪T q, normalDirection (g (representative K L))⟫_ℝ ≤ -η ∧
-      |c0 (F (representative K L)) (g (representative K L)) *
-        ⟪T q, transverseDirection (g (representative K L))⟫_ℝ /
-        ⟪T q, normalDirection (g (representative K L))⟫_ℝ| + η ≤ slopeRatio u := by
-  obtain ⟨u, η, δ, hu, hη, hδ, hb⟩ := compact_mixed_target_margin hK hF hg hT hc ht
-  obtain ⟨N, hN⟩ := eventually_atTop.mp ((tendsto_order.1 grid_mesh_tendsto_zero).2 δ hδ)
-  refine ⟨u, η, hu, hη, N, fun L hL q hq hbox => hb _ (representative_mem K L) q hq ?_⟩
-  simpa only [dist_eq_norm] using
-    (representative_enlarged_distance K L hbox).trans_lt (hN _ hL)
 
 theorem targetRatio_smul (F : ℝ) (g T : Plane) {a : ℝ} (ha : a ≠ 0) :
     targetRatio F g (a • T) = targetRatio F g T := by

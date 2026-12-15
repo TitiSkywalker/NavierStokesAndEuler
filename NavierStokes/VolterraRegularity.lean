@@ -235,33 +235,11 @@ theorem regularPrimitive_contDiffOn_succ (n : ℕ) (c : ℕ) {R : ℝ} {f : ℝ 
         (fun r hr => (hfirst r hr).deriv)
   simpa only [Nat.cast_add, Nat.cast_one] using hout
 
-theorem regularPrimitive_contDiffOn_infty (c : ℕ) {R : ℝ} {f : ℝ → E}
-    (hf : ContDiffOn ℝ ∞ f (radialDomain R)) :
-    ContDiffOn ℝ ∞ (regularPrimitive c f) (radialDomain R) := by
-  apply contDiffOn_infty.2
-  intro n
-  exact (regularPrimitive_contDiffOn_succ n c (contDiffOn_infty.1 hf n)).of_le (by
-    exact_mod_cast Nat.le_succ n)
-
 end IntegralRegularity
 
 section DiagonalIntegral
 
 variable {ι E : Type*} [Fintype ι] [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-/-- The actual coordinatewise regular inverse, for arbitrary nonnegative
-integer singular exponents. In the six-component system these are
-`(0,0,2,0,3,1)`. -/
-noncomputable def diagonalRegularPrimitive (c : ι → ℕ) (f : ℝ → ι → E) : ℝ → ι → E :=
-  fun r i => regularPrimitive (c i) (fun s => f s i) r
-
-theorem diagonalRegularPrimitive_contDiffOn_succ [CompleteSpace E]
-    (n : ℕ) (c : ι → ℕ) {R : ℝ} {f : ℝ → ι → E}
-    (hf : ContDiffOn ℝ n f (radialDomain R)) :
-    ContDiffOn ℝ (n + 1 : ℕ) (diagonalRegularPrimitive c f) (radialDomain R) := by
-  apply contDiffOn_pi.2
-  intro i
-  exact regularPrimitive_contDiffOn_succ n (c i) (contDiffOn_pi.1 hf i)
 
 end DiagonalIntegral
 
@@ -272,38 +250,6 @@ universe u
 variable {ι : Type*} [Fintype ι]
 variable {B : ℕ → Type u} [∀ j, NormedAddCommGroup (B j)]
   [∀ j, NormedSpace ℝ (B j)] [∀ j, CompleteSpace (B j)]
-
-/-- A genuine radial bootstrap on a sequence of Banach spaces. The next
-level is the larger parameter disk; its bounded Cauchy derivative is folded
-into `A₁`. The only initial regularity imposed on the solution is continuity. -/
-theorem scale_contDiffOn (c : ι → ℕ) {R : ℝ}
-    (W f : ∀ j, ℝ → ι → B j)
-    (A₀ : ∀ j, ℝ → (ι → B j) →L[ℝ] (ι → B j))
-    (A₁ : ∀ j, ℝ → (ι → B (j + 1)) →L[ℝ] (ι → B j))
-    (hW : ∀ j, ContinuousOn (W j) (radialDomain R))
-    (hf : ∀ j, ContDiffOn ℝ ∞ (f j) (radialDomain R))
-    (hA₀ : ∀ j, ContDiffOn ℝ ∞ (A₀ j) (radialDomain R))
-    (hA₁ : ∀ j, ContDiffOn ℝ ∞ (A₁ j) (radialDomain R))
-    (heq : ∀ j, EqOn (W j)
-      (diagonalRegularPrimitive c (fun r =>
-        f j r + (A₀ j r) (W j r) + (A₁ j r) (W (j + 1) r))) (radialDomain R)) :
-    ∀ j, ContDiffOn ℝ ∞ (W j) (radialDomain R) := by
-  have hfinite : ∀ n : ℕ, ∀ j, ContDiffOn ℝ n (W j) (radialDomain R) := by
-    intro n
-    induction n with
-    | zero =>
-        intro j
-        exact contDiffOn_zero.mpr (hW j)
-    | succ n ih =>
-        intro j
-        have hrhs : ContDiffOn ℝ n (fun r =>
-            f j r + (A₀ j r) (W j r) + (A₁ j r) (W (j + 1) r)) (radialDomain R) :=
-          ((contDiffOn_infty.1 (hf j) n).add
-            ((contDiffOn_infty.1 (hA₀ j) n).clm_apply (ih j))).add
-            ((contDiffOn_infty.1 (hA₁ j) n).clm_apply (ih (j + 1)))
-        exact (diagonalRegularPrimitive_contDiffOn_succ n c hrhs).congr (heq j)
-  intro j
-  exact contDiffOn_infty.2 (fun n => hfinite n j)
 
 end ScaleBootstrap
 
@@ -434,21 +380,6 @@ theorem fieldDiskCurve_apply (R : ℝ) (hR : 0 ≤ R) {U : Set ℂ}
     fieldDiskCurve R hR W hW center ρ hDisk r i z = W r z i := by
   change W (radiusProjection R hR r) z i = W r z i
   rw [radiusProjection_eq R hR hr]
-
-/-- Smoothness of the disk-valued curve implies actual scalar radial
-smoothness, by bounded evaluation. -/
-theorem fieldDiskCurve_radial_contDiffOn (R : ℝ) (hR : 0 ≤ R) {U : Set ℂ}
-    (W : Field)
-    (hW : ContinuousOn (fun p : ℝ × ℂ => W p.1 p.2) (Icc (-R) R ×ˢ U))
-    (center : ℂ) (ρ : ℝ) (hDisk : Metric.closedBall center ρ ⊆ U)
-    (i : Fin 6) (n : WithTop ℕ∞)
-    (hs : ContDiffOn ℝ n (fun r => fieldDiskCurve R hR W hW center ρ hDisk r i)
-      (radialDomain R)) (z : Disk center ρ) :
-    ContDiffOn ℝ n (fun r => W r z i) (radialDomain R) := by
-  apply ((ContinuousMap.evalCLM ℝ z).contDiff.comp_contDiffOn hs).congr
-  intro r hr
-  exact (fieldDiskCurve_apply R hR W hW center ρ hDisk
-    (radialDomain_subset_Icc R hr) i z).symm
 
 /-- Actual radial regularity of a symmetric integral solution. The smooth
 inputs are disk-valued representations of the coefficients and forcing;
@@ -605,49 +536,6 @@ theorem real_iteratedDeriv_contDiffOn {G : Type*} [NormedAddCommGroup G] [Normed
       rw [iteratedDeriv_succ]
       exact ih.deriv_of_isOpen hS (by simp)
 
-omit [CompleteSpace E] in
-/-- Evaluation of a smooth compact-function curve commutes with every
-fixed radial derivative. -/
-theorem iteratedDeriv_evaluate {K : Type*} [TopologicalSpace K] [CompactSpace K]
-    {S : Set ℝ} (hS : IsOpen S) {f : ℝ → C(K, E)} (hf : ContDiffOn ℝ ∞ f S)
-    {r : ℝ} (hr : r ∈ S) (n : ℕ) (z : K) :
-    iteratedDeriv n f r z = iteratedDeriv n (fun s => f s z) r := by
-  let ev : C(K, E) →L[ℝ] E := ContinuousMap.evalCLM ℝ z
-  have hcomp := ev.iteratedFDerivWithin_comp_left (hf r hr) hS.uniqueDiffOn hr
-    (ENat.natCast_le_of_coe_top_le_withTop le_rfl n)
-  have hv := congrArg (fun L : ℝ [×n]→L[ℝ] E => L (fun _ => 1)) hcomp.symm
-  change (iteratedFDerivWithin ℝ n f S r (fun _ => 1)) z =
-    iteratedFDerivWithin ℝ n (fun s => f s z) S r (fun _ => 1) at hv
-  simpa only [iteratedFDerivWithin_of_isOpen n hS hr,
-    ← iteratedDeriv_eq_iteratedFDeriv] using hv
-
-/-- Compact radial subintervals have uniform bounds for each fixed mixed
-derivative on the full inner parameter disk. Constants may depend on both
-derivative orders; no radial analyticity estimate is asserted. -/
-theorem parameterJets_uniform_mixed_bound (center : ℂ) (ρ : ℕ → ℝ)
-    (hρ : ∀ j, ρ j < ρ (j + 1))
-    (V : ∀ j, ℝ → C(Disk center (ρ j), E)) {S : Set ℝ} (hS : IsOpen S) {U : Set ℂ}
-    (hU : IsOpen U) (hDisk : ∀ j, Metric.closedBall center (ρ j) ⊆ U)
-    (F : ℝ → ℂ → E) (hF : ∀ r ∈ S, DifferentiableOn ℂ (F r) U)
-    (hV : ∀ j r, r ∈ S → ∀ z : Disk center (ρ j), V j r z = F r z)
-    (hs : ∀ j, ContDiffOn ℝ ∞ (V j) S)
-    {K : Set ℝ} (hK : IsCompact K) (hKS : K ⊆ S) (n k j : ℕ) :
-    ∃ B : ℝ, 0 ≤ B ∧ ∀ r ∈ K, ∀ z : Disk center (ρ j),
-      ‖iteratedDeriv n (fun s => iteratedDeriv k (F s) z) r‖ ≤ B := by
-  let G := cauchyJetCurve center ρ hρ V k j
-  have hG : ContDiffOn ℝ ∞ G S := cauchyJetCurve_contDiffOn center ρ hρ V hs k j
-  have hdG := real_iteratedDeriv_contDiffOn hS hG n
-  obtain ⟨B, hB⟩ := hK.exists_bound_of_continuousOn (hdG.continuousOn.mono hKS)
-  refine ⟨max B 0, le_max_right _ _, ?_⟩
-  intro r hr z
-  have heq : EqOn (fun s => G s z) (fun s => iteratedDeriv k (F s) z) S := by
-    intro s hs'
-    exact cauchyJetCurve_apply_of_eq center ρ hρ V hU hDisk F hF hV k j s hs' z
-  have hv := iteratedDeriv_evaluate hS hG (hKS hr) n z
-  have hactual := heq.iteratedDeriv_of_isOpen hS n (hKS hr)
-  rw [← hactual, ← hv]
-  exact ((iteratedDeriv n G r).norm_coe_le_norm z).trans ((hB r hr).trans (le_max_left _ _))
-
 end ParameterJets
 
 section SmoothInputs
@@ -760,107 +648,6 @@ theorem symmetric_solution_parameterJets_radial_contDiffOn_local
     ⟨z, Metric.mem_closedBall_self (interiorRadii_pos hδ 0).le⟩
   exact symmetric_solution_parameterJets_radial_contDiffOn hR hU hW hdata z
     (interiorRadii δ) (interiorRadii_increasing hδ) (interiorRadii_subset hδ z hball) k 0 i z₀
-
-/-- All fixed mixed derivatives of the constructed field exist smoothly
-through the real radial origin. The order of operations here is parameter
-differentiation followed by radial differentiation. -/
-theorem symmetric_solution_mixed_contDiffOn
-    {R : ℝ} (hR : 0 ≤ R) {U : Set ℂ} (hU : IsOpen U)
-    {A₀ A₁ : Coeff} {f W : Field}
-    (hW : VolterraParity.IsSymmetricIntegralSolution R U A₀ A₁ f W)
-    (hdata : SmoothCoefficientData R U A₀ A₁ f)
-    {z : ℂ} (hz : z ∈ U) (n k : ℕ) (i : Fin 6) :
-    ContDiffOn ℝ ∞
-      (iteratedDeriv n (fun r => iteratedDeriv k (fun w : ℂ => W r w i) z))
-      (radialDomain R) :=
-  real_iteratedDeriv_contDiffOn Metric.isOpen_ball
-    (symmetric_solution_parameterJets_radial_contDiffOn_local hR hU hW hdata hz k i) n
-
-theorem symmetric_solution_mixed_contDiffAt_zero
-    {R : ℝ} (hR : 0 < R) {U : Set ℂ} (hU : IsOpen U)
-    {A₀ A₁ : Coeff} {f W : Field}
-    (hW : VolterraParity.IsSymmetricIntegralSolution R U A₀ A₁ f W)
-    (hdata : SmoothCoefficientData R U A₀ A₁ f)
-    {z : ℂ} (hz : z ∈ U) (n k : ℕ) (i : Fin 6) :
-    ContDiffAt ℝ ∞
-      (iteratedDeriv n (fun r => iteratedDeriv k (fun w : ℂ => W r w i) z)) 0 :=
-  (symmetric_solution_mixed_contDiffOn hR.le hU hW hdata hz n k i).contDiffAt
-    (Metric.ball_mem_nhds 0 hR)
-
-theorem symmetric_solution_radial_contDiffOn
-    {R : ℝ} (hR : 0 ≤ R) {U : Set ℂ} (hU : IsOpen U)
-    {A₀ A₁ : Coeff} {f W : Field}
-    (hW : VolterraParity.IsSymmetricIntegralSolution R U A₀ A₁ f W)
-    (hdata : SmoothCoefficientData R U A₀ A₁ f)
-    {z : ℂ} (hz : z ∈ U) :
-    ContDiffOn ℝ ∞ (fun r => W r z) (radialDomain R) := by
-  apply contDiffOn_pi.mpr
-  intro i
-  simpa only [iteratedDeriv_zero] using
-    symmetric_solution_parameterJets_radial_contDiffOn_local hR hU hW hdata hz 0 i
-
-theorem symmetric_solution_uniform_mixed_bound
-    {R : ℝ} (hR : 0 ≤ R) {U : Set ℂ} (hU : IsOpen U)
-    {A₀ A₁ : Coeff} {f W : Field}
-    (hW : VolterraParity.IsSymmetricIntegralSolution R U A₀ A₁ f W)
-    (hdata : SmoothCoefficientData R U A₀ A₁ f)
-    (center : ℂ) (ρ : ℕ → ℝ) (hρ : ∀ j, ρ j < ρ (j + 1))
-    (hDisk : ∀ j, Metric.closedBall center (ρ j) ⊆ U)
-    {K : Set ℝ} (hK : IsCompact K) (hKR : K ⊆ radialDomain R)
-    (n k j : ℕ) (i : Fin 6) :
-    ∃ B : ℝ, 0 ≤ B ∧ ∀ r ∈ K, ∀ z : Disk center (ρ j),
-      ‖iteratedDeriv n (fun s => iteratedDeriv k (fun w : ℂ => W s w i) z) r‖ ≤ B := by
-  let V := fun j r => fieldDiskCurve R hR W hW.jointly_continuous center (ρ j) (hDisk j) r i
-  apply parameterJets_uniform_mixed_bound center ρ hρ V Metric.isOpen_ball hU hDisk
-    (fun r w => W r w i)
-  · intro r hr
-    exact hW.parameter_holomorphic r (radialDomain_subset_Icc R hr) i
-  · intro j r hr z
-    exact fieldDiskCurve_apply R hR W hW.jointly_continuous center (ρ j) (hDisk j)
-      (radialDomain_subset_Icc R hr) i z
-  · intro j
-    exact symmetric_solution_disk_curves_of_smooth_coefficients hR hU hW hdata
-      center ρ hρ hDisk j i
-  · exact hK
-  · exact hKR
-
-/-- Direct specialization to the two-sided solution constructed from the
-convergent nilpotent Volterra series. No regularity of that output is an
-input to this theorem. -/
-theorem symmetricSolution_mixed_contDiffOn
-    {R : ℝ} (hR : 0 ≤ R)
-    {A₀ A₁ : ℂ → VolterraParity.SymmetricCoefficientPath R}
-    {f : ℂ → VolterraParity.SymmetricPath R VolterraAnalyticBounds.Vec}
-    {U : Set ℂ} (hU : IsOpen U)
-    (hA₀ : DifferentiableOn ℂ A₀ U) (hA₁ : DifferentiableOn ℂ A₁ U)
-    (hf : DifferentiableOn ℂ f U)
-    (hshape : DerivativeShape (VolterraParity.symmetricRawCoefficient hR A₁))
-    (hdata : SmoothCoefficientData R U (VolterraParity.symmetricRawCoefficient hR A₀)
-      (VolterraParity.symmetricRawCoefficient hR A₁) (VolterraParity.symmetricRawField hR f))
-    {z : ℂ} (hz : z ∈ U) (n k : ℕ) (i : Fin 6) :
-    ContDiffOn ℝ ∞
-      (iteratedDeriv n (fun r => iteratedDeriv k
-        (fun w : ℂ => VolterraParity.symmetricSolution hR A₀ A₁ f r w i) z))
-      (radialDomain R) :=
-  symmetric_solution_mixed_contDiffOn hR hU
-    (VolterraParity.symmetricSolution_spec hR hU hA₀ hA₁ hf hshape) hdata hz n k i
-
-theorem symmetricSolution_mixed_contDiffAt_zero
-    {R : ℝ} (hR : 0 < R)
-    {A₀ A₁ : ℂ → VolterraParity.SymmetricCoefficientPath R}
-    {f : ℂ → VolterraParity.SymmetricPath R VolterraAnalyticBounds.Vec}
-    {U : Set ℂ} (hU : IsOpen U)
-    (hA₀ : DifferentiableOn ℂ A₀ U) (hA₁ : DifferentiableOn ℂ A₁ U)
-    (hf : DifferentiableOn ℂ f U)
-    (hshape : DerivativeShape (VolterraParity.symmetricRawCoefficient hR.le A₁))
-    (hdata : SmoothCoefficientData R U (VolterraParity.symmetricRawCoefficient hR.le A₀)
-      (VolterraParity.symmetricRawCoefficient hR.le A₁) (VolterraParity.symmetricRawField hR.le f))
-    {z : ℂ} (hz : z ∈ U) (n k : ℕ) (i : Fin 6) :
-    ContDiffAt ℝ ∞
-      (iteratedDeriv n (fun r => iteratedDeriv k
-        (fun w : ℂ => VolterraParity.symmetricSolution hR.le A₀ A₁ f r w i) z)) 0 :=
-  symmetric_solution_mixed_contDiffAt_zero hR hU
-    (VolterraParity.symmetricSolution_spec hR.le hU hA₀ hA₁ hf hshape) hdata hz n k i
 
 end SmoothInputs
 

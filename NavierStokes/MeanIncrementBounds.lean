@@ -795,28 +795,12 @@ theorem directional_zero_of_line_const {f : D → ℝ} {x v : D}
   rw [he] at hd
   exact hd.unique (hasDerivAt_const 0 (f x))
 
-/-- A field depending only on the slow projection has no fast derivative. -/
-theorem directional_zero_of_factor {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
-    (π : D →L[ℝ] P) {f : P → ℝ} {x v : D}
-    (hf : DifferentiableAt ℝ f (π x)) (hv : π v = 0) :
-    fderiv ℝ (fun y => f (π y)) x v = 0 := by
-  change fderiv ℝ (f ∘ π) x v = 0
-  rw [(hf.hasFDerivAt.comp x π.hasFDerivAt).fderiv]
-  simp only [ContinuousLinearMap.comp_apply, hv, map_zero]
-
 section PressureReconstruction
 
 open MeasureTheory Function WeightedRadialPrimitive
 open scoped Interval
 
 variable {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
-
-omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
-theorem radialSupport_sub {a b : ℝ} {f g : ℝ × P → ℝ}
-    (hf : RadialAlias.RadiallySupported a b f)
-    (hg : RadialAlias.RadiallySupported a b g) :
-    RadialAlias.RadiallySupported a b (fun x => f x - g x) :=
-  (support_sub f g).trans (union_subset hf hg)
 
 /-- An interior radial cutoff belongs to the same flat mean class. The
 constant comes from its actual jets and the positive weight on its support. -/
@@ -947,91 +931,6 @@ theorem meanPressure_sub {a b d : ℝ} (ha : 0 < a) (hab : a < b) (hd : 0 < d)
     (PressureStream.pressureSource_supported hab hsf)
     (PressureStream.pressureSource_supported hab hsg) M (0, v)
 
-theorem meanClass_pressureSource
-    {a b cL cR : ℝ} (ha : 0 < a) (hab : a < b) (hcL : 0 < cL) (hcR : 0 < cR)
-    (ε S : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1)
-    (hS : ∀ n, 1 ≤ S n) {α : ℝ} {f : ℕ → PressureStream.Lift P → ℝ}
-    (hf : ∀ n, ContDiff ℝ ∞ (f n))
-    (hs : ∀ n, RadialAlias.RadiallySupported a b (f n))
-    (hclass : MeanClass (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) α f) :
-    MeanClass (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) α
-      (fun n => PressureStream.pressureSource a b hab (f n)) := by
-  have hmass := MeanMomentBounds.meanClass_pressureMass_lift ha hab hcL hcR
-    ε S hε hεone hS hf hs hclass
-  have hρ := rho_meanClass (P := P × PressureStream.Plane) ha hab hcL hcR ε S hε hεone hS
-  have hproduct := Class.mul_coefficient hρ hmass
-  simp only [zero_add] at hproduct
-  exact Class.sub hclass hproduct
-
-/-- The actual normalized shifted pressure primitive preserves every
-fixed-jet mean class, uniformly over its radial and torus shifts. -/
-theorem meanClass_meanPressure
-    {a b d cL cR : ℝ} (ha : 0 < a) (hab : a < b) (hd : 0 < d)
-    (hcL : 0 < cL) (hcR : 0 < cR)
-    (ε S : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1)
-    (hS : ∀ n, 1 ≤ S n) {α : ℝ} {f : ℕ → PressureStream.Lift P → ℝ}
-    (hf : ∀ n, ContDiff ℝ ∞ (f n))
-    (hs : ∀ n, RadialAlias.RadiallySupported a b (f n))
-    (hclass : MeanClass (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) α f)
-    (M : ℕ → ℝ) (v : ℕ → PressureStream.Plane) :
-    MeanClass (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) α
-      (fun n => PressureStream.meanPressure d a b (M n) hab (v n) (f n)) := by
-  exact RadialPullback.meanClass_physicalCompact ha hab hd hcL hcR ε S hε hεone hS
-    α M (fun n => (0, v n)) _
-    (fun n => PressureStream.pressureSource_contDiff hab (hf n) (hs n))
-    (fun n => PressureStream.pressureSource_supported hab (hs n))
-    (meanClass_pressureSource ha hab hcL hcR ε S hε hεone hS hf hs hclass)
-
-theorem meanClass_meanPressure_change
-    {a b d cL cR : ℝ} (ha : 0 < a) (hab : a < b) (hd : 0 < d)
-    (hcL : 0 < cL) (hcR : 0 < cR)
-    (ε S : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1)
-    (hS : ∀ n, 1 ≤ S n) {α : ℝ} {f g : ℕ → PressureStream.Lift P → ℝ}
-    (hf : ∀ n, ContDiff ℝ ∞ (f n)) (hg : ∀ n, ContDiff ℝ ∞ (g n))
-    (hsf : ∀ n, RadialAlias.RadiallySupported a b (f n))
-    (hsg : ∀ n, RadialAlias.RadiallySupported a b (g n))
-    (hclass : MeanClass (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) α (f - g))
-    (M : ℕ → ℝ) (v : ℕ → PressureStream.Plane) :
-    MeanClass (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) α
-      (fun n x => PressureStream.meanPressure d a b (M n) hab (v n) (f n) x -
-        PressureStream.meanPressure d a b (M n) hab (v n) (g n) x) := by
-  apply class_congr (meanClass_meanPressure ha hab hd hcL hcR ε S hε hεone hS
-    (fun n => (hf n).sub (hg n)) (fun n => radialSupport_sub (hsf n) (hsg n)) hclass M v)
-  intro n x _
-  exact (congrFun (meanPressure_sub ha hab hd (hf n) (hg n) (hsf n) (hsg n) (M n) (v n)) x).symm
-
-noncomputable def reconstructedPressure (d a b : ℝ) (hab : a < b)
-    (M : ℕ → ℝ) (v : ℕ → PressureStream.Plane) (o : Operators (PressureStream.Lift P))
-    (base mean : Triple (PressureStream.Lift P))
-    (W : Fin 3 → Fin 3 → Field (PressureStream.Lift P)) : Field (PressureStream.Lift P) :=
-  fun n => PressureStream.meanPressure d a b (M n) hab (v n) (gr o base mean W n)
-
-/-- Pressure is recomputed from the literal `gr`; its change class is a
-conclusion, obtained from the centrifugal term and the exact remainder. -/
-theorem reconstructedPressure_change_mem
-    {a b d cL cR : ℝ} (ha : 0 < a) (hab : a < b) (hd : 0 < d)
-    (hcL : 0 < cL) (hcR : 0 < cR)
-    (ε S : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1)
-    (hS : ∀ n, 1 ≤ S n) {κ H : ℝ}
-    {o : Operators (PressureStream.Lift P)} {base mean inc : Triple (PressureStream.Lift P)}
-    (ho : OperatorBounds (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) o κ)
-    (hb : BaseBounds (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) base)
-    (hm : CumulativeBounds (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) mean)
-    (hh : IncrementBounds (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) H inc)
-    (hH : 9 / 10 ≤ H) (hκ : 2 * κ ≤ 9 / 10)
-    (W : Fin 3 → Fin 3 → Field (PressureStream.Lift P))
-    (hW : ∀ i j, SmoothOn (logStripData a b cL cR ha hcL hcR ε S hε hεone hS).domain (W i j))
-    (hf : ∀ n, ContDiff ℝ ∞ (gr o base (updated mean inc) W n))
-    (hg : ∀ n, ContDiff ℝ ∞ (gr o base mean W n))
-    (hsf : ∀ n, RadialAlias.RadiallySupported a b (gr o base (updated mean inc) W n))
-    (hsg : ∀ n, RadialAlias.RadiallySupported a b (gr o base mean W n))
-    (M : ℕ → ℝ) (v : ℕ → PressureStream.Plane) :
-    MeanClass (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) H
-      (reconstructedPressure d a b hab M v o base (updated mean inc) W -
-        reconstructedPressure d a b hab M v o base mean W) := by
-  exact meanClass_meanPressure_change ha hab hd hcL hcR ε S hε hεone hS hf hg hsf hsg
-    (gr_change_mem ho hb hm hh hH W hW hκ) M v
-
 section ReconstructedTangential
 
 variable {a b d cL cR : ℝ} (ha : 0 < a) (hab : a < b) (hd : 0 < d)
@@ -1051,58 +950,6 @@ variable {a b d cL cR : ℝ} (ha : 0 < a) (hab : a < b) (hd : 0 < d)
   (hsf : ∀ n, RadialAlias.RadiallySupported a b (gr o base (updated mean inc) W n))
   (hsg : ∀ n, RadialAlias.RadiallySupported a b (gr o base mean W n))
 
-include hd ho hb hm hh hH hκ hW hf hg hsf hsg in
-/-- Every tangential effect beyond the actual fast derivative has the
-claimed exponent, including the recomputed axial pressure contribution. -/
-theorem tangential_recomputedPressure_change_mem
-    (M : ℕ → ℝ) (v : ℕ → PressureStream.Plane)
-    (Tθ Tz : Field (PressureStream.Lift P)) :
-    MeanClass (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) (H + 1 - 2 * κ)
-      (thetaResidual o base (updated mean inc) W Tθ - thetaResidual o base mean W Tθ -
-        o.fastTime inc.angular) ∧
-    MeanClass (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) (H + 1 - 2 * κ)
-      (axialResidual o base (updated mean inc) W
-          (reconstructedPressure d a b hab M v o base (updated mean inc) W) Tz -
-        axialResidual o base mean W (reconstructedPressure d a b hab M v o base mean W) Tz -
-        o.fastTime inc.axial) := by
-  refine ⟨thetaResidual_change_sub_fast_mem ho hb hm hh hH W hW Tθ, ?_⟩
-  let p0 := reconstructedPressure d a b hab M v o base mean W
-  let p1 := reconstructedPressure d a b hab M v o base (updated mean inc) W
-  have hδ : MeanClass (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) H (p1 - p0) :=
-    reconstructedPressure_change_mem ha hab hd hcL hcR ε S hε hεone hS
-      ho hb hm hh hH hκ W hW hf hg hsf hsg M v
-  have hp0 : SmoothOn (logStripData a b cL cR ha hcL hcR ε S hε hεone hS).domain p0 :=
-    fun n => (PressureStream.meanPressure_contDiff ha hab hd (v n) (hg n) (hsg n)).contDiffOn
-  have he : p0 + (p1 - p0) = p1 := by abel
-  simpa only [he] using
-    axialResidual_change_sub_fast_mem ho hb hm hh hH W hW p0 (p1 - p0) Tz hp0 hδ
-
-include hd ho hb hm hh hH hκ hW hf hg hsf hsg in
-/-- In the slow rank update the fast derivatives vanish, so the estimates
-hold directly for the full changes of the tangential residuals. -/
-theorem tangential_recomputedPressure_slow_change_mem
-    (M : ℕ → ℝ) (v : ℕ → PressureStream.Plane)
-    (Tθ Tz : Field (PressureStream.Lift P))
-    (hslowθ : ∀ n x, x ∈ (logStripData a b cL cR ha hcL hcR ε S hε hεone hS).domain →
-      fderiv ℝ (inc.angular n) x o.vT = 0)
-    (hslowz : ∀ n x, x ∈ (logStripData a b cL cR ha hcL hcR ε S hε hεone hS).domain →
-      fderiv ℝ (inc.axial n) x o.vT = 0) :
-    MeanClass (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) (H + 1 - 2 * κ)
-      (thetaResidual o base (updated mean inc) W Tθ - thetaResidual o base mean W Tθ) ∧
-    MeanClass (logStripData a b cL cR ha hcL hcR ε S hε hεone hS) (H + 1 - 2 * κ)
-      (axialResidual o base (updated mean inc) W
-          (reconstructedPressure d a b hab M v o base (updated mean inc) W) Tz -
-        axialResidual o base mean W (reconstructedPressure d a b hab M v o base mean W) Tz) := by
-  obtain ⟨hθ, hz⟩ := tangential_recomputedPressure_change_mem ha hab hd hcL hcR ε S hε hεone hS
-    ho hb hm hh hH hκ W hW hf hg hsf hsg M v Tθ Tz
-  constructor
-  · apply class_congr hθ
-    intro n x hx
-    simp only [Pi.sub_apply, Operators.fastTime, hslowθ n x hx, mul_zero, sub_zero]
-  · apply class_congr hz
-    intro n x hx
-    simp only [Pi.sub_apply, Operators.fastTime, hslowz n x hx, mul_zero, sub_zero]
-
 end ReconstructedTangential
 
 end PressureReconstruction
@@ -1111,21 +958,6 @@ section PhysicalIdentification
 
 open ProblemStatement
 
-/-- The physical-coordinate instance identifies the chart expressions above
-with the already formalized equation (32). The slow time direction is `-∂t`
-because the chart's slow time term has a minus sign. -/
-noncomputable def physicalOperators : Operators SpaceTime where
-  epsilon := fun _ => 1
-  radialFrequency := fun _ => 0
-  fastCoefficient := fun _ => 0
-  radius := MeanResidual.radius
-  radialProfile := fun _ => 0
-  eR := (0, coordinateVector 0)
-  eZ := (0, coordinateVector 2)
-  eT := -(1, 0)
-  vR := 0
-  vT := 0
-
 noncomputable def physicalField (f : MeanResidual.Scalar) : Field SpaceTime := fun _ => f
 
 noncomputable def physicalTriple (b : MeanResidual.Components) : Triple SpaceTime :=
@@ -1133,40 +965,6 @@ noncomputable def physicalTriple (b : MeanResidual.Components) : Triple SpaceTim
 
 noncomputable def physicalCovariance (w : MeanResidual.Components) :
     Fin 3 → Fin 3 → Field SpaceTime := fun i j => physicalField (MeanResidual.covariance w i j)
-
-theorem physical_dr (f : Field SpaceTime) :
-    physicalOperators.dr f = fun n => MeanResidual.dr (f n) := by
-  ext n q
-  simp only [Operators.dr, graphDerivative, physicalOperators, zero_smul, add_zero,
-    MeanResidual.dr, MeanResidual.direction]
-
-theorem physical_dz (f : Field SpaceTime) :
-    physicalOperators.dz f = fun n => MeanResidual.dz (f n) := by
-  ext n q
-  simp only [Operators.dz, physicalOperators, one_mul, MeanResidual.dz, MeanResidual.direction]
-
-theorem physical_time (f : Field SpaceTime) :
-    physicalOperators.time f = fun n => MeanResidual.dt (f n) := by
-  ext n q
-  simp only [Operators.time, Operators.slowTime, Operators.fastTime, physicalOperators,
-    Pi.add_apply, zero_mul, add_zero, one_mul, map_neg, neg_neg,
-    MeanResidual.dt, MeanResidual.direction]
-
-theorem physical_radialDiv (c : ℝ) (f : Field SpaceTime) :
-    physicalOperators.radialDiv c f = fun n => MeanResidual.radialDivergence c (f n) := by
-  ext n q
-  simp only [Operators.radialDiv, physical_dr]
-  simp only [Operators.invRadius, physicalOperators,
-    Pi.add_apply, Pi.smul_apply, Pi.mul_apply, smul_eq_mul, MeanResidual.radialDivergence,
-    div_eq_mul_inv]
-  ring
-
-theorem physical_viscosity (c : ℝ) (f : Field SpaceTime) (n : ℕ) (q : SpaceTime) :
-    physicalOperators.viscosity c f n q =
-      MeanResidual.meanLaplacian (f n) q - c * (f n q / MeanResidual.radius q ^ 2) := by
-  simp only [Operators.viscosity, physical_dr, physical_dz]
-  simp only [Operators.invRadius, physicalOperators, one_mul, MeanResidual.meanLaplacian, div_eq_mul_inv]
-  ring
 
 private theorem physical_thetaRadial (b m w : MeanResidual.Components) :
     thetaRadial (physicalTriple b) (physicalTriple m) + physicalCovariance w 0 1 =
@@ -1220,41 +1018,6 @@ private theorem physical_radialAngular (b m w : MeanResidual.Components) :
   ext n q
   simp only [radialAngular, physicalTriple, physicalField, physicalCovariance,
     MeanResidual.fluxDifference, Pi.add_apply, Pi.mul_apply, Pi.smul_apply, smul_eq_mul]
-  ring
-
-theorem thetaResidual_eq_MeanResidual (b m w : MeanResidual.Components)
-    (T : MeanResidual.Scalar) (n : ℕ) (q : SpaceTime) :
-    thetaResidual physicalOperators (physicalTriple b) (physicalTriple m)
-      (physicalCovariance w) (physicalField T) n q = MeanResidual.Etheta b m w T q := by
-  unfold thetaResidual
-  rw [physical_thetaRadial, physical_thetaAxial]
-  simp only [
-    Pi.sub_apply, Pi.add_apply, physical_time, physical_radialDiv, physical_dz,
-    physical_viscosity, physicalTriple, physicalField, MeanResidual.Etheta, one_mul]
-  ring
-
-theorem axialResidual_eq_MeanResidual (b m w : MeanResidual.Components)
-    (p T : MeanResidual.Scalar) (n : ℕ) (q : SpaceTime) :
-    axialResidual physicalOperators (physicalTriple b) (physicalTriple m)
-      (physicalCovariance w) (physicalField p) (physicalField T) n q =
-        MeanResidual.Ez b m w p T q := by
-  unfold axialResidual
-  rw [physical_axialRadial, physical_axialAxial]
-  simp only [
-    Pi.sub_apply, Pi.add_apply, physical_time, physical_radialDiv, physical_dz,
-    physical_viscosity, physicalTriple, physicalField, MeanResidual.Ez, zero_mul, sub_zero]
-  rfl
-
-theorem gr_eq_MeanResidual (b m w : MeanResidual.Components) (n : ℕ) (q : SpaceTime) :
-    gr physicalOperators (physicalTriple b) (physicalTriple m) (physicalCovariance w) n q =
-      MeanResidual.gr b m w q := by
-  unfold gr
-  rw [physical_radialRadial, physical_radialAxial, physical_radialAngular]
-  simp only [
-    Pi.neg_apply, Pi.sub_apply, Pi.add_apply, Pi.mul_apply,
-    physical_time, physical_radialDiv, physical_dz, physical_viscosity]
-  simp only [Operators.invRadius, physicalOperators, physicalTriple, physicalField,
-    MeanResidual.gr, div_eq_mul_inv, one_mul]
   ring
 
 end PhysicalIdentification

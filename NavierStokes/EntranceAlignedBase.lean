@@ -31,12 +31,6 @@ noncomputable def trueWidth : ℝ := H.initial.choose
 
 theorem trueWidth_pos : 0 < trueWidth W H := H.initial.choose_spec.1
 
-theorem trueWidth_spec {y eta : ℝ} (hy : 0 < y) (ht : y ≤ trueWidth W H)
-    (heta : eta ∈ HeatedOutgoing.parameterDomain) :
-    NominalConeAssembly.IsTrue W.profiles F.data.h
-      (NominalConeAssembly.chart (NominalConeAssembly.activeLeft W) (y, eta)) :=
-  H.initial.choose_spec.2.2 y eta hy ht heta
-
 noncomputable def analyticEnd : ℝ :=
   NominalConeAssembly.activeLeft W * Real.exp W.controls.referenceWidth
 
@@ -75,10 +69,6 @@ theorem cutoffStop_lt_lo {lo : ℝ} (hlo : NominalConeAssembly.activeLeft W < lo
     cutoffStop W H lo < lo :=
   (window_order W H hlo).2.2.2.trans_le (min_le_left _ _)
 
-theorem cutoffStop_lt_trueEnd {lo : ℝ} (hlo : NominalConeAssembly.activeLeft W < lo) :
-    cutoffStop W H lo < NominalConeAssembly.activeLeft W * Real.exp (trueWidth W H) :=
-  (window_order W H hlo).2.2.2.trans_le ((min_le_right _ _).trans (min_le_left _ _))
-
 theorem cutoffStop_lt_analyticEnd {lo : ℝ} (hlo : NominalConeAssembly.activeLeft W < lo) :
     cutoffStop W H lo < analyticEnd W :=
   (window_order W H hlo).2.2.2.trans_le ((min_le_right _ _).trans (min_le_right _ _))
@@ -114,21 +104,6 @@ theorem cutoffStop_lt_patch {lo : ℝ} (hlo : NominalConeAssembly.activeLeft W <
     cutoffStop W H lo < (ReservedPatches.radialLeft F W.controls.radius .positive) ^ 2 / 2 :=
   (cutoffStop_lt_analyticEnd W H hlo).trans (analyticEnd_lt_patch W)
 
-/-- The whole cutoff transition is inside the actual initial true collar. -/
-theorem cutoff_transition_true {lo : ℝ} (hlo : NominalConeAssembly.activeLeft W < lo)
-    {p : ℝ × ℝ} (hp : p.1 ∈ Icc (cutoffInner W H lo) (cutoffStop W H lo))
-    (heta : p.2 ∈ HeatedOutgoing.parameterDomain) :
-    NominalConeAssembly.IsTrue W.profiles F.data.h p := by
-  have ha := NominalConeAssembly.activeLeft_pos W
-  have hleft := ((window_order W H hlo).1.trans (window_order W H hlo).2.1).trans_le hp.1
-  have hy : 0 < Real.log (p.1 / NominalConeAssembly.activeLeft W) := by
-    apply Real.log_pos
-    exact (one_lt_div ha).mpr hleft
-  have ht := NominalConeAssembly.log_chart_lt ha (ha.trans hleft)
-    (hp.2.trans_lt (cutoffStop_lt_trueEnd W H hlo))
-  have hc := trueWidth_spec W H hy ht.le heta
-  rwa [NominalConeAssembly.chart_log ha (ha.trans hleft)] at hc
-
 end Geometry
 
 section Scheme
@@ -160,11 +135,6 @@ theorem localization : Localization (scheme W H Q M hlo) (nominalHierarchy W) (c
     (nominal_patch_before_outer W).le (modifiedBaseData W Q M)
 
 theorem scheme_base : (scheme W H Q M hlo).base = (modifiedScheme W Q M).base := rfl
-
-theorem scheme_outer : (scheme W H Q M hlo).B = nominalOuterRadius W := rfl
-
-theorem scheme_base_beta : (scheme W H Q M hlo).base.beta =
-    betaFromU (scheme W H Q M hlo).domain 0 (scheme W H Q M hlo).base.axial := rfl
 
 /-- The actual nominal fields agree with the ACT fields throughout the
 analytic collar, rather than only on the smaller natural core. -/
@@ -359,12 +329,6 @@ noncomputable def alignedCoefficients : SlowBorelBase.Coefficients :=
 theorem aligned_smooth : SlowBorelBase.SmoothCoefficients (alignedCoefficients W H Q M hlo) :=
   coefficients_smooth (smallLocalization W H Q M hlo) (smallBaseAgreement W H Q M hlo)
     (smallZeroOrder W H Q M hlo) M.contains
-
-theorem aligned_coefficientMatches :
-    BasePrefixIdentity.CoefficientMatches F.data.h W.axis.normalization
-      (alignedCoefficients W H Q M hlo) (asSlowProfiles (scheme W H Q M hlo)) :=
-  ConstructedSlowBase.repaired_coefficientMatches (smallLocalization W H Q M hlo)
-    (smallBaseAgreement W H Q M hlo) (smallZeroOrder W H Q M hlo) M.contains rfl
 
 theorem positive_coefficients_zero {n : ℕ} (hn : 0 < n) {p : ℝ × ℝ}
     (hX : 0 < p.1) (hc : p.1 < cutoffInner W H lo) (heta : p.2 ∈ S) :
@@ -564,63 +528,6 @@ theorem zero_fields_eq :
     (asSlowProfiles (scheme W H Q M hlo)).pressure 0 = (asSlowProfiles (modifiedScheme W Q M)).pressure 0 := by
   simp only [asSlowProfiles, SlowResidualMatching.ofBeta, profiles_zero, scheme_base, and_self]
 
-theorem zero_residuals_eq (p : ℝ × ℝ) :
-    SlowExpansionResidual.angularCoefficient F.data.h (asSlowProfiles (scheme W H Q M hlo)) 0 p =
-      SlowExpansionResidual.angularCoefficient F.data.h (asSlowProfiles (modifiedScheme W Q M)) 0 p ∧
-    SlowExpansionResidual.axialCoefficient F.data.h (asSlowProfiles (scheme W H Q M hlo)) 0 p =
-      SlowExpansionResidual.axialCoefficient F.data.h (asSlowProfiles (modifiedScheme W Q M)) 0 p := by
-  have hf := zero_fields_eq W H Q M hlo
-  have hv : ∀ j ≤ 0, (asSlowProfiles (scheme W H Q M hlo)).flux j =ᶠ[𝓝 p]
-      (asSlowProfiles (modifiedScheme W Q M)).flux j := by
-    intro j hj
-    have h0 : j = 0 := Nat.eq_zero_of_le_zero hj
-    subst j
-    exact Filter.Eventually.of_forall (fun y => congrFun hf.2.2.1 y)
-  have hu : ∀ j ≤ 0, (asSlowProfiles (scheme W H Q M hlo)).axial j =ᶠ[𝓝 p]
-      (asSlowProfiles (modifiedScheme W Q M)).axial j := by
-    intro j hj
-    have h0 : j = 0 := Nat.eq_zero_of_le_zero hj
-    subst j
-    exact Filter.Eventually.of_forall (fun y => congrFun hf.2.1 y)
-  have hphi : ∀ j ≤ 0, (asSlowProfiles (scheme W H Q M hlo)).phi j =ᶠ[𝓝 p]
-      (asSlowProfiles (modifiedScheme W Q M)).phi j := by
-    intro j hj
-    have h0 : j = 0 := Nat.eq_zero_of_le_zero hj
-    subst j
-    exact Filter.Eventually.of_forall (fun y => congrFun hf.1 y)
-  exact ⟨SlowResidualMatching.angularCoefficient_congr_germ F.data.h 0 hv hu hphi,
-    SlowResidualMatching.axialCoefficient_congr_germ F.data.h 0 hv hu
-      (Filter.Eventually.of_forall (fun y => congrFun hf.2.2.2 y))⟩
-
-theorem zero_raw_stresses_eq (R eta : ℝ) :
-    SlowStressSupport.stress 2 (SlowResidualMatching.thetaDensity F.data.h W.axis.normalization
-      (asSlowProfiles (scheme W H Q M hlo)) 0) (R, eta) =
-      SlowStressSupport.stress 2 (SlowResidualMatching.thetaDensity F.data.h W.axis.normalization
-        (asSlowProfiles (modifiedScheme W Q M)) 0) (R, eta) ∧
-    SlowStressSupport.stress 1 (SlowResidualMatching.zDensity F.data.h
-      (asSlowProfiles (scheme W H Q M hlo)) 0) (R, eta) =
-      SlowStressSupport.stress 1 (SlowResidualMatching.zDensity F.data.h
-        (asSlowProfiles (modifiedScheme W Q M)) 0) (R, eta) := by
-  constructor
-  · apply SlowResidualMatching.primitive_stress_congr_slice
-    intro r
-    simp only [SlowResidualMatching.thetaDensity, (zero_residuals_eq W H Q M hlo _).1]
-  · apply SlowResidualMatching.primitive_stress_congr_slice
-    intro r
-    simp only [SlowResidualMatching.zDensity, (zero_residuals_eq W H Q M hlo _).2]
-
-/-- Moving the positive-order cutoff preserves the leading stress itself,
-including its actual integration constant. -/
-theorem aligned_zero_stresses_eq {p : ℝ × ℝ} (hX : 0 ≤ p.1) (heta : |p.2| ≤ 1) :
-    (alignedCoefficients W H Q M hlo).stressTheta 0 p = (modifiedCoefficients W Q M).stressTheta 0 p ∧
-    (alignedCoefficients W H Q M hlo).stressAxial 0 p = (modifiedCoefficients W Q M).stressAxial 0 p := by
-  have h1 := coefficients_stress_eq (smallLocalization W H Q M hlo) (smallBaseAgreement W H Q M hlo)
-    (smallZeroOrder W H Q M hlo) M.contains 0 hX heta
-  have h2 := coefficients_stress_eq (modifiedLocalization W Q M) (modifiedBaseAgreement W Q M)
-    (modifiedZeroOrder W Q M) M.contains 0 hX heta
-  have he := zero_raw_stresses_eq W H Q M hlo (Real.sqrt (2 * p.1)) p.2
-  exact ⟨h1.1.trans (he.1.trans h2.1.symm), h1.2.trans (he.2.trans h2.2.symm)⟩
-
 theorem leading_histories_eq :
     EqOn (GlobalStressSupport.angularHistory (scheme W H Q M hlo) 0)
       (GlobalStressSupport.angularHistory (modifiedScheme W Q M) 0) (univ ×ˢ S) ∧
@@ -662,20 +569,6 @@ theorem aligned_positive_axis {n : ℕ} (hn : 0 < n) {eta : ℝ} (heta : |eta| �
   ⟨extendedCoefficient_axis (smallLocalization W H Q M hlo) (smallBaseAgreement W H Q M hlo) M.contains hn 0 heta,
    extendedCoefficient_axis (smallLocalization W H Q M hlo) (smallBaseAgreement W H Q M hlo) M.contains hn 1 heta,
    extendedCoefficient_axis (smallLocalization W H Q M hlo) (smallBaseAgreement W H Q M hlo) M.contains hn 3 heta⟩
-
-theorem aligned_moments_zero {n : ℕ} (hn : 0 < n) {eta : ℝ} (heta : eta ∈ S) :
-    PositiveOrderMoments.moments n
-      (PositiveOrderMoments.slice (GlobalStressSupport.axialHistory (scheme W H Q M hlo)) eta)
-      (PositiveOrderMoments.slice (GlobalStressSupport.angularHistory (scheme W H Q M hlo)) eta)
-      (fun R => GlobalStressSupport.previousOmega (scheme W H Q M hlo) n (R, eta)) = 0 :=
-  GlobalStressSupport.moments_zero (scheme W H Q M hlo) hn heta
-
-theorem aligned_mass_primitive_zero {n : ℕ} (hn : 0 < n) {p : ℝ × ℝ}
-    (hp : nominalOuterX W ≤ p.1) (heta : |p.2| ≤ 1) :
-    ProfileHistories.primitive ((alignedCoefficients W H Q M hlo).axial n) p = 0 := by
-  apply extended_axial_primitive_zero (scheme W H Q M hlo) M.contains hn _ heta
-  change nominalOuterRadius W ^ 2 / 2 ≤ p.1
-  rwa [nominalOuterRadius_square]
 
 theorem pressureCoefficient_zero (n : ℕ) {p : ℝ × ℝ} (hX : 0 < p.1) (heta : p.2 ∈ S) :
     SlowExpansionResidual.pressureCoefficient F.data.h W.axis.normalization
@@ -783,10 +676,6 @@ theorem exp_right_eq_cone :
   rw [he, Real.exp_add, Real.exp_log W.controls.radius_pos]
   rfl
 
-theorem exp_left_eq_cone :
-    Real.exp (Real.log (NominalConeAssembly.activeLeft W)) = NominalConeAssembly.activeLeft W :=
-  Real.exp_log (NominalConeAssembly.activeLeft_pos W)
-
 end Clocks
 
 section Modulated
@@ -808,10 +697,6 @@ noncomputable def modulatedCoefficients : SlowBorelBase.Coefficients :=
 theorem modulated_base_eq :
     (modulatedScheme H v).base = (modifiedScheme W v.profiles v.finiteModification).base := rfl
 
-theorem modulated_baseFields_eq :
-    (modulatedScheme H v).base = baseFields (modulatedScheme H v).domain
-      W.axis.normalization v.profiles v.finiteModification.halfPlane := rfl
-
 theorem modulated_outer : (modulatedScheme H v).B = nominalOuterRadius W := rfl
 
 theorem modulated_phi_eq_extended (n : ℕ) :
@@ -819,9 +704,6 @@ theorem modulated_phi_eq_extended (n : ℕ) :
 
 theorem modulated_axial_eq_extended (n : ℕ) :
     (modulatedCoefficients H v).axial n = extendedCoefficient (modulatedScheme H v) v.finiteModification.contains n 1 := rfl
-
-theorem modulated_pressure_eq_extended (n : ℕ) :
-    (modulatedCoefficients H v).pressure n = extendedCoefficient (modulatedScheme H v) v.finiteModification.contains n 3 := rfl
 
 theorem modulated_smooth : SlowBorelBase.SmoothCoefficients (modulatedCoefficients H v) :=
   aligned_smooth W H v.profiles v.finiteModification (modulation_after_entrance (d := d))
@@ -895,23 +777,6 @@ theorem modulated_positive_stress_zero_right {n : ℕ} (hn : 0 < n) {p : ℝ × 
   · exact aligned_stress_zero_right W H v.profiles v.finiteModification (modulation_after_entrance (d := d))
       (by omega) ((ConstructedSlowBase.outer_before_upper W).le.trans hp')
 
-theorem modulated_positive_radialSupport {n : ℕ} (hn : 0 < n) :
-    SlowStressSupport.radialSupport (Icc (-1 : ℝ) 1) (zeroEnd W H d.modulation.left)
-      (NominalConeAssembly.activeRight W) ((modulatedCoefficients H v).stressTheta n) ∧
-    SlowStressSupport.radialSupport (Icc (-1 : ℝ) 1) (zeroEnd W H d.modulation.left)
-      (NominalConeAssembly.activeRight W) ((modulatedCoefficients H v).stressAxial n) := by
-  have hz (eta : ℝ) (heta : eta ∈ Icc (-1 : ℝ) 1) (X : ℝ)
-      (hX : X ∉ Icc (zeroEnd W H d.modulation.left) (NominalConeAssembly.activeRight W)) :
-      (modulatedCoefficients H v).stressTheta n (X, eta) = 0 ∧
-      (modulatedCoefficients H v).stressAxial n (X, eta) = 0 := by
-    by_cases hl : X ≤ zeroEnd W H d.modulation.left
-    · exact modulated_positive_stress_zero H v hn hl
-    · have hr : NominalConeAssembly.activeRight W ≤ X := by
-        by_contra hh
-        exact hX ⟨(lt_of_not_ge hl).le, (lt_of_not_ge hh).le⟩
-      exact modulated_positive_stress_zero_right H v hn hr heta
-  exact ⟨fun eta he X hX => (hz eta he X hX).1, fun eta he X hX => (hz eta he X hX).2⟩
-
 theorem modulated_stress_zero_right (n : ℕ) {p : ℝ × ℝ}
     (hp : NominalConeAssembly.activeRight W ≤ p.1) (heta : p.2 ∈ Icc (-1 : ℝ) 1) :
     (modulatedCoefficients H v).stressTheta n p = 0 ∧ (modulatedCoefficients H v).stressAxial n p = 0 := by
@@ -952,25 +817,6 @@ theorem modulated_normalizedTensor_zero (a : ℕ → ℕ) (q : ℝ) {p : ℝ × 
   intro n
   have hs := modulated_all_stress_support H v n
   exact Prod.ext (hs.1 p.2 heta p.1 hp) (hs.2 p.2 heta p.1 hp)
-
-/-- The transition lies in the true cone of the same final modulated
-profile, with its actual restored histories. -/
-theorem modulated_transition_true {p : ℝ × ℝ}
-    (hp : p.1 ∈ Icc (cutoffInner W H d.modulation.left) (cutoffStop W H d.modulation.left))
-    (heta : p.2 ∈ Icc (-1 : ℝ) 1) :
-    TrueConeLoop.InTrueCone
-      (ActivationStocks.profileStockOne v.profiles F.data.h p)
-      (ActivationStocks.profileStockTwo v.profiles F.data.h p)
-      (ModulatedCone.angularShear v.profiles.E p)
-      (ModulatedCone.signedAxialShear v.profiles.E v.profiles.U p) := by
-  have hx : 0 < p.1 := (cutoffInner_pos W H (modulation_after_entrance (d := d))).trans_le hp.1
-  have hf := NominalConeAssembly.Witness.f_positive W hx heta
-  apply v.true_cone_from_nominal hx (d.parameters_contains heta) hf.ne'
-  intro _
-  have hc := (NominalConeAssembly.isTrue_iff_loop W.profiles F.data.h p).mp
-    (cutoff_transition_true W H (modulation_after_entrance (d := d)) hp heta)
-  have hs := NominalConeAssembly.modulated_shears_eq W.profiles (W.domain_contains hx.le heta) hx hf.ne'
-  simpa only [NominalConeAssembly.p1_eq_stock, NominalConeAssembly.p2_eq_stock, hs.1, hs.2] using hc
 
 theorem modulated_quotients_smooth {c : ℝ} (hc : 0 < c) (n : ℕ) :
     ContDiff ℝ ∞ (BaseResidual.higherStressQuotient (modulatedCoefficients H v)
@@ -1037,9 +883,6 @@ theorem scales_admissible (c : ℝ) (hc : 0 < c) (upper : ℝ) (B : ℕ) :
       (innerBox 0 (ConstructedSlowBase.scaleUpper W upper)) (scales H v c hc upper B) :=
   weightedBundle_base_scales (modulated_smooth H v) (modulated_quotients_smooth H v hc)
     (scales_spec H v c hc upper B).2
-
-theorem scales_strictMono (c : ℝ) (hc : 0 < c) (upper : ℝ) (B : ℕ) :
-    StrictMono (scales H v c hc upper B) := (scales_spec H v c hc upper B).2.strictMono
 
 theorem scales_weighted (c : ℝ) (hc : 0 < c) (upper : ℝ) (B : ℕ) :
     ConstructedSlowBase.WeightedStressBound (scales H v c hc upper B) F.data.h (modulatedCoefficients H v)

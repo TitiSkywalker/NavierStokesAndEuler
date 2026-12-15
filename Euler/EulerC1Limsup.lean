@@ -27,15 +27,6 @@ theorem map_time_atTop :
   map_coe_atTop_of_Ioo_subset (fun _ ht => ht.2)
     (fun _ _ => ⟨0,L.duration_pos,fun _ ht => ⟨ht.1.le,ht.2⟩⟩)
 
-theorem endpointFilter_neBot : L.endpointFilter.NeBot := by
-  let : Nonempty L.Time := ⟨L.initialTime⟩
-  rw [L.endpointFilter_eq_atTop]
-  infer_instance
-
-theorem time_tendsto_endpoint :
-    Tendsto (fun t : L.Time => (t : ℝ)) atTop (𝓝[<] L.duration) :=
-  L.map_time_atTop.le
-
 /-- Arbitrarily large values in every terminal interval force the actual
 extended nonnegative upper limit to be infinity. -/
 theorem ofReal_limsup_eq_top_of_unbounded (f : L.Time → ℝ)
@@ -50,12 +41,6 @@ theorem ofReal_limsup_eq_top_of_unbounded (f : L.Time → ℝ)
   intro s
   obtain ⟨t,ht,hft⟩ := hf s s.property.2 b.toReal
   exact ⟨t,ht.le,(ENNReal.lt_ofReal_iff_toReal_lt (ne_of_lt hb)).mpr hft⟩
-
-theorem maximalGradientNorm_limsup :
-    Filter.limsup (fun t : L.Time => ENNReal.ofReal (L.maximalGradientNorm t))
-      L.endpointFilter=⊤ :=
-  L.ofReal_limsup_eq_top_of_unbounded L.maximalGradientNorm
-    (fun τ hτ K => L.maximalGradientNorm_unbounded_near_endpoint τ K hτ)
 
 theorem maximalC1Norm_limsup :
     Filter.limsup (fun t : L.Time => ENNReal.ofReal (L.maximalC1Norm t))
@@ -74,19 +59,5 @@ namespace EulerPacketInduction
 
 open Filter
 open scoped Topology ENNReal
-
-theorem maximalTime_map_atTop :
-    Filter.map (fun t : MaximalTime => (t : ℝ)) atTop=𝓝[<] lifespan.duration :=
-  lifespan.map_time_atTop
-
-theorem maximalGradientNorm_limsup :
-    Filter.limsup (fun t : MaximalTime => ENNReal.ofReal (maximalGradientNorm t))
-      (Filter.comap (fun t : MaximalTime => (t : ℝ)) (𝓝[<] lifespan.duration))=⊤ :=
-  lifespan.maximalGradientNorm_limsup
-
-theorem maximalC1Norm_limsup :
-    Filter.limsup (fun t : MaximalTime => ENNReal.ofReal (maximalC1Norm t))
-      (Filter.comap (fun t : MaximalTime => (t : ℝ)) (𝓝[<] lifespan.duration))=⊤ :=
-  lifespan.maximalC1Norm_limsup
 
 end EulerPacketInduction

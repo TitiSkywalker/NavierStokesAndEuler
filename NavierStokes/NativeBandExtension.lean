@@ -150,17 +150,6 @@ section LocalAlgebra
 
 variable {D : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D]
 
-omit [NormedSpace ℝ D] in
-theorem strictCone_eventually {H : D → SmoothCovariance.Mat2}
-    {T : D → SmoothCovariance.Vec2} {x : D}
-    (hH : ∀ i j, ContinuousAt (fun y => H y i j) x)
-    (hT : ∀ i, ContinuousAt (fun y => T y i) x)
-    (hx : SmoothCovariance.StrictCone (H x) (T x)) :
-    ∀ᶠ y in 𝓝 x, SmoothCovariance.StrictCone (H y) (T y) := by
-  have hH' : ContinuousAt H x := continuousAt_pi.mpr (fun i => continuousAt_pi.mpr (hH i))
-  have hT' : ContinuousAt T x := continuousAt_pi.mpr hT
-  exact (hH'.prodMk hT') (SmoothCovariance.isOpen_strictConeRegion.mem_nhds hx)
-
 theorem cramer_amplitude_contDiffAt {H : D → SmoothCovariance.Mat2}
     {T : D → SmoothCovariance.Vec2} {x : D}
     (hH : ∀ i j, ContDiffAt ℝ ∞ (fun y => H y i j) x)
@@ -348,15 +337,6 @@ theorem outerFactor_contDiffAt (L : PrimaryGeometryAssembly.Index W a.N) {x : Na
     (nativeQ_contDiffAt F.data.h_pos F.data.h_lt_half hT)
   have ht := (SquaredPartition.gridMask_smooth r0 0).contDiffAt.comp x contDiffAt_snd.fst
   exact ho.mul (hq.mul ht)
-
-theorem bandPressure_eq_phasePressure (hr0 : 0 < r0) (vr vt : TorusInverse.Plane) (j : Fin 2)
-    (L : PrimaryGeometryAssembly.Index W a.N) (x : Native) :
-    bandPressure H v a hr0 vr vt j L x =
-      phasePressure (PrimaryGeometryAssembly.construction H v a hr0 j)
-        (ActualSignedGeometry.pulseCoordinates H v a)
-        (fun L => (ChartScales.carrier F.data.h (BaseChartJets.cellBand L) : ℝ))
-        (bandVelocity H v a hr0 vr vt j) L x :=
-  (phasePressure_smul _ _ _ (outerFactor H v a) (baseVelocity H v a hr0 vr vt j) L x).symm
 
 end Prepared
 
@@ -663,12 +643,6 @@ theorem band_pair_contDiffAt (j : Fin 2) (L : PrimaryGeometryAssembly.Index W a.
   · have hz := band_pair_zero_germ_cell H v a hr0 vr vt j L hx.1 hp
     exact ⟨(zero_germ_jets hz.1).1, (zero_germ_jets hz.2).1⟩
 
-theorem band_pair_contDiffOn (j : Fin 2) (L : PrimaryGeometryAssembly.Index W a.N) :
-    ContDiffOn ℝ ∞ (bandVelocity H v a hr0 vr vt j L) (radialInterior W) ∧
-      ContDiffOn ℝ ∞ (bandPressure H v a hr0 vr vt j L) (radialInterior W) :=
-  ⟨fun _ hx => (band_pair_contDiffAt H v a hr0 vr vt M j L hx).1.contDiffWithinAt,
-    fun _ hx => (band_pair_contDiffAt H v a hr0 vr vt M j L hx).2.contDiffWithinAt⟩
-
 theorem band_pair_edge_jets_closed (j : Fin 2) (L : PrimaryGeometryAssembly.Index W a.N) {x : Native}
     (hx : x ∈ radialInterior W) (hp : x.1 ∈ (PrimaryGeometryAssembly.domain W a.N).carrier L)
     (hq : nativeQ F.data.h x ∈ Icc (1 / 2 : ℝ) 2)
@@ -710,11 +684,6 @@ theorem native_mem_of_data (L : PrimaryGeometryAssembly.Index W a.N) {x : Native
   apply (BaseContextAssembly.nativeStrip_mem W _ _).mpr
   exact ⟨⟨hx.1, hq⟩, hx.2⟩
 
-theorem native_mem_band (L : PrimaryGeometryAssembly.Index W a.N) {x : Native}
-    (hx : x ∈ (ActualSignedGeometry.nativeDomain H v a).carrier L) :
-    nativeQ F.data.h x ∈ Ioo (1 / 2 : ℝ) 2 :=
-  ((BaseContextAssembly.nativeStrip_mem W _ _).mp hx.1.2).1.2
-
 theorem band_pair_zero_jets_off_native (M : ClosedMargins H v a vr vt)
     (j : Fin 2) (L : PrimaryGeometryAssembly.Index W a.N) {x : Native}
     (hx : x ∈ radialInterior W)
@@ -749,20 +718,6 @@ theorem band_pair_zero_jets_off_native (M : ClosedMargins H v a vr vt)
       exact ⟨(zero_germ_jets hz.1).2 n, (zero_germ_jets hz.2).2 n⟩
   · have hz := band_pair_zero_germ_cell H v a hr0 vr vt j L hx.1 hp
     exact ⟨(zero_germ_jets hz.1).2 n, (zero_germ_jets hz.2).2 n⟩
-
-theorem band_pair_band_edge_jets (M : ClosedMargins H v a vr vt)
-    (j : Fin 2) (L : PrimaryGeometryAssembly.Index W a.N) {x : Native}
-    (hx : x ∈ radialInterior W) (he : nativeQ F.data.h x = 1 / 2 ∨ nativeQ F.data.h x = 2) (n : ℕ) :
-    iteratedFDeriv ℝ n (bandVelocity H v a hr0 vr vt j L) x = 0 ∧
-      iteratedFDeriv ℝ n (bandPressure H v a hr0 vr vt j L) x = 0 := by
-  apply band_pair_zero_jets_off_native H v a hr0 vr vt M j L hx _ n
-  intro hi
-  have hq := native_mem_band H v a L hi
-  rcases he with he | he
-  · rw [he] at hq
-    exact (lt_irrefl _ hq.1)
-  · rw [he] at hq
-    exact (lt_irrefl _ hq.2)
 
 /-- The full open radial domain, preserving the original native growth
 function exactly and adding the flat band/transverse boundary points. -/
@@ -949,22 +904,6 @@ theorem bandPressure_eq_outer (j : Fin 2) (L : PrimaryGeometryAssembly.Index W a
         preOuterPressure H v a hr0 vr vt j L x := by
   simp only [bandPressure, outerFactor, preOuterPressure, smul_smul]
 
-/-- Applying the intended Gaussian after attachment still applies that
-Gaussian exactly once: the outer slot cutoff is one on its support. -/
-theorem gaussian_bandVelocity (j : Fin 2) (L : PrimaryGeometryAssembly.Index W a.N) (x : Native) :
-    GaussianTailFlat.profile (ActualSignedGeometry.pulseCoordinates H v a L x).2 •
-      bandVelocity H v a hr0 vr vt j L x =
-    GaussianTailFlat.profile (ActualSignedGeometry.pulseCoordinates H v a L x).2 •
-      preOuterVelocity H v a hr0 vr vt j L x := by
-  rw [bandVelocity_eq_outer, smul_smul, profile_mul_outerCutoff]
-
-theorem gaussian_bandPressure (j : Fin 2) (L : PrimaryGeometryAssembly.Index W a.N) (x : Native) :
-    GaussianTailFlat.profile (ActualSignedGeometry.pulseCoordinates H v a L x).2 •
-      bandPressure H v a hr0 vr vt j L x =
-    GaussianTailFlat.profile (ActualSignedGeometry.pulseCoordinates H v a L x).2 •
-      preOuterPressure H v a hr0 vr vt j L x := by
-  rw [bandPressure_eq_outer, smul_smul, profile_mul_outerCutoff]
-
 include hr0 in
 theorem outerCutoff_native_polynomial :
     PolynomialJets (ActualSignedGeometry.nativeDomain H v a).toDomain
@@ -991,24 +930,6 @@ theorem band_pair_native_regular_of_raw_jets (M : ClosedMargins H v a vr vt) (j 
       (fun L x _ => (bandVelocity_eq_outer H v a hr0 vr vt j L x).symm)
   · exact (hp.polynomial_smul (outerCutoff_native_polynomial H v a hr0)).congr
       (fun L x _ => (bandPressure_eq_outer H v a hr0 vr vt j L x).symm)
-
-/-- The band boundary tensors remain zero after the radial attachment,
-including the intersections of the band and radial boundaries. -/
-theorem attached_pair_band_edge_jets (M : ClosedMargins H v a vr vt) (j : Fin 2)
-    (hu : NativeJets (ActualSignedGeometry.nativeDomain H v a) (velocityWeight H v a hr0 j)
-      (preOuterVelocity H v a hr0 vr vt j))
-    (hp : NativeJets (ActualSignedGeometry.nativeDomain H v a) (pressureWeight H v a hr0 j)
-      (preOuterPressure H v a hr0 vr vt j))
-    (L : PrimaryGeometryAssembly.Index W a.N) {x : Native}
-    (hT : 0 < x.1.2.2) (he : nativeQ F.data.h x = 1 / 2 ∨ nativeQ F.data.h x = 2) (n : ℕ) :
-    iteratedFDeriv ℝ n (WaveEdgeExtension.nativeExtension W (bandVelocity H v a hr0 vr vt j L)) x = 0 ∧
-      iteratedFDeriv ℝ n (WaveEdgeExtension.nativeExtension W (bandPressure H v a hr0 vr vt j L)) x = 0 := by
-  obtain ⟨hv, hp'⟩ := band_pair_native_regular_of_raw_jets H v a hr0 vr vt M j hu hp L
-  by_cases hi : WaveEdgeExtension.nativeRadius F.data.h x ∈
-      Ioo (PrimaryTargetBounds.leftRadius W) (PrimaryTargetBounds.rightRadius W)
-  · rw [hv.jet_inside n hT hi, hp'.jet_inside n hT hi]
-    exact band_pair_band_edge_jets H v a hr0 vr vt M j L ⟨hT, hi⟩ he n
-  · exact ⟨hv.jet_outside n hT hi, hp'.jet_outside n hT hi⟩
 
 end Attachment
 

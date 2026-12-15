@@ -32,11 +32,6 @@ def active (k : KnownPiece) (p i : ℕ) : Prop :=
 instance (k : KnownPiece) (p i : ℕ) : Decidable (k.active p i) := by
   cases k <;> unfold active <;> infer_instance
 
-def profileIndex (k : KnownPiece) (i : ℕ) : ℕ :=
-  match k with
-  | .high | .mean => i
-  | .corrector => i-1
-
 def raw (k : KnownPiece) (p : ℕ) (a : ℕ → Profile) (i : ℕ) : VectorField :=
   if k.active p i then
     match k with
@@ -53,10 +48,6 @@ theorem jet_zero_of_inactive (k : KnownPiece) (O : Operators) (p : ℕ)
     (a : ℕ → Profile) (z : Domain) (i : ℕ) (hi : ¬ k.active p i) :
     k.jet O p a z i = 0 := by
   simp only [jet, raw, hi, ite_false, slicedJet_zero']
-
-theorem active_profile_lt (k : KnownPiece) (p i : ℕ) (hi : k.active p i) :
-    k.profileIndex i < p := by
-  cases k <;> simp only [active, profileIndex] at * <;> omega
 
 end KnownPiece
 

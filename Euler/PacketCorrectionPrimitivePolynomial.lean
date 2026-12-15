@@ -85,16 +85,6 @@ theorem primitivePolynomial_eval (P : ℝ) [Fact (0 < P)] (X : ℝ) :
     metricPolynomial_eval,linearPolynomial_eval,quadraticPolynomial_eval,radiusPolynomial_eval,
     pressurePolynomialEnvelope_eval,multiplierPolynomial_eval,termPolynomial_eval]
 
-def primitiveConstant (P : ℝ) [Fact (0 < P)] : ℝ := coefficientCost (primitivePolynomial P)
-def primitivePower (P : ℝ) [Fact (0 < P)] : ℕ := (primitivePolynomial P).natDegree
-
-theorem primitiveConstant_pos (P : ℝ) [Fact (0 < P)] : 0 < primitiveConstant P := coefficientCost_pos _
-
-theorem primitiveEnvelope_power (P : ℝ) [Fact (0 < P)] (X : ℝ) (hX : 1 ≤ X) :
-    primitiveEnvelope P X ≤ primitiveConstant P*X^(primitivePower P) := by
-  rw [← primitivePolynomial_eval]
-  exact (le_abs_self _).trans (eval_bound (primitivePolynomial P) X hX)
-
 theorem primitive_components (P X : ℝ) [Fact (0 < P)] (hX : 0 ≤ X) :
     1 ≤ primitiveEnvelope P X ∧ 1+X ≤ primitiveEnvelope P X ∧
     X^2 ≤ primitiveEnvelope P X ∧ 3*X*X*X ≤ primitiveEnvelope P X ∧
