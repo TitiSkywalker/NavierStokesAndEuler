@@ -2,6 +2,7 @@ module
 public import Euler.OrdinarySmoothingOperator
 public import Euler.OrdinaryAdvectionLimit
 public import Euler.HilbertQuadraticFlow
+public import Euler.BoundedLipschitzFlow
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

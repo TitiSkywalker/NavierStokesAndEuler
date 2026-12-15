@@ -1,6 +1,13 @@
 module
 public import NavierStokes.R3.ProblemStatement
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+import Mathlib.Analysis.Distribution.TemperateGrowth
+import Mathlib.MeasureTheory.Covering.Differentiation
+import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.Topology.Algebra.UniformFilterBasis
+import Mathlib.Topology.ContinuousMap.ZeroAtInfty
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

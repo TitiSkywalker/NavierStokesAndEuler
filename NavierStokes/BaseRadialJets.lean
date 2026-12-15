@@ -1,7 +1,6 @@
 module
 public import NavierStokes.BaseChartJets
-public import NavierStokes.UniformPrimaryWeights
-public import NavierStokes.FinalSlowBase
+public import NavierStokes.ModulatedProfileAssembly
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

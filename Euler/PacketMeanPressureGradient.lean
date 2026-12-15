@@ -3,6 +3,7 @@ public import Euler.PacketPressureWitness
 public import Euler.MeanPacketPressureForcing
 public import Euler.MeanPacketCylinderFields
 public import Euler.MeanPacketJets
+public import Euler.MeanPacketConstraints
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

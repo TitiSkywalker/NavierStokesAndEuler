@@ -1,7 +1,11 @@
 module
 public import Euler.PacketCylinderPiolaCorrector
+public import Euler.CylinderLocalSupport
+public import Euler.TransversePacketCorrectorMean
+public import Euler.TransversePacketCorrectorSupport
 public import Euler.PacketCylinderCoefficientData
 public import Euler.PacketCylinderFieldSupport
+public import Euler.CylinderPathProductSupport
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

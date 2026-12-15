@@ -1,5 +1,5 @@
 module
-public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 public import Mathlib.Analysis.Complex.CauchyIntegral
 set_option Elab.async true
 set_option backward.privateInPublic true

@@ -1,5 +1,9 @@
 module
 public import NavierStokes.R3.ComparisonSetup
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno
+import Mathlib.LinearAlgebra.QuadraticForm.Basic
+import NavierStokes.PeriodicUniqueness
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,6 +1,10 @@
 module
 public import Euler.TransversePacketJoinedFullBounds
 public import Euler.TransversePacketParity
+public import Euler.AnglePrimitiveParity
+public import Euler.LinearDuhamelSymmetry
+public import Euler.PacketCylinderParity
+public import Euler.PacketPotentialParity
 public import Euler.PacketLinearCostAbsorption
 public import Euler.PacketCylinderProfileChange
 public import Euler.PacketCylinderBoundTransfer

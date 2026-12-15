@@ -1,6 +1,14 @@
 module
-public import NavierStokes.CylindricalResidual
-public import NavierStokes.RadialAlias
+import Mathlib.Analysis.Calculus.ContDiff.Comp
+public import NavierStokes.AxisymmetricResidual
+import NavierStokes.AxisymmetricFields
+import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Data.List.ToFinsupp
+import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Mathlib.MeasureTheory.Topology
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -4,6 +4,7 @@ public import Euler.PacketPrimaryParity
 public import Euler.PacketTerminalEnvelope
 public import Euler.TransversePacketJets
 public import Euler.TransversePacketInitialRepresentative
+public import Euler.TransversePacketInitial
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

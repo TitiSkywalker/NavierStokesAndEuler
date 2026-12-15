@@ -1,8 +1,13 @@
 module
 public import NavierStokes.AngularMomentReset
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+import NavierStokes.MomentRepair
+import NavierStokes.SmoothMomentRepair
 public import NavierStokes.OutgoingTail
-public import NavierStokes.ParametricFlatFactor
-public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+import NavierStokes.ParametricFlatFactor
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

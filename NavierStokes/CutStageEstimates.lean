@@ -1,7 +1,9 @@
 module
 public import NavierStokes.DiagonalJetBounds
+public import NavierStokes.DiagonalScale
 public import NavierStokes.PhysicalCoordinateBounds
 public import NavierStokes.PhysicalWaveSum
+import Mathlib.NumberTheory.Real.Irrational
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

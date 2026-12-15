@@ -1,9 +1,9 @@
 module
-public import Mathlib.Analysis.Calculus.TangentCone.Prod
-public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-public import Mathlib.Analysis.Calculus.FDeriv.Extend
-public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.Analysis.Calculus.TangentCone.Prod
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Mathlib.Analysis.Calculus.FDeriv.Extend
+import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 public import Mathlib.Topology.ExtendFrom
 public import NavierStokes.SpatialBorelExtension
 set_option Elab.async true

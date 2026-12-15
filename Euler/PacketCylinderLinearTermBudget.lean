@@ -1,6 +1,7 @@
 module
 public import Euler.PacketCylinderTermBudget
 public import Euler.PacketTimeProfileArithmetic
+public import Euler.PacketCylinderProfileChange
 public import Euler.PacketCylinderBoundTransfer
 set_option Elab.async true
 set_option backward.privateInPublic true

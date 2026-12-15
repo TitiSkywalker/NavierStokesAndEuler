@@ -1,5 +1,7 @@
 module
 public import NavierStokes.WeightedClasses
+import Mathlib.Algebra.Field.Subfield.Basic
+import Mathlib.Topology.Sets.Closeds
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

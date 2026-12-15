@@ -2,6 +2,8 @@ module
 public import Euler.PacketFiniteFieldAlgebra
 public import Euler.PacketProfileRegularity
 public import Euler.PacketRecursiveCancellation
+public import Euler.PacketMomentumExpansion
+public import Euler.PacketRecursionAlgebra
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,9 +1,17 @@
 module
 public import NavierStokes.MaximalLifespan
+import Mathlib.Analysis.BoxIntegral.Box.Basic
 public import NavierStokes.PeriodicSobolev
-public import NavierStokes.CompactForceDecay
-public import NavierStokes.CandidateFromLimits
+import NavierStokes.CompactForceDecay
+import NavierStokes.CandidateFromLimits
 public import NavierStokes.MixedPeriodicAssembly
+import Mathlib.Analysis.Complex.Circle
+import Mathlib.Analysis.Normed.Lp.lpSpace
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.Topology.Algebra.Module.Spaces.WeakBilin
+import Mathlib.Topology.FiberBundle.Basic
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

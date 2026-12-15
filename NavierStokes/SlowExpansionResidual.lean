@@ -1,7 +1,8 @@
 module
-public import NavierStokes.AxisymmetricResidual
+import NavierStokes.AxisymmetricResidual
 public import NavierStokes.SimilarityProfile
 public import NavierStokes.RadialFluxResidual
+import NavierStokes.LocalAxisymmetricResidual
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

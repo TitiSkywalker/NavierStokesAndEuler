@@ -1,5 +1,5 @@
 module
-public import NavierStokes.CommonCoverSolve
+import NavierStokes.CommonCoverSolve
 public import NavierStokes.TorusCoverLattice
 set_option Elab.async true
 set_option backward.privateInPublic true

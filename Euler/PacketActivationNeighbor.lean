@@ -1,6 +1,8 @@
 module
 public import Euler.PacketActivationInitial
 public import Euler.PacketActivationLipschitz
+public import Euler.PacketCoefficientLipschitz
+public import Euler.PacketNeighborInitial
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

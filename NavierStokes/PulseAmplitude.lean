@@ -1,7 +1,9 @@
 module
-public import NavierStokes.OutgoingSchedule
-public import NavierStokes.OutgoingTail
+import NavierStokes.OutgoingSchedule
+import NavierStokes.OutgoingTail
 public import NavierStokes.TailEnergyBounds
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 public import NavierStokes.OutgoingPulseBounds
 public import NavierStokes.RadialSchedule
 set_option Elab.async true

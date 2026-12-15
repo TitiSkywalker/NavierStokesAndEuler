@@ -1,5 +1,5 @@
 module
-public import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 set_option Elab.async true
 set_option backward.privateInPublic true

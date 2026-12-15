@@ -1,5 +1,9 @@
 module
 public import NavierStokes.R3.ConservativeDifference
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
+import Mathlib.LinearAlgebra.QuadraticForm.Basic
+import NavierStokes.R3.CompactEnergy
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

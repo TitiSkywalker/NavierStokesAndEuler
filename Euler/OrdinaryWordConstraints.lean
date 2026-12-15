@@ -1,6 +1,8 @@
 module
 public import Euler.OrdinarySmoothWords
 public import Euler.OrdinaryPressureCancellation
+public import Euler.OrdinaryL2Integration
+public import Euler.OrdinarySobolevL4
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

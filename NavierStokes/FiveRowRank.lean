@@ -1,5 +1,6 @@
 module
 public import NavierStokes.LocalizedMomentRepair
+import Mathlib.MeasureTheory.Measure.Stieltjes
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

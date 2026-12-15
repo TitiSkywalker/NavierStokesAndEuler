@@ -1,10 +1,12 @@
 module
-public import NavierStokes.SlowExpansionResidual
+import NavierStokes.SlowExpansionResidual
 public import NavierStokes.SlowRecursion
+import Mathlib.Data.Nat.Choose.Multinomial
 public import NavierStokes.LeadingStress
 public import NavierStokes.SlowStressSupport
-public import NavierStokes.SlowBorelBase
+import NavierStokes.BorelExtension
 public import NavierStokes.RenormalizedHeatMoment
+import NavierStokes.NaturalAxisCoefficients
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,8 +1,9 @@
 module
 public import NavierStokes.OutgoingTail
-public import NavierStokes.ParametricRephase
-public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+import NavierStokes.ParametricRephase
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

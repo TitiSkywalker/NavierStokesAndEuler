@@ -1,6 +1,14 @@
 module
 public import NavierStokes.SmoothMomentRepair
-public import Mathlib.Analysis.Calculus.ImplicitContDiff
+import Mathlib.Data.Nat.Totient
+import Mathlib.Data.Nat.Cast.Field
+import Mathlib.Data.Nat.Factorization.Basic
+import Mathlib.Data.Nat.Factorization.Induction
+import Mathlib.Data.Nat.Periodic
+import Mathlib.Algebra.EuclideanDomain.Field
+import Mathlib.Analysis.RCLike.Basic
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Tactic.NormNum.GCD
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

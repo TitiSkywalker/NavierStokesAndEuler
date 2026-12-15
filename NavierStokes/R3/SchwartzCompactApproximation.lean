@@ -1,6 +1,8 @@
 module
 public import NavierStokes.R3.CompactSchwartz
+import Mathlib.MeasureTheory.Covering.Besicovitch
 public import NavierStokes.R3.ComparisonCutoffs
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
 import all Mathlib.Analysis.Distribution.SchwartzSpace.Basic
 import all Mathlib.Analysis.Calculus.ContDiff.Bounds
 set_option Elab.async true

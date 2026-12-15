@@ -1,5 +1,8 @@
 module
 public import NavierStokes.MixedPeriodicAssembly
+public import NavierStokes.DirectAngularDiagonal
+public import NavierStokes.LocalRankDefect
+public import NavierStokes.OffplaneCorrectionExtensions
 public import NavierStokes.MixedDiagonalSchedule
 set_option Elab.async true
 set_option backward.privateInPublic true

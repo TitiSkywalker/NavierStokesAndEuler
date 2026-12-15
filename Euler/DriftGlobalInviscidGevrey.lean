@@ -1,7 +1,7 @@
 module
 public import Euler.DriftGevreyInviscidEnergyCompactness
-public import Euler.CorrectionLimitEquation
-public import Euler.InviscidSobolevEvolution
+import Euler.CorrectionLimitEquation
+import Euler.InviscidSobolevEvolution
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

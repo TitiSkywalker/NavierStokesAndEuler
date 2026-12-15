@@ -6,6 +6,7 @@ public import NavierStokes.AxisModelBounds
 public import NavierStokes.AxisInverseFactors
 public import NavierStokes.NaturalAxisJointAnalytic
 public import NavierStokes.NaturalExitBounds
+public import NavierStokes.NaturalExitParameterJets
 public import NavierStokes.OutgoingNegativeSlopeCone
 public import NavierStokes.AppendixJoiningResults
 public import NavierStokes.ReferenceEndpointRate
@@ -16,8 +17,11 @@ public import NavierStokes.FlatPrimitivePaper
 public import NavierStokes.SeedConePaper
 public import NavierStokes.SeedHandbackJets
 public import NavierStokes.SmoothExponentialMomentMatrix
+public import NavierStokes.ExponentialMomentMatrix
+public import NavierStokes.SmoothPowerMomentMatrix
 public import NavierStokes.RegularSingularIntegral
 public import NavierStokes.PositiveAxisDifferential
+public import NavierStokes.CompactHolomorphicFamily
 public import NavierStokes.PaperLocalization
 public import NavierStokes.R3.H3MaximalLifespan
 public import NavierStokes.GenericSummationRealization

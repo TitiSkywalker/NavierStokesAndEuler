@@ -1,8 +1,11 @@
 module
-public import NavierStokes.NilpotentVolterra
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import NavierStokes.NilpotentVolterra
 public import NavierStokes.VolterraParity
 public import NavierStokes.CauchyRestriction
-public import NavierStokes.CompactSmoothFamily
+import NavierStokes.CompactSmoothFamily
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,5 +1,6 @@
 module
 public import NavierStokes.ModulatedCone
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

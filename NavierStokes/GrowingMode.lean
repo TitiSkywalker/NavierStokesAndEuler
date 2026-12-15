@@ -1,6 +1,5 @@
 module
 public import NavierStokes.TangentODE
-public import NavierStokes.PulseGrowth
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

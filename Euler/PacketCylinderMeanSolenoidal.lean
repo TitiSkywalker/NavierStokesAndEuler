@@ -1,5 +1,7 @@
 module
 public import Euler.MeanCylinderSolenoidal
+public import Euler.ClassicalDivergence
+public import Euler.CylinderClassicalSolenoidal
 public import Euler.PacketSourceEquations
 public import Euler.PacketSourceRegularity
 set_option Elab.async true

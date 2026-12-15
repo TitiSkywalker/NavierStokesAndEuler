@@ -1,7 +1,16 @@
 module
 public import Euler.PacketFieldGraphBounds
 public import Euler.FieldTowerPhysicalL2
+public import Euler.FieldTowerGraphDerivative
+public import Euler.FieldTowerTimeRestriction
 public import Euler.PhysicalL2Scaling
+public import Euler.MeanHarmonicCutoffEnergy
+public import Euler.MeanHarmonicDerivatives
+public import Euler.MeanHarmonicScaling
+public import Euler.MeanHarmonicSmallBall
+public import Euler.MeanScalarProductDerivatives
+public import Mathlib.Analysis.InnerProductSpace.Harmonic.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

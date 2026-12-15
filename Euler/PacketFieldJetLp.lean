@@ -1,5 +1,16 @@
 module
 public import Euler.FieldTowerJetLp
+public import Euler.ContinuousBoundedTensor
+public import Euler.CylinderCoverTensor
+public import Euler.FieldTowerSmoothTimeField
+public import Euler.FinitePathTensor
+public import Euler.GevreyRadiusReduction
+public import Euler.LpDerivativeBundling
+public import Euler.LpFiniteTensorReconstruction
+public import Euler.LpMultilinearBundling
+public import Euler.SmoothPathSuperposition
+public import Euler.SmoothTimeSuperposition
+public import Mathlib.Analysis.Calculus.FDeriv.Partial
 public import Euler.PacketFieldSobolev
 set_option Elab.async true
 set_option backward.privateInPublic true

@@ -1,7 +1,9 @@
 module
 public import Euler.SobolevCorrectionCompatibility
 public import Euler.TimeSobolevTransport
-public import Euler.EulerCorrectionEquation
+public import Euler.EulerCorrectionLocal
+import Euler.LiftedTransportComponents
+import Euler.QuadraticHeatConstraint
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

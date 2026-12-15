@@ -1,5 +1,6 @@
 module
-public import Euler.AllOrderCorrectionCoherence
+public import Euler.CorrectionEnergyMajorants
+import Euler.AllOrderCorrectionData
 public import Euler.DriftCorrectionBudget
 public import Euler.CorrectionAssemblyData
 set_option Elab.async true

@@ -1,6 +1,7 @@
 module
 public import Euler.StaticEulerCorrection
 public import Euler.AllOrderDriftPressureBounds
+public import Euler.GevreyRadiusReduction
 public import Euler.AllOrderDriftFieldDecomposition
 set_option Elab.async true
 set_option backward.privateInPublic true

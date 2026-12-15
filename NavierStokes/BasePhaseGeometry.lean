@@ -1,5 +1,6 @@
 module
-public import NavierStokes.PrimaryPulseBounds
+import Mathlib.NumberTheory.Real.Irrational
+import NavierStokes.PrimaryPulseBounds
 public import NavierStokes.PrimaryCovarianceBounds
 public import NavierStokes.PrimaryRepresentatives
 set_option Elab.async true

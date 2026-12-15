@@ -1,6 +1,14 @@
 module
 public import Euler.PacketForwardGeometryData
 public import Euler.PacketGeometrySourceGrowth
+public import Euler.PacketEarlyPhysical
+public import Euler.PacketPhysicalCompression
+public import Euler.PacketPhysicalPropagator
+public import Euler.PacketPhysicalSign
+public import Euler.PacketReferenceRatio
+public import Euler.PacketShearMotion
+public import Euler.PacketTangentNorm
+public import Euler.PacketVelocityPropagator
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

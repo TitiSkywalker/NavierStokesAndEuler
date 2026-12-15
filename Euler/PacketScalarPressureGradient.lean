@@ -1,6 +1,7 @@
 module
 public import Euler.PacketCoordinateResidual
 public import Euler.CylinderGradientEmbedding
+public import Euler.LpBochnerRealization
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

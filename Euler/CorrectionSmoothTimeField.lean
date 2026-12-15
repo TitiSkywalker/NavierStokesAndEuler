@@ -1,6 +1,13 @@
 module
 public import Euler.FieldTowerSmoothTimeField
+public import Euler.ContinuousBoundedTensor
+public import Euler.CylinderCoverTensor
+public import Euler.FinitePathTensor
+public import Euler.GevreyRadiusReduction
 public import Euler.AllOrderDriftPressureBounds
+public import Euler.CorrectionAssemblyPressureParity
+public import Euler.CorrectionAssemblyTime
+public import Euler.DriftGlobalInviscidGevrey
 public import Euler.SmoothTimeFieldAlgebra
 public import Euler.LiftedSmoothTimeField
 set_option Elab.async true

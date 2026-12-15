@@ -1,5 +1,6 @@
 module
 public import NavierStokes.R3.ParabolicDefinitions
+import NavierStokes.R3.SpatialEnergyScaling
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

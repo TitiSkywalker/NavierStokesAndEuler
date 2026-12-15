@@ -1,5 +1,17 @@
 module
 public import NavierStokes.TransitionRamp
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+public import Mathlib.Analysis.Calculus.LHopital
+public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+public import Mathlib.Analysis.Normed.Operator.Prod
+public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+public import Mathlib.Data.Nat.Choose.Vandermonde
+public import Mathlib.MeasureTheory.Integral.ExpDecay
+public import Mathlib.Topology.MetricSpace.Contracting
+public import NavierStokes.AxisEvaluationAlgebra
+public import NavierStokes.MomentRepair
+public import NavierStokes.ParametricKernelBounds
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

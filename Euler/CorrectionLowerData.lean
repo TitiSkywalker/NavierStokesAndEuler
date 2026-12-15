@@ -1,5 +1,7 @@
 module
-public import Euler.CorrectionEnergyTime
+public import Euler.GevreyCorrectionSplit
+public import Euler.TimeCorrectionRestriction
+import Euler.TimeCorrectionSource
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

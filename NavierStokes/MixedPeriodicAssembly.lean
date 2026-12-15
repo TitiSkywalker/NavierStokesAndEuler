@@ -1,6 +1,26 @@
 module
 public import NavierStokes.PeriodicResidualLimits
-public import NavierStokes.DirectAngularDiagonal
+public import NavierStokes.CandidateFromLimits
+import NavierStokes.ResidualRegularity
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
+import Mathlib.Analysis.Complex.Circle
+import Mathlib.Analysis.Normed.Lp.lpSpace
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.RingTheory.UniqueFactorizationDomain.FactorSet
+import Mathlib.Topology.Algebra.Module.Spaces.WeakBilin
+import Mathlib.Topology.FiberBundle.Basic
+import Mathlib.Algebra.Order.Group.Pointwise.Bounds
+import Mathlib.Analysis.BoxIntegral.Partition.Basic
+import Mathlib.Analysis.Normed.Field.UnitBall
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Data.List.ToFinsupp
+import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import Mathlib.MeasureTheory.Integral.ExpDecay
+import Mathlib.RingTheory.Polynomial.Bernstein
+import Mathlib.Topology.ContinuousMap.Polynomial
+import Mathlib.Topology.FiberBundle.Trivialization
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,8 +1,11 @@
 module
 public import NavierStokes.R3.ParabolicDefinitions
-public import NavierStokes.ResidualRegularity
-public import Mathlib.Analysis.Calculus.Deriv.Mul
-public import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Topology.ContinuousMap.Bounded.Basic
+import NavierStokes.R3.ViscosityScaling
+import NavierStokes.ResidualRegularity
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Add
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

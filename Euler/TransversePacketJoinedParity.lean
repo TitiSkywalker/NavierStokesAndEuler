@@ -1,5 +1,11 @@
 module
 public import Euler.TransversePacketHistoryParity
+public import Euler.AnglePrimitiveParity
+public import Euler.CylinderScalarParity
+public import Euler.LinearDuhamelSymmetry
+public import Euler.PacketCylinderParity
+public import Euler.PacketPotentialParity
+public import Euler.TransversePacketPressureParity
 public import Euler.TransversePacketJoinedCorrectorSupport
 public import Euler.PacketCylinderTimeParity
 set_option Elab.async true

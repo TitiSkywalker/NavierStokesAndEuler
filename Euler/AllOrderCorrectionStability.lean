@@ -1,5 +1,8 @@
 module
 public import Euler.AllOrderCorrectionBudget
+public import Euler.AllOrderCorrectionCoherence
+public import Euler.InviscidCorrectionCompatibility
+public import Euler.InviscidDifferencePDE
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

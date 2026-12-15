@@ -1,6 +1,15 @@
 module
 public import NavierStokes.BaseChartJets
+public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+public import Mathlib.Analysis.Complex.Liouville
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import NavierStokes.BlowupImplication
+public import NavierStokes.EdgeWeightJets
+public import NavierStokes.HeatTailHistoryLimits
+public import NavierStokes.NaturalCore
 public import NavierStokes.FinalSlowBase
+public import NavierStokes.AlignedProfileSpectralCone
+public import NavierStokes.ZerothStressIdentity
 public import NavierStokes.MeanRankUpdate
 public import NavierStokes.VariableGaugeMean
 set_option Elab.async true

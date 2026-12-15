@@ -1,9 +1,12 @@
 module
-public import NavierStokes.SlowRecursion
-public import NavierStokes.PositiveOrderMoments
+import Mathlib.Data.Nat.Choose.Multinomial
+public import NavierStokes.ParametricRephase
+import NavierStokes.SlowRecursion
+import NavierStokes.PositiveOrderMoments
 public import NavierStokes.RadialAlias
-public import NavierStokes.SlowStressSupport
+import NavierStokes.SlowStressSupport
 public import NavierStokes.SlowResidualMatching
+import NavierStokes.NaturalAxisCoefficients
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

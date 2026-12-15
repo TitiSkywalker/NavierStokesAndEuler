@@ -1,7 +1,10 @@
 module
 public import Euler.PacketInitializedPointwiseChoice
 public import Euler.PacketPhysicalFrequencyBounds
+public import Euler.FieldTowerPhysicalL2
 public import Euler.PacketContinuousInverse
+public import Euler.ContinuousInverseDerivative
+public import Euler.InverseMapJetContinuity
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

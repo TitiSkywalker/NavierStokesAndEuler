@@ -2,6 +2,7 @@ module
 public import NavierStokes.ParticularWithinPressure
 public import NavierStokes.ParticularWithinBounds
 public import NavierStokes.GenericEndpointExtension
+public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,5 +1,6 @@
 module
 public import Euler.CorrectionLowerData
+public import Euler.CorrectionEnergyTime
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

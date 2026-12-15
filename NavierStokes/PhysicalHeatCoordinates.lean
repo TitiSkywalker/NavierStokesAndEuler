@@ -1,5 +1,6 @@
 module
 public import NavierStokes.ParametricHeatTail
+import Mathlib.Data.Nat.Choose.Multinomial
 public import NavierStokes.TerminalStress
 set_option Elab.async true
 set_option backward.privateInPublic true

@@ -1,6 +1,7 @@
 module
 public import NavierStokes.AxisEvaluation
-public import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.Analysis.Complex.CauchyIntegral
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

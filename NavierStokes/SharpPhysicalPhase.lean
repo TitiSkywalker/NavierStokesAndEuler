@@ -1,6 +1,7 @@
 module
-public import NavierStokes.SharpGraphBounds
-public import NavierStokes.SharpPhaseJetAlgebra
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import NavierStokes.PhysicalGraphBounds
+import NavierStokes.SharpPhaseJetAlgebra
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

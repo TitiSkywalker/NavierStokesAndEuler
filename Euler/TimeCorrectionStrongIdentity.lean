@@ -1,5 +1,8 @@
 module
-public import Euler.TimeCorrectionRestriction
+public import Euler.TimeCorrectionSource
+import Euler.EulerCorrectionEquation
+import Euler.SobolevCorrectionCompatibility
+import Euler.TimeSobolevTransport
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

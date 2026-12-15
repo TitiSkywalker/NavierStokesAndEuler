@@ -1,5 +1,6 @@
 module
 public import Euler.AllOrderDriftPressureBounds
+import Euler.GevreyRadiusReduction
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

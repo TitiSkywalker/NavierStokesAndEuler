@@ -1,5 +1,7 @@
 module
-public import NavierStokes.R3.ComparisonSetup
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
+import Mathlib.MeasureTheory.Function.L2Space
+import NavierStokes.R3.ComparisonSetup
 public import NavierStokes.R3.LpNormTools
 set_option Elab.async true
 set_option backward.privateInPublic true

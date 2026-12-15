@@ -1,7 +1,7 @@
 module
 public import NavierStokes.CommonCoverSolve
+import Mathlib.RingTheory.UniqueFactorizationDomain.FactorSet
 public import NavierStokes.PhysicalGraphBounds
-public import NavierStokes.SimilarityHomogeneity
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

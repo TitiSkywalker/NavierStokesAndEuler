@@ -1,6 +1,7 @@
 module
 public import NavierStokes.EndpointCoordinates
-public import NavierStokes.ModulatedExterior
+import NavierStokes.ModulatedExterior
+import Mathlib.RingTheory.UniqueFactorizationDomain.FactorSet
 public import NavierStokes.FinalSlowBase
 public import NavierStokes.JointResidualLimits
 set_option Elab.async true

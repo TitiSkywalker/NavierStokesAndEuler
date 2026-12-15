@@ -1,6 +1,8 @@
 module
 public import NavierStokes.BaseExterior
-public import NavierStokes.ConstructedSlowBase
+public import NavierStokes.ModulatedProfileAssembly
+import NavierStokes.AnnularAuxiliary
+import NavierStokes.NominalConeAssembly
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

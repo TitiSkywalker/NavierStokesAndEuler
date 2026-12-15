@@ -1,5 +1,10 @@
 module
 public import NavierStokes.ParametricTorusInverse
+import Mathlib.Analysis.Calculus.ContDiff.Bounds
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.RingTheory.UniqueFactorizationDomain.FactorSet
+import NavierStokes.RadialAlias
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

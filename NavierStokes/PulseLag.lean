@@ -1,7 +1,11 @@
 module
 public import NavierStokes.OutgoingPulseBounds
-public import NavierStokes.PulseAmplitude
-public import NavierStokes.CorrectedPulseAmplitude
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+import Mathlib.MeasureTheory.Measure.Haar.Quotient
+import Mathlib.Topology.Algebra.Order.Floor
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.Data.List.ToFinsupp
+import Mathlib.Data.Nat.Factorial.DoubleFactorial
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

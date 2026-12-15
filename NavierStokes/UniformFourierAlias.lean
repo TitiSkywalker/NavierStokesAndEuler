@@ -1,7 +1,8 @@
 module
 public import NavierStokes.FourierAlias
+import Mathlib.RingTheory.UniqueFactorizationDomain.FactorSet
 public import NavierStokes.WeightedRadialPrimitive
-public import NavierStokes.RadialPullback
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 public import NavierStokes.SmoothFamilyTorusInverse
 set_option Elab.async true
 set_option backward.privateInPublic true

@@ -1,5 +1,21 @@
 module
 public import Euler.ParentCoefficientPolynomial
+public import Euler.CylinderActionWords
+public import Euler.CylinderDirichletEquation
+public import Euler.CylinderDirichletParity
+public import Euler.CylinderDirichletRegularity
+public import Euler.CylinderDirichletSupport
+public import Euler.DeformationTimeInverse
+public import Euler.FixedEvolutionNaturality
+public import Euler.GramNaturality
+public import Euler.LpCylinderPathBounds
+public import Euler.MeanPathLpBlocks
+public import Euler.PacketCurlTime
+public import Euler.PacketNormalTimeMap
+public import Euler.SourcePotentialTime
+public import Euler.TimeLpAccelerationSobolev
+public import Euler.TransversePacketForwardBounds
+public import Euler.TransversePacketLocalHistory
 public import Euler.PacketCorrectionPrimitiveBounds
 set_option Elab.async true
 set_option backward.privateInPublic true

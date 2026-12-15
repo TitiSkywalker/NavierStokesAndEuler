@@ -1,6 +1,10 @@
 module
-public import NavierStokes.R3.H3Definitions
-public import Mathlib.MeasureTheory.Integral.Pi
+public import NavierStokes.PeriodicIntegration
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.MeasureTheory.Integral.DivergenceTheorem
+import NavierStokes.ProblemStatement
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

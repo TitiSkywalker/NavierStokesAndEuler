@@ -1,5 +1,8 @@
 module
 public import NavierStokes.TerminalEdgeFactor
+import Mathlib.Analysis.Calculus.ContDiff.Bounds
+import NavierStokes.EdgeWeightJets
+import NavierStokes.PhysicalHeatCoordinates
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,8 +1,8 @@
 module
 public import NavierStokes.AnnularAuxiliary
-public import NavierStokes.ModulatedCone
-public import NavierStokes.NominalProfile
-public import NavierStokes.ReservedPatches
+import NavierStokes.ModulatedCone
+import NavierStokes.NominalProfile
+import NavierStokes.ReservedPatches
 public import NavierStokes.NominalConeAssembly
 public import NavierStokes.AssembledSlowBase
 set_option Elab.async true

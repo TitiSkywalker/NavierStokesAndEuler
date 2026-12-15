@@ -1,6 +1,19 @@
 module
 public import NavierStokes.AllBandBaseJets
+public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+public import Mathlib.Analysis.Complex.Liouville
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import NavierStokes.AlignedProfileSpectralCone
+public import NavierStokes.BlowupImplication
+public import NavierStokes.EdgeWeightJets
+public import NavierStokes.HeatTailHistoryLimits
+public import NavierStokes.NaturalCore
+public import NavierStokes.UniformPrimaryWeights
+public import NavierStokes.ZerothStressIdentity
 public import NavierStokes.AnnularEndpoint
+public import NavierStokes.PhysicalCopyBounds
+public import NavierStokes.SimilarityApproach
+public import NavierStokes.TailGaugePotential
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

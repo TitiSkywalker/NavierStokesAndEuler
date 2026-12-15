@@ -1,5 +1,7 @@
 module
 public import NavierStokes.PrimaryPulseBounds
+import Mathlib.NumberTheory.Real.Irrational
+public import NavierStokes.FlatCovariance
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

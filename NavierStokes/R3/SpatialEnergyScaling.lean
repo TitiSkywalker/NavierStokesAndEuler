@@ -1,6 +1,6 @@
 module
 public import NavierStokes.R3.ProblemStatement
-public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

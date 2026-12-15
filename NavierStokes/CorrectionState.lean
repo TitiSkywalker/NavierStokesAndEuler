@@ -1,6 +1,7 @@
 module
 public import NavierStokes.MeanIncrementBounds
 public import NavierStokes.HarmonicFields
+public import NavierStokes.GraphCalculus
 public import NavierStokes.TemporalMeanUpdate
 public import NavierStokes.MeanRankUpdate
 set_option Elab.async true

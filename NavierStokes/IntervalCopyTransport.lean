@@ -1,5 +1,7 @@
 module
 public import NavierStokes.ScaledTangentTransport
+import Mathlib.NumberTheory.Real.Irrational
+import NavierStokes.NormalScaling
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

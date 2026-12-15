@@ -1,5 +1,6 @@
 module
 public import NavierStokes.R3.PressureTemporalIdentity
+public import NavierStokes.R3.CompactEnergy
 public import NavierStokes.R3.CompactSchwartz
 public import NavierStokes.R3.FourierTestDerivatives
 set_option Elab.async true

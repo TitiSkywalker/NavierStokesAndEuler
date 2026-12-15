@@ -1,5 +1,7 @@
 module
 public import NavierStokes.PrimaryRepresentatives
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+import Mathlib.NumberTheory.Real.Irrational
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

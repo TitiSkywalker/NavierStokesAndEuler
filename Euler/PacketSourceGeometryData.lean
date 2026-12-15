@@ -1,7 +1,16 @@
 module
 public import Euler.PacketActivationConstructed
 public import Euler.PacketActivationLipschitz
+public import Euler.PacketCoefficientLipschitz
+public import Euler.PacketNeighborInitial
 public import Euler.PacketActivationScales
+public import Euler.PacketFrameRenewalAlgebra
+public import Euler.PacketGeometryData
+public import Euler.PacketNeighborStability
+public import Euler.PacketPhysicalFamily
+public import Euler.PacketPhysicalStage
+public import Euler.PacketScalarUniqueness
+public import Euler.PacketTargetAmplification
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,6 +1,7 @@
 module
 public import Euler.PacketFieldSobolev
 public import Euler.PacketTailBound
+public import Euler.PacketMomentumExpansion
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

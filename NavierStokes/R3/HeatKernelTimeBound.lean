@@ -1,5 +1,7 @@
 module
 public import NavierStokes.R3.HeatKernel
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 set_option Elab.async true
 set_option backward.privateInPublic true

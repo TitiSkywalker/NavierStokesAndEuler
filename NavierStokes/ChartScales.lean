@@ -1,7 +1,8 @@
 module
 public import NavierStokes.SlotColoring
+import Mathlib.Tactic.Positivity.Finset
 public import NavierStokes.Scaling
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

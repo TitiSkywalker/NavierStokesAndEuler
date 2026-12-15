@@ -1,6 +1,10 @@
 module
 public import NavierStokes.UniformQuadraticBranch
 public import NavierStokes.ClosedIntervalMomentRepair
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+public import Mathlib.Topology.ContinuousMap.Interval
+public import NavierStokes.MomentRepairPicard
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

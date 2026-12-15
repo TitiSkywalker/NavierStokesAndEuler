@@ -1,6 +1,10 @@
 module
 public import Euler.PacketPrimaryScaling
 public import Euler.PacketPressureFastHessian
+public import Euler.ContinuousInverseDerivative
+public import Euler.InverseMapJetContinuity
+public import Euler.PacketContinuousInverse
+public import Euler.PacketFieldTensorBounds
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

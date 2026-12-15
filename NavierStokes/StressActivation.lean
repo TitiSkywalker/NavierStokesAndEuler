@@ -1,8 +1,9 @@
 module
-public import NavierStokes.ProfileHistories
+import Mathlib.Data.Nat.Choose.Multinomial
+import NavierStokes.ProfileHistories
 public import NavierStokes.OutgoingSchedule
 public import NavierStokes.ReferencePath
-public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

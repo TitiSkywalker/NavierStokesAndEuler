@@ -1,5 +1,8 @@
 module
-public import NavierStokes.TailGaugePotential
+public import NavierStokes.ModulatedProfileAssembly
+import NavierStokes.AnnularAuxiliary
+import NavierStokes.AssembledSlowBase
+import NavierStokes.NominalConeAssembly
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

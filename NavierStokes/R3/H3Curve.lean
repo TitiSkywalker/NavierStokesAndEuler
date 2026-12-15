@@ -1,6 +1,16 @@
 module
-public import NavierStokes.R3.H3UniformApproximation
-public import NavierStokes.R3.H3Continuity
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
+import Mathlib.Analysis.InnerProductSpace.ProdL2
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import Mathlib.MeasureTheory.Function.L2Space
+public import NavierStokes.R3.H3Approximation
+import NavierStokes.R3.H3WeakEmbedding
+public import NavierStokes.R3.ProblemStatement
+import Mathlib.Analysis.InnerProductSpace.GramMatrix
+import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
+import Mathlib.MeasureTheory.Function.StronglyMeasurable.Inner
+import NavierStokes.R3.CompactEnergy
+import NavierStokes.R3.H3Embedding
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

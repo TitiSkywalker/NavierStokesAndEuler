@@ -2,6 +2,7 @@ module
 public import Euler.PacketCylinderKnownJets
 public import Euler.PacketCylinderJetOperations
 public import Euler.PacketCylinderTimeParity
+public import Euler.PacketCylinderParity
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

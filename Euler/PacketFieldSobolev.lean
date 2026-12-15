@@ -1,5 +1,8 @@
 module
 public import Euler.PacketFieldTower
+public import Euler.GlobalInviscidGevrey
+public import Euler.InviscidCorrectionCompatibility
+public import Euler.InviscidDifferencePDE
 public import Euler.PacketCylinderFieldBounds
 set_option Elab.async true
 set_option backward.privateInPublic true

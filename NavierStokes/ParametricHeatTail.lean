@@ -1,6 +1,9 @@
 module
 public import NavierStokes.HeatTailEdit
-public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.Data.List.ToFinsupp
+import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import Mathlib.Analysis.Calculus.ParametricIntegral
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

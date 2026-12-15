@@ -1,5 +1,6 @@
 module
 public import Euler.CorrectionEnergyScalar
+import Euler.IntegralEnergyBootstrap
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

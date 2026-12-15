@@ -1,7 +1,12 @@
 module
 public import NavierStokes.VolterraRegularity
+import Mathlib.Analysis.SpecialFunctions.Log.InvLog
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import NavierStokes.AxisWeightEstimates
 public import NavierStokes.ParametricEvenDescent
 public import NavierStokes.PositiveAxisSystem
+import Mathlib.Data.Nat.Choose.Multinomial
 public import NavierStokes.HolomorphicFamily
 set_option Elab.async true
 set_option backward.privateInPublic true

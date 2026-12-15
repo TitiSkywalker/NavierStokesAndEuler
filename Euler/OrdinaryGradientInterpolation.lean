@@ -1,5 +1,6 @@
 module
 public import Euler.OrdinaryL2Integration
+public import Euler.OrdinarySobolevL4
 public import Euler.OrdinaryFieldAlgebra
 set_option Elab.async true
 set_option backward.privateInPublic true

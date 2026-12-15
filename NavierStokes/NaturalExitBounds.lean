@@ -1,5 +1,8 @@
 module
-public import NavierStokes.NaturalExitParameterJets
+import Mathlib.Data.Nat.Choose.Multinomial
+public import NavierStokes.NaturalEntrance
+import NavierStokes.NaturalProfile
+import NavierStokes.ProfileHistories
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

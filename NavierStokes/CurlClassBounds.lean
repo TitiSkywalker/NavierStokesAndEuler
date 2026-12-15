@@ -1,8 +1,12 @@
 module
 public import NavierStokes.OscillatoryCurl
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Mathlib.Analysis.InnerProductSpace.Calculus
 public import NavierStokes.HarmonicCalculus
 public import NavierStokes.WeightedClasses
 public import NavierStokes.PhaseJetBounds
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

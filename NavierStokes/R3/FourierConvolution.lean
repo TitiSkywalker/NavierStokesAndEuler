@@ -1,5 +1,26 @@
 module
-public import NavierStokes.R3.ComparisonFourierSetup
+import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+public import Mathlib.Analysis.Fourier.FourierTransform
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+import Mathlib.Topology.FiberBundle.Basic
+public import NavierStokes.R3.ProblemStatement
+import Mathlib.Analysis.Complex.Circle
+import Mathlib.Analysis.Distribution.TemperateGrowth
+import Mathlib.Analysis.Fourier.Notation
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.MeasureTheory.Integral.ExpDecay
+import Mathlib.MeasureTheory.Measure.Haar.Quotient
+import Mathlib.RingTheory.Polynomial.Bernstein
+import Mathlib.Topology.Algebra.Order.Floor
+import Mathlib.Topology.Algebra.UniformFilterBasis
+import Mathlib.Topology.ContinuousMap.Polynomial
+import Mathlib.Topology.ContinuousMap.ZeroAtInfty
+import Mathlib.Topology.FiberBundle.Trivialization
+import NavierStokes.ProblemStatement
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

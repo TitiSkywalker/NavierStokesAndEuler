@@ -1,5 +1,17 @@
 module
-public import Mathlib.Analysis.Calculus.FDeriv.Prod
+import Mathlib.Algebra.Order.Field.Power
+import Mathlib.Analysis.Asymptotics.Lemmas
+import Mathlib.Topology.Algebra.Module.Multilinear.Topology
+import Mathlib.Topology.Algebra.Ring.Ideal
+import Mathlib.Algebra.Order.Ring.Pow
+import Mathlib.Analysis.Calculus.FDeriv.Const
+import Mathlib.Analysis.Normed.Group.InfiniteSum
+import Mathlib.Analysis.Normed.Operator.Bilinear
+import Mathlib.RingTheory.Ideal.Quotient.Defs
+import Mathlib.Topology.Algebra.Module.Multilinear.Bounded
+import Mathlib.Topology.Algebra.Module.UniformConvergence
+import Mathlib.Topology.Algebra.SeparationQuotient.Section
+import Mathlib.Topology.OpenPartialHomeomorph.Continuity
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 set_option Elab.async true
 set_option backward.privateInPublic true

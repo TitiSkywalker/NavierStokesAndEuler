@@ -1,10 +1,13 @@
 module
 public import NavierStokes.FlatPrimitive
-public import NavierStokes.FlatKernelBounds
+import NavierStokes.FlatKernelBounds
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import NavierStokes.SmoothParameterIntegral
-public import Mathlib.MeasureTheory.Function.Jacobian
-public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-public import Mathlib.MeasureTheory.Integral.ExpDecay
+import Mathlib.MeasureTheory.Function.Jacobian
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import Mathlib.MeasureTheory.Integral.ExpDecay
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

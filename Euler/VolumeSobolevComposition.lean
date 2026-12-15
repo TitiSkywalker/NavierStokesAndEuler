@@ -1,5 +1,9 @@
 module
 public import Euler.FlowL2Transport
+public import Euler.CylinderPhysicalTensorDifference
+public import Euler.FieldTowerGraphDerivative
+public import Euler.FieldTowerPhysicalContinuity
+public import Euler.FieldTowerTimeRestriction
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

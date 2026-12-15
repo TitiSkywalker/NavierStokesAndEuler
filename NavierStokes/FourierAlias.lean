@@ -1,9 +1,8 @@
 module
-public import NavierStokes.RadialAlias
-public import NavierStokes.SmoothFourierData
+import Mathlib.Data.Nat.Choose.Multinomial
+import NavierStokes.RadialAlias
+import NavierStokes.SmoothFourierData
 public import NavierStokes.ParametricTorusInverse
-public import NavierStokes.ChartScales
-public import NavierStokes.Flatness
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

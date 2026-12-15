@@ -1,6 +1,6 @@
 module
 public import Euler.FieldTowerRepresentative
-public import Euler.GevreyRadiusReduction
+import Euler.SobolevL2Stability
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

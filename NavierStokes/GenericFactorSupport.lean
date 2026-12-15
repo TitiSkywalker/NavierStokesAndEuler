@@ -1,5 +1,9 @@
 module
-public import NavierStokes.GenericSupportedPolynomial
+import Mathlib.Topology.Algebra.Module.Spaces.WeakBilin
+public import NavierStokes.GenericDifferentialPolynomial
+import NavierStokes.MixedDiagonalSchedule
+import NavierStokes.CutStageEstimates
+import NavierStokes.GenericJetRateAlgebra
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

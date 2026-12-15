@@ -1,5 +1,17 @@
 module
 public import NavierStokes.AnnularEndpoint
+public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+public import Mathlib.Analysis.Complex.Liouville
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import NavierStokes.AlignedProfileSpectralCone
+public import NavierStokes.BlowupImplication
+public import NavierStokes.EdgeWeightJets
+public import NavierStokes.HeatTailHistoryLimits
+public import NavierStokes.NaturalCore
+public import NavierStokes.PhysicalCopyBounds
+public import NavierStokes.SimilarityApproach
+public import NavierStokes.TailGaugePotential
+public import NavierStokes.ZerothStressIdentity
 public import NavierStokes.VariableGaugeMean
 public import NavierStokes.PeriodicPhaseAssembly
 set_option Elab.async true

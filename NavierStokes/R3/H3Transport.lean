@@ -1,6 +1,11 @@
 module
-public import NavierStokes.R3.H3Products
-public import NavierStokes.R3.H3UniformApproximation
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import NavierStokes.R3.CompactEnergy
+import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
+import NavierStokes.PeriodicUniqueness
+import NavierStokes.R3.CompactForceBound
+import NavierStokes.R3.CompactTimeIntegral
+import NavierStokes.R3.ScalarEnergyBound
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,6 +1,19 @@
 module
-public import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
-public import Mathlib.Tactic.Positivity
+import Lean.Meta.Tactic.NormCast
+public import Mathlib.Analysis.Normed.Group.Continuity
+public import Mathlib.Analysis.Normed.MulAction
+import Mathlib.Data.DFinsupp.Module
+public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
+import Mathlib.Topology.UniformSpace.UniformConvergenceTopology
+import Mathlib.Analysis.Normed.Field.Basic
+import Mathlib.Data.DFinsupp.Defs
+import Mathlib.Data.ENNReal.Action
+import Mathlib.Topology.Coherent
+import Mathlib.Topology.Instances.ENNReal.Lemmas
+import Mathlib.Topology.MetricSpace.Algebra
+import Mathlib.Topology.Sequences
+import Mathlib.Topology.UniformSpace.UniformApproximation
+import Mathlib.Tactic.Positivity.Finset
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

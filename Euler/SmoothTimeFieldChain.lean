@@ -1,8 +1,15 @@
 module
 public import Euler.SmoothTimeFieldComposition
 public import Euler.SmoothTimeFieldBilinear
+public import Euler.SmoothTimeFieldLinear
+public import Mathlib.Analysis.Calculus.FDeriv.Partial
 public import Euler.SmoothTimeFieldAlgebra
 public import Euler.SmoothTimeFieldTimeJets
+public import Euler.BoundedFieldTimeDerivative
+public import Euler.LpDerivativeBundling
+public import Euler.LpFiniteTensorReconstruction
+public import Euler.LpMultilinearBundling
+public import Mathlib.MeasureTheory.SpecificCodomains.Pi
 public import Euler.SeparatingTimeDerivative
 set_option Elab.async true
 set_option backward.privateInPublic true

@@ -1,5 +1,8 @@
 module
 public import Euler.PacketUniformFrequencyMargin
+public import Euler.PacketCorrectionConstants
+public import Euler.PacketCorrectionRapidDecay
+public import Euler.PacketGraphFlowFrequency
 public import Euler.PhysicalChildSourceBound
 public import Euler.PacketTerminalDatum
 set_option Elab.async true

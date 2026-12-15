@@ -1,5 +1,6 @@
 module
 public import Euler.SolutionDefinitions
+public import Mathlib
 public import Euler.EulerSingularity
 set_option Elab.async true
 set_option backward.privateInPublic true

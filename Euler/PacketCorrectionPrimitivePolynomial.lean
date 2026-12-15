@@ -1,5 +1,7 @@
 module
 public import Euler.CoefficientCostMonotone
+public import Euler.ParameterSobolevCostMonotone
+public import Euler.PolynomialCostMajorant
 public import Euler.PacketCorrectionCoefficientBudget
 public import Euler.PacketCylinderTermBudget
 set_option Elab.async true

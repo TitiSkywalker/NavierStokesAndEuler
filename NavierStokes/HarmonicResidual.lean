@@ -1,6 +1,7 @@
 module
 public import NavierStokes.CorrectionState
 public import NavierStokes.LinearWaveResidual
+public import NavierStokes.TangentProjection
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

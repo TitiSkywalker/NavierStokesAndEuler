@@ -1,6 +1,6 @@
 module
 public import NavierStokes.TimeLocalization
-public import NavierStokes.ResidualRegularity
+import NavierStokes.ResidualRegularity
 public import NavierStokes.SpacetimeEndpoint
 set_option Elab.async true
 set_option backward.privateInPublic true

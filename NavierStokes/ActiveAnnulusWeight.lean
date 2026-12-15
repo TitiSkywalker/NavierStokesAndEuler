@@ -1,6 +1,7 @@
 module
 public import NavierStokes.ActivationCone
-public import NavierStokes.EdgeWeightJets
+import Mathlib.Analysis.Calculus.ContDiff.Bounds
+import NavierStokes.EdgeWeightJets
 public import NavierStokes.TerminalEdgeFactor
 set_option Elab.async true
 set_option backward.privateInPublic true

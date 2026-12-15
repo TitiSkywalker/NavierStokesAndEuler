@@ -1,7 +1,10 @@
 module
 public import NavierStokes.RadialModulation
 public import NavierStokes.TrueConeLoop
-public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import NavierStokes.ParametricRephase
+import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

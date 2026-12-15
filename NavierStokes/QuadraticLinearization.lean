@@ -1,5 +1,8 @@
 module
 public import NavierStokes.SmoothMomentRepair
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+public import Mathlib.Topology.MetricSpace.Contracting
+public import NavierStokes.MomentRepair
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

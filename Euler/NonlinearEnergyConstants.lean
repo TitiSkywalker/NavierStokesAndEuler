@@ -1,5 +1,6 @@
 module
-public import Euler.CorrectionEnergyBound
+import Euler.CorrectionEnergyBound
+public import Euler.GevreyCorrectionBound
 public import Euler.GevreyGrowthCoefficient
 set_option Elab.async true
 set_option backward.privateInPublic true

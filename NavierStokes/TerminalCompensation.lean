@@ -1,6 +1,7 @@
 module
 public import NavierStokes.UniformAngularReset
-public import NavierStokes.HeatTailEdit
+import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

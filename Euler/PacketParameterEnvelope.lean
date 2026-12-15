@@ -1,5 +1,6 @@
 module
 public import Euler.PacketSourceParameterScales
+public import Euler.PacketUniformFrequencyScales
 public import Euler.ParentInitializedRadiusPolynomial
 set_option Elab.async true
 set_option backward.privateInPublic true

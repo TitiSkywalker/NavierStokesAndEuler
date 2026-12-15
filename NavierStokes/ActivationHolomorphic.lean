@@ -1,8 +1,10 @@
 module
 public import NavierStokes.AxisHolomorphicJoint
 public import NavierStokes.ReferenceJetBounds
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import Mathlib.Data.Nat.Choose.Multinomial
 public import NavierStokes.StressActivation
-public import Mathlib.Analysis.Complex.LocallyUniformLimit
+import Mathlib.Analysis.Complex.LocallyUniformLimit
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

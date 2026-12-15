@@ -1,5 +1,8 @@
 module
 public import Euler.CylinderGraphGevrey
+public import Euler.CylinderGraphRealization
+public import Euler.CylinderPhysicalTensor
+public import Euler.LpParameterIntegral
 public import Euler.PhysicalL2Scaling
 public import Euler.SmoothL2Gevrey
 set_option Elab.async true

@@ -1,6 +1,14 @@
 module
 public import NavierStokes.BasePhaseGeometry
 public import NavierStokes.AlignedProfileSpectralCone
+public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+public import Mathlib.Analysis.Complex.Liouville
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import NavierStokes.BlowupImplication
+public import NavierStokes.EdgeWeightJets
+public import NavierStokes.HeatTailHistoryLimits
+public import NavierStokes.NaturalCore
+public import NavierStokes.ZerothStressIdentity
 public import NavierStokes.PrimaryGeometryAssembly
 public import NavierStokes.LocalSignedRequest
 set_option Elab.async true

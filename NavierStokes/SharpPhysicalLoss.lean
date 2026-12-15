@@ -1,5 +1,9 @@
 module
-public import NavierStokes.SharpLogWeights
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import NavierStokes.SharpPhysicalCarrier
+import NavierStokes.SharpPhysicalPhase
+import NavierStokes.SharpGraphBounds
+import NavierStokes.SharpPhaseJetAlgebra
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

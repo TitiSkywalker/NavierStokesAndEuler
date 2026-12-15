@@ -1,9 +1,8 @@
 module
 public import NavierStokes.SquaredPartition
+public import NavierStokes.SlotGeometry
 public import NavierStokes.TorusAverages
-public import NavierStokes.PhaseCalculus
-public import NavierStokes.ParametricODE
-public import NavierStokes.PhaseEstimates
+import Mathlib.RingTheory.UniqueFactorizationDomain.FactorSet
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,5 +1,7 @@
 module
 public import Euler.SmallCorrectionScales
+public import Euler.AllOrderCorrectionCoherence
+public import Euler.AllOrderDriftBudget
 public import Euler.PacketFieldSobolevBudget
 set_option Elab.async true
 set_option backward.privateInPublic true

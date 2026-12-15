@@ -1,5 +1,6 @@
 module
 public import Euler.DriftMetricForcing
+import Euler.GevreyNonlinearEstimate
 public import Euler.DriftEnergyMajorants
 set_option Elab.async true
 set_option backward.privateInPublic true

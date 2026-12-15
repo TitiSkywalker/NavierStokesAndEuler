@@ -1,5 +1,7 @@
 module
 public import Euler.PacketResidualTailDecomposition
+public import Euler.PacketMomentumExpansion
+public import Euler.PacketRecursionAlgebra
 public import Euler.PacketProfileRegularity
 set_option Elab.async true
 set_option backward.privateInPublic true

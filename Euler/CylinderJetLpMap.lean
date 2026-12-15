@@ -1,5 +1,6 @@
 module
 public import Euler.CylinderJetLp
+public import Euler.CylinderCoverTensor
 public import Euler.LiftedSmoothTimeField
 set_option Elab.async true
 set_option backward.privateInPublic true

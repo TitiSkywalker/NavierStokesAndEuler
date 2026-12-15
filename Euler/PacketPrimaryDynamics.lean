@@ -1,6 +1,38 @@
 module
-public import Euler.PacketPrimaryFactorization
-public import Euler.PacketPrimaryScaling
+public import Euler.CylinderEndpointLabels
+import Euler.FixedEndpointClassical
+import Euler.MeanGradientTestSpace
+import Euler.PacketTerminalDatum
+public import Euler.TransversePacketPrimaryMatching
+import Euler.TransversePacketProvider
+import Euler.TransversePacketTimeData
+import Mathlib.Analysis.ODE.PicardLindelof
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.MeasureTheory.Function.ConditionalExpectation.AEMeasurable
+import Mathlib.Probability.Kernel.Defs
+import Mathlib.RingTheory.MvPowerSeries.Basic
+import Mathlib.Tactic.ComputeAsymptotics.Multiseries.Basic
+import Mathlib.Tactic.Echelon.Zsqrtd
+import Mathlib.Tactic.Linarith.NNRealPreprocessor
+import Mathlib.Tactic.NormNum.Irrational
+import Mathlib.Tactic.NormNum.IsCoprime
+import Mathlib.Tactic.NormNum.IsSquare
+import Mathlib.Tactic.NormNum.ModEq
+import Mathlib.Tactic.NormNum.NatFib
+import Mathlib.Tactic.NormNum.NatLog
+import Mathlib.Tactic.NormNum.NatSqrt
+import Mathlib.Tactic.NormNum.Ordinal
+import Mathlib.Tactic.NormNum.Parity
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.NormNum.RealSqrt
+import Mathlib.Tactic.ReduceModChar
+import Euler.CylinderCompactTranslation
+import Euler.FrameEndpointUniqueness
+import Euler.TransversePacketCylinderFields
+import Euler.TransversePacketEndpoint
+import Euler.TransversePacketInitial
+import Euler.TransversePacketTraceMatching
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

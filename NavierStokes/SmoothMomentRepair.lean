@@ -1,6 +1,45 @@
 module
-public import NavierStokes.MomentRepair
-public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+import Mathlib.Algebra.EuclideanDomain.Field
+import Mathlib.Data.Matrix.Mul
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.RingTheory.TensorProduct.Basic
+import Mathlib.SetTheory.Ordinal.Basic
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Algebra.EuclideanDomain.Defs
+import Mathlib.Algebra.Group.TypeTags.Finite
+import Mathlib.Algebra.Module.Projective
+import Mathlib.Algebra.Order.Pi
+import Mathlib.Algebra.Star.StarAlgHom
+import Mathlib.Algebra.Star.TensorProduct
+import Mathlib.Analysis.Normed.Module.Basic
+import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Combinatorics.Enumerative.Composition
+import Mathlib.Data.Matrix.Diagonal
+import Mathlib.GroupTheory.OrderOfElement
+import Mathlib.LinearAlgebra.Alternating.Basic
+import Mathlib.LinearAlgebra.Basis.SMul
+import Mathlib.LinearAlgebra.Basis.VectorSpace
+import Mathlib.LinearAlgebra.Finsupp.Pi
+import Mathlib.Order.IsNormal
+import Mathlib.RingTheory.Adjoin.Basic
+import Mathlib.RingTheory.Ideal.Maps
+import Mathlib.RingTheory.Ideal.Nonunits
+import Mathlib.RingTheory.Ideal.Quotient.Defs
+import Mathlib.Tactic.ContinuousFunctionalCalculus
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.RCLike.Basic
+import Mathlib.Topology.Metrizable.CompletelyMetrizable
+import Mathlib.Algebra.Algebra.IsSimpleRing
+import Mathlib.Algebra.BigOperators.Balance
+import Mathlib.Algebra.Order.BigOperators.Expect
+import Mathlib.Algebra.Order.Star.Basic
+import Mathlib.Analysis.CStarAlgebra.Basic
+import Mathlib.Analysis.Calculus.ContDiff.Comp
+import Mathlib.Analysis.Calculus.Deriv.Inverse
+import Mathlib.Analysis.Normed.Ring.Finite
+import Mathlib.Topology.MetricSpace.Gluing
+import Mathlib.Topology.OpenPartialHomeomorph.IsImage
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

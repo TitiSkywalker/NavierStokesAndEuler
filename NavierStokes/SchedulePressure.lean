@@ -1,8 +1,8 @@
 module
-public import NavierStokes.OutgoingTail
+import NavierStokes.OutgoingTail
 public import NavierStokes.TailEnergyBounds
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 public import NavierStokes.PressureDatum
-public import NavierStokes.NaturalProfile
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

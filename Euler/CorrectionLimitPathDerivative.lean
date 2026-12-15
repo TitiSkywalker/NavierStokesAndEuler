@@ -1,5 +1,6 @@
 module
 public import Euler.CorrectionLimitDerivative
+public import Euler.QuadraticSourceLimit
 public import Euler.ViscousPathDerivative
 set_option Elab.async true
 set_option backward.privateInPublic true

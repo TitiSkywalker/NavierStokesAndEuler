@@ -2,6 +2,7 @@ module
 public import NavierStokes.GluedStageEstimates
 public import NavierStokes.SharpPhysicalLogBounds
 public import NavierStokes.SharpWaveStageBounds
+public import NavierStokes.SharpPhysicalCopyBounds
 public import NavierStokes.SharpMeanStageBounds
 set_option Elab.async true
 set_option backward.privateInPublic true

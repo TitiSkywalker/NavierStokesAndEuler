@@ -1,6 +1,7 @@
 module
 public import NavierStokes.GenericDifferentialPolynomial
-public import NavierStokes.GenericRealizationBounds
+import NavierStokes.MixedDiagonalSchedule
+import NavierStokes.CutStageEstimates
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

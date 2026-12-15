@@ -1,7 +1,8 @@
 module
 public import NavierStokes.PulseGrowth
 public import NavierStokes.SmoothCutoffs
-public import NavierStokes.WeightedRadialPrimitive
+import Mathlib.Topology.ContinuousMap.Ordered
+import NavierStokes.WeightedRadialPrimitive
 public import NavierStokes.PhysicalGraphBounds
 set_option Elab.async true
 set_option backward.privateInPublic true

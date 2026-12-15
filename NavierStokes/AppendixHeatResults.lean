@@ -1,5 +1,7 @@
 module
 public import NavierStokes.HeatProfileExtension
+public import Mathlib.Analysis.Calculus.SmoothSeries
+public import NavierStokes.SmoothParameterIntegral
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

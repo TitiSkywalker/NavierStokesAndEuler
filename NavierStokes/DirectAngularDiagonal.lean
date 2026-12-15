@@ -1,11 +1,47 @@
 module
-public import NavierStokes.SolenoidalDiagonal
-public import NavierStokes.AxisymmetricResidual
-public import NavierStokes.PhysicalWaveSum
-public import NavierStokes.VariableGaugeMean
+import NavierStokes.SolenoidalDiagonal
+import NavierStokes.AxisymmetricResidual
+import Mathlib.Analysis.Complex.Circle
+import Mathlib.Analysis.Normed.Lp.lpSpace
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.LinearAlgebra.QuadraticForm.Basic
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Topology.FiberBundle.Basic
+public import NavierStokes.PhysicalGraphBounds
+import Mathlib.Algebra.Order.Group.Pointwise.Bounds
+import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.Analysis.Normed.Field.UnitBall
+import Mathlib.Data.Nat.Prime.Int
+import Mathlib.Data.Rat.Sqrt
+import Mathlib.LinearAlgebra.Matrix.SesquilinearForm
+import Mathlib.RingTheory.Algebraic.Basic
+import Mathlib.RingTheory.Polynomial.Bernstein
+import Mathlib.Topology.ContinuousMap.Polynomial
+import Mathlib.Topology.FiberBundle.Trivialization
+import NavierStokes.ChartScales
+import NavierStokes.GraphCalculus
+import NavierStokes.PhaseCalculus
+import NavierStokes.PolarCharts
+import NavierStokes.SimilarityProfile
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
+import Mathlib.Analysis.BoxIntegral.Partition.Split
+import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import NavierStokes.BorelExtension
+import NavierStokes.CylindricalResidual
+import NavierStokes.PhysicalCoordinateBounds
+import NavierStokes.ResidualCalculus
+import NavierStokes.ResidualRegularity
 public import NavierStokes.SpatialLocalization
-public import NavierStokes.OffplaneCorrectionExtensions
-public import NavierStokes.LocalRankDefect
+import Mathlib.Algebra.Polynomial.Module.AEval
+import Mathlib.Probability.Kernel.Defs
+import Mathlib.Topology.Algebra.Module.Spaces.WeakBilin
+public import NavierStokes.SlowBorelBase
+import NavierStokes.DiagonalJetBounds
+import NavierStokes.ProfileHistories
+import NavierStokes.SlowExpansionResidual
+import NavierStokes.SpatialBorelExtension
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

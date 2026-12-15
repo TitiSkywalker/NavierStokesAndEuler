@@ -1,7 +1,13 @@
 module
 public import NavierStokes.EntranceAlignedBase
+public import NavierStokes.LeadingStressWeights
+import NavierStokes.ResidualRegularity
 public import NavierStokes.ModulatedExterior
-public import NavierStokes.AlignedProfileSpectralCone
+import Mathlib.Analysis.Normed.Lp.lpSpace
+import Mathlib.RingTheory.UniqueFactorizationDomain.FactorSet
+import Mathlib.Topology.FiberBundle.Basic
+import Mathlib.Algebra.Order.Group.Pointwise.Bounds
+import Mathlib.Topology.FiberBundle.Trivialization
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

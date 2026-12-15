@@ -1,6 +1,7 @@
 module
 public import NavierStokes.PhysicalGraphBounds
 public import NavierStokes.CommonCoverSolve
+import Mathlib.NumberTheory.Real.Irrational
 public import NavierStokes.SquaredPartition
 public import NavierStokes.SimilarityProfile
 set_option Elab.async true

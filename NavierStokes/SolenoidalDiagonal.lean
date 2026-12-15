@@ -1,6 +1,5 @@
 module
 public import NavierStokes.SmoothCutoffs
-public import NavierStokes.DiagonalScale
 public import NavierStokes.SpatialCurl
 set_option Elab.async true
 set_option backward.privateInPublic true

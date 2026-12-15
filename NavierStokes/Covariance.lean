@@ -1,9 +1,14 @@
 module
 
-public import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Tactic.Positivity.Finset
+public import Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
+import Mathlib.Topology.Algebra.UniformField
+import Mathlib.Analysis.Calculus.FDeriv.CompCLM
+import Mathlib.Analysis.Calculus.FDeriv.Equiv
+import Mathlib.Analysis.Calculus.FormalMultilinearSeries
+import Mathlib.Topology.Algebra.UniformRing
 
 set_option Elab.async true
 set_option backward.privateInPublic true

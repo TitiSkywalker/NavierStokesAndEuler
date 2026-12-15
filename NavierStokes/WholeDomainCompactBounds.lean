@@ -1,7 +1,9 @@
 module
 public import NavierStokes.JointResidualLimits
 public import NavierStokes.DiagonalResidual
-public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+import Mathlib.Data.Nat.Choose.Multinomial
+public import NavierStokes.ResidualRegularity
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

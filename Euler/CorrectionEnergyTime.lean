@@ -1,6 +1,8 @@
 module
 public import Euler.ProjectedForcingFields
-public import Euler.RegularizedForcingRepresentative
+public import Euler.SobolevWordValueIdentity
+public import Euler.TransportL2Time
+import Euler.RegularizedForcingRepresentative
 public import Euler.TimeCorrectionStrongIdentity
 public import Euler.RegularizedMetricPaths
 set_option Elab.async true

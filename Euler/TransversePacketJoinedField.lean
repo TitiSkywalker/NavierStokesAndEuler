@@ -1,5 +1,25 @@
 module
 public import Euler.TransversePacketJoinedPaths
+public import Euler.ContinuousAccelerationGevrey
+public import Euler.CylinderDirichletEquation
+public import Euler.CylinderDirichletParity
+public import Euler.CylinderDirichletRegularity
+public import Euler.CylinderDirichletSupport
+public import Euler.CylinderLocalSupport
+public import Euler.DeformationTimeInverse
+public import Euler.FixedEvolutionNaturality
+public import Euler.FixedEvolutionRegularity
+public import Euler.GramNaturality
+public import Euler.PacketCurlTime
+public import Euler.PacketNormalTimeMap
+public import Euler.PacketPeriodicPotential
+public import Euler.SourcePotentialTime
+public import Euler.TimeH1ReconstructionNaturality
+public import Euler.TimeLpAccelerationForcing
+public import Euler.TransversePacketCorrectorSupport
+public import Euler.TransversePacketCylinderFields
+public import Euler.TransversePacketHistoryPressure
+public import Euler.TransverseParameterRegularity
 public import Euler.CylinderSliceRepresentatives
 public import Euler.TransversePacketPressureGradient
 set_option Elab.async true

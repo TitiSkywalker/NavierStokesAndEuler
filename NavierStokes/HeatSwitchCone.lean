@@ -1,5 +1,6 @@
 module
 public import NavierStokes.HeatedOutgoing
+import Mathlib.Data.Nat.Choose.Multinomial
 public import NavierStokes.OutgoingCone
 set_option Elab.async true
 set_option backward.privateInPublic true

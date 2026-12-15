@@ -1,8 +1,12 @@
 module
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
+public import Mathlib.Topology.Algebra.Module.Equiv
+import Mathlib.Analysis.Normed.Group.Uniform
+import Mathlib.Analysis.Normed.MulAction
+import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
+import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Restrict
 public import Mathlib.Analysis.Normed.Module.Basic
-public import Mathlib.Topology.MetricSpace.Contracting
+import Mathlib.Topology.MetricSpace.Contracting
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

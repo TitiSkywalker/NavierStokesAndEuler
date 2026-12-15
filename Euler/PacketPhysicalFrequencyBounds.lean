@@ -1,6 +1,6 @@
 module
 public import Euler.PacketPhysicalGevrey
-public import Euler.FieldTowerPhysicalL2
+import Euler.FieldTowerPhysicalL2
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

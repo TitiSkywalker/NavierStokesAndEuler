@@ -1,9 +1,9 @@
 module
 public import NavierStokes.GlobalStressSupport
-public import NavierStokes.SlowFirstOrderEdge
+import NavierStokes.SlowFirstOrderEdge
+import NavierStokes.ModulatedHistories
 public import NavierStokes.TerminalHistoryBridge
 public import NavierStokes.BaseResidual
-public import NavierStokes.ModulatedProfileAssembly
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,6 +1,9 @@
 module
 public import NavierStokes.TrueConeLoop
 public import NavierStokes.FlatPrimitivePaper
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import NavierStokes.ParametricRephase
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

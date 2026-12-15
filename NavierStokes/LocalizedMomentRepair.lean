@@ -1,7 +1,8 @@
 module
 public import NavierStokes.SmoothCutoffs
 public import NavierStokes.PowerMomentMatrix
-public import NavierStokes.MomentRepair
+import Mathlib.MeasureTheory.Measure.Stieltjes
+import NavierStokes.MomentRepair
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

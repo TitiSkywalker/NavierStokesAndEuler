@@ -1,6 +1,12 @@
 module
-public import NavierStokes.CorrectedPulseAmplitude
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+public import NavierStokes.UniformAngularReset
+import NavierStokes.AngularMomentReset
+import NavierStokes.ParametricFlatFactor
+import NavierStokes.TailEnergyBounds
 public import NavierStokes.SchedulePressure
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
 public import NavierStokes.ProfileHistories
 set_option Elab.async true
 set_option backward.privateInPublic true

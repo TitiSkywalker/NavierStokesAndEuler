@@ -1,6 +1,7 @@
 module
 public import NavierStokes.R3.H3WeakEmbedding
 public import NavierStokes.R3.H3Operations
+public import NavierStokes.R3.H3Embedding
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

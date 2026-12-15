@@ -1,8 +1,10 @@
 module
 public import NavierStokes.PrimaryPulseBounds
-public import NavierStokes.CommonCoverSolve
-public import NavierStokes.CommonCoverClass
-public import NavierStokes.CopySolveCompatibility
+import NavierStokes.CommonCoverSolve
+import Mathlib.NumberTheory.Real.Irrational
+import NavierStokes.WeightedODEJets
+import NavierStokes.CommonCoverClass
+import NavierStokes.CopySolveCompatibility
 public import NavierStokes.CopyAngularInvariance
 public import NavierStokes.PrimaryCopyBridge
 set_option Elab.async true

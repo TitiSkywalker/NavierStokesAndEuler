@@ -1,5 +1,11 @@
 module
 public import Euler.TransversePacketPrimaryMatching
+public import Euler.CoerciveEndpointBounds
+public import Euler.CylinderEndpointEquation
+public import Euler.CylinderEndpointRegularity
+public import Euler.TimeH1WeakPairing
+public import Euler.TransverseEndpointDifference
+public import Euler.TransverseEndpointUniqueness
 public import Euler.TransversePacketJoinedSupport
 set_option Elab.async true
 set_option backward.privateInPublic true

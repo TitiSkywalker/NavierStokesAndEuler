@@ -1,7 +1,17 @@
 module
 public import Euler.PacketCylinderFieldAlgebra
 public import Euler.CylinderPathAdvection
+public import Euler.CylinderConstantMap
+public import Euler.CylinderSobolevWordBounds
+public import Euler.CylinderTimeGradient
+public import Euler.PacketMajorantShift
+public import Euler.ParameterNestedWordSum
+public import Euler.ParameterSobolevFiniteSum
+public import Euler.ParameterSobolevProductGevrey
+public import Euler.SobolevTranslationDifferentiation
 public import Euler.LpCylinderRectangularRegularity
+public import Euler.BoundedFieldTimeDerivative
+public import Euler.ParameterSobolevProductAt
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,6 +1,11 @@
 module
 public import Euler.ParentPacketFrames
+public import Euler.SmoothPathSuperposition
+public import Euler.SmoothTimeFieldOrdinary
+public import Euler.SmoothTimeFieldTimeJets
+public import Mathlib.Analysis.Calculus.FDeriv.Partial
 public import Euler.TransversePacketHistoryData
+public import Euler.LpOperatorFieldAlgebra
 public import Euler.MeanPacketData
 public import Euler.PacketSourceEquations
 set_option Elab.async true

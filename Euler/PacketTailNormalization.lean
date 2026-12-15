@@ -1,6 +1,8 @@
 module
 public import Euler.PacketCylinderLinearTermBudget
 public import Euler.PacketExponentialTail
+public import Euler.PacketMomentumExpansion
+public import Euler.PacketTailBound
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

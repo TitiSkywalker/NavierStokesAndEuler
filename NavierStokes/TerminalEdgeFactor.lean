@@ -1,9 +1,9 @@
 module
-public import NavierStokes.TerminalStress
-public import NavierStokes.RadialAlias
+import Mathlib.Data.Nat.Choose.Multinomial
+import NavierStokes.TerminalStress
+import NavierStokes.RadialAlias
 public import NavierStokes.HeatProfileExtension
-public import NavierStokes.EdgeWeightJets
-public import NavierStokes.PhysicalHeatCoordinates
+import NavierStokes.PhysicalHeatCoordinates
 public import NavierStokes.TerminalPressure
 set_option Elab.async true
 set_option backward.privateInPublic true

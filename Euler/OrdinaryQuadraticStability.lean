@@ -1,5 +1,63 @@
 module
-public import Euler.EulerProof
+import Mathlib.Algebra.Algebra.Unitization
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
+import Mathlib.Analysis.Complex.Circle
+import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+import Mathlib.Analysis.Normed.Lp.lpSpace
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
+import Mathlib.RingTheory.MvPowerSeries.Basic
+import Mathlib.Tactic.ComputeAsymptotics.Multiseries.Defs
+import Mathlib.Tactic.Echelon.Zsqrtd
+import Mathlib.Tactic.Linarith.NNRealPreprocessor
+import Mathlib.Tactic.Monotonicity.Lemmas
+import Mathlib.Tactic.NormNum.Irrational
+import Mathlib.Tactic.NormNum.IsCoprime
+import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+import Mathlib.Tactic.NormNum.ModEq
+import Mathlib.Tactic.NormNum.NatFib
+import Mathlib.Tactic.NormNum.NatLog
+import Mathlib.Tactic.NormNum.NatSqrt
+import Mathlib.Tactic.NormNum.Ordinal
+import Mathlib.Tactic.NormNum.Parity
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.NormNum.RealSqrt
+import Mathlib.Tactic.Polynomial.Basic
+import Mathlib.Tactic.ReduceModChar
+import Mathlib.Topology.Algebra.Module.Spaces.WeakDual
+import Mathlib.Topology.Sets.VietorisTopology
+import Mathlib.Algebra.Order.Group.Pointwise.Bounds
+import Mathlib.Analysis.BoxIntegral.Partition.Split
+import Mathlib.Analysis.Distribution.TemperateGrowth
+import Mathlib.Analysis.Normed.Field.UnitBall
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Data.List.ToFinsupp
+import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import Mathlib.Data.Nat.Fib.Basic
+import Mathlib.Data.Seq.Basic
+import Mathlib.Geometry.Manifold.Algebra.LieGroup
+import Mathlib.Geometry.Manifold.Algebra.SMul
+import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.MeasureTheory.Integral.ExpDecay
+import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.NumberTheory.Zsqrtd.Basic
+import Mathlib.Order.Monotone.Odd
+import Mathlib.RingTheory.Polynomial.Bernstein
+import Mathlib.Tactic.Algebra.AlgebraNF
+import Mathlib.Tactic.ComputeAsymptotics.Multiseries.Corecursion
+import Mathlib.Tactic.ComputeAsymptotics.Multiseries.Majorized
+import Mathlib.Tactic.Echelon.Core
+import Mathlib.Tactic.NormNum.PowMod
+import Mathlib.Tactic.ReduceModChar.Ext
+import Mathlib.Topology.Algebra.Module.Spaces.WeakBilin
+import Mathlib.Topology.ContinuousMap.Polynomial
+import Mathlib.Topology.ContinuousMap.ZeroAtInfty
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

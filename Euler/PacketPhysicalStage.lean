@@ -2,6 +2,8 @@ module
 public import Euler.PacketMatrixContinuity
 public import Euler.PacketWithinRay
 public import Euler.PacketTangentInvariant
+public import Euler.PacketCoefficientMotion
+public import Euler.PacketWithinStage
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

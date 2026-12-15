@@ -1,5 +1,7 @@
 module
-public import NavierStokes.SpatialCurl
+public import NavierStokes.ProblemStatement
+import Mathlib.Analysis.Calculus.ContDiff.Comp
+import Mathlib.Analysis.InnerProductSpace.PiL2
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

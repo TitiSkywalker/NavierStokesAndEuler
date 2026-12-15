@@ -1,5 +1,8 @@
 module
 public import NavierStokes.ParticularWaveBounds
+public import NavierStokes.FlatZeroExtension
+public import NavierStokes.SignedCovariance
+public import NavierStokes.SimilarityHomogeneity
 public import NavierStokes.HarmonicResidual
 public import NavierStokes.LiftedMeanResidual
 import all Aesop.Builder.NormSimp

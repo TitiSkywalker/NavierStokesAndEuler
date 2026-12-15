@@ -1,6 +1,9 @@
 module
 public import NavierStokes.LocalPhysicalCopyBounds
 public import NavierStokes.DirectAngularDiagonal
+public import NavierStokes.LocalRankDefect
+public import NavierStokes.OffplaneCorrectionExtensions
+public import NavierStokes.TimeLocalization
 public import NavierStokes.AxisPreservation
 set_option Elab.async true
 set_option backward.privateInPublic true

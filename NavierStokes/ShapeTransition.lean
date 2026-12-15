@@ -1,7 +1,8 @@
 module
 public import NavierStokes.OutgoingSchedule
-public import NavierStokes.SmoothParameterIntegral
-public import NavierStokes.ParametricFlatFactor
+import NavierStokes.SmoothParameterIntegral
+import NavierStokes.ParametricFlatFactor
+import Mathlib.Analysis.Calculus.ContDiff.Bounds
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

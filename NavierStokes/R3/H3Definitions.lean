@@ -1,6 +1,13 @@
 module
-public import NavierStokes.PeriodicSobolev
-public import NavierStokes.R3.ProblemStatement
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno
+public import NavierStokes.PeriodicIntegration
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.MeasureTheory.Integral.DivergenceTheorem
+import NavierStokes.ProblemStatement
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

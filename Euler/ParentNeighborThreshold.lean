@@ -1,5 +1,8 @@
 module
 public import Euler.ParentHistoryFrequencyGuard
+public import Euler.PacketSourceParameterScales
+public import Euler.PacketSourceScaleGuards
+public import Euler.PacketUniformFrequencyScales
 public import Euler.ParentPacketNeighborScaleGuard
 set_option Elab.async true
 set_option backward.privateInPublic true

@@ -1,5 +1,6 @@
 module
 public import Euler.AllOrderCorrectionData
+public import Euler.GevreyStabilityBudget
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

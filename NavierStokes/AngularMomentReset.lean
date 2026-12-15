@@ -1,7 +1,7 @@
 module
 public import NavierStokes.LocalizedMomentRepair
-public import NavierStokes.SmoothMomentRepair
-public import Mathlib.MeasureTheory.Group.Integral
+import Mathlib.MeasureTheory.Measure.Stieltjes
+import Mathlib.MeasureTheory.Group.Integral
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,8 +1,31 @@
 module
-public import Euler.TransversePacketPrimaryHistory
-public import Euler.TransversePacketPiolaData
-public import Euler.PacketFrameCoefficients
-public import Euler.PacketPhysicalEulerTransform
+import Euler.PacketTerminalDatum
+public import Euler.TransversePacketPrimaryMatching
+import Mathlib.Algebra.Lie.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.Echelon.Zsqrtd
+import Mathlib.Tactic.Linarith.NNRealPreprocessor
+import Mathlib.Tactic.NormNum.Irrational
+import Mathlib.Tactic.NormNum.IsCoprime
+import Mathlib.Tactic.NormNum.IsSquare
+import Mathlib.Tactic.NormNum.ModEq
+import Mathlib.Tactic.NormNum.NatFib
+import Mathlib.Tactic.NormNum.NatLog
+import Mathlib.Tactic.NormNum.NatSqrt
+import Mathlib.Tactic.NormNum.Ordinal
+import Mathlib.Tactic.NormNum.Parity
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.NormNum.RealSqrt
+import Mathlib.Tactic.Polynomial.Basic
+import Mathlib.Tactic.ReduceModChar
+import Euler.CylinderCompactTranslation
+import Euler.TransversePacketCylinderFields
+import Euler.TransversePacketEndpoint
+import Euler.TransversePacketInitial
+import Euler.TransversePacketTraceMatching
+public import Euler.PacketNormalizedPrimary
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

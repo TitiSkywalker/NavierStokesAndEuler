@@ -1,6 +1,8 @@
 module
 public import Euler.PacketPrimaryDynamics
+public import Euler.PacketPrimaryScaling
 public import Euler.PacketSourcePropagator
+public import Euler.PacketParentCoefficientBounds
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

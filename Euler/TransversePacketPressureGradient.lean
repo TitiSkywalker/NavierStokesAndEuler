@@ -1,6 +1,26 @@
 module
 public import Euler.PacketCylinderScalarGradient
 public import Euler.TransversePacketProvider
+public import Euler.AnglePrimitiveMap
+public import Euler.AnglePrimitiveTranslation
+public import Euler.BoundedCoefficientJets
+public import Euler.CompactParameterIntegral
+public import Euler.ContinuousGramGevrey
+public import Euler.CylinderAngleAverageTime
+public import Euler.CylinderRawSupport
+public import Euler.CylinderScalarAverage
+public import Euler.FrozenEvolutionGevrey
+public import Euler.GevreyFixedShift
+public import Euler.LinearDuhamelGevrey
+public import Euler.LinearDuhamelNaturality
+public import Euler.LinearFundamentalExistence
+public import Euler.LpCylinderRegularCoefficient
+public import Euler.LpCylinderUnweightedForward
+public import Euler.ParameterWordInverse
+public import Euler.SourceCylinderPressureRegularity
+public import Euler.TimeLpCoefficientGevrey
+public import Euler.TransverseForwardCoefficientGevrey
+public import Euler.TransverseForwardRegularity
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -2,6 +2,8 @@ module
 public import NavierStokes.PhysicalWaveSum
 public import NavierStokes.HarmonicCovariance
 public import NavierStokes.PrimaryPulseBounds
+public import NavierStokes.FlatZeroExtension
+public import NavierStokes.SignedCovariance
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

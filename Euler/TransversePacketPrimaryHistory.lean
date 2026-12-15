@@ -1,5 +1,13 @@
 module
 public import Euler.TransversePacketEndpointPointwise
+public import Euler.CylinderPathIntegral
+public import Euler.FixedEndpointClassical
+public import Euler.FrameEndpointUniqueness
+public import Euler.LpDominatedConvergence
+public import Euler.LpDominatedDerivative
+public import Euler.PacketTerminalInitialData
+public import Euler.TimeContinuousPrimitive
+public import Euler.TimeEndpointEnergyUniqueness
 public import Euler.TransversePacketPrimaryField
 set_option Elab.async true
 set_option backward.privateInPublic true

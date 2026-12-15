@@ -1,7 +1,11 @@
 module
 public import NavierStokes.Covariance
-public import NavierStokes.FlatCovariance
-public import NavierStokes.PulseGrowth
+import Mathlib.Algebra.Polynomial.AlgebraMap
+import Mathlib.Analysis.Calculus.DSlope
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Order.Filter.EventuallyConst
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 set_option Elab.async true
 set_option backward.privateInPublic true

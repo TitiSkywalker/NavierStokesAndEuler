@@ -1,6 +1,6 @@
 module
-public import Mathlib.Analysis.Calculus.FDeriv.Extend
-public import Mathlib.Analysis.Calculus.TangentCone.Prod
+import Mathlib.Analysis.Calculus.FDeriv.Extend
+import Mathlib.Analysis.Calculus.TangentCone.Prod
 public import NavierStokes.ProblemStatement
 set_option Elab.async true
 set_option backward.privateInPublic true

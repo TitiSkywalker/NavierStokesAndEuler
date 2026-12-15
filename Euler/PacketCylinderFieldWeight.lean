@@ -1,6 +1,14 @@
 module
 public import Euler.PacketCylinderFieldBounds
 public import Euler.CylinderPotentialWeight
+public import Euler.AnglePrimitiveBounds
+public import Euler.AnglePrimitiveMap
+public import Euler.AnglePrimitiveSpatialRegularity
+public import Euler.AnglePrimitiveTranslation
+public import Euler.CompactParameterIntegral
+public import Euler.PacketPeriodicPotential
+public import Euler.PacketPiola
+public import Euler.PacketPotentialMultiplier
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

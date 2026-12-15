@@ -1,6 +1,9 @@
 module
 public import Euler.PacketPrimaryFactorization
 public import Euler.PacketPrimaryShearIdentity
+public import Euler.PacketFrameCoefficients
+public import Euler.PacketPhysicalEulerTransform
+public import Euler.TransversePacketPiolaData
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

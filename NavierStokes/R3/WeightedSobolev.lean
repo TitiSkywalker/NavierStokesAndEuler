@@ -1,8 +1,9 @@
 module
-public import NavierStokes.R3.ComparisonSetup
-public import NavierStokes.R3.LpNormTools
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.LinearAlgebra.QuadraticForm.Basic
+import NavierStokes.R3.ComparisonSetup
+import NavierStokes.R3.LpNormTools
 public import NavierStokes.R3.GradientOperator
-public import NavierStokes.R3.WeightedInterpolation
 public import Mathlib.Analysis.FunctionalSpaces.SobolevInequality
 set_option Elab.async true
 set_option backward.privateInPublic true

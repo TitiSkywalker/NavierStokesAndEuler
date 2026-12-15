@@ -1,6 +1,12 @@
 module
-public import Euler.FieldTowerCanonicalGraph
-public import Euler.CorrectionAssemblySourceTower
+public import Euler.FieldTowerRepresentative
+import Euler.AllOrderCorrectionData
+import Euler.SobolevJointEvaluation
+public import Euler.AllOrderDriftCorrection
+public import Euler.AllOrderDriftPressure
+import Euler.AllOrderDriftFinite
+import Euler.CorrectionAssemblyPressureParity
+import Euler.CorrectionAssemblyTime
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

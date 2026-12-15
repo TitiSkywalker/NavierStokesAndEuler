@@ -1,6 +1,10 @@
 module
 public import Euler.FieldTowerAlgebra
 public import Euler.FlowL2Transport
+public import Euler.CylinderPhysicalTensorDifference
+public import Euler.FieldTowerGraphDerivative
+public import Euler.FieldTowerPhysicalContinuity
+public import Euler.FieldTowerTimeRestriction
 public import Euler.PacketSourceCorrectionCoefficients
 set_option Elab.async true
 set_option backward.privateInPublic true

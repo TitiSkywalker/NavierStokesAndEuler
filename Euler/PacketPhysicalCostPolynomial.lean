@@ -2,6 +2,7 @@ module
 public import Euler.PacketCorrectionOutputPolynomial
 public import Euler.PacketInitializedRadiusPolynomial
 public import Euler.PacketWeightedPhysicalErrors
+public import Euler.PacketInitializedPhysicalFieldsChoice
 public import Euler.PacketExactGlobalShear
 public import Euler.PacketInitializedHessianError
 public import Euler.PacketLiftedFlowData

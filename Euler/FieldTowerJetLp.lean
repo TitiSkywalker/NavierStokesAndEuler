@@ -1,6 +1,8 @@
 module
 public import Euler.CylinderJetLp
-public import Euler.FieldTowerSmoothTimeField
+import Mathlib.Data.Finset.Interval
+public import Euler.FieldTowerRepresentative
+import Euler.AllOrderCorrectionData
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,6 +1,6 @@
 module
-public import NavierStokes.TangentProjection
-public import NavierStokes.PhaseCalculus
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import NavierStokes.TangentProjection
 public import NavierStokes.GrowingMode
 public import NavierStokes.ViscousPropagator
 set_option Elab.async true

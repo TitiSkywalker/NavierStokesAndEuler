@@ -1,11 +1,11 @@
 module
-public import Euler.CorrectionSourceRestriction
-public import Euler.QuadraticSourceLimit
-public import Euler.IntegralPathLimit
-public import Euler.SobolevPathLimits
-public import Euler.ViscosityDefect
+import Euler.CorrectionSourceRestriction
+import Euler.QuadraticSourceLimit
+import Euler.IntegralPathLimit
+import Euler.SobolevPathLimits
+import Euler.ViscosityDefect
 public import Euler.CorrectionLimitPathDerivative
-public import Euler.ViscousSourcePathLimit
+import Euler.ViscousSourcePathLimit
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

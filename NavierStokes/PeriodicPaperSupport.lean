@@ -1,6 +1,9 @@
 module
 public import NavierStokes.PeriodicLocalization
-public import NavierStokes.R3.ProblemStatement
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Topology.Sets.Compacts
+import Mathlib.MeasureTheory.Integral.Bochner.L1
+import Mathlib.Topology.QuasiSeparated
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

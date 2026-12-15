@@ -1,5 +1,10 @@
 module
-public import Euler.AllOrderCorrectionCoherence
+public import Euler.AllOrderCorrectionData
+public import Euler.GlobalInviscidGevrey
+import Euler.CorrectionLimitEquation
+import Euler.GevreyInviscidEnergyCompactness
+import Euler.InviscidCorrectionCompatibility
+import Euler.InviscidSobolevEvolution
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

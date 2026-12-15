@@ -1,5 +1,7 @@
 module
 public import NavierStokes.PositiveAxisSystem
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Data.Nat.Choose.Multinomial
 public import NavierStokes.FiveRowRank
 set_option Elab.async true
 set_option backward.privateInPublic true

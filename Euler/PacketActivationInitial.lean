@@ -1,5 +1,6 @@
 module
 public import Euler.PacketActivationFrame
+public import Euler.PacketPrimaryUncut
 public import Euler.PacketActivationRay
 set_option Elab.async true
 set_option backward.privateInPublic true

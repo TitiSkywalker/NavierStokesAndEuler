@@ -1,8 +1,9 @@
 module
-public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 public import NavierStokes.SpacetimeEndpoint
+import Mathlib.Analysis.Calculus.TangentCone.Prod
 public import NavierStokes.SpatialBorelExtension
 set_option Elab.async true
 set_option backward.privateInPublic true

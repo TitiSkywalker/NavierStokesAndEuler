@@ -3,6 +3,9 @@ public import Euler.PacketJoinedPressureAssembly
 public import Euler.PacketInitializedCorrectionData
 public import Euler.PacketCoordinateSobolev
 public import Euler.AllOrderDriftEquation
+public import Euler.CorrectionAssemblyPressureParity
+public import Euler.CorrectionAssemblyTime
+public import Euler.DriftGlobalInviscidGevrey
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

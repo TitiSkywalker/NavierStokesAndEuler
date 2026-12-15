@@ -1,9 +1,22 @@
 module
 public import Euler.SmoothFlowCoefficientPaths
+public import Euler.ContinuousInverseDerivative
+public import Euler.GevreyComposition
+public import Euler.GevreyFixedShift
+public import Euler.LinearFundamentalExistence
+public import Euler.SeparatingTimeDerivative
+public import Euler.SmoothFlowJacobian
+public import Euler.SmoothImplicitLift
+public import Euler.SmoothPathJoint
+public import Mathlib.Algebra.Order.Field.GeomSum
+public import Mathlib.Analysis.Calculus.ContDiff.Polynomial
+public import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
 public import Euler.SmoothTimeFieldComposition
 public import Euler.SmoothTimeFieldBilinear
+public import Euler.SmoothTimeFieldLinear
 public import Euler.SmoothTimeFieldAlgebra
 public import Euler.SmoothTimeFieldTimeJets
+public import Euler.BoundedFieldTimeDerivative
 public import Euler.SmoothTimeFieldDerivativeBounds
 set_option Elab.async true
 set_option backward.privateInPublic true

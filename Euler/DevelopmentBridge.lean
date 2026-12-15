@@ -2,6 +2,10 @@ module
 public import Euler.ClassicalBridge
 public import Euler.InitialDataBridge
 public import Euler.LpSmoothField
+public import Euler.IsometricActionCalculus
+public import Euler.LpDominatedConvergence
+public import Euler.MeanSolenoidalSpace
+public import Mathlib
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

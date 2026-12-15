@@ -1,6 +1,6 @@
 module
 public import Euler.AsymmetricTransport
-public import Euler.TimeLpMultiplier
+import Euler.TimeLpMultiplier
 public import Euler.SobolevTimeRegularization
 set_option Elab.async true
 set_option backward.privateInPublic true

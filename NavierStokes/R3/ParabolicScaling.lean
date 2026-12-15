@@ -1,7 +1,11 @@
 module
 public import NavierStokes.R3.ParabolicCalculus
-public import NavierStokes.R3.ParabolicEnergy
-public import NavierStokes.R3.ParabolicSupport
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Topology.ContinuousMap.Bounded.Basic
+import NavierStokes.R3.SpatialSupportScaling
+import NavierStokes.R3.ViscosityScaling
+import NavierStokes.R3.ParabolicEnergy
+import NavierStokes.R3.ParabolicSupport
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

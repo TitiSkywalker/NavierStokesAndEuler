@@ -1,6 +1,7 @@
 module
 public import Euler.CylinderBoundedCover
-public import Euler.CylinderCoverTensor
+import Euler.CylinderCoverTensor
+public import Euler.CylinderCoveringDerivative
 public import Euler.BoundedTensorCoordinates
 public import Euler.FieldTowerPointwiseGevrey
 public import Euler.SmoothTimeFieldJoint

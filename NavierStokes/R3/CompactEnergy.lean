@@ -1,9 +1,12 @@
 module
 public import NavierStokes.PeriodicUniqueness
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
+import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 public import NavierStokes.R3.CompactTimeIntegral
-public import NavierStokes.R3.ScalarEnergyBound
-public import NavierStokes.R3.CompactForceBound
+import NavierStokes.R3.ScalarEnergyBound
+import NavierStokes.R3.CompactForceBound
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

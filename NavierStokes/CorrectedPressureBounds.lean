@@ -1,6 +1,10 @@
 module
 public import NavierStokes.FuturePressureBounds
-public import NavierStokes.RadialAlias
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

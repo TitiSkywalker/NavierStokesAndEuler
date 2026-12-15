@@ -1,5 +1,7 @@
 module
 public import NavierStokes.AxisymmetricFields
+import Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno
+import Mathlib.Analysis.Calculus.FDeriv.Mul
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

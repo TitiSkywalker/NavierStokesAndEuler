@@ -2,6 +2,7 @@ module
 public import Euler.PacketInitializedCorrectionNorms
 public import Euler.PacketCorrectionGrowth
 public import Euler.AllOrderDriftBudget
+public import Euler.AllOrderCorrectionCoherence
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

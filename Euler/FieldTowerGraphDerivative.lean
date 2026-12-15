@@ -1,6 +1,9 @@
 module
 public import Euler.FieldTowerGraph
 public import Euler.CylinderGraphDerivative
+public import Euler.GlobalInviscidGevrey
+public import Euler.InviscidCorrectionCompatibility
+public import Euler.InviscidDifferencePDE
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

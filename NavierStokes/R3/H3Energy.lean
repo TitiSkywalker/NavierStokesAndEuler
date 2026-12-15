@@ -1,6 +1,8 @@
 module
 public import NavierStokes.R3.H3Transport
 public import NavierStokes.R3.ComparisonGronwall
+public import NavierStokes.R3.H3Products
+public import NavierStokes.R3.H3UniformApproximation
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

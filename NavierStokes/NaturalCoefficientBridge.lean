@@ -1,5 +1,7 @@
 module
 public import NavierStokes.ActualSlowAxis
+import Mathlib.Data.Nat.Choose.Multinomial
+public import NavierStokes.TransitionRamp
 public import NavierStokes.SlowResidualMatching
 set_option Elab.async true
 set_option backward.privateInPublic true

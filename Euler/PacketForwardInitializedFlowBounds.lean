@@ -1,8 +1,10 @@
 module
 public import Euler.PacketLiftedFlowData
 public import Euler.PacketWeightedPhysicalErrors
+public import Euler.PacketInitializedPhysicalFieldsChoice
 public import Euler.PacketGraphFlowFieldBounds
 public import Euler.PacketGraphFlowSupBounds
+public import Euler.PhysicalGraphFlowSupBounds
 public import Euler.PacketForwardInitializedCorrectionEstimates
 public import Euler.PacketForwardInitializedTimeBounds
 public import Euler.PacketLiftedSmallness

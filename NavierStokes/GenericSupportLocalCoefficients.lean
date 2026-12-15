@@ -1,5 +1,8 @@
 module
 public import NavierStokes.GenericSupportedPolynomial
+public import NavierStokes.GenericJetRateAlgebra
+public import NavierStokes.GenericRealizationBounds
+public import NavierStokes.MixedFiniteBackground
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

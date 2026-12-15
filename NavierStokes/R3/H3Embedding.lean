@@ -1,6 +1,17 @@
 module
 public import NavierStokes.R3.H3BoxIntegral
 public import Mathlib.MeasureTheory.Group.Integral
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.MeasureTheory.Integral.DivergenceTheorem
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.MeasureTheory.Integral.Pi
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import NavierStokes.PeriodicSobolev
+public import NavierStokes.R3.H3Definitions
+public import NavierStokes.R3.ProblemStatement
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

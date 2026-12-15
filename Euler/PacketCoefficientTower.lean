@@ -1,6 +1,12 @@
 module
 public import Euler.PacketCylinderCoefficientData
 public import Euler.CoefficientPathSobolev
+public import Euler.AllOrderCorrectionData
+public import Euler.BoundedCoefficientJets
+public import Euler.GlobalInviscidGevrey
+public import Euler.InviscidCorrectionCompatibility
+public import Euler.InviscidDifferencePDE
+public import Euler.MeanCoefficientPathJets
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

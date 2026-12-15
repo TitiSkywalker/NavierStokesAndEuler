@@ -1,5 +1,6 @@
 module
 public import NavierStokes.SimilarityCoordinates
+import Mathlib.Topology.Metrizable.CompletelyMetrizable
 public import NavierStokes.CoordinateAlgebra
 set_option Elab.async true
 set_option backward.privateInPublic true

@@ -1,7 +1,26 @@
 module
 public import Euler.PacketCylinderFieldSupport
+public import Euler.AnglePrimitiveBounds
+public import Euler.AnglePrimitiveMap
+public import Euler.CompactParameterIntegral
+public import Euler.CylinderLocalSupport
+public import Euler.CylinderPathProductSupport
+public import Euler.CylinderRawSupport
+public import Euler.PacketPeriodicPotential
+public import Euler.PacketPiola
 public import Euler.PacketCylinderHighMean
 public import Euler.TransversePacketForcing
+public import Euler.CylinderScalarAverage
+public import Euler.FrozenEvolutionGevrey
+public import Euler.GevreyFixedShift
+public import Euler.LinearDuhamelGevrey
+public import Euler.LinearDuhamelNaturality
+public import Euler.LinearFundamentalExistence
+public import Euler.LpCylinderRegularCoefficient
+public import Euler.LpCylinderUnweightedForward
+public import Euler.SourceCylinderPressureRegularity
+public import Euler.TransverseForwardCoefficientGevrey
+public import Euler.TransverseForwardRegularity
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

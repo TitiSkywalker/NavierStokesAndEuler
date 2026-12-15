@@ -1,5 +1,10 @@
 module
 public import NavierStokes.R3.WholeSpaceUniqueness
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import Mathlib.Geometry.Manifold.StructureGroupoid
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

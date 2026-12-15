@@ -1,6 +1,7 @@
 module
 public import NavierStokes.SmoothQuadraticBranch
 public import NavierStokes.QuadraticLinearization
+public import Mathlib.Analysis.Calculus.ImplicitContDiff
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

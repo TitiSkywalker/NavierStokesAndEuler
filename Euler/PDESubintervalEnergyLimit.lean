@@ -1,5 +1,8 @@
 module
-public import Euler.PDEEnergyLimit
+public import Euler.WeightedSobolevEnergy
+import Euler.SobolevViscousEnergy
+import Euler.TimeLpPairing
+import Euler.WeightedCylinderEnergy
 public import Euler.TimeLpSubinterval
 set_option Elab.async true
 set_option backward.privateInPublic true

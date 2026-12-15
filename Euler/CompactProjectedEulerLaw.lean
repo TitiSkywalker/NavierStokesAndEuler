@@ -1,5 +1,8 @@
 module
 public import Euler.ProjectedEulerPairing
+public import Euler.CurlTimeDerivative
+public import Euler.WeakTimeContinuity
+public import Mathlib
 public import Euler.CompactProjectedPairing
 public import Euler.CompactSolenoidalDensity
 set_option Elab.async true

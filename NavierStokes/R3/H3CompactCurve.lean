@@ -1,5 +1,9 @@
 module
 public import NavierStokes.R3.H3Curve
+public import NavierStokes.R3.H3CompactHelpers
+public import NavierStokes.R3.H3Continuity
+public import NavierStokes.R3.H3UniformApproximation
+public import NavierStokes.R3.ViscousEnergyBalance
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

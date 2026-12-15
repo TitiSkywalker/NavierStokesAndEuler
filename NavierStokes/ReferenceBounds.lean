@@ -1,8 +1,9 @@
 module
-public import NavierStokes.ProfileHistories
-public import NavierStokes.NaturalProfile
-public import NavierStokes.NaturalEntrance
-public import NavierStokes.ReferencePath
+import Mathlib.Data.Nat.Choose.Multinomial
+import NavierStokes.ProfileHistories
+import NavierStokes.NaturalProfile
+import NavierStokes.NaturalEntrance
+import NavierStokes.ReferencePath
 public import NavierStokes.ReferenceJetBounds
 set_option Elab.async true
 set_option backward.privateInPublic true

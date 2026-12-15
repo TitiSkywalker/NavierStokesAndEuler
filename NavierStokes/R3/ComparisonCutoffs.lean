@@ -1,5 +1,16 @@
 module
-public import NavierStokes.R3.ComparisonSetup
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
+import Mathlib.LinearAlgebra.QuadraticForm.Basic
+public import NavierStokes.PeriodicUniqueness
+public import NavierStokes.R3.ProblemStatement
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.TangentCone.Prod
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.LinearAlgebra.Matrix.SesquilinearForm
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import NavierStokes.PeriodicIntegration
 public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 set_option Elab.async true
 set_option backward.privateInPublic true

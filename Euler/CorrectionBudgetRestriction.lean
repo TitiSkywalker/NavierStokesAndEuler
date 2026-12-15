@@ -1,5 +1,6 @@
 module
 public import Euler.CorrectionEnergyData
+public import Euler.QuadraticHeatLocal
 public import Euler.CorrectionTimeRestriction
 set_option Elab.async true
 set_option backward.privateInPublic true

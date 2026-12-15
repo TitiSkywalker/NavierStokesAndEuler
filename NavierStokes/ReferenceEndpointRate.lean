@@ -1,6 +1,8 @@
 module
 public import NavierStokes.ReferenceUniformStocks
 public import NavierStokes.AppendixJoiningResults
+public import NavierStokes.ClosedIntervalJetAlgebra
+public import NavierStokes.FlatZeroExtension
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -1,7 +1,12 @@
 module
 public import Euler.PacketPressureWitness
 public import Euler.PacketGraphHessian
+public import Euler.ContinuousInverseDerivative
+public import Euler.InverseMapJetContinuity
+public import Euler.PacketContinuousInverse
 public import Euler.PacketRecursiveCancellation
+public import Euler.PacketMomentumExpansion
+public import Euler.PacketRecursionAlgebra
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

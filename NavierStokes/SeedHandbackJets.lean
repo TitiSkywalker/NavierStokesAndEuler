@@ -1,6 +1,8 @@
 module
 public import NavierStokes.ClosedIntervalJetAlgebra
+import Mathlib.Data.Nat.Choose.Multinomial
 public import NavierStokes.NaturalAxisData
+import Mathlib.Analysis.BoxIntegral.Box.Basic
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

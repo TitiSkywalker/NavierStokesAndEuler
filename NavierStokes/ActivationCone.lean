@@ -1,9 +1,10 @@
 module
-public import NavierStokes.ConeAlgebra
-public import NavierStokes.StressActivation
+import NavierStokes.ConeAlgebra
+import Mathlib.Data.Nat.Choose.Multinomial
+import NavierStokes.StressActivation
 public import NavierStokes.UniformCone
-public import NavierStokes.NaturalEntrance
-public import NavierStokes.ActivationBounds
+import NavierStokes.NaturalEntrance
+import NavierStokes.ActivationBounds
 public import NavierStokes.ActivationStocks
 set_option Elab.async true
 set_option backward.privateInPublic true
