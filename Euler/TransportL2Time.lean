@@ -32,8 +32,7 @@ theorem transportL2Bilinear_apply {q : ℕ} (hq : 3 ≤ q) (κ : ℝ) (m : Vecto
   apply ContinuousLinearMap.ext
   intro e
   simp only [transportL2Bilinear, sum_apply, ContinuousLinearMap.bilinearComp_apply,
-    ContinuousLinearMap.id_apply, ContinuousLinearMap.comp_apply, transportOperator,
-    scalarProductBilinear_apply]
+    ContinuousLinearMap.id_apply, ContinuousLinearMap.comp_apply, transportOperator]
 
 /-- A continuous actual velocity determines the time-continuous H¹→L² transport operator path. -/
 def transportL2Path {q : ℕ} (hq : 3 ≤ q) (κ : ℝ) (m : Vector3) (T : ℝ)

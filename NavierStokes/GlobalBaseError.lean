@@ -44,8 +44,7 @@ theorem cartesian_q_tendsto_zero {l : Filter SpaceTime} {h : ℝ}
   · have hsp : Tendsto (fun z : SpaceTime => z.2) l (𝓝 (0 : Space)) :=
       continuous_snd.continuousAt.tendsto.comp hl
     have he := ((AxisymmetricFields.projection 2).continuous.tendsto 0).comp hsp
-    simp only [AxisymmetricFields.profilePoint, AxisymmetricFields.projection_apply,
-      PiLp.zero_apply] at he ⊢
+    simp only [AxisymmetricFields.profilePoint, AxisymmetricFields.projection_apply] at he ⊢
     exact he
   · exact ht
 

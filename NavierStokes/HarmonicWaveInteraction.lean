@@ -169,7 +169,7 @@ theorem along_fullPhase_lift (b : CorrectionState.HarmonicBlock D) (n : ℕ) (V 
     {p : D × ℝ} (hΦ : DifferentiableAt ℝ (b.phase n) p.1) :
     along (HarmonicResidual.liftDirection V) (fullPhase b n) p = along V (b.phase n) p.1 := by
   simp only [along, (fullPhase_hasFDerivAt b n hΦ).fderiv,
-    _root_.add_apply, ContinuousLinearMap.comp_apply, _root_.smul_apply]
+    _root_.add_apply, ContinuousLinearMap.comp_apply]
   change (fderiv ℝ (b.phase n) p.1) (V p.1) + ((b.angularFrequency n : ℝ) / b.frequency n) * 0 = _
   ring
 
@@ -178,7 +178,7 @@ theorem along_fullPhase_angular (b : CorrectionState.HarmonicBlock D) (n : ℕ)
     along HarmonicResidual.angularDirection (fullPhase b n) p =
       (b.angularFrequency n : ℝ) / b.frequency n := by
   simp only [along, (fullPhase_hasFDerivAt b n hΦ).fderiv,
-    _root_.add_apply, ContinuousLinearMap.comp_apply, _root_.smul_apply]
+    _root_.add_apply, ContinuousLinearMap.comp_apply]
   change (fderiv ℝ (b.phase n) p.1) 0 + ((b.angularFrequency n : ℝ) / b.frequency n) * 1 = _
   simp
 
@@ -206,7 +206,7 @@ theorem orderedKernel_eq_fullCoefficient {s : StripData D} {κ : ℝ}
   have hp (V : D → D) := along_fullPhase_lift carrierData n V (p := (x, 0)) hΦ
   have hθ := along_fullPhase_angular carrierData n (p := (x, 0)) hΦ
   have hd (V : D → D) (j : Fin 3) := along_fst V (p := (x, 0)) (hb j)
-  simp only [sameCoefficient, strippedTransport, liftedGeometry, slowGeometry, normalDot, phaseNormal]
+  simp only [sameCoefficient, strippedTransport, liftedGeometry, slowGeometry, phaseNormal]
   change orderedKernel _ _ _ _ _ _ _ _ _ =
     a n x 0 * along (HarmonicResidual.liftDirection _) (fun p => b n p.1 i) (x, 0) +
     (a n x 1 / (c.operators.radius x : ℂ)) * angularGenerator (b n x) i +
@@ -217,8 +217,7 @@ theorem orderedKernel_eq_fullCoefficient {s : StripData D} {κ : ℝ}
         HarmonicResidual.angularDirection
         (HarmonicResidual.liftDirection (HarmonicResidual.contextFrame c n).axial)
         (fullPhase carrierData n) (x, 0)) (a n x)) * b n x i
-  simp only [normalDot, phaseNormal, hp, hθ, hd, WithLp.ofLp_toLp,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
+  simp only [normalDot, phaseNormal, hp, hθ, hd, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
     orderedKernel, derivativeCoefficient, HarmonicResidual.contextFrame,
     phaseFactor, Complex.ofReal_mul, Complex.ofReal_div, Complex.ofReal_intCast, Int.cast_mul]
   have hkc : (carrierData.frequency n : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hk
@@ -497,7 +496,7 @@ theorem residualCoefficients_wave_update {U : Set D} (hU : IsOpen U)
       hp.realCoefficients hq.realCoefficients hx m i
     change N₁ i m x - N₀ i m x = _ at hh
     change N₁ i m x - N₀ i m x = _
-    simp only [linearCoefficients, meanCross, withCarrier, nonlinearCoefficients,
+    simp only [linearCoefficients, meanCross, nonlinearCoefficients,
       blockTransport, Pi.add_apply, coeff_add, add_assoc] at hh ⊢
     exact hh
   simp only [HarmonicResidual.LabelData.residualCoefficients, HarmonicResidual.ofBlock,

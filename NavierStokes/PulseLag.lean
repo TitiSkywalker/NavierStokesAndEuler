@@ -156,7 +156,7 @@ theorem decay_inv_cube_le (c : Parameters) {M : ℝ} (hM : 0 ≤ M) :
   have hp := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2 / 5) hd 3
   have hb : 1 ≤ 16 * decay c ^ 3 := by norm_num at hp; linarith
   apply (div_le_iff₀ (pow_pos (decay_pos c) 3)).mpr
-  nlinarith [mul_le_mul_of_nonneg_right hb hM]
+  linarith [mul_le_mul_of_nonneg_right hb hM]
 
 /-- The exponential correction is smaller than a fixed quadratic rate,
 uniformly for every positive lambda. -/
@@ -269,7 +269,7 @@ theorem forcing_second_bound (c : Parameters) (hsmall : c.lam ≤ 1 / 120)
         |iteratedDeriv 2 (affineProfile c q A) y| := abs_add_le _ _
     _ ≤ |A| * c.lam ^ 2 * mainSecondBound +
         correctionJetBound c.P c.m 2 * (64 * c.lam ^ 2) * (|q| + |A|) := add_le_add hm hc'
-    _ ≤ _ := by dsimp [forcingBound]; nlinarith
+    _ ≤ _ := by dsimp [forcingBound]; linarith
 
 noncomputable def affineLag (c : Parameters) (q A y : ℝ) : ℝ :=
   lag (decay c) (prefixCoefficient c 0 * q) (forcing c q A) y
@@ -556,7 +556,7 @@ theorem initial_memory_bound (c : Parameters)
     _ ≤ prefixBound c.P c.m 0 * |q| * c.lam ^ 2 := by
       have h := mul_le_mul_of_nonneg_left hpow
         (mul_nonneg (prefixBound_pos c.P_pos c.m 0).le (abs_nonneg q))
-      nlinarith
+      linarith
 
 noncomputable def fullLagBound (P m : ℝ) : ℝ := 5 * lagBound P m + 4 * prefixBound P m 0
 
@@ -586,13 +586,13 @@ theorem fullError_bounds_of_amplitude_bounds (c : Parameters)
       have ht : 2 + |amp eta| ≤ 4 := by linarith
       have h := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ht hL.le)
         (sq_nonneg c.lam)
-      nlinarith
+      linarith
     have hmemory : |(prefixCoefficient c 0 * parameterPolynomial eta) * Real.exp (-decay c * y)| ≤
         2 * prefixBound c.P c.m 0 * c.lam ^ 2 := by
       apply (initial_memory_bound c hwait hsmall _ hy).trans
       have h := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hq hP.le)
         (sq_nonneg c.lam)
-      nlinarith
+      linarith
     rw [fullError_eq]
     refine (abs_add_le _ _).trans ((add_le_add hmain hmemory).trans ?_)
     dsimp [fullLagBound]
@@ -604,13 +604,13 @@ theorem fullError_bounds_of_amplitude_bounds (c : Parameters)
       have hs : |1 + 3 * eta ^ 2| + |amp'| ≤ 5 := by linarith
       have h := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hs hL.le)
         (sq_nonneg c.lam)
-      nlinarith
+      linarith
     have hmemory : |(prefixCoefficient c 0 * (1 + 3 * eta ^ 2)) * Real.exp (-decay c * y)| ≤
         4 * prefixBound c.P c.m 0 * c.lam ^ 2 := by
       apply (initial_memory_bound c hwait hsmall _ hy).trans
       have h := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hq' hP.le)
         (sq_nonneg c.lam)
-      nlinarith
+      linarith
     refine (abs_add_le _ _).trans ((add_le_add hmain hmemory).trans_eq ?_)
     dsimp [fullLagBound]
     ring

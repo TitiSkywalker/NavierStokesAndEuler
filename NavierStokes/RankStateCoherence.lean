@@ -106,7 +106,7 @@ theorem measured_debt_on {l c : ℝ} (hl : 0 < l) (P : S ≃L[ℝ] T) (k : ℕ)
       MeanChartCompatibility.sourceMoment 2 (u.gr C n) s = _
     rw [haxial1, h2]
     simp only [MeanRankUpdate.scaleDebt, MeanChartCompatibility.sourceDebt,
-      Matrix.cons_val_two, Matrix.cons_val_one, Matrix.cons_val_zero,
+      Matrix.cons_val_two, Matrix.cons_val_zero,
       Matrix.cons_val_zero', Matrix.cons_val_succ', Matrix.vecHead, Matrix.vecTail,
       Matrix.cons_val_succ, Function.comp_def, Pi.add_apply]
     field_simp ; ring

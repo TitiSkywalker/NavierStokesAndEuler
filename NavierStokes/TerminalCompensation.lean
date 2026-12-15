@@ -39,7 +39,7 @@ theorem lower_gt_left (P : Patch) (j : Fin 3) : P.left < lower P j := by
 
 theorem lower_lt_upper (P : Patch) (j : Fin 3) : lower P j < upper P j := by
   dsimp [lower, upper]
-  nlinarith [P.ordered]
+  linarith [P.ordered]
 
 theorem upper_lt_right (P : Patch) (j : Fin 3) : upper P j < P.right := by
   fin_cases j <;> simp only [upper] <;>
@@ -411,7 +411,7 @@ theorem exists_normalized_compensation (P : Patch) (lam : ℝ) (hlam : 0 ≤ lam
   have hsub : Metric.ball (0 : Coeff) ε ⊆ Metric.ball 0 (r / (4 * β)) :=
     Metric.ball_subset_ball (min_le_left _ _)
   have hC₀ : 2 * β ≤ C := by dsimp [C]; nlinarith
-  have hC₁ : D * (2 * β) ≤ C := by dsimp [C]; nlinarith
+  have hC₁ : D * (2 * β) ≤ C := by dsimp [C]; linarith
   have hzero : g 0 = 0 := by
     have hz := (hgeq 0 (Metric.mem_ball_self (div_pos hr (by positivity)))).2
     simpa only [norm_zero, mul_zero, norm_le_zero_iff] using hz
@@ -483,7 +483,7 @@ theorem pressure_density_rescale (P : Patch) (lam R a : ℝ) (hR : 0 < R)
     ((physicalProfile P lam R a c (R * x)) ^ 2 - (cleanProfile lam R a (R * x)) ^ 2) /
         (R * x) = (2 * a ^ 2 / R) * weightedChange P lam c (-1) x := by
   simp only [physicalProfile, cleanProfile, mul_div_cancel_left₀ x hR.ne',
-    weightedChange, Real.rpow_neg_one, div_eq_mul_inv, mul_inv_rev]
+    weightedChange, Real.rpow_neg_one, div_eq_mul_inv]
   ring
 
 theorem energy_density_rescale (P : Patch) (lam R a : ℝ) (hR : 0 < R)

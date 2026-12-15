@@ -71,7 +71,7 @@ noncomputable def slowCoordinates : Point →L[ℝ] Slow where
 theorem slowCoordinates_norm_le : ‖slowCoordinates‖ ≤ 1 := by
   apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
   intro x
-  simp only [slowCoordinates_apply, one_mul, Prod.norm_def]
+  simp only [one_mul, Prod.norm_def]
   exact max_le_max le_rfl ((max_comm _ _).le.trans (le_max_left _ _))
 
 noncomputable def physicalPoint (h : ℝ) (n : ℕ) (x : Point) : ProblemStatement.SpaceTime :=
@@ -267,8 +267,8 @@ theorem nativeStrip_active (U : LocalSignedRequest.SlowRegion (2 * F.data.h))
   have heta := BaseChartJets.normalizedCoordinates_eta F.data.h_pos F.data.h_lt_half
     (p := slowCoordinates x) hT
   refine ⟨⟨?_, ?_⟩, ?_⟩
-  · nlinarith
-  · nlinarith
+  · linarith
+  · linarith
   · exact ⟨(abs_lt.mp heta).1.le, (abs_lt.mp heta).2.le⟩
 
 theorem nativeStrip_weight (U : LocalSignedRequest.SlowRegion (2 * F.data.h))
@@ -477,7 +477,7 @@ theorem angularBase_physical (n : ℕ) {x : Point} (hT : 0 < x.2.1.1) (hR : 0 < 
   change x.1 * BaseChartJets.frequency _ _ _ _ _ _ = _
   rw [he]
   change x.1 * (_ / x.1) = _
-  simp only [FinalSlowBase.velocity, physicalPoint, slowCoordinates_apply]
+  simp only [FinalSlowBase.velocity, physicalPoint]
   field_simp
 
 theorem physicalComponent_smoothAt (n : ℕ) (i : Fin 3) {x : Point} (hT : 0 < x.2.1.1) :

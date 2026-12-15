@@ -54,7 +54,7 @@ theorem gradient_graph {q : LiftTangent → ℝ} (k : ℝ) (m x : Space)
     (hq.hasFDerivAt.comp x (graphMap k m).hasFDerivAt).fderiv
   rw [inner_gradient_left,hd]
   simp only [comp_apply,inner_add_left,real_inner_smul_left,spatialGradient,toDual_symm_apply,
-    inl_apply,graph_decomposition,map_add,map_smul,smul_eq_mul,angularDerivative]
+    inl_apply,graph_decomposition,map_add,map_smul,angularDerivative]
   ring
 
 def transportedNormal (m : Space) (J : Space → Space →L[ℝ] Space) (x : Space) : Space :=

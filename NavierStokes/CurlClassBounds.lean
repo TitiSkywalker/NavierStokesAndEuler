@@ -73,7 +73,7 @@ theorem polynomialJets_unweighted {f : ℕ → D → E}
   refine ⟨C, zero_le_one.trans hC, p, ?_⟩
   intro n x hx j hj
   apply (hB n j hj x hx).trans
-  simp only [majorant, Real.rpow_zero, mul_one, phaseDomain]
+  simp only [majorant, Real.rpow_zero, mul_one]
   exact mul_le_mul_of_nonneg_left
     (pow_le_pow_left₀ (zero_le_one.trans (s.one_le_slow n)) (s.slow_le_growth n x) p)
     (zero_le_one.trans hC)
@@ -118,7 +118,7 @@ noncomputable def normalCross (n : RealVector) (a : ComplexVector) : ComplexVect
 theorem normalCross_smul (n : RealVector) (a : ComplexVector) (c : ℂ) :
     normalCross n (c • a) = c • normalCross n a := by
   ext i
-  fin_cases i <;> simp [mul_sub] <;> ring
+  fin_cases i <;> simp <;> ring
 
 theorem normalCross_real_smul (n : RealVector) (a : ComplexVector) (c : ℝ) :
     normalCross n (c • a) = c • normalCross n a := by simp [normalCross]
@@ -254,7 +254,7 @@ theorem cylindricalCurl_const_smul (R : D → ℝ) (Vr Vθ Vz : D → D) (c : �
     simp [cylindricalCurl, Pi.smul_apply, smul_eq_mul,
       HarmonicCalculus.along_const_mul _ c (hB 0),
       HarmonicCalculus.along_const_mul _ c (hB 1),
-      HarmonicCalculus.along_const_mul _ c (hB 2), Complex.real_smul] <;> ring
+      HarmonicCalculus.along_const_mul _ c (hB 2)] <;> ring
 
 end CurlIdentities
 
@@ -304,7 +304,7 @@ theorem along_real_smul (V : D → D) {r : D → ℝ} {f : D → ℂ} {x : D}
     HarmonicCalculus.along V (fun y => r y • f y) x =
       HarmonicCalculus.along V r x • f x + r x • HarmonicCalculus.along V f x := by
   simp only [HarmonicCalculus.along, fderiv_fun_smul hr hf, _root_.add_apply,
-    _root_.smul_apply, ContinuousLinearMap.smulRight_apply]
+    _root_.smul_apply]
   exact add_comm _ _
 
 theorem along_inv (V : D → D) {R : D → ℝ} {x : D}
@@ -356,7 +356,7 @@ theorem divergence_curl_zero {U : Set D} {R : D → ℝ} {Vr Vθ Vz : D → D}
     HarmonicCalculus.along_add Vz (dr 1) (dinv.fun_smul (db 1)),
     along_real_smul Vr dinv (dθ 2), along_real_smul Vz dinv (db 1),
     along_real_smul Vz dinv (dθ 0), hir, hiz, crθ 2, crz 1, cθz 0]
-  simp only [zero_smul, zero_add, Complex.real_smul, Complex.ofReal_neg, Complex.ofReal_pow]
+  simp only [zero_smul, Complex.real_smul, Complex.ofReal_neg, Complex.ofReal_pow]
   ring
 
 end Divergence
@@ -409,7 +409,7 @@ theorem curlRemainder_eq (K : ℝ) (R : D → ℝ) (Vr Vθ Vz : D → D)
     curlRemainder K R Vr Vθ Vz B x = inverseCarrier K • cylindricalCurl R Vr Vθ Vz B x := by
   ext i
   simp [curlRemainder, inverseCarrier, Complex.real_smul, div_eq_mul_inv,
-    mul_comm, mul_left_comm, mul_assoc]
+    mul_left_comm, mul_assoc]
 
 noncomputable def vectorPotential (K : ℝ) (R : D → ℝ) (Vr Vθ Vz : D → D)
     (Φ : D → ℝ) (a : D → ComplexVector) : D → ComplexVector :=

@@ -172,7 +172,7 @@ theorem hasDerivAt_pullback_time {h b : ℝ} {f : InnerProfile}
       q h p ^ b * (partialX f (inner h p) * CoordinateAlgebra.xTime (q h p) h (eta h p) (X h p) +
         partialEta f (inner h p) * CoordinateAlgebra.etaTime (q h p) h (eta h p)) =
       pullback h (b - 1) (T h b f) p := by
-    simpa only [pullback, T, inner, mul_comm, mul_left_comm, mul_assoc] using he
+    simpa only [pullback, T, inner, mul_left_comm, mul_assoc] using he
   exact hm.congr_deriv hr
 
 /-- The physical axial derivative, including the change of both inner coordinates. -/
@@ -192,7 +192,7 @@ theorem hasDerivAt_pullback_z {h b : ℝ} {f : InnerProfile}
       q h p ^ b * (partialX f (inner h p) * CoordinateAlgebra.xAxial (q h p) h (eta h p) (X h p) +
         partialEta f (inner h p) * CoordinateAlgebra.etaAxial (q h p) h (eta h p)) =
       pullback h (b - D h) (Z h b f) p := by
-    simpa only [pullback, Z, inner, mul_comm, mul_left_comm, mul_assoc] using he
+    simpa only [pullback, Z, inner, mul_left_comm, mul_assoc] using he
   exact hm.congr_deriv hr
 
 theorem hasDerivAt_pullback_s {h b : ℝ} {f : InnerProfile}

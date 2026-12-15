@@ -141,7 +141,7 @@ theorem reduceFamily_integral (F : ℝ × P → E) (p : ℝ × P) :
     reduceFamily F p = (1 / 2 : ℝ) •
       ∫ t in (0 : ℝ)..1, radialPartial (radialPartial F) (t * p.1, p.2) := by
   simp only [reduceFamily, EvenSmoothDescent.radialDerivative, EvenSmoothDescent.average,
-    radialPartial, show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ,
+    radialPartial, iteratedDeriv_succ,
     iteratedDeriv_zero]
 
 theorem reduceFamily_contDiffOn {U : Set P} (hU : IsOpen U) {F : ℝ × P → E}
@@ -219,7 +219,7 @@ theorem radialPartial_holomorphic {U : Set ℂ} (hU : IsOpen U) {F : ℝ × ℂ 
     have hn : ‖radialPartial F (r, w) - Q t w‖ ≤
         ‖deriv V r - t⁻¹ • (V (r + t) - V r)‖ := by
       simpa only [ContinuousMap.sub_apply, ContinuousMap.smul_apply, hderiv,
-        hval, Q, w'] using hb
+        hval, Q] using hb
     rw [dist_eq_norm]
     apply hn.trans_lt
     simpa only [dist_eq_norm, norm_sub_rev] using ht

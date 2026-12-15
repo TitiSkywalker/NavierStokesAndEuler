@@ -38,7 +38,7 @@ theorem graphMap_norm_le (k : ℝ) (m : Vector3) : ‖graphMap k m‖ ≤ 1+|k| 
     rw [norm_mul,Real.norm_eq_abs]
     calc
       |k| * ‖inner ℝ m x‖ ≤ |k| * (‖m‖*‖x‖) := mul_le_mul_of_nonneg_left hi (abs_nonneg k)
-      _ ≤ (1+|k| * ‖m‖)*‖x‖ := by nlinarith [norm_nonneg x]
+      _ ≤ (1+|k| * ‖m‖)*‖x‖ := by linarith [norm_nonneg x]
 
 theorem graphCoordinates_norm_le (k : ℝ) (m : Vector3) :
     ‖graphCoordinates k m‖ ≤ frequencyFactor k m :=

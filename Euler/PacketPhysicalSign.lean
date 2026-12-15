@@ -42,20 +42,20 @@ theorem controlled_pressure_ratio_lower
   have hρ : ρ ≤ 1/2 := by
     have hp := scaled_power_le hΘ hK he (by decide : 5 ≤ 40)
     dsimp [ρ]
-    nlinarith only [hp, hsmall]
+    linarith only [hp, hsmall]
   have hη : η ≤ 1/2 := by
     have hp := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hΘ (by decide : 29 ≤ 40))
       (mul_nonneg hK0 he)
     dsimp [η]
-    nlinarith only [hp, hsmall]
+    linarith only [hp, hsmall]
   have ht2 : τ^2 ≤ Θ^2 := (sq_le_sq₀ hτ0 hΘ0).mpr hτΘ
   have hP₀ : |σ^2*τ^2| ≤ Θ^2 := by
     rw [abs_of_nonneg (mul_nonneg (sq_nonneg σ) (sq_nonneg τ))]
-    nlinarith only [mul_le_mul_of_nonneg_right hσ2 (sq_nonneg τ), ht2]
+    linarith only [mul_le_mul_of_nonneg_right hσ2 (sq_nonneg τ), ht2]
   have hQ₀ : |-2*σ^2*τ| ≤ 2*Θ^2 := by
     rw [abs_mul, abs_mul, abs_of_nonneg (sq_nonneg σ), abs_of_nonneg hτ0]
     norm_num only [abs_neg, abs_of_nonneg (by norm_num : (0:ℝ) ≤ 2)]
-    nlinarith only [mul_le_mul_of_nonneg_right hσ2 hτ0, hτΘ, hΘ, sq_nonneg (Θ-1)]
+    linarith only [mul_le_mul_of_nonneg_right hσ2 hτ0, hτΘ, hΘ, sq_nonneg (Θ-1)]
   obtain ⟨_, hp, hq, hn, hw, _, _⟩ := ray_geometric_bounds (ε := 0) (U := r) (V := 1)
     hΘ hρ0 hρ hP₀ hQ₀ hP hQ hN
   have hβ : |σ^2| ≤ 1 := by simpa only [abs_of_nonneg (sq_nonneg σ)] using hσ2
@@ -63,8 +63,8 @@ theorem controlled_pressure_ratio_lower
       ((σ^2*τ^2+σ^2)*1+(-2*σ^2*τ)*r)| ≤ j*(|r|+|1|) := by
     have hh := velocity_numerator_error hΘ hρ0 (show 0 ≤ 3*e by positivity)
       hβ hA hp hq hn hP hQ hN hw
-    dsimp [j, ρ] at *
-    nlinarith only [hh]
+    dsimp [ρ] at *
+    linarith only [hh]
   have hslope := equation30_primary_logderivative_bound hσ hσsmall hZ hfluxZ hZ0 hZ₁0 τ hτ
   have hr₀ : |-Z₁ τ/Z τ| ≤ 4 := by simpa only [neg_div, abs_neg] using hslope
   have hr' : |r/1-(-Z₁ τ/Z τ)| ≤ 10*η := by
@@ -77,13 +77,13 @@ theorem controlled_pressure_ratio_lower
     have hp33 := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hΘ (by decide : 33 ≤ 40))
       (mul_nonneg hK0 he)
     have hs : (10*j+20*Θ^2*η)*Θ^2 ≤ 1/2 := by
-      dsimp [j, η]
-      nlinarith only [hp6, hp7, hp33, hsmall]
+      dsimp [η]
+      linarith only [hp6, hp7, hp33, hsmall]
     have hστ : 1 ≤ σ^2*Θ^2 := by
       have hh := mul_le_mul hσΘ hσΘ (by norm_num : (0:ℝ) ≤ 1) (by positivity : 0 ≤ σ*Θ)
-      nlinarith only [hh]
+      linarith only [hh]
     apply (mul_le_mul_iff_right₀ (sq_pos_of_pos hΘpos)).mp
-    nlinarith only [hs, hστ]
+    linarith only [hs, hστ]
   have hZpos := equation30_global_positive hσ hσsmall hZ hfluxZ hZ0 hZ₁0 τ hτ0
   have hnum := equation30_ideal_numerator_positive hσ hσsmall hZ hfluxZ hZ0 hZ₁0 τ hτ0
   have hideal : σ^2 ≤ σ^2*τ^2+σ^2+(-2*σ^2*τ)*(-Z₁ τ/Z τ) := by
@@ -91,7 +91,7 @@ theorem controlled_pressure_ratio_lower
     have hz : Z τ ≠ 0 := ne_of_gt hZpos
     have hid : (σ^2*τ^2+σ^2+(-2*σ^2*τ)*(-Z₁ τ/Z τ))*Z τ =
         (σ^2*τ^2+σ^2)*Z τ+2*σ^2*τ*Z₁ τ := by field_simp
-    nlinarith only [hid, hnum]
+    linarith only [hid, hnum]
   linarith only [(abs_le.mp herr).1, herrorSmall, hideal]
 
 /-- Source (33), stated for the actual physical ray and velocity. -/
@@ -121,7 +121,7 @@ theorem physical_pressure_positive_order40 (M : Space →L[ℝ] Space) (m v r w 
   let R := scaledRay m v r s₀ t₀ a ε τ
   let V := scaledVelocity m v w t₀ a ε τ
   have hp := scaled_power_le hΘ hK he (by decide : 5 ≤ 40)
-  have hρ : 800*e*Θ^5 ≤ 1/2 := by nlinarith only [hp, hsmall]
+  have hρ : 800*e*Θ^5 ≤ 1/2 := by linarith only [hp, hsmall]
   have hNne : R 2 ≠ 0 := by
     have hh := (abs_le.mp hN).1
     change -(800*e*Θ^5) ≤ R 2-1 at hh

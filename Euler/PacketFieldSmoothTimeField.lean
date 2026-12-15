@@ -54,7 +54,7 @@ theorem WordBound.toSmoothTimeField_jet_bound {G : Field P T raw} {q : ℕ} {R A
       fun y => raw (t,y) := funext (fun y => (G.raw_eq t y.1 y.2).symm)
   rw [he]
   apply (hG.raw_tensor_le hq t n x).trans_eq
-  simp only [majorant, Nat.add_zero, mul_pow]
+  simp only [majorant, Nat.add_zero]
   ring
 
 end EulerPacketCylinderField.Field

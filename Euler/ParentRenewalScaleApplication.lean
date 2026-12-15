@@ -13,7 +13,7 @@ namespace EulerParentRenewalScale
 open EulerPacketMovingFrame EulerPacketSourceScaleChoice
 
 theorem sigma_mul_le_two {σ x : ℝ} (h : σ^2*x^2 ≤ 2) : σ*x ≤ 2 := by
-  nlinarith only [h,sq_nonneg (σ*x-2)]
+  linarith only [h,sq_nonneg (σ*x-2)]
 
 theorem tilt_small_of_cost {ι : Type*} (G : PhysicalGeometryData ι)
     {cost : ℕ → ℝ} {η : ℝ} (n : ℕ) (hs : SmallSeries cost η)
@@ -36,7 +36,7 @@ theorem literal_step {ι : Type*} {V : Type} [NormedAddCommGroup V] [InnerProduc
   have ht := tilt_small_of_cost G n hs hη hcost.2
   have hi := H.tilt_interval ht
   rw [hy,inv_inv] at hi
-  refine ⟨H.coupling_error.trans hcost.1,?_,?_⟩ <;> nlinarith only [hi.1,hi.2]
+  refine ⟨H.coupling_error.trans hcost.1,?_,?_⟩ <;> linarith only [hi.1,hi.2]
 
 end EulerParentRenewalScale
 

@@ -91,7 +91,7 @@ theorem reference_refine (l : Index B N0) (n : ℕ) :
       chartGeometry n l.2 l.1 := by
   simp only [CopySolveCompatibility.refineGeometry, referenceGeometry,
     ActualSignedGeometry.slotGeometry, CommonCoverClass.bandGeometry, Nat.zero_add,
-    chartGeometry, ActualPrimary.geometry, spatialLabel, gap]
+    chartGeometry, ActualPrimary.geometry, gap]
   rfl
 
 noncomputable def sourceRegion (l : Index B N0) (n : ℕ) : Set (Parameter × Plane) :=

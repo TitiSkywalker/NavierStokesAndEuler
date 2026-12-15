@@ -108,7 +108,7 @@ theorem lpNorm_fderiv_le_gradient (f : Test) :
   calc
     lpNorm (fderiv ℝ (f : Space → Space)) 2 volume ≤ lpNorm (∑ i : Fin 3, a i) 2 volume :=
       lpNorm_mono_real hsum (fun x => by
-        simpa [a] using (opNorm_le_sum_columns (fderiv ℝ (f : Space → Space) x)))
+        simpa using (opNorm_le_sum_columns (fderiv ℝ (f : Space → Space) x)))
     _ ≤ ∑ i : Fin 3, lpNorm (a i) 2 volume := lpNorm_sum_le (fun i _ => ha i) (by norm_num)
     _ = ∑ i : Fin 3, ‖derivativeColumn f i‖ := by
       apply Finset.sum_congr rfl

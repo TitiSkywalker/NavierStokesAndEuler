@@ -30,7 +30,7 @@ theorem kineticEnergy_spatial_smul (u : VelocityField) (a b t : ℝ) :
   simp only [kineticEnergy, norm_smul, mul_pow]
   rw [integral_const_mul,
     Measure.integral_comp_smul volume (fun x : Space => ‖u (t, x)‖ ^ 2) b]
-  have hd : Module.finrank ℝ Space = 3 := by simp [Space, NavierStokes.ProblemStatement.Space]
+  have hd : Module.finrank ℝ Space = 3 := by simp [Space]
   rw [hd]
   simp only [smul_eq_mul]
   ring

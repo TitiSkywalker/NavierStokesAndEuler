@@ -81,6 +81,6 @@ theorem correctionForcing_metric {s : ℕ} (hs : 6 ≤ s) {A : SmoothCoefficient
 
   simpa only [EulerDriftEnergyConstants.forcingPolynomial,
     EulerNonlinearEnergyConstants.linearCoefficient, EulerNonlinearEnergyConstants.quadraticCoefficient,
-    EulerNonlinearEnergyConstants.lossCoefficient, mul_assoc, mul_left_comm, mul_comm] using hconv
+    EulerNonlinearEnergyConstants.lossCoefficient, mul_assoc, mul_left_comm] using hconv
 
 end EulerDriftMetricForcing

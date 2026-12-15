@@ -169,7 +169,7 @@ theorem weight_gaussian_upper (v : ℝ) :
     weight ψ x v ≤ A ^ 2 * gaussian (2 * b) (r ^ 2 / 2) r v := by
   by_cases hv : v ∈ Icc (r ^ 2 / 6) (5 * r ^ 2 / 6)
   · have hslot : v ∈ Icc 0 (r ^ 2) := by
-      constructor <;> nlinarith [hv.1, hv.2, sq_nonneg r]
+      constructor <;> linarith [hv.1, hv.2, sq_nonneg r]
     have hx := h.component_upper v hslot
     have hx0 := (h.component_pos hslot).le
     have hg := (gaussian_pos b (r ^ 2 / 2) r v).le
@@ -185,7 +185,7 @@ theorem weight_gaussian_upper (v : ℝ) :
     calc
       weight ψ x v ≤ x v ^ 2 := by
         unfold weight
-        nlinarith [mul_le_mul_of_nonneg_right hψ (sq_nonneg (x v))]
+        linarith [mul_le_mul_of_nonneg_right hψ (sq_nonneg (x v))]
       _ ≤ (A * gaussian b (r ^ 2 / 2) r v) ^ 2 :=
         pow_le_pow_left₀ hx0 hx 2
       _ = A ^ 2 * gaussian (2 * b) (r ^ 2 / 2) r v := by rw [mul_pow, he]
@@ -208,7 +208,7 @@ theorem moment_integrable :
   rw [Real.norm_eq_abs, abs_of_nonneg
     (mul_nonneg (abs_nonneg _) (weight_nonneg v))]
   simp only [id_eq]
-  nlinarith [mul_le_mul_of_nonneg_left (h.weight_gaussian_upper v) (abs_nonneg (v - r ^ 2 / 2))]
+  linarith [mul_le_mul_of_nonneg_left (h.weight_gaussian_upper v) (abs_nonneg (v - r ^ 2 / 2))]
 
 theorem mass_upper : mass ψ x ≤ A ^ 2 * Real.sqrt (Real.pi / (2 * b)) * r := by
   have hi := integral_mono h.weight_integrable
@@ -231,8 +231,8 @@ theorem core_mem_middle {v : ℝ}
     (hv : v ∈ Icc (r ^ 2 / 2 - r / 6) (r ^ 2 / 2 + r / 6)) :
     v ∈ Icc (r ^ 2 / 3) (2 * r ^ 2 / 3) := by
   have hr := h.radius_one_le
-  have hrr : r ≤ r ^ 2 := by nlinarith [mul_nonneg (sub_nonneg.mpr hr) h.radius_pos.le]
-  constructor <;> nlinarith [hv.1, hv.2]
+  have hrr : r ≤ r ^ 2 := by linarith [mul_nonneg (sub_nonneg.mpr hr) h.radius_pos.le]
+  constructor <;> linarith [hv.1, hv.2]
 
 theorem core_scaled_sq {v : ℝ}
     (hv : v ∈ Icc (r ^ 2 / 2 - r / 6) (r ^ 2 / 2 + r / 6)) :
@@ -250,13 +250,13 @@ theorem core_weight_lower {v : ℝ}
     a ^ 2 * Real.exp (-B / 18) ≤ weight ψ x v := by
   have hmid := h.core_mem_middle hv
   have hslot : v ∈ Icc 0 (r ^ 2) := by
-    constructor <;> nlinarith [hmid.1, hmid.2, sq_nonneg r]
+    constructor <;> linarith [hmid.1, hmid.2, sq_nonneg r]
   have hx := h.component_lower v hslot
   have he : Real.exp (-B / 18) ≤ gaussian B (r ^ 2 / 2) r v ^ 2 := by
     unfold gaussian
     rw [pow_two, ← Real.exp_add]
     apply Real.exp_le_exp.mpr
-    nlinarith [mul_le_mul_of_nonneg_left (h.core_scaled_sq hv) h.lower_decay_pos.le]
+    linarith [mul_le_mul_of_nonneg_left (h.core_scaled_sq hv) h.lower_decay_pos.le]
   rw [weight, h.cutoff_one v hmid]
   simp only [one_pow, one_mul]
   calc
@@ -303,7 +303,7 @@ theorem weight_direction_integrable {q : ℝ → ℝ}
     have hout : v ∉ Icc (r ^ 2 / 6) (5 * r ^ 2 / 6) := by
       intro hin
       apply hv'
-      constructor <;> nlinarith [hin.1, hin.2, sq_nonneg r]
+      constructor <;> linarith [hin.1, hin.2, sq_nonneg r]
     exact hv (by simp [weight, h.cutoff_zero v hout])
   apply (integrableOn_iff_integrable_of_support_subset hs).mp
   exact (h.weight_continuous.continuousOn.mul hq).integrableOn_Icc
@@ -366,7 +366,7 @@ theorem averagedDirection_error {q : ℝ → ℝ} (hq : ContinuousOn q (Icc 0 (r
       ε * weight ψ x v + (K / r ^ 2) * (|v - r ^ 2 / 2| * weight ψ x v) := by
     by_cases hv : v ∈ Icc (r ^ 2 / 6) (5 * r ^ 2 / 6)
     · have hslot : v ∈ Icc 0 (r ^ 2) := by
-        constructor <;> nlinarith [hv.1, hv.2, sq_nonneg r]
+        constructor <;> linarith [hv.1, hv.2, sq_nonneg r]
       rw [abs_mul, abs_of_nonneg (weight_nonneg v)]
       convert! mul_le_mul_of_nonneg_left (hqbound v hslot) (weight_nonneg v) using 1
       ring
@@ -403,7 +403,7 @@ theorem averagedDirection_error_order {q : ℝ → ℝ}
   have hi := h.averagedDirection_error hq hK hqbound
   have hEr : E / r ^ 2 ≤ E / r := by
     apply div_le_div_of_nonneg_left hE h.radius_pos
-    nlinarith [mul_nonneg (sub_nonneg.mpr h.radius_one_le) h.radius_pos.le]
+    linarith [mul_nonneg (sub_nonneg.mpr h.radius_one_le) h.radius_pos.le]
   apply hi.trans
   rw [add_div]
   exact add_le_add_left hEr _
@@ -435,13 +435,13 @@ theorem radiusProfile_lipschitz (s t : ℝ) :
     add_pos (radiusProfile_pos s) (radiusProfile_pos t)
   have he : (radiusProfile s - radiusProfile t) * (radiusProfile s + radiusProfile t) =
       (s - t) * (s + t) := by
-    nlinarith [radiusProfile_sq s, radiusProfile_sq t]
+    linarith [radiusProfile_sq s, radiusProfile_sq t]
   have ha := congrArg abs he
   rw [abs_mul, abs_mul, abs_of_pos hp] at ha
   have hst : |s + t| ≤ radiusProfile s + radiusProfile t :=
     (abs_add_le s t).trans (add_le_add (abs_le_radiusProfile s) (abs_le_radiusProfile t))
   exact (mul_le_mul_iff_left₀ hp).mp (by
-    nlinarith [mul_le_mul_of_nonneg_left hst (abs_nonneg (s - t))])
+    linarith [mul_le_mul_of_nonneg_left hst (abs_nonneg (s - t))])
 
 /-- Coordinates in the fixed tangent frame `(N,K)` of `h N - s K`, where
 `h = c₀ sqrt(1+s²)`. -/
@@ -471,7 +471,7 @@ theorem raw_integrand_eq {t : ℝ → Vec2} (v : ℝ) (i : Fin 2) :
   · have hout : v ∉ Icc (r ^ 2 / 6) (5 * r ^ 2 / 6) := by
       intro hin
       apply hv
-      constructor <;> nlinarith [hin.1, hin.2, sq_nonneg r]
+      constructor <;> linarith [hin.1, hin.2, sq_nonneg r]
     simp [weight, h.cutoff_zero v hout]
 
 /-- Exact factorization of the actual covariance integral into its positive

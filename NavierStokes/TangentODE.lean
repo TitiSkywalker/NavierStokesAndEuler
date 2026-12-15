@@ -180,7 +180,7 @@ theorem projectedOperator_apply (n n' x f : H) (K : H →L[ℝ] H) (δ : ℝ) :
     projectedOperator n n' K δ x - TangentProjection.tangentProj n f =
       TangentProjection.projectedRhs n n' x (K x) f δ := by
   simp only [projectedOperator, sub_apply, add_apply,
-    neg_apply, ContinuousLinearMap.smulRight_apply,
+    ContinuousLinearMap.smulRight_apply,
     ContinuousLinearMap.comp_apply, innerSL_apply_apply, smul_apply,
     ContinuousLinearMap.id_apply, TangentProjection.projectedRhs, smul_smul]
   congr 3

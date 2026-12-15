@@ -16,7 +16,7 @@ theorem regularized_root_le (q δ : ℝ) (hq : 0 ≤ q) (hδ : 0 ≤ δ) :
   refine ⟨add_nonneg (sqrt_nonneg q) hδ, ?_⟩
   have hsq := sq_sqrt hq
   have hp := mul_nonneg (sqrt_nonneg q) hδ
-  nlinarith
+  linarith
 
 /-- The canonical positive regularization sequence converges at every quadratic energy value. -/
 theorem regularized_root_tendsto (q : ℝ) :

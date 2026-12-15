@@ -41,7 +41,7 @@ theorem tendsto_of_dominated {ι : Type*} {l : Filter ι} [l.IsCountablyGenerate
     simpa only [Real.norm_eq_abs, sq_abs] using hM.integrable_norm_pow (by norm_num : (2 : ℕ) ≠ 0)
   have hl : ∀ᵐ x ∂μ, Tendsto (fun i => q i x) l (𝓝 (0 : ℝ)) := by
     filter_upwards [hlim] with x hx
-    simpa only [q, sub_self, norm_zero, zero_pow (by norm_num : (2 : ℕ) ≠ 0)] using
+    simpa only [sub_self, norm_zero, zero_pow (by norm_num : (2 : ℕ) ≠ 0)] using
       ((hx.sub_const (g x)).norm.pow 2)
   have hI : Tendsto (fun i => ∫ x, q i x ∂μ) l (𝓝 (0 : ℝ)) := by
     simpa only [integral_zero] using tendsto_integral_filter_of_dominated_convergence

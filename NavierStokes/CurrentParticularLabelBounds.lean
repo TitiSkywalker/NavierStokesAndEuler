@@ -153,10 +153,10 @@ theorem refinedCarrier_window (l : Label B N0) (n : ℕ) {w : SpaceTime}
   rw [chartPoint_scale n hw.1] at he
   have hleft : ChartScales.Q (BaseChartJets.cellBand l.2) / 2 ≤ PhysicalWaveSum.physicalQ h w := by
     have hb := mul_le_mul_of_nonneg_left hq.1 (ChartScales.Q_pos (BaseChartJets.cellBand l.2)).le
-    nlinarith
+    linarith
   have hright : PhysicalWaveSum.physicalQ h w ≤ 2 * ChartScales.Q (BaseChartJets.cellBand l.2) := by
     have hb := mul_le_mul_of_nonneg_left hq.2 (ChartScales.Q_pos (BaseChartJets.cellBand l.2)).le
-    nlinarith
+    linarith
   have hlog := PhysicalWaveSum.logCoordinate_in_band
     (PhysicalWaveSum.physicalQ_pos outgoing.data.h_pos outgoing.data.h_lt_half hw.1) hleft hright
   refine ⟨?_, hbox⟩

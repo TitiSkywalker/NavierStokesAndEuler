@@ -61,7 +61,7 @@ theorem realCylinderHeat_generator_pos {f : LiftL2 period} (J : SpatialJet perio
   have h := realHeatList_generator_pos period (List.ofFn (fun i : Fin 4 => i)) standardDirection f df ddf
     (fun i _ => hD i) (fun i _ => hDD i) ht
   simpa only [List.map_ofFn, Function.comp_def, List.sum_ofFn, realCylinderHeat_apply,
-    cylinderDirections, jetLaplacian, ddf] using h
+    cylinderDirections, jetLaplacian] using h
 
 /-- The actual cylinder heat generator at zero variance is a right Laplacian derivative. -/
 theorem realCylinderHeat_generator_zero {f : LiftL2 period} (J : SpatialJet period standardDirection 2 f) :

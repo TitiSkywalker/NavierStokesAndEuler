@@ -259,8 +259,8 @@ theorem rank_fields (upper : ℝ) (B : ℕ) (Q : ℝ)
       W.controls.radius_pos .mean)).trans hR.1
   have hr : R / rankLength F.data.h s ∈ ReservedPatches.radialWindow F W.controls.radius .mean := by
     apply ReservedPatches.radial_closedPatch_subset F W.controls.radius W.controls.radius_pos .mean
-    exact ⟨(le_div_iff₀ hell).mpr (by nlinarith [hR.1]),
-      (div_le_iff₀ hell).mpr (by nlinarith [hR.2])⟩
+    exact ⟨(le_div_iff₀ hell).mpr (by linarith [hR.1]),
+      (div_le_iff₀ hell).mpr (by linarith [hR.2])⟩
   have hx := ReservedPatches.radial_mem_window F W.controls.radius W.controls.radius_pos .mean hr
   rw [coordinates_radius_sq F.data.h_pos F.data.h_lt_half hs R] at hx
   have heta := (normalizedCoordinates_eta F.data.h_pos F.data.h_lt_half

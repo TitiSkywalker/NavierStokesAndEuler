@@ -68,7 +68,7 @@ theorem secondWord_product_gradient (A : SmoothL2Field Space) (K N : ℝ)
     (wordField (mapField (EuclideanSpace.proj i) A) w)
     (wordField (mapField (EuclideanSpace.proj j) A) v)
   have hc (j : Fin 3) (x : Space) : (C j).field x=(B.field x) j := by
-    simp only [C,B,wordField_map,mapField_field,scalarProduct_field,
+    simp only [C,B,wordField_map,scalarProduct_field,
       coordinateProduct_field,PiLp.smul_apply,smul_eq_mul]
     rfl
   have hn (j : Fin 3) :
@@ -95,7 +95,7 @@ theorem coordinateProduct_gradient (A : SmoothL2Field Space) (K N : ℝ)
     ‖(coordinateProduct i (wordField A w) (wordField A v)).toLp‖ ≤ 9*K*N := by
   have hK0 : 0 ≤ K := (norm_nonneg (fderiv ℝ A.field 0)).trans (hK 0)
   have hN0 := wordBound_nonneg hN
-  have hc : K*N ≤ 9*K*N := by nlinarith [mul_nonneg hK0 hN0]
+  have hc : K*N ≤ 9*K*N := by linarith [mul_nonneg hK0 hN0]
   by_cases hk1 : k=1
   · subst k
     have hs (x : Space) :

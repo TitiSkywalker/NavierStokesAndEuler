@@ -54,23 +54,23 @@ theorem grade_fields :
   have hv : ((vectorField τ hτ hτT B Y).normalized D.T_pos.le L.fullProfile
       L.fullProfile_pos).WordBound 6 L.R ((H.commonCost*C)*α) 3 := by
     intro n
-    simpa only [Field.normalized_path,vectorField,Nat.zero_add,mul_assoc,mul_left_comm,mul_comm] using H.velocity_common_bound Y _ ha 0 hYb n
+    simpa only [Field.normalized_path,vectorField,Nat.zero_add,mul_assoc,mul_left_comm] using H.velocity_common_bound Y _ ha 0 hYb n
   have ht : ((vectorDerivativeField τ hτ hτT B Y).normalized D.T_pos.le L.fullProfile
       L.fullProfile_pos).WordBound 6 L.R ((H.commonCost*C)*α) 3 := by
     intro n
-    simpa only [Field.normalized_path,vectorDerivativeField,Nat.zero_add,mul_assoc,mul_left_comm,mul_comm] using H.derivative_common_bound Y _ ha 0 hYb n
+    simpa only [Field.normalized_path,vectorDerivativeField,Nat.zero_add,mul_assoc,mul_left_comm] using H.derivative_common_bound Y _ ha 0 hYb n
   have hc : ((correctorField τ hτ hτT B Y).normalized D.T_pos.le L.fullProfile
       L.fullProfile_pos).WordBound 6 L.R ((H.correctorAmplitude (P := P) N*C)*α) 4 := by
     intro n
-    simpa only [Field.normalized_path,correctorField,Nat.zero_add,mul_assoc,mul_left_comm,mul_comm] using H.corrector_bound N Y _ ha 0 hYb n
+    simpa only [Field.normalized_path,correctorField,Nat.zero_add,mul_assoc,mul_left_comm] using H.corrector_bound N Y _ ha 0 hYb n
   have hct : ((correctorDerivativeField τ hτ hτT B Y).normalized D.T_pos.le L.fullProfile
       L.fullProfile_pos).WordBound 6 L.R ((H.correctorTimeAmplitude (P := P) N*C)*α) 4 := by
     intro n
-    simpa only [Field.normalized_path,correctorDerivativeField,Nat.zero_add,mul_assoc,mul_left_comm,mul_comm] using H.corrector_time_bound N Y _ ha 0 hYb n
+    simpa only [Field.normalized_path,correctorDerivativeField,Nat.zero_add,mul_assoc,mul_left_comm] using H.corrector_time_bound N Y _ ha 0 hYb n
   have hp : ((scalarGradientField τ hτ hτT B Y).normalized D.T_pos.le L.fullProfile
       L.fullProfile_pos).WordBound 6 L.R ((3*H.pressureAmplitude (P := P) N*C)*α) 4 := by
     intro n
-    simpa only [Field.normalized_path,Nat.zero_add,mul_assoc,mul_left_comm,mul_comm] using H.pressure_gradient_bound N Y _ ha 0 hYb n
+    simpa only [Field.normalized_path,Nat.zero_add,mul_assoc,mul_left_comm] using H.pressure_gradient_bound N Y _ ha 0 hYb n
   refine ⟨?_,?_,?_,?_,?_⟩
   · exact (hv.scale_profile D.T_pos.le L.fullProfile L.fullProfile_pos α hα).absorb_amplitude_to
       L.radius_bounds.1 (mul_nonneg H.commonCost_nonneg W.terminal_nonneg) W.common (by norm_num [highShift])
@@ -143,7 +143,7 @@ theorem scaled_initialData_bound (n : ℕ) :
       (α*(wordCost (Fin 4) 6 δ*‖ξ‖))*majorant L.R 0 n := by
   have hh := initialData_common_radius D δ hδ (α • ξ) hs standardDirection
     (fun i => by cases i using Fin.cases <;> simp [Prod.norm_def]) 6 hδ1 L.R hR n
-  simpa only [norm_smul,Real.norm_eq_abs,abs_of_pos hα,mul_assoc,mul_left_comm,mul_comm] using hh
+  simpa only [norm_smul,Real.norm_eq_abs,abs_of_pos hα,mul_assoc,mul_comm] using hh
 
 include W in
 /-- The literal α χ₁ fδ ξT terminal datum supplies the required primary

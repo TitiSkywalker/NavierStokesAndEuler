@@ -257,8 +257,7 @@ def averagedPressureDifference (W0 W1 : Space → ℝ)
     (hG : ∀ i j : Fin 3, Integrable (G i j)) (k : Fin 3) (ψ : ComplexTest) :
     averagedPressureDifference W0 W1 G hW0 hW1 hG k ψ =
       averagedPressureDifferenceValue W0 W1 G k ψ := by
-  simp only [averagedPressureDifference, averagedPressureDifferenceValue,
-    LinearMap.add_apply, LinearMap.sum_apply, LinearMap.comp_apply,
+  simp only [averagedPressureDifference, LinearMap.add_apply, LinearMap.sum_apply, LinearMap.comp_apply,
     l2PairLinear_apply, l1PairLinear_apply, pressurePairLinear_apply]
   rfl
 

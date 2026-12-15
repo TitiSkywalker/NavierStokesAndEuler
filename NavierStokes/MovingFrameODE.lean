@@ -274,7 +274,7 @@ theorem hasDerivAt_normal {β ρ : ℝ → ℝ} {B : ℝ → Frame}
       (normalMotion (β v) β' (ρ v) ρ' rot (B v)) v := by
   convert! hasDerivAt_pack (hβ.mul hρ) (hβ.smul hK) using 1
   ext i
-  fin_cases i <;> simp [normalMotion, pack] <;> ring
+  fin_cases i <;> simp [normalMotion] <;> ring
 
 /-- Differentiation of the actual tangent parametrization. -/
 theorem hasDerivAt_tangent {ρ x y : ℝ → ℝ} {B : ℝ → Frame}
@@ -286,7 +286,7 @@ theorem hasDerivAt_tangent {ρ x y : ℝ → ℝ} {B : ℝ → Frame}
       (tangentMotion (ρ v) ρ' rot (B v) (x v) (y v) x' y') v := by
   convert! hasDerivAt_pack hx (((hρ.neg.mul hx).smul hK).add (hy.smul hN)) using 1
   ext i
-  fin_cases i <;> simp [tangentMotion, pack] <;> ring
+  fin_cases i <;> simp [tangentMotion] <;> ring
 
 /-- The ambient ODE is equivalent to the two explicit coordinate ODEs, using
 actual derivatives of the curve and the moving frame. -/
@@ -463,7 +463,7 @@ theorem reciprocal_quadratic_difference (r s : ℝ) :
   calc
     |(s - r) * (s + r) / ((1 + r ^ 2) * (1 + s ^ 2))| ≤ |(s - r) * (s + r)| :=
       abs_div_le_of_one_le _ _ (by
-        nlinarith only [sq_nonneg r, sq_nonneg s, mul_nonneg (sq_nonneg r) (sq_nonneg s)])
+        linarith only [sq_nonneg r, sq_nonneg s, mul_nonneg (sq_nonneg r) (sq_nonneg s)])
     _ ≤ |r - s| * (|r| + |s|) := by
       rw [abs_mul, abs_sub_comm s r]
       exact mul_le_mul_of_nonneg_left (by linarith [abs_add_le s r]) (abs_nonneg _)
@@ -530,13 +530,13 @@ theorem scalar_coefficients_close
       _ = _ := mul_one _
   constructor
   · calc
-      |coeff11 ρ ρ' gK| ≤ |ρ * (gK - ρ')| := abs_div_le_of_one_le _ _ (by nlinarith only [sq_nonneg ρ])
+      |coeff11 ρ ρ' gK| ≤ |ρ * (gK - ρ')| := abs_div_le_of_one_le _ _ (by linarith only [sq_nonneg ρ])
       _ = |ρ| * |gK - ρ'| := abs_mul _ _
       _ ≤ M * (η + η) := mul_le_mul hρ ((abs_sub _ _).trans (add_le_add hgK hρ'))
         (abs_nonneg _) hM0
       _ ≤ 16 * M ^ 2 * η := by
-        have h := mul_le_mul_of_nonneg_right (show 2 * M ≤ 16 * M ^ 2 by nlinarith only [hM, sq_nonneg (M - 1)]) hη
-        nlinarith only [h]
+        have h := mul_le_mul_of_nonneg_right (show 2 * M ≤ 16 * M ^ 2 by linarith only [hM, sq_nonneg (M - 1)]) hη
+        linarith only [h]
   constructor
   · have hρden : 1 + ρ ^ 2 ≠ 0 := by positivity
     have hsden : 1 + s ^ 2 ≠ 0 := by positivity
@@ -550,12 +550,12 @@ theorem scalar_coefficients_close
       _ ≤ |(2 * F * N - ρ * rot - 2 * F0 * N0) / (1 + ρ ^ 2)| +
           |(2 * F0 * N0) * (1 / (1 + ρ ^ 2) - 1 / (1 + s ^ 2))| := abs_add_le _ _
       _ ≤ (2 + 3 * M) * η + (2 * M) * (2 * M * η) := add_le_add
-        ((abs_div_le_of_one_le _ _ (by nlinarith only [sq_nonneg ρ])).trans hnum)
+        ((abs_div_le_of_one_le _ _ (by linarith only [sq_nonneg ρ])).trans hnum)
         (by rw [abs_mul]; exact mul_le_mul hreference hinv (abs_nonneg _) (by positivity))
       _ ≤ 16 * M ^ 2 * η := by
         have h := mul_le_mul_of_nonneg_right
-          (show 2 + 3 * M + 4 * M ^ 2 ≤ 16 * M ^ 2 by nlinarith only [hM, sq_nonneg (M - 1)]) hη
-        nlinarith only [h]
+          (show 2 + 3 * M + 4 * M ^ 2 ≤ 16 * M ^ 2 by linarith only [hM, sq_nonneg (M - 1)]) hη
+        linarith only [h]
   · calc
       |coeff21 F N gN ρ rot - (-(2 * F0 * N0 + g0))| =
           |-(2 * F * N - 2 * F0 * N0) - (gN - g0) + ρ * rot| := by
@@ -568,8 +568,8 @@ theorem scalar_coefficients_close
           simpa only [abs_neg] using abs_sub (-(2 * F * N - 2 * F0 * N0)) (gN - g0)) _
       _ ≤ (2 * (1 + M) * η + η) + M * η := add_le_add (add_le_add htwoprod hgN) hrotation
       _ ≤ 16 * M ^ 2 * η := by
-        have h := mul_le_mul_of_nonneg_right (show 3 + 3 * M ≤ 16 * M ^ 2 by nlinarith only [hM, sq_nonneg (M - 1)]) hη
-        nlinarith only [h]
+        have h := mul_le_mul_of_nonneg_right (show 3 + 3 * M ≤ 16 * M ^ 2 by linarith only [hM, sq_nonneg (M - 1)]) hη
+        linarith only [h]
 
 theorem inner_perturbation_le {K K0 g g0 : Plane} {M η : ℝ}
     (hK : ‖K‖ ≤ 1) (hg0 : ‖g0‖ ≤ M)
@@ -614,7 +614,7 @@ theorem frame_coefficients_close {B B0 : Frame} {g g0 : Plane}
     |coeff21 F ((B 1) 0) ⟪B 1, g⟫_ℝ ρ rot - (-(2 * F0 * ((B0 1) 0) + ⟪B0 1, g0⟫_ℝ))| ≤
       (16 * M ^ 2 * (1 + M)) * η := by
   have hM0 : 0 ≤ M := le_trans zero_le_one hM
-  have henlarge : η ≤ (1 + M) * η := by nlinarith only [mul_nonneg hM0 hη]
+  have henlarge : η ≤ (1 + M) * η := by linarith only [mul_nonneg hM0 hη]
   have hgK := inner_perturbation_le (le_of_eq (B.norm_eq_one 0)) hg0 hK hg
   rw [horth, sub_zero] at hgK
   have hgN := inner_perturbation_le (le_of_eq (B.norm_eq_one 1)) hg0 hN hg
@@ -712,7 +712,7 @@ theorem modalOperator_eq_coefficient (lam damping e11 e12 e21 e22 : ℝ) :
       ViscousPropagator.coefficient lam damping
         (GrowingMode.modalOperator 0 0 e11 e12 e21 e22) := by
   ext z i
-  fin_cases i <;> simp [GrowingMode.modalOperator, ViscousPropagator.coefficient,
+  fin_cases i <;> simp [ViscousPropagator.coefficient,
     ViscousPropagator.diagonal, ViscousPropagator.reflection] <;> ring
 
 theorem plane_norm_le_coordinate_sum (z : Plane) : ‖z‖ ≤ |z 0| + |z 1| := by

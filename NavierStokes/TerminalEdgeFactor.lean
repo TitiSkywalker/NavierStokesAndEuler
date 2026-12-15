@@ -697,7 +697,7 @@ theorem profileZ_contDiff (y0 : ℝ) : ContDiff ℝ ∞ (profileZ y0) :=
     ((profileS_contDiff y0).comp contDiff_snd) (fun y => (profileS_pos y0 y.2).ne')
 
 theorem profileZ_nonneg (y0 : ℝ) {y : ℝ × ℝ} (hη : y.1 ^ 2 ≤ 1) :
-    0 ≤ profileZ y0 y := div_nonneg (by nlinarith) (profileS_pos y0 y.2).le
+    0 ≤ profileZ y0 y := div_nonneg (by linarith) (profileS_pos y0 y.2).le
 
 noncomputable def profileCarrier (C : ℝ) (d : TailData) (y0 : ℝ) (y : ℝ × ℝ) : ℝ :=
   C * (profileS y0 y.2) ^ RadialHeatProfile.spatialExponent (1 + d.h) *
@@ -849,7 +849,7 @@ theorem profilePressureFactor_contDiff (C : ℝ) (d : TailData) (y0 : ℝ) :
 theorem scale_three (c x : ℝ) : FlatPrimitive.scale c 3 x = FlatCutoff.edge c x := by
   by_cases hx : x = 0
   · subst x
-    simp [FlatPrimitive.scale, FlatCutoff.edge_zero]
+    simp [FlatCutoff.edge_zero]
   · simp only [FlatPrimitive.scale, div_mul_cancel₀ _ (pow_ne_zero 3 hx)]
 
 theorem profilePressureGradient_factorization (C : ℝ) (d : TailData) (y0 : ℝ)
@@ -898,7 +898,7 @@ theorem profileAxialStress_factorization (C : ℝ) (d : TailData) (y0 : ℝ) (y 
     profileAxialStress C d y0 y =
       FlatCutoff.edge 4 y.2 * y.2 ^ 3 * profileAxialFactor C d y0 y := by
   rw [profileAxialStress_eq_primitive, ParametricFlatFactor.primitive_eq_scale_mul_factor]
-  simp only [FlatPrimitive.scale, pow_zero, div_one, profileAxialFactor]
+  simp only [FlatPrimitive.scale, pow_zero, profileAxialFactor]
   ring
 
 /-! ## Identification of both physical pressure primitives -/
@@ -1281,7 +1281,7 @@ theorem profileCarrier_radial_gap {C : ℝ} (hC : 0 < C) (d : TailData) (y0 : �
       profileZ y0 y * deriv (HeatProfileExtension.extension (1 + d.h)) (profileZ y0 y)) +
       HeatProfileExtension.extension (1 + d.h) (profileZ y0 y) < 0 := by
     unfold RadialHeatProfile.spatialExponent
-    nlinarith
+    linarith
   have hi := mul_neg_of_pos_of_neg
     (mul_pos hC (Real.rpow_pos_of_pos hs (RadialHeatProfile.spatialExponent (1 + d.h)))) hb
   convert! hi using 1
@@ -1337,7 +1337,7 @@ theorem profileCarrier_hasDerivAt_edge (C : ℝ) (d : TailData) (y0 η x : ℝ) 
   convert! hp using 1
   · funext u
     unfold profileCarrier
-    dsimp only [Function.comp_apply]
+    dsimp only
     ring
   · unfold profileCarrierRadial
     dsimp only

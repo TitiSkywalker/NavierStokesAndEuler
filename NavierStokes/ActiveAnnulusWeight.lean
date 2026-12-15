@@ -615,7 +615,7 @@ theorem unitOfTilt_smooth : ContDiff ℝ ∞ unitOfTilt := by
   exact (hs.inv hne).prodMk (contDiff_id.div hs hne)
 
 theorem tilt_smul {r : ℝ} (hr : r ≠ 0) (v : ℝ × ℝ) : tilt (r • v) = tilt v := by
-  simp only [tilt,Prod.smul_fst,Prod.smul_snd,smul_eq_mul]
+  simp only [tilt,Prod.smul_snd,smul_eq_mul]
   exact mul_div_mul_left _ _ hr
 
 theorem direction_smooth {O : Set (E × ℝ)} {B : E × ℝ → ℝ × ℝ}
@@ -658,7 +658,7 @@ noncomputable def directionGap (v s t : ℝ) : ℝ := 2*(directionProjection s t
 
 theorem aligned_direction_margin (v s : ℝ) :
     0 < directionProjection s s ∧ 0 < directionGap v s s := by
-  have hs : 0 < 1+s*s := by nlinarith [sq_nonneg s]
+  have hs : 0 < 1+s*s := by linarith [sq_nonneg s]
   constructor
   · exact hs
   · simpa only [directionGap,directionProjection,sub_self,zero_pow (by norm_num : 2 ≠ 0),
@@ -816,7 +816,7 @@ theorem actual_shear_coordinates_zero {T : ℝ} (hT : 0 < T) (κ : ℝ)
   have hF : activatedAngular T κ L (0,η) = referenceAngular L (0,η) := by
     simp [activatedAngular,controlled,primitive,referenceAngular]
   rw [actualP1_eq T κ hJ hL 0 hη,actualP2_eq T κ hX0 hJ hU 0 hη,hD,hF]
-  simp [(Real.exp_pos (L (0,η))).ne',referenceAngular]
+  simp [referenceAngular]
 
 theorem actual_shear_domain {T : ℝ} (hT : 0 < T) (κ : ℝ)
     {X0 : ℝ} (hX0 : 0 < X0) {J K : Set ℝ} (hJ : IsOpen J) (hKJ : K ⊆ J)

@@ -32,7 +32,7 @@ theorem fourierIntegral_gaussian_real {a : ℝ} (ha : 0 < a) (z : Space) :
     rw [← Complex.ofReal_div, Complex.ofReal_cpow (by positivity)]
     simp
   have h := fourier_gaussian_innerProductSpace
-    (V := Space) (b := (a : ℂ)) (by simpa using ha) z
+    (V := Space) (b := (a : ℂ)) (ha) z
   rw [hdim] at h
   norm_num only [Nat.cast_ofNat] at h
   rw [hpow] at h
@@ -175,14 +175,14 @@ private theorem heatKernelFourierData {s : ℝ} (hs : 0 < s) (i j : Fin 3) :
   have hd1 : partialD j (FourierTransform.fourierInv g) = FourierTransform.fourierInv f1 := by
     funext x
     unfold partialD NavierStokes.PeriodicIntegration.spatialPartial
-    simpa [f1, c, NavierStokes.ProblemStatement.coordinateVector,
+    simpa [c, NavierStokes.ProblemStatement.coordinateVector,
       EuclideanSpace.inner_single_right] using
       RieszTestOperators.fderiv_fourierInv_apply hg hg1 x
         (NavierStokes.ProblemStatement.coordinateVector j)
   have hd2 : partialD i (FourierTransform.fourierInv f1) = FourierTransform.fourierInv f2 := by
     funext x
     unfold partialD NavierStokes.PeriodicIntegration.spatialPartial
-    simpa [f2, c, NavierStokes.ProblemStatement.coordinateVector,
+    simpa [c, NavierStokes.ProblemStatement.coordinateVector,
       EuclideanSpace.inner_single_right] using
       RieszTestOperators.fderiv_fourierInv_apply hf1 hf1moment x
         (NavierStokes.ProblemStatement.coordinateVector i)

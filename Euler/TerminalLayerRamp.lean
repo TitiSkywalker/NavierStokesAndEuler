@@ -28,7 +28,7 @@ theorem denominator_lower {T L : ℝ} (hLT : 1 ≤ L * T) :
     rw [← Real.exp_add]
     rw [show L * T + -L * T = 0 by ring, Real.exp_zero]
   have hm := mul_le_mul_of_nonneg_right he (Real.exp_nonneg (-L * T))
-  nlinarith only [hp, hm]
+  linarith only [hp, hm]
 
 theorem denominator_pos {T L : ℝ} (hLT : 1 ≤ L * T) :
     0 < 1 - Real.exp (-L * T) := lt_of_lt_of_le (by norm_num) (denominator_lower hLT)
@@ -59,14 +59,14 @@ theorem ramp_nonneg {T L t : ℝ} (hL : 0 ≤ L) (hLT : 1 ≤ L * T)
     (ht : 0 ≤ t) : 0 ≤ ramp T L t := by
   apply div_nonneg _ (denominator_pos hLT).le
   apply sub_nonneg.mpr (Real.exp_le_exp.mpr _)
-  nlinarith only [mul_nonneg hL ht]
+  linarith only [mul_nonneg hL ht]
 
 theorem ramp_le_exp {T L t : ℝ} (hLT : 1 ≤ L * T) :
     ramp T L t ≤ 2 * Real.exp (L * (t - T)) := by
   apply (div_le_iff₀ (denominator_pos hLT)).2
   have hm := mul_le_mul_of_nonneg_right (denominator_lower hLT)
     (Real.exp_nonneg (L * (t - T)))
-  nlinarith only [hm, Real.exp_nonneg (-L * T)]
+  linarith only [hm, Real.exp_nonneg (-L * T)]
 
 theorem rampDerivative_nonneg {T L t : ℝ} (hL : 0 ≤ L) (hLT : 1 ≤ L * T) :
     0 ≤ rampDerivative T L t :=
@@ -77,7 +77,7 @@ theorem rampDerivative_le_exp {T L t : ℝ} (hL : 0 ≤ L) (hLT : 1 ≤ L * T) :
   apply (div_le_iff₀ (denominator_pos hLT)).2
   have hm := mul_le_mul_of_nonneg_right (denominator_lower hLT)
     (mul_nonneg hL (Real.exp_nonneg (L * (t - T))))
-  nlinarith only [hm]
+  linarith only [hm]
 
 theorem ramp_sq_le {T L t : ℝ} (hL : 0 ≤ L) (hLT : 1 ≤ L * T) (ht : 0 ≤ t) :
     ramp T L t ^ 2 ≤ 4 * Real.exp (2 * L * (t - T)) := by

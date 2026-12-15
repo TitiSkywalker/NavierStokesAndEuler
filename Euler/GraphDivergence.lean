@@ -34,7 +34,7 @@ theorem divergenceFree_graph (κ k : ℝ) (hκ : k*κ=1) (m : Vector3)
   have hd : fderiv ℝ P (graphMap k m x) =
       fderiv ℝ (localFieldLift period g (cylinderGraph period k m x)) 0 := by
     have h := (fderiv_localFieldLift_cover period g (graphMap k m x)).symm
-    simpa only [P,coveringMap,graphMap_apply,cylinderGraph] using h
+    simpa only [coveringMap,graphMap_apply,cylinderGraph] using h
   calc
     _ = ∑ i : Fin 3, k*(fieldDerivative period (coordinateDirection κ m i) g (cylinderGraph period k m x)) i := by
       apply Finset.sum_congr rfl

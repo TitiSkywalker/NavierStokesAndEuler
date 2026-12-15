@@ -329,7 +329,7 @@ theorem exists_admissibleScales {f : ℕ → Inner → V}
     rw [slowStage_eq (by omega)]
     by_cases hactive : (a j : ℝ) * q ≤ 1
     · have hac : (0 : ℝ) < a j := by exact_mod_cast hapos j
-      have hqa : q ≤ 1 / (a j : ℝ) := (le_div_iff₀ hac).2 (by nlinarith)
+      have hqa : q ≤ 1 / (a j : ℝ) := (le_div_iff₀ hac).2 (by linarith)
       have ht := hC j m ((a j : ℝ) * q) ⟨mul_nonneg hac.le hq.le, hactive⟩ w hw
       refine (powerStage_jet_bound (hf j) (a j) (2 * h * j) hq hq1
         (hCpos j m).le w m ht).trans ?_
@@ -344,7 +344,7 @@ theorem exists_admissibleScales {f : ℕ → Inner → V}
     rw [slowStage_eq (by omega)]
     by_cases hactive : (a j : ℝ) * q ≤ 1
     · have hac : (0 : ℝ) < a j := by exact_mod_cast hapos j
-      have hqa : q ≤ 1 / (a j : ℝ) := (le_div_iff₀ hac).2 (by nlinarith)
+      have hqa : q ≤ 1 / (a j : ℝ) := (le_div_iff₀ hac).2 (by linarith)
       have ht := hC j m ((a j : ℝ) * q) ⟨mul_nonneg hac.le hq.le, hactive⟩ w hw
       refine (powerStage_blown_bound (hf j) (a j) (2 * h * j) hq w m ht).trans ?_
       have he : 2 * h * (j : ℝ) = h * j + h * j := by ring

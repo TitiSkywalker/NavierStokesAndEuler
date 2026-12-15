@@ -47,13 +47,13 @@ theorem kernel_pos (a η : ℝ) : 0 < kernel a η := Real.exp_pos _
 
 theorem kernel_le_one {a : ℝ} (ha : 0 ≤ a) (η : ℝ) : kernel a η ≤ 1 := by
   apply Real.exp_le_one_iff.mpr
-  have hl : 0 ≤ Real.log (1 + η ^ 2) := Real.log_nonneg (by nlinarith [sq_nonneg η])
-  exact mul_nonpos_of_nonpos_of_nonneg (by nlinarith) hl
+  have hl : 0 ≤ Real.log (1 + η ^ 2) := Real.log_nonneg (by linarith [sq_nonneg η])
+  exact mul_nonpos_of_nonpos_of_nonneg (by linarith) hl
 
 theorem kernel_antitone {a b : ℝ} (hab : a ≤ b) (η : ℝ) :
     kernel b η ≤ kernel a η := by
   apply Real.exp_le_exp.mpr
-  have hl : 0 ≤ Real.log (1 + η ^ 2) := Real.log_nonneg (by nlinarith [sq_nonneg η])
+  have hl : 0 ≤ Real.log (1 + η ^ 2) := Real.log_nonneg (by linarith [sq_nonneg η])
   exact mul_le_mul_of_nonneg_right (by linarith) hl
 
 @[simp] theorem kernel_neg (a η : ℝ) : kernel a (-η) = kernel a η := by
@@ -89,7 +89,7 @@ theorem pressure_le_mass {g a : ℝ → ℝ} {A : ℝ}
       (fun y => mul_le_mul_of_nonneg_left (kernel_antitone (h.exponent_le y) η) (h.nonneg y))
   rw [integral_mul_const] at hm
   dsimp [pressure]
-  nlinarith
+  linarith
 
 /-- A strip containing the complete real axis and therefore `[-1,1]`. -/
 def strip : Set ℂ := {z | |z.im| < (1 / 2 : ℝ)}
@@ -312,7 +312,7 @@ theorem weighted_kernel_pos {g a : ℝ → ℝ} {A : ℝ}
   have hp := pressure_le_mass (exponent_weight_admissible h) η
   have hpos := mul_pos (kernel_pos A η) hmass
   dsimp [pressure] at hp
-  nlinarith
+  linarith
 
 theorem deriv_pressure_pos {g a : ℝ → ℝ} {A : ℝ}
     (h : Admissible g a A) (hmass : 0 < ∫ y, g y * a y)
@@ -344,7 +344,7 @@ theorem pressure_le_prefix {g a : ℝ → ℝ} {A b : ℝ}
     rw [ha y hy]
   rw [heq] at hp
   dsimp [pressure]
-  nlinarith
+  linarith
 
 theorem pressure_le_prefix_mass {g a : ℝ → ℝ} {A b m : ℝ}
     (h : Admissible g a A) {s : Set ℝ} (hs : MeasurableSet s)
@@ -352,7 +352,7 @@ theorem pressure_le_prefix_mass {g a : ℝ → ℝ} {A b m : ℝ}
     pressure g a η ≤ -(1 / 2 : ℝ) * m * kernel b η := by
   have hp := pressure_le_prefix h hs ha η
   have hk := mul_le_mul_of_nonneg_left hm (kernel_pos b η).le
-  nlinarith
+  linarith
 
 theorem kernel_one (η : ℝ) : kernel 1 η = (1 + η ^ 2)⁻¹ ^ 2 := by
   rw [kernel_eq_rpow]
@@ -367,7 +367,7 @@ theorem manuscript_prefix_bound {g a : ℝ → ℝ} {A P : ℝ}
     pressure g a η ≤ -(5 / 2 : ℝ) * P ^ 2 * ((1 + η ^ 2)⁻¹) ^ 2 := by
   have hp := pressure_le_prefix_mass h hs ha hm η
   rw [kernel_one] at hp
-  nlinarith
+  linarith
 
 /-- Exact integral of the ideal clock prefix `P² exp(y/5)`. -/
 theorem ideal_prefix_mass (P : ℝ) :
@@ -389,8 +389,7 @@ theorem pressure_le_of_ideal_prefix {g a : ℝ → ℝ} {A P : ℝ}
     (h : Admissible g a A)
     (hg : ∀ y ≤ 0, g y = P ^ 2 * Real.exp ((1 / 5 : ℝ) * y))
     (ha : ∀ y ≤ 0, a y = 1) (η : ℝ) :
-    pressure g a η ≤ -(5 / 2 : ℝ) * P ^ 2 * ((1 + η ^ 2)⁻¹) ^ 2 := by
-  exact manuscript_prefix_bound h measurableSet_Iic ha (prefix_mass_eq hg).ge η
+    pressure g a η ≤ -(5 / 2 : ℝ) * P ^ 2 * ((1 + η ^ 2)⁻¹) ^ 2 := manuscript_prefix_bound h measurableSet_Iic ha (prefix_mass_eq hg).ge η
 
 theorem exponent_mass_pos_of_ideal_prefix {g a : ℝ → ℝ} {A P : ℝ}
     (h : Admissible g a A) (hP : 0 < P)

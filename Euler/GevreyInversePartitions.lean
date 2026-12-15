@@ -40,7 +40,7 @@ lemma sum_partSize_sq_le (c : OrderedFinpartition n) :
       have hmul := mul_le_mul_of_nonneg_right
         (show (c.partSize i : ℝ) ≤ (n : ℝ) - c.length + 1 by linarith)
         (show 0 ≤ (c.partSize i : ℝ) by positivity)
-      nlinarith
+      linarith
     _ = _ := by rw [← Finset.mul_sum, sum_partSize_real]
 
 def predecessorFactorialProduct (c : OrderedFinpartition n) : ℝ :=
@@ -90,7 +90,7 @@ lemma predecessorPartitionWeight_extendLeft (x : ℝ) (c : OrderedFinpartition n
       (x * ((c.length : ℝ) + 1)^2) * predecessorPartitionWeight x c := by
   simp only [predecessorPartitionWeight, OrderedFinpartition.extendLeft_length,
     predecessorFactorialProduct_extendLeft, Nat.factorial_succ, Nat.cast_mul,
-    Nat.cast_add, Nat.cast_one, pow_succ]
+    Nat.cast_add, Nat.cast_one]
   ring
 
 lemma predecessorPartitionWeight_extendMiddle (x : ℝ) (c : OrderedFinpartition n)
@@ -131,7 +131,7 @@ lemma predecessorPartitionSum_succ_le (n : ℕ) (hn : 0 < n)
     (show 0 ≤ (c.length : ℝ)+1 by positivity)
   have hscalar := mul_le_mul_of_nonneg_right hxhalf (sq_nonneg ((c.length : ℝ)+1))
   have hs := sum_partSize_sq_le c
-  nlinarith
+  linarith
 
 /-- Unlike the unshifted weights, these weights have a uniformly bounded
 normalized sum on the scalar interval `[0, 1/2]`. -/
@@ -147,8 +147,7 @@ theorem predecessorPartitionSum_le (n : ℕ) (hn : 0 < n)
     calc
       _ ≤ ((m+1 : ℕ) + 1 : ℝ)^2 * predecessorPartitionSum (m+1) x :=
         predecessorPartitionSum_succ_le (m+1) (by omega) x hx hxhalf
-      _ ≤ ((m+1 : ℕ) + 1 : ℝ)^2 * (x * ((m+1).factorial : ℝ)^2) := by
-        exact mul_le_mul_of_nonneg_left (ih (by omega)) (sq_nonneg _)
+      _ ≤ ((m+1 : ℕ) + 1 : ℝ)^2 * (x * ((m+1).factorial : ℝ)^2) := mul_le_mul_of_nonneg_left (ih (by omega)) (sq_nonneg _)
       _ = _ := by
         change ((m+1 : ℕ) + 1 : ℝ)^2 * (x * ((m+1).factorial : ℝ)^2) =
           x * (((m+1)+1).factorial : ℝ)^2

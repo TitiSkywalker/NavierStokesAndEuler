@@ -27,6 +27,6 @@ theorem initialVelocityConditionDecay_of_compact
   have hgc : HasCompactSupport g := (hc.iteratedFDeriv m).norm.mul_left
   obtain ⟨x₀, hx₀⟩ := hg.exists_forall_ge_of_hasCompactSupport hgc
   refine ⟨g x₀, fun x => (le_div_iff₀ (Real.rpow_pos_of_pos (hpos x) K)).mpr ?_⟩
-  simpa only [g, mul_comm] using hx₀ x
+  simpa only [mul_comm] using hx₀ x
 
 end Euler

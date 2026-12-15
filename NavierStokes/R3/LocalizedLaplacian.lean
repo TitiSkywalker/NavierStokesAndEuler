@@ -113,7 +113,6 @@ theorem integral_weighted_spatialLaplacian {χ : Space → ℝ} {w : VelocityFie
     (∫ x, χ x * ⟪w (t, x), spatialLaplacian w t x⟫_ℝ) =
       -(∫ x, χ x * ∑ i : Fin 3, ‖spatialPartial i (fun y => w (t, y)) x‖ ^ 2) +
         (1 / 2 : ℝ) * ∫ x, ‖w (t, x)‖ ^ 2 *
-          ∑ i : Fin 3, spatialPartial i (spatialPartial i χ) x := by
-  exact integral_weighted_laplacian hχ hw hcχ
+          ∑ i : Fin 3, spatialPartial i (spatialPartial i χ) x := integral_weighted_laplacian hχ hw hcχ
 
 end NavierStokesR3.LocalizedDifferenceEnergy

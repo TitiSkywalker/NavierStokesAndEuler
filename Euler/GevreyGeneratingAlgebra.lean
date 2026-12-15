@@ -43,7 +43,7 @@ theorem partition_factorial_le {n : ℕ} (c : OrderedFinpartition n) :
             exact_mod_cast Nat.succ_le_succ d.length_le
           calc
             _ = ((d.length : ℝ)+1) * ((d.length.factorial : ℝ)*factorialProduct d) := by
-              simp only [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
+              simp only [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add]
               ring
             _ ≤ ((n : ℝ)+1) * (n.factorial : ℝ) :=
               mul_le_mul hl (ih d)

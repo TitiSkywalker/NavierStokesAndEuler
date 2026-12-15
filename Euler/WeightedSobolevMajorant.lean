@@ -113,7 +113,7 @@ theorem weighted_sobolev_energy_majorized {α β : Type*} [Fintype α] [Fintype 
       multiplier u * weightedForcingSum (ρ u) order (fun i j => forcing i j u) := by
     simp only [Ψ, A, w, w', F, Q, weightedMetricSum, weightedMetricLoss, weightedForcingSum,
       familyMetricNorm, add_mul, Finset.sum_add_distrib, Finset.mul_sum]
-    simp only [mul_comm, mul_left_comm, mul_assoc]
-  simpa only [halg, w, Q, a, weightedMetricSum, familyMetricNorm] using hsum
+    simp only [mul_left_comm, mul_assoc]
+  simpa only [halg, w, a, weightedMetricSum, familyMetricNorm] using hsum
 
 end EulerWeightedSobolevMajorant

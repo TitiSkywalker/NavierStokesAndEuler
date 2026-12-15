@@ -50,7 +50,7 @@ theorem correction_viscosity_pointwise {q : ℕ} (hq : 6 ≤ q) (T : ℝ) (hT : 
     have hu0 := hu ⟨0,le_rfl,hT⟩
     have hv0 := hv ⟨0,le_rfl,hT⟩
     simp only [quadraticDuhamel,mul_zero,Real.toNNReal_zero,heatOperator_zero,
-      intervalIntegral.integral_same,add_zero] at hu0 hv0
+      intervalIntegral.integral_same] at hu0 hv0
     have he0 : e 0=0 := by rw [hev ⟨0,le_rfl,hT⟩,hu0,hv0,sub_self]; rfl
     simp only [E,he0,map_zero,inner_zero_left,le_refl]
   have hder (t : ℝ) (ht : t ∈ Ioo 0 T) : HasDerivAt E (deriv E t) t := by
@@ -95,7 +95,7 @@ theorem correction_viscosity_pointwise {q : ℕ} (hq : 6 ≤ q) (T : ℝ) (hT : 
     nlinarith
   change ‖value period (u t-v t)‖ ≤ B.comparisonConstant period R*|ν-μ|
   have hdiv : ‖value period (u t-v t)‖ ≤ (Real.sqrt P*|ν-μ|)/B.c :=
-    (le_div_iff₀ B.c_pos).mpr (by nlinarith only [hn])
+    (le_div_iff₀ B.c_pos).mpr (by linarith only [hn])
   exact hdiv.trans_eq (by unfold StabilityBudget.comparisonConstant; dsimp [P]; ring)
 
 end EulerCorrectionViscosityStability

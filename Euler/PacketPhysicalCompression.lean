@@ -88,7 +88,7 @@ theorem physical_target_compression (B M E : Space →L[ℝ] Space) (h : ℝ) (m
   refine ⟨hbound, ?_⟩
   intro hdom
   have hd : 3*(‖B‖+‖E‖) < h*ε/(10*τ) :=
-    (lt_div_iff₀ (by positivity : 0 < 10*τ)).mpr (by nlinarith only [hdom])
+    (lt_div_iff₀ (by positivity : 0 < 10*τ)).mpr (by linarith only [hdom])
   rw [neg_div] at hbound
   linarith only [hbound, hd]
 

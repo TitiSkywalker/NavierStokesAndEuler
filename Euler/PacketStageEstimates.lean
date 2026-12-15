@@ -51,11 +51,11 @@ theorem joined_initial_cost :
   have hb := P.joined_bad_cost hn hq hB
   have hm : 1 ≤ 2*(gradientConstant*previousShear S.J S.X n) := by
     have h := mul_le_mul_of_nonneg_left (S.previousShear_one n) gradient_nonneg
-    nlinarith only [gradient_properties.1,h]
+    linarith only [gradient_properties.1,h]
   have hn0 := mul_nonneg (G).child_nonneg (G).badRatio_nonneg
   have hh := mul_le_mul_of_nonneg_right hm hn0
   unfold initialIncrement
-  nlinarith only [hb,hh]
+  linarith only [hb,hh]
 
 theorem joined_pressure_cost :
     2*(gradientConstant*previousShear S.J S.X n)*(G).hchild*((G).δ*goodRatio+(G).badRatio)+
@@ -113,11 +113,11 @@ theorem forward_initial_cost :
   have hb := P.forward_bad_cost hq hB
   have hm : 1 ≤ 2*(gradientConstant*previousShear S.J S.X 0) := by
     have h := mul_le_mul_of_nonneg_left (S.previousShear_one 0) gradient_nonneg
-    nlinarith only [gradient_properties.1,h]
+    linarith only [gradient_properties.1,h]
   have hn0 := mul_nonneg (G).child_nonneg (G).earlyRatio_nonneg
   have hh := mul_le_mul_of_nonneg_right hm hn0
   unfold initialIncrement
-  nlinarith only [hb,hh]
+  linarith only [hb,hh]
 
 theorem forward_pressure_cost :
     2*(gradientConstant*previousShear S.J S.X 0)*(G).hchild*((G).δ*goodRatio+(G).earlyRatio)+

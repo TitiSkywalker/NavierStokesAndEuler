@@ -42,7 +42,7 @@ theorem short_uniform_h3 (V : ℕ → Evolution T hT) (hpos : 0 < T)
   have hLT : L ≤ T := min_le_left _ _
   have hLe : 3*C*L ≤ log 2 := by
     have h := (le_div_iff₀ (show 0 < 3*C by positivity)).mp (min_le_right T (log 2/(3*C)))
-    nlinarith only [h]
+    linarith only [h]
   have hexp : exp (3*C*L) ≤ 2 := by
     have h := exp_le_exp.mpr hLe
     rwa [exp_log (by norm_num : (0 : ℝ) < 2)] at h

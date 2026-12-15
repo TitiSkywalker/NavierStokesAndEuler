@@ -105,7 +105,7 @@ theorem embedding_inner (u v : SpatialL2 V) :
   have h := lift_norm_sq P (u+v)
   rw [lift_add, norm_add_sq_real, norm_add_sq_real, lift_norm_sq, lift_norm_sq] at h
   change inner ℝ (lift P u) (lift P v) = _
-  nlinarith
+  linarith
 
 end Inner
 end EulerCylinderSpatialEmbedding

@@ -53,7 +53,7 @@ theorem momentumResidual_eq (ε : ℝ) (u : ℝ × E → E) (p : ℝ × E → �
   simp only [smul_apply,comp_apply]
   have hd : coordinates ε ((1 : ℝ),velocity ε u q) =
       ε⁻¹ • (1,u (coordinates ε q)) := by
-    simp only [coordinates_apply,velocity,Prod.smul_mk,smul_eq_mul,mul_one]
+    simp only [coordinates_apply,velocity,Prod.smul_mk,smul_eq_mul]
   rw [hd,map_smul,smul_smul,← pow_two,← smul_add]
   rfl
 

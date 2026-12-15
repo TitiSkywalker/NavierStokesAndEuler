@@ -24,7 +24,7 @@ theorem cauchySeq_of_square_bound {E F : Type*} [NormedAddCommGroup E] [NormedAd
   rw [dist_eq_norm] at hp ⊢
   have hsmall : (A+1)*‖f m-f n‖ < ε^2 := by
     have hh := (lt_div_iff₀ (by linarith : 0 < A+1)).mp hp
-    nlinarith only [hh]
+    linarith only [hh]
   have hf0 := norm_nonneg (f m-f n)
   have hg0 := norm_nonneg (g m-g n)
   nlinarith

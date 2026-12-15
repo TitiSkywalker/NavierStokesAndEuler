@@ -52,7 +52,7 @@ theorem unit_hasDerivWithinAt {f : ℝ → E} {f' : E} {t : ℝ} {S : Set ℝ}
   change HasDerivWithinAt (fun s => unit (f s))
     (‖f t‖⁻¹ • f' + (-(⟪f t,f'⟫_ℝ / ‖f t‖) / ‖f t‖^2) • f t) S t at h
   rw [he] at h
-  simpa only [neg_smul, sub_eq_add_neg, add_comm] using h
+  simpa only [neg_smul, sub_eq_add_neg] using h
 
 variable [CompleteSpace E]
 
@@ -69,7 +69,7 @@ theorem normalized_ray_hasDerivWithinAt (B : E →L[ℝ] E) {m : ℝ → E} {t :
   unfold rayRate unit
   rw [inner_neg_right, adjoint_inner_right, real_inner_comm (m t) (B (m t))]
   simp only [map_smul, real_inner_smul_left, real_inner_smul_right, smul_smul,
-    div_eq_mul_inv, neg_mul, neg_smul, smul_neg]
+    div_eq_mul_inv, neg_mul, smul_neg]
   module
 
 omit [CompleteSpace E] in
@@ -83,7 +83,7 @@ theorem normalized_velocity_hasDerivWithinAt (B : E →L[ℝ] E)
   convert h using 1
   unfold velocityRate unit
   simp only [inner_add_right, inner_neg_right, real_inner_smul_right, hvm, mul_zero,
-    add_zero, map_smul, real_inner_smul_left, smul_smul, smul_add, div_eq_mul_inv,
+    add_zero, map_smul, real_inner_smul_left, smul_add, div_eq_mul_inv,
     neg_mul, neg_smul, smul_neg]
   module
 

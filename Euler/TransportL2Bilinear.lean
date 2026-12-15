@@ -26,7 +26,7 @@ theorem transportL2Bilinear_apply {q : ℕ} (hq : 3 ≤ q) (L : Fin 4 → Vector
     transportL2Bilinear period hq L u e = ∑ i : Fin 4,
       scalarProduct period hq (L i) u (value period (derivativeOperator period 0 i e)) := by
   simp only [transportL2Bilinear, sum_apply, ContinuousLinearMap.bilinearComp_apply,
-    ContinuousLinearMap.id_apply, ContinuousLinearMap.comp_apply, scalarProductBilinear_apply]
+    ContinuousLinearMap.id_apply, scalarProductBilinear_apply]
   rfl
 
 /-- On the actual lifted velocity coefficients, this is exactly the operator used in metric transport cancellation. -/

@@ -305,7 +305,7 @@ theorem flattening_radial_hasDerivAt {h t r z : ℝ} (hh : 0 < h) (hh1 : h < 1 /
     div_pos (by dsimp [radiusPoint]; positivity) hq
   have hx : HasDerivAt (fun u => SimilarityProfile.X h (radiusPoint t u z))
       (r / SimilarityProfile.q h (radiusPoint t r z)) r := by
-    simpa only [SimilarityProfile.X, SimilarityProfile.q, radiusPoint, Function.comp_def] using
+    simpa only [SimilarityProfile.X, SimilarityProfile.q, radiusPoint] using
       (RadialHeatProfile.radiusSquared_hasDerivAt r).div_const
         (SimilarityProfile.q h (radiusPoint t r z))
   have hd := hf.hasDerivAt.comp r (hx.log hXpos.ne')

@@ -197,6 +197,6 @@ theorem physicalProfile_eq_profile (a : ℝ) {X η : ℝ} (hX : 0 < X)
     physicalProfile a X η = profile a (2 * (1 - η ^ 2) / X) := by
   apply scaledProfile_eq_profile a hX
   have hp : 0 ≤ (η + 1) * (1 - η) := mul_nonneg (by linarith [hη.1]) (by linarith [hη.2])
-  nlinarith
+  linarith
 
 end NavierStokes.HeatProfileExtension

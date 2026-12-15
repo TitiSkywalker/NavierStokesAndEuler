@@ -16,7 +16,7 @@ theorem succ_le_two_pow_real (n : ℕ) : (n : ℝ)+1 ≤ (2 : ℝ)^n := by
   | zero => norm_num
   | succ n ih =>
       rw [Nat.cast_add, Nat.cast_one, pow_succ]
-      nlinarith [show (0 : ℝ) ≤ n by positivity]
+      linarith [show (0 : ℝ) ≤ n by positivity]
 
 /-- One fixed factorial shift is a fixed radius enlargement for coefficients. -/
 theorem majorant_one_le_radius_four (R : ℝ) (hR : 0 ≤ R) (n : ℕ) :
@@ -28,12 +28,12 @@ theorem majorant_one_le_radius_four (R : ℝ) (hR : 0 ≤ R) (n : ℕ) :
       _ = (4 : ℝ)^n := by rw [← pow_mul, Nat.mul_comm, pow_mul]; norm_num
   calc
     majorant R 1 n = (R*(R^n*(n.factorial : ℝ)^2))*((n : ℝ)+1)^2 := by
-      simp only [majorant, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one, pow_succ]
+      simp only [majorant, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
       ring
     _ ≤ (R*(R^n*(n.factorial : ℝ)^2))*(4 : ℝ)^n :=
       mul_le_mul_of_nonneg_left hs (by positivity)
     _ = R*majorant (4*R) 0 n := by
-      simp only [majorant, Nat.add_zero, mul_pow]
+      simp only [majorant, Nat.add_zero]
       ring
 
 end EulerGevrey

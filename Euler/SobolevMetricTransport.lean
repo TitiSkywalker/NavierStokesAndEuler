@@ -26,7 +26,7 @@ theorem transportOperator_apply {q : ℕ} (hq : 3 ≤ q) (κ : ℝ) (m : Vector3
     transportOperator period hq κ m z e = ∑ i : Fin 4,
       scalarProduct period hq (velocityComponents κ m i) z
         (value period (derivativeOperator period 0 i e)) := by
-  simp only [transportOperator, sum_apply, ContinuousLinearMap.comp_apply, scalarProductBilinear_apply]
+  simp only [transportOperator, sum_apply, ContinuousLinearMap.comp_apply]
   rfl
 
 /-- A smooth representative of an actual H¹ class has its full classical gradient in L². -/

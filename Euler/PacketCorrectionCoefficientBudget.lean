@@ -70,7 +70,7 @@ private theorem series_radius_small (ρ Rc M B : ℝ) (hρ : 0 ≤ ρ) (hB : 0 �
   have hp : 0 ≤ ρ*Rc := mul_nonneg hρ hR
   have hm := mul_le_mul_of_nonneg_right hM hp
   have hb := mul_le_mul_of_nonneg_left hBR hρ
-  nlinarith
+  linarith
 
 variable (D : EulerTransversePacketProvider.Data U) (P : ℝ) [Fact (0 < P)]
   (R C0 C1 CI : ℝ) (hR : 0 ≤ R) (hC0 : 0 ≤ C0) (hC1 : 0 ≤ C1) (hCI : 0 ≤ CI)

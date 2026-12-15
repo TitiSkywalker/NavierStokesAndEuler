@@ -32,7 +32,7 @@ theorem parameterDomain_subset (Ω : Set ℂ) : parameterDomain Ω ⊆ Ω := fun
 
 theorem parameterDomain_conjugate {Ω : Set ℂ} {z : ℂ} (hz : z ∈ parameterDomain Ω) :
     starRingEnd ℂ z ∈ parameterDomain Ω := by
-  exact ⟨⟨hz.1.2, by simpa using hz.1.1⟩, by simpa using hz.2⟩
+  exact ⟨⟨hz.1.2, by simpa using hz.1.1⟩, hz.2⟩
 
 theorem parameterDomain_real {Ω : Set ℂ}
     (hreal : ∀ eta ∈ Icc (-1 : ℝ) 1, (eta : ℂ) ∈ Ω)
@@ -229,7 +229,7 @@ theorem collar_lt_square (N : ReferencePath.Input) (δ : ℝ) :
   have hs := Real.sq_sqrt hp
   have hn := Real.sqrt_nonneg (N.endpoint * Real.exp δ)
   unfold axisRadius
-  nlinarith
+  linarith
 
 noncomputable def hierarchy {T δ : ℝ} (hT : 0 < T) (hδ : 0 < δ)
     (hδT : 2 * δ < ReferencePath.rampLimit) (κ : ℝ) (hP0 : ContDiff ℝ ∞ P0) (C : ℝ) :=

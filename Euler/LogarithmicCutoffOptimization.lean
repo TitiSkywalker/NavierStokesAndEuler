@@ -24,7 +24,7 @@ theorem optimize (X c L W H : ℝ) (hc : 0 ≤ c) (hL : 0 ≤ L) (hH : 0 ≤ H)
   have he0 : 0 < ε := exp_pos _
   have he1 : ε < 1 := by
     have hneg : -4*log A < 0 := by linarith
-    simpa only [ε,exp_zero] using exp_lt_exp.mpr hneg
+    simpa only [exp_zero] using exp_lt_exp.mpr hneg
   have heLog : -log ε=4*log A := by simp only [ε,log_exp]; ring
   have hePow : ε^(1/4 : ℝ)=A⁻¹ := by
     dsimp [ε]
@@ -39,9 +39,9 @@ theorem optimize (X c L W H : ℝ) (hc : 0 ≤ c) (hL : 0 ≤ L) (hH : 0 ≤ H)
   have hmid : X ≤ c*(L+4*(W*log A)+1) := by
     apply h.trans
     apply mul_le_mul_of_nonneg_left _ hc
-    nlinarith only [hsmall]
+    linarith only [hsmall]
   have hdiff : 0 ≤ c*(3+3*L) := mul_nonneg hc (by linarith)
   change X ≤ 4*c*(1+L+W*log A)
-  nlinarith only [hmid,hdiff]
+  linarith only [hmid,hdiff]
 
 end EulerLogarithmicCutoff

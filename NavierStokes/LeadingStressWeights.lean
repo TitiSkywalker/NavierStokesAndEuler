@@ -31,7 +31,7 @@ theorem stress_eq {D : RadialDomain} (P : Profiles D) (h : ℝ) {p : Point}
   apply Prod.ext
   · exact LeadingStress.theta_eq_lag_minus_slope P h hf
   · have he := LeadingStress.axial_eq_lag_plus_slope P h hX hf
-    dsimp only [stress, Prod.smul_snd, smul_eq_mul]
+    dsimp only [stress, Prod.smul_snd]
     rw [he]
     dsimp only [ReferenceBounds.p2, ReferenceBounds.ns, LeadingStress.slopeB,
       ActivationContinuation.shearB, SimilarityProfile.partialX, radialPartial,
@@ -346,8 +346,7 @@ theorem nominal_terminal_stress {y eta : ℝ} (hy : TerminalCone.terminalStart F
     rw [stress_eq W.profiles F.data.h hx hf, hef, hs.1, hs.2, ha.1, ha.2, hb]
     apply Prod.ext
     · rfl
-    · dsimp only [Prod.smul_snd, smul_eq_mul, neg_zero, sub_zero,
-        TerminalHistoryBridge.forwardAxial]
+    · dsimp only [Prod.smul_snd, smul_eq_mul, neg_zero, TerminalHistoryBridge.forwardAxial]
       change _ = W.controls.radius * Real.exp y *
         HeatSwitchCone.Ns F W.controls.radius W.heat.coefficients (y, eta) /
           (NaturalAxisData.L F.data.h eta * Real.sqrt (2 * W.controls.radius * Real.exp y))
@@ -430,7 +429,7 @@ theorem stress_zero_after {p : Point} (hX : NominalConeAssembly.activeRight W �
   have hh : ActiveAnnulusWeight.rightChart (rightEdge W) (logStress v.profiles F.data.h)
       (p.2, rightEdge W - Real.log p.1) = stress v.profiles F.data.h p := by
     simp only [ActiveAnnulusWeight.rightChart, logStress, logPoint, Function.comp_apply,
-      sub_sub_cancel, Real.exp_log hp, Prod.mk.eta]
+      sub_sub_cancel, Real.exp_log hp]
   rw [hh] at he
   exact he.trans (TerminalEdgeFactor.profileStress_of_nonpos _ _ _ (sub_nonpos.mpr hl))
 
@@ -992,7 +991,7 @@ theorem stress_zero_before {p : Point} (hX : 0 ≤ p.1)
       Real.sqrt_zero, zero_div, add_zero, Prod.mk_zero_zero]
   · have hy : Real.log p.1 ≤ leftEdge W := Real.log_le_log hx hbefore
     have hh := logStress_zero_before v hy hη
-    simpa only [logStress, logPoint, Function.comp_apply, Real.exp_log hx, Prod.mk.eta] using hh
+    simpa only [logStress, logPoint, Function.comp_apply, Real.exp_log hx] using hh
 
 end InnerExterior
 

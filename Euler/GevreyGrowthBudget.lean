@@ -38,7 +38,7 @@ theorem growthSlope_budget (K : SmoothCoefficient period) (κ : ℝ) (m : Vector
   have h := mul_le_mul hL (add_le_add hκ hm) (add_nonneg (abs_nonneg κ) (norm_nonneg m)) hL0
   unfold growthSlope growthBudgetSlope
   apply div_le_div_of_nonneg_right _ (mul_nonneg (by norm_num) (sq_nonneg c))
-  nlinarith only [h]
+  linarith only [h]
 
 /-- Uniform actual coefficient budgets majorize the complete viscous growth coefficient. -/
 theorem viscousGrowth_budget (K : SmoothCoefficient period) (K' : LiftL2 period →L[ℝ] LiftL2 period)

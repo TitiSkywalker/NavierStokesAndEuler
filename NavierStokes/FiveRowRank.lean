@@ -51,7 +51,7 @@ theorem cell_lower_lt_upper {n : ℕ} (a b : ℝ) (hab : a < b) (j : Fin n) :
     cellLower a b j < cellUpper a b j := by
   have hd := cellStep_pos a b hab n
   unfold cellLower cellUpper
-  nlinarith
+  linarith
 
 theorem cellUpper_lt {n : ℕ} (a b : ℝ) (hab : a < b) (j : Fin n) :
     cellUpper a b j < b := by

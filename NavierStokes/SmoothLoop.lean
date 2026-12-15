@@ -66,7 +66,7 @@ theorem angularMean_pos (f : ℝ → ℝ) (hf : Continuous f) (hpos : ∀ θ, 0 
     (hf.intervalIntegrable _ _) hpos period_pos) period_pos
 
 theorem angularMean_cos : angularMean Real.cos = 0 := by
-  simp [angularMean, Real.sin_two_pi]
+  simp [angularMean]
 
 theorem angularMean_cos_sq : angularMean (fun θ => Real.cos θ ^ 2) = 1 / 2 := by
   simp only [angularMean, integral_cos_sq, Real.sin_two_pi, Real.sin_zero,
@@ -82,8 +82,7 @@ theorem cosineTilt_periodic (m amplitude : ℝ) :
   simp only [cosineTilt, Real.cos_periodic θ]
 
 theorem cosineTilt_contDiff (m amplitude : ℝ) :
-    ContDiff ℝ (∞ : WithTop ℕ∞) (cosineTilt m amplitude) := by
-  exact contDiff_const.add (contDiff_const.mul Real.contDiff_cos)
+    ContDiff ℝ (∞ : WithTop ℕ∞) (cosineTilt m amplitude) := contDiff_const.add (contDiff_const.mul Real.contDiff_cos)
 
 theorem cosineTilt_mean (m amplitude : ℝ) : angularMean (cosineTilt m amplitude) = m := by
   unfold cosineTilt
@@ -177,8 +176,7 @@ theorem normalizedExp_pos (s θ : ℝ) : 0 < normalizedExp s θ :=
   div_pos (Real.exp_pos _) (expNormalizer_pos s)
 
 theorem normalizedExp_contDiff (s : ℝ) :
-    ContDiff ℝ (∞ : WithTop ℕ∞) (normalizedExp s) := by
-  exact (Real.contDiff_exp.comp (contDiff_const.mul Real.contDiff_cos)).div_const _
+    ContDiff ℝ (∞ : WithTop ℕ∞) (normalizedExp s) := (Real.contDiff_exp.comp (contDiff_const.mul Real.contDiff_cos)).div_const _
 
 theorem normalizedExp_periodic (s : ℝ) :
     Function.Periodic (normalizedExp s) (2 * Real.pi) := by
@@ -214,8 +212,7 @@ separately below; this expression by itself is not that extension. -/
 def expTilt (m d μ p θ : ℝ) : ℝ := m + (d / p) * (normalizedExp (μ * p) θ - 1)
 
 theorem expTilt_contDiff (m d μ p : ℝ) :
-    ContDiff ℝ (∞ : WithTop ℕ∞) (expTilt m d μ p) := by
-  exact contDiff_const.add (contDiff_const.mul ((normalizedExp_contDiff _).sub contDiff_const))
+    ContDiff ℝ (∞ : WithTop ℕ∞) (expTilt m d μ p) := contDiff_const.add (contDiff_const.mul ((normalizedExp_contDiff _).sub contDiff_const))
 
 theorem expTilt_periodic (m d μ p : ℝ) :
     Function.Periodic (expTilt m d μ p) (2 * Real.pi) := by
@@ -285,7 +282,7 @@ theorem extendedExpTilt_projection_positive (p₁ p₂ m d μ : ℝ)
     ∀ θ, 2 < p₁ + p₂ * extendedExpTilt m d μ p₂ θ := by
   intro θ
   by_cases hp : p₂ = 0
-  · simp only [hp, zero_mul, add_zero] at hmargin ⊢
+  · simp only [hp, zero_mul] at hmargin ⊢
     linarith
   · simp only [extendedExpTilt, ite_eq_right hp]
     exact lt_of_le_of_lt hmargin (expTilt_projection_lower p₁ p₂ m d μ hp hd θ)

@@ -349,7 +349,7 @@ theorem renormalized_decomposition (F : Profile) (XR : ℝ) (c : ℝ → Coeff) 
 
 theorem parameter_sq_le_one {eta : ℝ} (heta : eta ∈ parameterDomain) : eta ^ 2 ≤ 1 := by
   have h := mul_nonneg (show 0 ≤ eta + 1 by linarith [heta.1]) (show 0 ≤ 1 - eta by linarith [heta.2])
-  nlinarith
+  linarith
 
 theorem pulseEnd_le_switch (F : Profile) (XR : ℝ) (hXR : 0 < XR) :
     OutgoingDilation.pulseEndRadius F XR ≤ switchRadius F XR := by

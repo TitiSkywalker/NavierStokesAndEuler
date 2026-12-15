@@ -20,8 +20,7 @@ theorem coverField_eq_euclidean (f : LiftDomain P → V) :
       euclideanLift P f 0 ∘ coordinateEquiv.symm.toContinuousLinearMap := by
   funext x
   simp only [Function.comp_apply, euclideanLift, localFieldLift,
-    ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.apply_symm_apply,
-    Prod.fst_zero, Prod.snd_zero, zero_add]
+    ContinuousLinearEquiv.coe_coe, Prod.fst_zero, Prod.snd_zero, zero_add]
   rfl
 
 theorem coverField_word {n : ℕ} (w : Fin n → Fin 4) (f : LiftDomain P → V)
@@ -38,7 +37,7 @@ theorem coverField_word {n : ℕ} (w : Fin n → Fin 4) (f : LiftDomain P → V)
     rw [coverField_eq_local]
     rfl
   rw [hfun] at hd
-  simp only [ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.apply_symm_apply] at hd
+  simp only [ContinuousLinearEquiv.coe_coe] at hd
   rw [hd] at he
   simpa only [euclideanLift, Function.comp_apply, localFieldLift,
     ContinuousLinearEquiv.apply_symm_apply, Prod.fst_zero, Prod.snd_zero, zero_add,
@@ -55,7 +54,7 @@ theorem coverField_tensor_norm_le (n : ℕ) (f : LiftDomain P → V)
       euclideanLift P (iteratedFieldDerivative P w f) 0 (coordinateEquiv.symm x) =
         iteratedFieldDerivative P w f (coveringMap P x) := by
     simp only [euclideanLift, Function.comp_apply, localFieldLift,
-      ContinuousLinearEquiv.apply_symm_apply, Prod.fst_zero, Prod.snd_zero, zero_add]
+      Prod.fst_zero, Prod.snd_zero, zero_add]
     rfl
   simp_rw [he] at ht
   rw [coverField_eq_euclidean,

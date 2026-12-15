@@ -113,7 +113,7 @@ theorem Bound.id (k : ℕ) : Bound k (fun η => η) 1 := by
   intro n hn η hη
   rw [norm_iteratedFDerivWithin_eq_norm_iteratedDerivWithin,
     iteratedDerivWithin_fun_id hη uniqueDiff]
-  split_ifs <;> simp only [Real.norm_eq_abs, abs_one, abs_zero]
+  split_ifs <;> simp only [Real.norm_eq_abs, abs_one]
   · exact abs_le.mpr hη
   · exact le_rfl
   · norm_num

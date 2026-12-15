@@ -43,8 +43,7 @@ theorem zeroBefore_eq_zero_of_le {V : Type*} [Zero V] {g : SpaceTime → V}
 
 theorem zeroBefore_eq_zero_of_nonpos {V : Type*} [Zero V] {g : SpaceTime → V}
     (hzero : ∀ t : ℝ, |t| ≤ 3 / 8 → ∀ x : Space, g (t, x) = 0)
-    {z : SpaceTime} (hz : z.1 ≤ 0) : zeroBefore g z = 0 := by
-  exact zeroBefore_eq_zero_of_le hzero (by linarith)
+    {z : SpaceTime} (hz : z.1 ≤ 0) : zeroBefore g z = 0 := zeroBefore_eq_zero_of_le hzero (by linarith)
 
 theorem zeroBefore_eventuallyEq_zero {V : Type*} [Zero V] {g : SpaceTime → V}
     (hzero : ∀ t : ℝ, |t| ≤ 3 / 8 → ∀ x : Space, g (t, x) = 0)

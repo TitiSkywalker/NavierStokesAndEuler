@@ -103,7 +103,7 @@ theorem compact_normalized_cone_gap {K : Set X} (hK : IsCompact K)
     have hηj : η * j x ^ 2 ≤ ε / 2 :=
       (mul_le_mul_of_nonneg_left hjM hη.le).trans_eq hηM
     have hd := (hbounds x hx).2
-    nlinarith
+    linarith
   obtain ⟨_, p₁, _, hp₁, _, hlarge⟩ := compact_normalized_cone hK hc hj
     (hv.add continuousOn_const) hcpos hshift
   refine ⟨η, max p₁ ((2 + η) / ε), hη,

@@ -108,13 +108,13 @@ theorem physical_family_amplification_and_size {α : Type*} (center : α)
     (fun ξ => (hcommon ξ).1), (fun ξ => (hcommon ξ).2.1), (fun ξ => (hcommon ξ).2.2), ?_⟩
   have he : 0 ≤ e := by dsimp [e]; positivity
   have hεe : ε ≤ e := by
-    have hg : 1 ≤ (4*G)^2 := by nlinarith only [hG, sq_nonneg (G-1)]
+    have hg : 1 ≤ (4*G)^2 := by linarith only [hG, sq_nonneg (G-1)]
     have hc : 1 ≤ Θ*(4*G)^2 := by
       simpa only [one_mul] using mul_le_mul hΘ hg
         (by norm_num : (0:ℝ) ≤ 1) (by linarith only [hΘ] : 0 ≤ Θ)
     have hh := mul_le_mul_of_nonneg_left hc hε.le
     dsimp [e]
-    nlinarith only [hh, hd, hε]
+    linarith only [hh, hd, hε]
   have hK : 1 ≤ neighborStabilityConstant := (by norm_num : (1:ℝ) ≤ 1000000000).trans neighborStabilityConstant_ge
   have hsub : Icc (1:ℝ) T ⊆ Icc 0 T := fun _ ht => ⟨by linarith only [ht.1], ht.2⟩
   have htime {τ : ℝ} (hτ : τ ∈ Icc 1 T) : physicalTime t₀ a ε τ ∈ S :=

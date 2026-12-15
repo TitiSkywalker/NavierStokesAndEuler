@@ -92,7 +92,7 @@ theorem close_integral_energy_estimate
       have hCsq := mul_le_mul_of_nonneg_left hFsq hC.le
       have hCr := mul_le_mul_of_nonneg_left hFr hC.le
       have hpos := mul_pos hC hFt
-      nlinarith
+      linarith
   intro t ht
   exact ⟨hbound t ht, (hbound t ht).trans (hFle t ht)⟩
 

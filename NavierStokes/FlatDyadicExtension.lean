@@ -36,7 +36,7 @@ theorem tensor_hasFDerivAt {f : D → E} {x : D} (hf : ContDiffAt ℝ ∞ f x) (
   have hi : ContDiffAt ℝ 1 (iteratedFDeriv ℝ n f) x :=
     hf.iteratedFDeriv_right (by exact_mod_cast (le_top : 1 + (n : ℕ∞) ≤ ⊤))
   have hd := (hi.differentiableAt (by simp)).hasFDerivAt
-  simp only [fderiv_iteratedFDeriv, Function.comp_apply] at hd
+  simp only [fderiv_iteratedFDeriv] at hd
   exact hd
 
 /-- One extra zero tensor makes each flat jet little-o of ambient distance. -/

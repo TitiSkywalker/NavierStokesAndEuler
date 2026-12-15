@@ -41,8 +41,7 @@ theorem radialSection_radius {p : DirectAngularDiagonal.CylPoint} (hp : 0 ≤ p.
 unchanged when a Cartesian point is moved to its positive radial half-plane. -/
 theorem physicalPoint_radialSection (h : ℝ) (w : SpaceTime) :
     PhysicalMeanJetBounds.physicalPoint h (radialSection (DirectAngularDiagonal.cylPoint w)) = PhysicalMeanJetBounds.physicalPoint h w := by
-  have hs : (DirectAngularDiagonal.radius w) ^ 2 = (w.2 0) ^ 2 + (w.2 1) ^ 2 := by
-    exact Real.sq_sqrt (add_nonneg (sq_nonneg _) (sq_nonneg _))
+  have hs : (DirectAngularDiagonal.radius w) ^ 2 = (w.2 0) ^ 2 + (w.2 1) ^ 2 := Real.sq_sqrt (add_nonneg (sq_nonneg _) (sq_nonneg _))
   simp only [PhysicalMeanJetBounds.physicalPoint, radialSection, DirectAngularDiagonal.cylPoint,
     PhysicalGraphBounds.radialProjection_apply, AxisymmetricResidual.pack_zero,
     AxisymmetricResidual.pack_one, AxisymmetricResidual.pack_two]

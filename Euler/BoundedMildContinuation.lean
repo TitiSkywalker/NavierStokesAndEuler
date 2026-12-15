@@ -27,7 +27,7 @@ theorem advance_grid (S δ a : ℝ) (hδ : 0 ≤ δ) (n : ℕ)
     · have hna : (n : ℝ)*δ ≤ a := by simpa only [min_eq_left hn] using hgrid
       apply (min_le_left _ _).trans
       push_cast
-      nlinarith only [hna]
+      linarith only [hna]
     · have hSa : S ≤ a := by simpa only [min_eq_right (le_of_not_ge hn)] using hgrid
       exact (min_le_right _ _).trans (by linarith)
   · exact min_le_right _ _

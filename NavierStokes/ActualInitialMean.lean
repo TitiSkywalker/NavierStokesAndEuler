@@ -336,7 +336,7 @@ theorem covariance_bounds_of_curl (B N0 : ℕ)
       apply MeanIncrementBounds.class_congr (hz (3 / 2 - ChartScales.kappa))
       intro n x _
       simp [State.covariance, hs, ActualPrimaryCovariance.tangentCovariance, ht,
-        bilinearCovariance, angularAverage]
+        bilinearCovariance]
   · let := he
     exact AssembledPrimary.covariance_bounds ActualPrimary.slots
       (ActualPrimary.activeLabels ActualPrimary.standardRegion B N0)

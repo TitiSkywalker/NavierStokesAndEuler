@@ -24,7 +24,7 @@ def L (h η : ℝ) : ℝ := 1 - 2 * h * η ^ 2
 theorem L_pos {h η : ℝ} (hh₀ : 0 ≤ h) (hh : h < 1 / 2)
     (hη : η ^ 2 ≤ 1) : 0 < L h η := by
   unfold L
-  nlinarith [mul_nonneg hh₀ (sub_nonneg.mpr hη)]
+  linarith [mul_nonneg hh₀ (sub_nonneg.mpr hη)]
 
 def qTime (h η : ℝ) : ℝ := -1 / L h η
 def etaTime (q h η : ℝ) : ℝ := D h * η / (q * L h η)

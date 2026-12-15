@@ -38,7 +38,7 @@ theorem source_block_bound (u : L2) (hu : SmoothOrbit u) (K : ℝ)
   have h := hb n
   rw [classicalBlockSize_eq] at h
   convert h using 1
-  simp only [majorant,Nat.add_zero,pow_succ]
+  simp only [majorant,Nat.add_zero]
   ring
 
 /-- A velocity or acceleration in the literal physical-label H⁶ word norm

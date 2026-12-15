@@ -77,7 +77,7 @@ omit [Fact (0 < period)] in
 theorem localLift_reflected (φ : LiftDomain period → ℝ) (x : LiftDomain period) :
     localLift period (reflectedTest period φ) x = fun h => localLift period φ (-x) (-h) := by
   funext h
-  simp [localLift, reflectedTest, neg_add_rev, add_comm]
+  simp [localLift, reflectedTest, add_comm]
 
 omit [Fact (0 < period)] in
 /-- Reflection preserves the class of smooth compact scalar tests. -/

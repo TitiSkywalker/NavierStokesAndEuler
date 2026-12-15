@@ -29,7 +29,7 @@ def normalizedTilt (M : Space →L[ℝ] Space) (r w : Space) : ℝ :=
 theorem normalizedCoupling_eq (M : Space →L[ℝ] Space) (r w : Space) :
     normalizedCoupling M r w = ⟪r,M w⟫_ℝ/(‖r‖*‖w‖) := by
   simp only [normalizedCoupling, unit, map_smul, real_inner_smul_left,
-    real_inner_smul_right, div_eq_mul_inv, mul_inv_rev]
+    real_inner_smul_right, div_eq_mul_inv]
   ring
 
 theorem cross_smul_smul (a b : ℝ) (r w : Space) :
@@ -79,7 +79,7 @@ theorem scaledVelocity_norm_sq (m v w : ℝ → Space) {t₀ a ε τ : ℝ}
   change (∑ j : Fin 3, (movingVelocity m v w (physicalTime t₀ a ε τ) j)^2) = _ at h
   simp_rw [← scaledVelocity_restore m v w hε] at h
   norm_num [Fin.sum_univ_three, velocityScale, Fin.ext_iff] at h
-  nlinarith only [h]
+  linarith only [h]
 
 theorem scaledVelocity_norm_ratio_sq (m v w : ℝ → Space) {t₀ a ε τ : ℝ}
     (hε : ε ≠ 0) (hm : m (physicalTime t₀ a ε τ) ≠ 0) (hv : v (physicalTime t₀ a ε τ) ≠ 0)

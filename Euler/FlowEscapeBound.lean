@@ -163,7 +163,7 @@ theorem escape_measure_le_of_action
       _ = T * (∫ x, action x ∂μ) := integral_const_mul _ _
   apply (le_div_iff₀ (sq_pos_of_pos (sub_pos.mpr hKR))).mpr
   have hc := mul_le_mul_of_nonneg_left haenergy hT
-  nlinarith
+  linarith
 
 /-- A finite-energy measure-preserving flow can carry at most
 `energy * T^2 / (R-K)^2` measure of points from radius `K` to radius `R`.

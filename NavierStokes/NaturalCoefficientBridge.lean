@@ -99,7 +99,7 @@ theorem angular_zero_formula (h : ℝ) (f : SlowProfiles) (w : InnerPoint) :
         (f.flux 0 w * (partialX (f.phi 0) w + f.phi 0 w / w.1) +
           f.axial 0 w * Z h (angularExponent h) (f.phi 0) w) := by
   simp [angularCoefficient, transportCoefficient, recurrence, transportLinear, transportPair,
-    slowOrder, convolution, previous]
+    convolution, previous]
 
 theorem axial_zero_formula (h : ℝ) (f : SlowProfiles) (w : InnerPoint) :
     axialCoefficient h f 0 w =
@@ -109,7 +109,7 @@ theorem axial_zero_formula (h : ℝ) (f : SlowProfiles) (w : InnerPoint) :
         (f.flux 0 w * partialX (f.axial 0) w +
           f.axial 0 w * Z h (axialExponent h) (f.axial 0) w) := by
   simp [axialCoefficient, transportCoefficient, recurrence, transportLinear, transportPair,
-    slowOrder, convolution, previous, axialPressureSource]
+    convolution, previous, axialPressureSource]
 
 theorem natural_angular_zero {h j Λ : ℝ} {P0 a0 : ℝ → ℝ} {f U V P : InnerProfile}
     (hs : NaturalProfile.IsNaturalSolution h j Λ P0 a0 f U V P)
@@ -260,7 +260,7 @@ theorem initialBand_mem_domain {Λ : ℝ} (hΛ : 0 < Λ) {w : InnerPoint}
   have hlo := mul_nonneg hΛ.le hw.1.1
   have hhi : Λ * w.1 ≤ 4 := by
     have ht := (le_div_iff₀ hΛ).mp hw.1.2
-    nlinarith
+    linarith
   exact ⟨⟨by linarith, by linarith⟩, hw.2⟩
 
 theorem radialFlux_congr_germ (h lam : ℝ) {U V : InnerProfile} {w : InnerPoint}

@@ -61,6 +61,6 @@ theorem block_inverse_gevrey_at (directions : ι → P) (q : ℕ)
   have h₁ := mul_le_mul_of_nonneg_right hMC hS
   have h₂ := mul_le_mul_of_nonneg_right hMD (majorant_nonneg R hR0 d k)
   change block directions q u k x ≤ M*(majorant R d k+S)
-  nlinarith
+  linarith
 
 end EulerParameterWordGevrey

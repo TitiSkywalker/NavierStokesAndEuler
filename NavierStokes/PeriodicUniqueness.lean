@@ -240,7 +240,7 @@ theorem periodic_lattice {W : Type*} {f : Space → W}
     | empty => simp [Function.Periodic]
     | @insert i s his ih =>
       simpa only [Finset.sum_insert his] using ((hf i).zsmul (n i)).add_period ih
-  simpa using hsum Finset.univ
+  exact hsum Finset.univ
 
 /-- Each point has a representative in the unit cube with the same value
 under every function having the three unit coordinate periods. -/
@@ -569,7 +569,7 @@ theorem energy_rate_le {u v : VelocityField} {p q : PressureField} {t B : ℝ}
   rw [energy_balance hu hv hp hq hpu hpv hpp hpq hdu hdv htu htv hNS]
   have hc := neg_coupling_le_energy hu hv hB
   have hd := dissipation_nonneg (u - v) t
-  nlinarith
+  linarith
 
 theorem time_differentiable_at_interior {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {a b t : ℝ} {u : SpaceTime → V} (hu : ContDiffOn ℝ ∞ u (slab a b))

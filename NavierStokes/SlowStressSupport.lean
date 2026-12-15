@@ -206,7 +206,7 @@ theorem moment_axialOp {S : Set ℝ} (hS : IsOpen S) {f : Field} (hf : Smooth S 
         PositiveAxisSystem.edge eta * (R ^ m * de f (R, eta)) -
         eta * (R ^ (m + 1) * dr f (R, eta))) / PositiveAxisSystem.ell h eta) := by
     funext R
-    simp only [axialOp, pow_succ]
+    simp only [axialOp]
     ring
   unfold moment
   rw [he, intervalIntegral.integral_div,
@@ -233,7 +233,7 @@ theorem moment_timeOp {S : Set ℝ} (hS : IsOpen S) {f : Field} (hf : Smooth S f
         PositiveAxisSystem.dScale h * eta * (R ^ m * de f (R, eta)) +
         (1 / 2 : ℝ) * (R ^ (m + 1) * dr f (R, eta))) / PositiveAxisSystem.ell h eta) := by
     funext R
-    simp only [timeOp, pow_succ]
+    simp only [timeOp]
     ring
   unfold moment
   rw [he, intervalIntegral.integral_div,

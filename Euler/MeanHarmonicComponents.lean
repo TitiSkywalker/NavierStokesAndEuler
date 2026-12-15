@@ -36,8 +36,7 @@ theorem scalarWeakHarmonicOn_of_vector_tests (U : Set Space) (u : Space → Spac
       apply integral_congr_ae
       filter_upwards [] with x
       rw [laplacian_scalar_smul_vector φ hs e x]
-      simp only [inner_smul_right, e, EuclideanSpace.inner_single_right, one_mul,
-        RCLike.conj_to_real]
+      simp only [inner_smul_right, e, EuclideanSpace.inner_single_right, RCLike.conj_to_real]
       ring
     _ = 0 := H
 

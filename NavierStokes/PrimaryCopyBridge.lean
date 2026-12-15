@@ -70,7 +70,7 @@ noncomputable def copySource {P : Type} (f : P × Plane → Space)
 theorem ambient_zero {P : Type} (d : PrimaryODE.FrameData P) (z : P × ℝ) :
     d.ambient z 0 = 0 := by
   ext i
-  fin_cases i <;> simp [PrimaryODE.FrameData.ambient, MovingFrameODE.tangent, MovingFrameODE.pack]
+  fin_cases i <;> simp [PrimaryODE.FrameData.ambient, MovingFrameODE.tangent]
 
 /-! ## The native tangent data can be built directly from the frame -/
 

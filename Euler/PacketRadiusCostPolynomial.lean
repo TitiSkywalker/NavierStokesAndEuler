@@ -131,7 +131,7 @@ def radiusPolynomial : Polynomial ℝ :=
 
 theorem radiusPolynomial_eval (W : ℝ) : radiusPolynomial.eval W=radiusEnvelope W := by
   simp only [radiusPolynomial,radiusEnvelope,requiredEnvelope,weakEnvelope,strongEnvelope,
-    inverseEnvelope,formEnvelope,endpointEnvelope,forwardEnvelope,jetEnvelope,meanEnvelope,
+    formEnvelope,endpointEnvelope,forwardEnvelope,jetEnvelope,meanEnvelope,
     gradeEnvelope,commonEnvelope,physicalEnvelope,normalEnvelope,pressureEnvelope,terminalEnvelope,
     coeffPoly,Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_pow,Polynomial.eval_ofNat,
     Polynomial.eval_one,Polynomial.eval_X,Polynomial.eval_C,inversePolynomial_eval,

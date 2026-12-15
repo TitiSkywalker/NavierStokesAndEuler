@@ -73,7 +73,7 @@ theorem source_meanPressure_smooth (p : ℕ) (t : ℝ) :
     exact contDiff_const
   by_cases hp1 : p = 1
   · subst p
-    simp only [sourceProfiles,profiles_one,homogeneousPrimary,primaryProfile]
+    simp only [sourceProfiles,profiles_one,homogeneousPrimary]
     change ContDiff ℝ ∞ (fun _ : Space × ℝ => (0 : ℝ))
     exact contDiff_const
   have hp : 2 ≤ p := by omega

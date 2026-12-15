@@ -109,8 +109,7 @@ theorem translation_block_bound {ι : Type*} [Fintype ι]
     R (C*supportMass P K hK) hR (mul_nonneg hC hm) (A.translation_gevrey K hK hs R C hb) n a
   have hpow : (1 : ℝ) ≤ (2 : ℝ)^q := one_le_pow₀ (by norm_num)
   have hl : block directions q (fun b : LiftTangent => translate P b A.toLp) n a ≤
-      coefficientBlock directions q (fun b : LiftTangent => translate P b A.toLp) n a := by
-    exact (one_mul _).symm.trans_le (mul_le_mul_of_nonneg_right hpow (block_nonneg directions q _ n a))
+      coefficientBlock directions q (fun b : LiftTangent => translate P b A.toLp) n a := (one_mul _).symm.trans_le (mul_le_mul_of_nonneg_right hpow (block_nonneg directions q _ n a))
   exact hl.trans hi
 
 end CompactField

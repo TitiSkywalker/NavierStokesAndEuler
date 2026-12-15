@@ -66,7 +66,7 @@ theorem physical_velocity_balance (Q Q₁ : U →L[ℝ] E) (M : E →L[ℝ] E)
   have hr := eq_normal_of_adjoint_zero Q m r hm hRange hQr
   have hco : normalCoefficient m r = (⟪m, f⟫_ℝ - 2 * ⟪m, M (Q v)⟫_ℝ) / ‖m‖^2 := by
     simp only [normalCoefficient, r, inner_sub_right, inner_add_right, hTangent,
-      add_zero, hflow, comp_apply]
+      hflow, comp_apply]
     ring
   rw [hco] at hr
   calc

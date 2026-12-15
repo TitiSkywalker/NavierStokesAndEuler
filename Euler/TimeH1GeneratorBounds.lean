@@ -29,7 +29,7 @@ def generatorTrace (B : C(Icc (0 : ℝ) T, U →L[ℝ] U)) :
 def traceCost (T b : ℝ) : ℝ := (1+T) * (T⁻¹ + 2*b)
 
 theorem sqrt_le_one_add (hT : 0 ≤ T) : Real.sqrt T ≤ 1+T := by
-  nlinarith only [Real.sq_sqrt hT, Real.sqrt_nonneg T, sq_nonneg (Real.sqrt T-1)]
+  linarith only [Real.sq_sqrt hT, Real.sqrt_nonneg T, sq_nonneg (Real.sqrt T-1)]
 
 theorem generatorTrace_norm_le (hTpos : 0 < T)
     (B : C(Icc (0 : ℝ) T, U →L[ℝ] U)) (b : ℝ) (hB : ‖B‖ ≤ b) :

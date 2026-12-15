@@ -28,7 +28,7 @@ theorem retainedRadius_small (R : ℝ) (hR : 0 ≤ R) :
   have hn := mul_nonneg (EulerSmallCorrection.initialRadius_pos _ (mixedRadius_nonneg R hR)).le
     (mixedRadius_nonneg R hR)
   dsimp [retainedRadius]
-  nlinarith
+  linarith
 
 theorem baseErrorFactor_nonneg : 0 ≤ baseErrorFactor :=
   div_nonneg (zero_le_one.trans (metricAmplification_one_le (by norm_num : (0 : ℝ) < 1))) (by norm_num)

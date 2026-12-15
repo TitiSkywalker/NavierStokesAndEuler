@@ -74,7 +74,7 @@ theorem realVector_smul (c : ℝ) (v : HarmonicCalculus.ComplexVector) :
     PhysicalCurlCovariance.realVector (c • v) =
       c • PhysicalCurlCovariance.realVector v := by
   ext i
-  fin_cases i <;> simp [PhysicalCurlCovariance.realVector, Complex.real_smul]
+  fin_cases i <;> simp [Complex.real_smul]
 
 theorem radialProjection_eq_sqrt_smul (n : ℕ) (w : SpaceTime) :
     PhysicalGraphBounds.radialProjection w =

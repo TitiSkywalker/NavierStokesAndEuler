@@ -450,7 +450,7 @@ theorem physical_angular_divergence (P : Patch) {q : E → ℝ}
   calc
     _ = 2 * r * physicalSigma P 2 q F (r, p) +
         r ^ 2 * deriv (fun t => physicalSigma P 2 q F (t, p)) r := by field_simp ; ring
-    _ = _ := by nlinarith [he]
+    _ = _ := by linarith [he]
 
 theorem physical_axial_divergence (P : Patch) {q : E → ℝ}
     (hq : ContDiff ℝ ∞ q) (hpos : ∀ p, 0 < q p) {F : ℝ × E → ℝ}
@@ -467,7 +467,7 @@ theorem physical_axial_divergence (P : Patch) {q : E → ℝ}
   calc
     _ = physicalSigma P 1 q F (r, p) + r * deriv (fun t => physicalSigma P 1 q F (t, p)) r := by
       field_simp ; ring
-    _ = _ := by nlinarith [he]
+    _ = _ := by linarith [he]
 
 noncomputable def physicalBarSigma (P : Patch) (e : ℕ) (q : E → ℝ)
     (F : PressureStream.Lift E → ℝ) : ℝ × E → ℝ :=

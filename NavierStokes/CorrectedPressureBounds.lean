@@ -183,7 +183,7 @@ theorem editDensityEta_abs_le {d : TailData} {K : ℝ}
     have h2 := mul_le_mul h1 ha (abs_nonneg _) (by positivity : 0 ≤ 2 * (Real.exp 5 * releaseSquare d))
     have h3 := mul_le_mul h2 hr (abs_nonneg _)
       (by positivity : 0 ≤ 2 * (Real.exp 5 * releaseSquare d) * (3 / 2))
-    nlinarith
+    linarith
   · rw [editDensityEta_zero_outside w eta ht, abs_zero]
     exact mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) (editSize_nonneg w))
       (Real.exp_pos _).le) (releaseSquare_pos d).le
@@ -342,7 +342,7 @@ theorem half_partial_integral_abs_le {f : ℝ → ℝ} {B r y : ℝ}
   rw [Real.norm_eq_abs] at hi
   rw [abs_mul]
   rw [abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2)]
-  nlinarith [mul_le_mul_of_nonneg_left hlen hB]
+  linarith [mul_le_mul_of_nonneg_left hlen hB]
 
 theorem pressureChange_deriv_abs_le {d : TailData} {K : ℝ}
     (w : ResetWitness d K) (y eta : ℝ) :
@@ -460,13 +460,13 @@ theorem corrected_bounds_of_small {d : TailData} {K : ℝ}
   have he := Real.exp_pos (5 : ℝ)
   have hfirst : (9 / 2 : ℝ) * envelopeConstant ≤ correctedConstant := by
     unfold correctedConstant
-    nlinarith
+    linarith
   have hderiv : 8 * envelopeConstant * |eta| + 48 * Real.exp 5 * editSize d K ≤
       correctedConstant := by
     have hη := mul_le_mul_of_nonneg_left heta (show 0 ≤ 8 * envelopeConstant by positivity)
     have hs := mul_le_mul_of_nonneg_left hsmall (show 0 ≤ 48 * Real.exp 5 by positivity)
     unfold correctedConstant
-    nlinarith
+    linarith
   exact ⟨(correctedPi_abs_le w hy heta).trans
       (mul_le_mul_of_nonneg_right hfirst (sq_nonneg _)),
     (correctedPi_deriv_abs_le w hy heta).trans

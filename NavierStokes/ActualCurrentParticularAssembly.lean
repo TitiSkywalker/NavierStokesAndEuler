@@ -145,8 +145,7 @@ theorem localPotential_curl_components
   classical
   have hw : (z.1, CylindricalResidual.chart z.2) ∈
       ActualMeanPotentialRealization.cartesianDomain a i := by
-    simpa [ActualMeanPotentialRealization.cartesianDomain, PhysicalGraphBounds.radialProjection_apply,
-      CylindricalResidual.chart, PolarCharts.polar] using hz.2.2
+    simpa [ActualMeanPotentialRealization.cartesianDomain, CylindricalResidual.chart, PolarCharts.polar] using hz.2.2
   have hm' : nativePoint n (z.1, CylindricalResidual.chart z.2) ∈ nativeDomain := by
     apply (nativeMap_polar_mem_iff n a i _).mp
     rwa [PhysicalCurlCovariance.polarCoordinates_forward ha i hz]

@@ -39,7 +39,7 @@ theorem product_memLp (A : SmoothCoefficientPath K (V →L[ℝ] W)) (t : K)
   apply Eventually.of_forall
   intro x
   apply (norm_iteratedFDeriv_clm_apply (A.smooth t) f.smooth x (by simp : (n : ℕ∞ω) ≤ ∞)).trans
-  simp only [Finset.sum_apply, g]
+  simp only [Finset.sum_apply]
   apply Finset.sum_le_sum
   intro i _
   have hA : ‖iteratedFDeriv ℝ i (A.field t : Space → V →L[ℝ] W) x‖ ≤ ‖A.jet i t‖ := by
@@ -88,7 +88,7 @@ theorem product_derivative_field (A : SmoothCoefficientPath K (V →L[ℝ] W)) (
   simpa only [product, addField_field, SmoothL2Field.derivative,
     leftDerivative, rightDerivative, SmoothCoefficientPath.map_apply,
     SmoothCoefficientPath.derivative, SmoothCoefficientPath.derivativeField_eq,
-    hflip, flip_apply, compL_apply, comp_apply, add_apply] using he
+    hflip, flip_apply, compL_apply, add_apply] using he
 
 theorem jetLp_congr (f g : SmoothL2Field V) (h : f.field = g.field) (n : ℕ) :
     f.jetLp n = g.jetLp n := by

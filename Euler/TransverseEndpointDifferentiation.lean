@@ -95,7 +95,7 @@ theorem momentumPath_hasDerivWithinAt (hTpos : 0 < T)
       fun s => initialRealPrimitive T f s +
         (realPrimitive T f 0 + terminalMomentum T hT Q Q₁ H u) := by
     funext s
-    simp only [momentumPath, initialRealPrimitive, f]
+    simp only [momentumPath, initialRealPrimitive]
     abel
   rw [he]
   exact hd'.add_const _

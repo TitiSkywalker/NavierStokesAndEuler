@@ -56,9 +56,9 @@ theorem primaryAmplitude_profile_bound (r w : ℝ → Space)
   have hl : s₀*A*idealPrimarySize σ Z T ≤ 4*δ*hchild := by
     have hb := mul_le_mul_of_nonneg_left hlower hA
     rw [hid] at hb
-    nlinarith only [hb]
+    linarith only [hb]
   intro τ hτ
-  have hroot : 1 ≤ sqrt (1+(σ^2*τ^2)^2) := one_le_sqrt.mpr (by nlinarith [sq_nonneg (σ^2*τ^2)])
+  have hroot : 1 ≤ sqrt (1+(σ^2*τ^2)^2) := one_le_sqrt.mpr (by linarith [sq_nonneg (σ^2*τ^2)])
   have hz : Z τ ≤ idealPrimarySize σ Z τ := by
     have hb := mul_le_mul_of_nonneg_right hroot (hZpos τ hτ.1).le
     simpa only [one_mul, idealPrimarySize] using hb
@@ -68,6 +68,6 @@ theorem primaryAmplitude_profile_bound (r w : ℝ → Space)
   have h2 := mul_le_mul_of_nonneg_left hl (show 0 ≤ 2*exp (6:ℝ) by positivity)
   apply (le_div_iff₀ hs₀).mpr
   change A*Z τ*s₀ ≤ 8*exp 6*δ*hchild
-  nlinarith only [h1, h2]
+  linarith only [h1, h2]
 
 end EulerPacketMovingFrame

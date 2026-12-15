@@ -483,7 +483,7 @@ theorem delta_scale_lower {d L x : ℝ} (hd : 0 < d) (hx : x ∈ Ioo 0 L) :
   · apply le_min
     · exact mul_le_mul (min_le_right _ _) (delta_le_left L x) hδ hd.le
     · have h := mul_le_mul (min_le_right (1 : ℝ) d) (delta_le_right L x) hδ hd.le
-      nlinarith
+      linarith
 
 theorem delta_scale_reverse_lower {d L x : ℝ} (hd : 0 < d) (hx : x ∈ Ioo 0 L) :
     min 1 d⁻¹ * delta (d * L) (d * x) ≤ delta L x := by
@@ -533,7 +533,7 @@ theorem weight_scale_reverse (cL cR : ℝ) {d L x : ℝ} (hd : 0 < d)
     _ = ((min 1 d⁻¹) ^ p)⁻¹ *
         weight (d ^ 2 * cL) (d ^ 2 * cR) (d * L) p (d * x) := by
       rw [weight, zeta_scaled cL cR hd hx]
-      simp only [mul_pow, div_eq_mul_inv, mul_inv_rev]
+      simp only [mul_pow, div_eq_mul_inv]
       ring
 
 /-- Scaling the exponential coefficients by d² preserves exactly the same

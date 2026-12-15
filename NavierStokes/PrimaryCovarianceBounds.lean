@@ -156,7 +156,7 @@ theorem slotCutoff_bounds {r : ℝ} (hr : 1 ≤ r) :
   · intro v hv
     apply GaussianTailFlat.slotCutoff_one hr2
     apply abs_le.mpr
-    constructor <;> nlinarith [hv.1, hv.2]
+    constructor <;> linarith [hv.1, hv.2]
 
 /-! ## Native chart scale and the positive scalar column sizes -/
 
@@ -198,9 +198,9 @@ theorem chart_scalar_factor_bounds {r0 h : ℝ} (hr0 : 0 < r0) (hh : 0 ≤ h)
     · apply (div_le_iff₀ ChartScales.Tg_pos).mpr
       have ht := (div_le_iff₀ (mul_pos ChartScales.Tg_pos hS)).mp hb.1
       dsimp [S, c] at *
-      nlinarith
+      linarith
     · have ht := (le_div_iff₀ hS).mp hb.2
-      nlinarith
+      linarith
   have hRsq : R ^ 2 = 2 * r0 * (S * c) := by
     dsimp [R]
     calc
@@ -286,7 +286,7 @@ theorem eventually_slotRadius_large {r0 h : ℝ} (hr0 : 0 < r0) (hh : 0 ≤ h) (
   have hRn : R ≤ Real.sqrt (2 * r0) * n := by
     have hd : R / Real.sqrt (2 * r0) ≤ n := (le_max_right _ _).trans (hN.trans hnN)
     have hx := (div_le_iff₀ hroot).mp hd
-    nlinarith
+    linarith
   apply hRn.trans
   have hlen := (ChartScales.slotLength_bounds r0 h hr0.le hh hn4).1
   have hsq := slotRadius_sq hr0 h n
@@ -342,8 +342,7 @@ structure ZeroOrderBounds (R detGap entryBound inverseLower zeta : ℝ) (H : Mat
 theorem ZeroOrderBounds.weight_lower {R detGap entryBound inverseLower zeta : ℝ}
     {H : Mat2} {T : Vec2} (h : ZeroOrderBounds R detGap entryBound inverseLower zeta H T)
     (hR : 1 ≤ R) (ha : 0 ≤ inverseLower) (hzeta : 0 ≤ zeta) (j : Fin 2) :
-    inverseLower * zeta ≤ SmoothCovariance.weights H T j := by
-  exact (mul_le_mul_of_nonneg_right (le_mul_of_one_le_right ha hR) hzeta).trans (h.weights j)
+    inverseLower * zeta ≤ SmoothCovariance.weights H T j := (mul_le_mul_of_nonneg_right (le_mul_of_one_le_right ha hR) hzeta).trans (h.weights j)
 
 theorem ZeroOrderBounds.weights_pos {R detGap entryBound inverseLower zeta : ℝ}
     {H : Mat2} {T : Vec2} (h : ZeroOrderBounds R detGap entryBound inverseLower zeta H T)
@@ -398,7 +397,7 @@ theorem compact_chart_pair_bounds {X : Type*} [TopologicalSpace X] {K : Set X}
   have hsmall : Q / slotRadius r0 h n ≤ rho := by
     apply (div_le_iff₀ hr).mpr
     have ht := (div_le_iff₀ hrho).mp hrlarge
-    nlinarith
+    linarith
   have hclose (i j : Fin 2) : |normalizedPair P i j - H0 p i j| ≤ rho := by
     have he := normalizedPair_entry_error P hP (H0 p) hE hD
       (by simpa only [slotRadius_sq hr0] using hratio) i j

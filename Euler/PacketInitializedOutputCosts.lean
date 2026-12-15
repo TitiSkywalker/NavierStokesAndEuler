@@ -103,14 +103,14 @@ theorem actual_output_costs (W H0 : ℝ) (hδ : 0 < δ)
     have hm : Kc.M ≤ Z := hK.pressure
     have hr : Kc.Rc ≤ Z := hK.radius
     have hp := mul_le_mul hm hr Kc.Rc_nonneg hZ
-    nlinarith only [hp,hRZ,hr]
+    linarith only [hp,hRZ,hr]
   have hρinv : ρ⁻¹ ≤ 4*inverseRadiusEnvelope Z := by
     change (initialRadius R Kc.M Kc.Rc/4)⁻¹ ≤ _
     rw [inv_div,div_eq_mul_inv]
     gcongr
   have hiZ : 0 ≤ inverseRadiusEnvelope Z := by unfold inverseRadiusEnvelope; positivity
   have hrf : physicalInputRadius (4*R) (4*R) ρ ≤ radiusEnvelope Z := by
-    simp only [physicalInputRadius,max_self,liftedInputRadius]
+    simp only [physicalInputRadius,max_self]
     change 1+coordinateCost*(4*R+ρ⁻¹) ≤ 1+coordinateCost*(4*Z+4*inverseRadiusEnvelope Z)
     have hc : 0 ≤ coordinateCost := norm_nonneg _
     gcongr

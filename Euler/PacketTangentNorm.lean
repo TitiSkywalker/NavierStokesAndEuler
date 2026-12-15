@@ -31,7 +31,7 @@ theorem scaled_pair_le_physical_norm (m v w : ℝ → Space) {t₀ a ε τ : ℝ
   have hh : |scaledVelocity m v w t₀ a ε τ 0|+|scaledVelocity m v w t₀ a ε τ 1| ≤
       (2*‖w (physicalTime t₀ a ε τ)‖)/ε := by
     apply (le_div_iff₀ hε).mpr
-    nlinarith only [hU, hεV, hεnorm]
+    linarith only [hU, hεV, hεnorm]
   convert! hh using 1
   ring
 
@@ -60,7 +60,7 @@ theorem physical_velocity_le_scaled_state (m v r w : ℝ → Space)
   have hV : norm3 (V 0) (V 1) (V 2) ≤ 7*Θ^2*(|V 0|+|V 1|) := by
     dsimp [norm3]
     have ht := mul_le_mul_of_nonneg_right hΘ2 (add_nonneg (abs_nonneg (V 0)) (abs_nonneg (V 1)))
-    nlinarith only [hw, ht]
+    linarith only [hw, ht]
   exact (scaledVelocity_norm_le_norm3 m v w hε hε1 hm hv hmv).trans hV
 
 end EulerPacketMovingFrame

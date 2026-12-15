@@ -140,7 +140,7 @@ private theorem meanClass_sub {E : Type*} [NormedAddCommGroup E] [NormedSpace �
     (hf : MeanClass s β f) (hg : MeanClass s β g) : MeanClass s β (f - g) := by
   have hn := hg.map (-ContinuousLinearMap.id ℝ E)
   have he := hf.add hn
-  simp only [sub_eq_add_neg, _root_.neg_apply, ContinuousLinearMap.id_apply] at he ⊢
+  simp only [sub_eq_add_neg, _root_.neg_apply] at he ⊢
   exact he
 
 section ActualBounds

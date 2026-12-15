@@ -235,7 +235,7 @@ theorem nat_square_le_two_pow {n : ℕ} (hn : 4 ≤ n) : n ^ 2 ≤ 2 ^ n := by
   | succ n hn ih =>
       have hmul := Nat.mul_le_mul_right n hn
       calc
-        (n + 1) ^ 2 ≤ 2 * n ^ 2 := by nlinarith
+        (n + 1) ^ 2 ≤ 2 * n ^ 2 := by linarith
         _ ≤ 2 * 2 ^ n := Nat.mul_le_mul_left 2 ih
         _ = 2 ^ (n + 1) := by rw [pow_succ]; ring
 

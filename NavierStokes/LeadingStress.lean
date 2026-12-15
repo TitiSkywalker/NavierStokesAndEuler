@@ -55,7 +55,7 @@ theorem axial_eq_lag_plus_slope (h : ℝ) {w : Point} (hX : 0 < w.1)
   unfold axial slopeB Profiles.E
   generalize hrdef : Real.sqrt (2 * w.1) = r at *
   by_cases hL : L h w.2 = 0
-  · simp only [hL, mul_zero, zero_mul, div_zero, add_zero, zero_add]
+  · simp only [hL, mul_zero, zero_mul, div_zero, zero_add]
     field_simp
     linear_combination partialX P.U w * hr2
   · field_simp
@@ -113,7 +113,7 @@ theorem theta_transport_coefficient (h : ℝ) {w : Point} (hw : w ∈ Ω.carrier
   dsimp [SimilarityProfile.T, SimilarityProfile.Z, CoordinateAlgebra.timeCoeff,
     CoordinateAlgebra.axialCoeff, SlowDivergence.radialFlux, Profiles.H, Profiles.Ubar,
     CoordinateAlgebra.A, CoordinateAlgebra.D, StressAlgebra.axialExponent,
-    StressAlgebra.coordinateFactor, CoordinateAlgebra.d, partialX, partialEta,
+    StressAlgebra.coordinateFactor, CoordinateAlgebra.d, partialEta,
     radialPartial, parameterPartial]
   field_simp ; ring
 

@@ -36,8 +36,7 @@ theorem spatialDerivative_add
     (hu : DifferentiableAt ℝ (fun y : Space => u (t, y)) x)
     (he : DifferentiableAt ℝ (fun y : Space => e (t, y)) x) :
     spatialDerivative (fun z => u z + e z) t x =
-      spatialDerivative u t x + spatialDerivative e t x := by
-  exact fderiv_fun_add hu he
+      spatialDerivative u t x + spatialDerivative e t x := fderiv_fun_add hu he
 
 /-- Pressure-gradient additivity follows from derivative additivity and the
 fixed Euclidean coordinate basis in the PDE target. -/
@@ -69,8 +68,7 @@ theorem advection_add
 theorem spatialDerivative_const_smul
     (u : VelocityField) (t : ℝ) (x : Space) (c : ℝ)
     (hu : DifferentiableAt ℝ (fun y : Space => u (t, y)) x) :
-    spatialDerivative (fun z => c • u z) t x = c • spatialDerivative u t x := by
-  exact fderiv_fun_const_smul hu c
+    spatialDerivative (fun z => c • u z) t x = c • spatialDerivative u t x := fderiv_fun_const_smul hu c
 
 /-- Constant-scalar linearity of divergence, using coordinate evaluation. -/
 theorem spatialDivergence_const_smul

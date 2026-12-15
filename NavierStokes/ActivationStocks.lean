@@ -709,7 +709,7 @@ theorem log_stocks_uniform_jets {K : Set ℝ} (hK : IsCompact K) (hKJ : K ⊆ J)
   have ha : 0 ≤ y * activation T κ y := mul_nonneg hy.1 (activation_nonneg T κ y hκ.2)
   have hinc1 := mul_nonneg (sub_nonneg.mpr (le_max_left M₁ M₂)) ha
   have hinc2 := mul_nonneg (sub_nonneg.mpr (le_max_right M₁ M₂)) ha
-  constructor <;> nlinarith
+  constructor <;> linarith
 
 end ConstructedFactors
 
@@ -866,7 +866,7 @@ theorem naturalHistories_angularSource {p : Point} (hp : p ∈ domain Λ) (hf : 
     have hd := ((hasDerivAt_id p.1).const_mul 2).mul
       (radialPartial_hasDerivAt (naturalDomain hΛ) (F := F.f) F.natural.f_smooth hp)
     have he := (radialPartial_hasDerivAt (naturalDomain hΛ) P.H_smooth hp).unique hd
-    simpa only [one_mul, mul_one, id_eq, Prod.eta,
+    simpa only [mul_one, id_eq, Prod.eta,
       radialPartial_natural_field hΛ (G := F.f) F.natural.f_smooth hp] using he
   have heta : parameterPartial P.H p = 2 * p.1 * partialEta F.f p := by
     rw [P.parameterPartial_H hp]

@@ -483,7 +483,7 @@ theorem realization_native_smooth {h : ℝ} {N : ℕ} {gap : ℕ → ℕ} {U : S
   have hcomp := hs.comp PhysicalResidualTZ.swapCylinder.contDiff.contDiffOn
     (show MapsTo PhysicalResidualTZ.swapCylinder U V from fun z hz => by
       change PhysicalResidualTZ.swapCylinder (PhysicalResidualTZ.swapCylinder z) ∈ U
-      simpa using hz)
+      exact hz)
   apply hcomp.congr
   intro z hz
   ext i

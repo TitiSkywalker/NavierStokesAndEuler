@@ -29,7 +29,7 @@ theorem hasFDerivAt_all (τ : P → E →ₗᵢ[ℝ] E)
     rw [hadd]
     congr 1
     abel_nf
-  simpa only [Function.comp_def, id_eq, sub_self, he, ContinuousLinearMap.comp_id] using hd
+  simpa only [Function.comp_def, id_eq, he, ContinuousLinearMap.comp_id] using hd
 
 theorem derivatives_tendstoUniformly (τ : P → E →ₗᵢ[ℝ] E) {ι : Type*} {l : Filter ι}
     (D : ι → P →L[ℝ] E) (D₀ : P →L[ℝ] E) (hD : Tendsto D l (𝓝 D₀)) :
@@ -45,7 +45,7 @@ theorem derivatives_tendstoUniformly (τ : P → E →ₗᵢ[ℝ] E) {ι : Type*
     intro v
     simpa only [ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap,
       LinearIsometry.norm_map] using (D₀-D n).le_opNorm v
-  exact hb.trans_lt (by simpa only [Metric.mem_ball, dist_comm] using hn)
+  exact hb.trans_lt (by simpa only [dist_comm] using hn)
 
 /-- Derivatives of an isometric orbit form a closed operator. -/
 theorem hasFDerivAt_limit (τ : P → E →ₗᵢ[ℝ] E)

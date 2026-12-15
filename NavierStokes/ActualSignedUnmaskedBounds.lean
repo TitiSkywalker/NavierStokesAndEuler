@@ -236,7 +236,7 @@ theorem potential_jets {β : ℝ} {request : ℕ → Full → SignedWaveUpdate.V
     ext j
     simp only [_root_.smul_apply, ContinuousLinearMap.id_apply, Pi.smul_apply,
       Complex.real_smul, smul_eq_mul, potential, CurlClassBounds.normalCoefficient,
-      CurlClassBounds.normalCross, CurlClassBounds.inverseCarrier]
+      CurlClassBounds.inverseCarrier]
     change Complex.I * (((1 / ((chartCoefficients i.1.2 i.1.1).frequency n) : ℝ) : ℂ) * _) =
       (Complex.I / (((chartCoefficients i.1.2 i.1.1).frequency n : ℝ) : ℂ)) * _
     push_cast

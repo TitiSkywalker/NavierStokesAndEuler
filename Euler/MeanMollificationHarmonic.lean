@@ -108,7 +108,7 @@ theorem scalarMollification_harmonic (φ : ContDiffBump (0 : Space))
   intro y hy
   have hd := normed_reflected_support φ x hy
   have htriangle := dist_triangle y x (0 : Space)
-  simp only [Metric.mem_ball, Metric.mem_closedBall, dist_zero_right] at hx hd htriangle ⊢
+  simp only [Metric.mem_ball, Metric.mem_closedBall] at hx hd htriangle ⊢
   linarith
 
 theorem interiorMollifier_harmonic (f : Space → ℝ) (hf : MemLp f 2 volume)

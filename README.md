@@ -1,10 +1,10 @@
-# Stage 2 — dead_theorems
+# Stage 3 — speedup_trials
 
-This branch is stage 2 of Treant's performance run on this project: deletes theorems and defs nothing kept reaches. It is built on `01-dead_commands`; the whole run is [the default branch's README](https://github.com/TitiSkywalker/NavierStokesAndEuler/blob/main/README.md).
+This branch is stage 3 of Treant's performance run on this project: drops `simp` arguments that do not change the goal, `simpa` → term, `nlinarith` → `linarith`, kept only if the file gets measurably cheaper. It is built on `02-dead_theorems`; the whole run is [the default branch's README](https://github.com/TitiSkywalker/NavierStokesAndEuler/blob/main/README.md).
 
 ## What changed
 
-11,253 declarations in 1,413 files.
+2,202 edits in 752 files.
 
 ## Effect
 
@@ -12,8 +12,8 @@ Whole tree, one thread per module, `perf stat -e instructions:u`.
 
 | tree | instructions | vs previous stage | cumulative |
 |---|---|---|---|
-| `01-dead_commands` | 64.49T | — | — |
-| stage 2 (`treant/02-dead_theorems`) | 55.31T | **−14.24%** | **−17.58%** |
+| `02-dead_theorems` | 55.31T | — | — |
+| stage 3 (`treant/03-speedup_trials`) | 53.60T | **−3.09%** | **−20.13%** |
 
 Peak RSS mean / p99 / max: 3.70 / 6.86 / 6.91 GiB. Build disk: 9.28 GB.
 
@@ -23,7 +23,7 @@ The build gate is green. The statement guard of the four kept theorems is byte-i
 
 ## Where this sits
 
-Previous stage: `01-dead_commands`. Next stage: `03-speedup_trials`. Whole run: [the default branch's README](https://github.com/TitiSkywalker/NavierStokesAndEuler/blob/main/README.md).
+Previous stage: `02-dead_theorems`. Next stage: `04-modularize`. Whole run: [the default branch's README](https://github.com/TitiSkywalker/NavierStokesAndEuler/blob/main/README.md).
 
 ## The project's README
 

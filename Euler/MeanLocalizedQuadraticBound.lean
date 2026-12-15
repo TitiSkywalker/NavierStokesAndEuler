@@ -34,7 +34,7 @@ theorem localized_coefficient_lower (M : Space → Space →L[ℝ] Space)
   by_cases hxs : x ∈ s
   · rw [Set.indicator_of_mem hxs]
     have H := hcore x hxs (z x)
-    nlinarith only [H, mul_nonneg hBe (sq_nonneg ‖z x‖)]
+    linarith only [H, mul_nonneg hBe (sq_nonneg ‖z x‖)]
   · rw [Set.indicator_of_notMem hxs, mul_zero, sub_zero]
     exact hext x hxs (z x)
 

@@ -54,7 +54,7 @@ theorem realLineHeat_hasDerivAt_moment (a : LiftTangent) (f g : LiftL2 period)
   have hbound : ∀ x s : ℝ, s ∈ Set.Ioi (t/2) → ‖F' s x‖ ≤ B x := by
     intro x s hs
     have hspos : 0 < s := hhalf.trans hs
-    dsimp [F', B]
+    dsimp [F']
     rw [norm_smul, lineOrbit_norm, Real.norm_eq_abs, abs_div,
       abs_of_pos (mul_pos (by norm_num) (Real.sqrt_pos.mpr hspos))]
     exact mul_le_mul_of_nonneg_right

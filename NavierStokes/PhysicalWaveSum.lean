@@ -65,7 +65,7 @@ theorem norm_downLift_le {d Δ : ℕ} (hd : d ≤ Δ) : ‖downLift d‖ ≤ cov
         ContinuousLinearMap.le_opNorm _ _
       _ ≤ CommonCoverSolve.coveringBound Δ * ‖y‖ :=
         mul_le_mul hc (norm_snd_le y) (norm_nonneg _) (CommonCoverSolve.coveringBound_pos Δ).le
-      _ ≤ _ := by unfold coverBound; nlinarith [norm_nonneg y]
+      _ ≤ _ := by unfold coverBound; linarith [norm_nonneg y]
 
 noncomputable def commonLift (h : ℝ) (n d : ℕ) : SpaceTime → LiftPoint :=
   downLift d ∘ PhysicalGraphBounds.physicalLift h n
@@ -253,9 +253,9 @@ theorem logCoordinate_in_band {q : ℝ} (hq : 0 < q) {n : ℕ}
   change (n : ℝ) - 1 ≤ -Real.log q / Real.log 2 ∧ -Real.log q / Real.log 2 ≤ (n : ℝ) + 1
   constructor
   · apply (le_div_iff₀ h2).mpr
-    nlinarith
+    linarith
   · apply (div_le_iff₀ h2).mpr
-    nlinarith
+    linarith
 
 theorem labelRegion_adjacency {D : ℝ} {L M : Label} {z : ℝ × Position}
     (hq : 0 < z.1) (hL : 1 ≤ L.1) (hM : 1 ≤ M.1) (hne : L ≠ M)
@@ -625,7 +625,7 @@ theorem physicalSlowPair_eq (h : ℝ) (n : ℕ) (w : SpaceTime) :
       (ChartScales.Q n ^ (-CoordinateAlgebra.D h) * w.2 2, (1 - w.1) / ChartScales.Q n) := by
   simp only [PhysicalGraphBounds.liftZT_apply, PhysicalGraphBounds.physicalLift,
     PhysicalGraphBounds.physicalChart, PhysicalGraphBounds.chartLinear_apply]
-  ext <;> simp [Real.rpow_neg_one, div_eq_mul_inv]
+  ext <;> simp [Real.rpow_neg_one]
   ring
 
 theorem physicalSlowPair_continuous (h : ℝ) (n : ℕ) :

@@ -41,7 +41,7 @@ def coefficients (a b scaleMinus scalePlus m t : ℝ) : Fin 2 → ℝ :=
 theorem determinant_formula (a b scaleMinus scalePlus : ℝ) :
     (signedMatrix a b scaleMinus scalePlus).det =
       -(2 * a * b * scaleMinus * scalePlus) := by
-  simp [signedMatrix, Matrix.det_fin_two]
+  simp [signedMatrix]
   ring
 
 theorem determinant_neg {a b scaleMinus scalePlus : ℝ}
@@ -101,14 +101,14 @@ def normalMagnitude (c u : ℝ) : ℝ := -c * Real.sqrt (1 + u ^ 2)
 
 theorem normalMagnitude_pos {c u : ℝ} (hc : c < 0) : 0 < normalMagnitude c u := by
   unfold normalMagnitude
-  exact mul_pos (neg_pos.mpr hc) (Real.sqrt_pos.mpr (by nlinarith [sq_nonneg u]))
+  exact mul_pos (neg_pos.mpr hc) (Real.sqrt_pos.mpr (by linarith [sq_nonneg u]))
 
 /-- The manuscript's strict ratio choice for `u_*` implies the exact cone test. -/
 theorem cone_of_ratio {c u m t : ℝ} (hm : 0 < m)
     (hratio : |c * t / m| < u / Real.sqrt (1 + u ^ 2)) :
     |normalMagnitude c u * t| < u * m := by
   have hs : 0 < Real.sqrt (1 + u ^ 2) :=
-    Real.sqrt_pos.mpr (by nlinarith [sq_nonneg u])
+    Real.sqrt_pos.mpr (by linarith [sq_nonneg u])
   have hr : |c * t| / m < u / Real.sqrt (1 + u ^ 2) := by
     simpa only [abs_div, abs_of_pos hm] using hratio
   have hcross : |c * t| * Real.sqrt (1 + u ^ 2) < u * m :=

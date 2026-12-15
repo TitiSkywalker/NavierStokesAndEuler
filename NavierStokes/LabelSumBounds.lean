@@ -390,8 +390,7 @@ theorem uniform_realCoefficients {s : StripData D} {P : ι → ℕ → D → ℝ
     UniformWaveClass s P α (fun l n x => HarmonicResidual.realCoefficients (a l n) j x) := by
   have h := ((ha j).add ((ha (-j)).map (Complex.conjCLE : ℂ →L[ℝ] ℂ))).map
     (ContinuousLinearMap.mul ℝ ℂ (2 : ℂ)⁻¹)
-  simp only [HarmonicResidual.realCoefficients_apply,
-    ContinuousLinearMap.mul_apply'] at h ⊢
+  simp only [HarmonicResidual.realCoefficients_apply] at h ⊢
   exact h
 
 theorem uniform_angularProduct {s : StripData D} {P : ι → ℕ → D → ℝ} {α β : ℝ}

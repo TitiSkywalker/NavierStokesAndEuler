@@ -177,7 +177,7 @@ theorem UnitHolomorphic.degreeZeroJet_hasDerivWithinAt
     simp only [↓reduceIte]
     exact (hasDerivAt_realJet
       (hf.analytic x (real_mem_closedTube I hρ.le hx)) m).hasDerivWithinAt
-  · simpa only [degreeZeroJet, ite_eq_right hn] using
+  · simpa only [ite_eq_right hn] using
       (hasDerivWithinAt_const x I.interval (0 : ℝ))
 
 theorem UnitHolomorphic.degreeZeroJet_bound {I : Window} {ε ρ : ℝ} {f : ℂ → ℂ}

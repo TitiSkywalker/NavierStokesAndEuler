@@ -79,14 +79,14 @@ theorem physical_neighbor_stage_references
   have hbase : 1000000*e*Θ^40 ≤ 1 := by
     have hnonneg := mul_nonneg (sub_nonneg.mpr hK) (mul_nonneg he (pow_nonneg hΘ0 40))
     change 1000000*neighborStabilityConstant*e*Θ^40 ≤ 1 at hsmall
-    nlinarith only [hsmall, hnonneg]
+    linarith only [hsmall, hnonneg]
   have heΘ : e ≤ e*Θ^40 := by
     simpa only [mul_one] using mul_le_mul_of_nonneg_left (one_le_pow₀ hΘ : 1 ≤ Θ^40) he
-  have heSmall : e ≤ 1 := by nlinarith only [hbase, heΘ, he]
+  have heSmall : e ≤ 1 := by linarith only [hbase, heΘ, he]
   have hpow : e*Θ^5 ≤ e*Θ^40 :=
     mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hΘ (by decide : 5 ≤ 40)) he
   have hsmallRay : 400*(4*e)*Θ^5 ≤ 1 := by
-    nlinarith only [hbase, hpow, mul_nonneg he (pow_nonneg hΘ0 5)]
+    linarith only [hbase, hpow, mul_nonneg he (pow_nonneg hΘ0 5)]
   have ha0 : 0 < a := by linarith
   have hσsq : σ^2 ≤ 1 := by nlinarith only [hσ, hσsmall]
   have herr := physical_matrix_errors ha hε hΘ hG hd heSmall hmap hBd hmd hvd hm0 hv0 hmv
@@ -150,7 +150,7 @@ theorem physical_neighbor_stage_references
   refine ⟨?_, ?_⟩
   · intro τ hτ
     refine ⟨?_, (hnear τ hτ).2, hpair τ hτ⟩
-    nlinarith only [(hnear τ hτ).1]
+    linarith only [(hnear τ hτ).1]
   · exact controlled_neighbor_stage_references_within hσ hσsmall hΘ hT0 hT he hε.le herr.1 hlam hsmall
       hRmc hAmc hCmc hP hQ hN (fun τ hτ => (hUV τ hτ).1) (fun τ hτ => (hUV τ hτ).2)
       hRclose (fun τ hτ => (herr.2 τ (hsub hτ)).2.1) (fun τ hτ => (herr.2 τ (hsub hτ)).2.2)

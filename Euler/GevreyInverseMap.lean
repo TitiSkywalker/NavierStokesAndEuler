@@ -88,7 +88,7 @@ def inverseMapRadius (C R : ℝ) : ℝ := 1 + 2*C*R
 lemma inverseMapRadius_ge_one (C R : ℝ) (hC : 0 ≤ C) (hR : 0 ≤ R) :
     1 ≤ inverseMapRadius C R := by
   unfold inverseMapRadius
-  nlinarith [mul_nonneg hC hR]
+  linarith [mul_nonneg hC hR]
 
 lemma inverseMapRadius_pos (C R : ℝ) (hC : 0 ≤ C) (hR : 0 ≤ R) :
     0 < inverseMapRadius C R := lt_of_lt_of_le zero_lt_one (inverseMapRadius_ge_one C R hC hR)
@@ -110,7 +110,7 @@ theorem norm_iteratedFDeriv_of_fderiv_eq_comp
   have hhalf : (C/L)*R ≤ 1/2 := by
     rw [div_mul_eq_mul_div, div_le_iff₀ hL]
     dsimp [L, inverseMapRadius]
-    nlinarith
+    linarith
   change ‖iteratedFDeriv ℝ (n+1) Y x‖ ≤ C * L^n * (n.factorial : ℝ)^2
   induction n using Nat.strong_induction_on generalizing x with
   | h n ih =>
@@ -119,7 +119,7 @@ theorem norm_iteratedFDeriv_of_fderiv_eq_comp
       change ‖iteratedFDeriv ℝ 1 Y x‖ ≤ C * L^0 * (Nat.factorial 0 : ℝ)^2
       rw [norm_iteratedFDeriv_one, hDY]
       simpa only [norm_iteratedFDeriv_zero, pow_zero, Nat.factorial_zero,
-        Nat.cast_one, one_pow, mul_one] using hAjet 0 (Y x)
+        one_pow, mul_one] using hAjet 0 (Y x)
     · have hnpos : 0 < n := Nat.pos_of_ne_zero hn
       have hinner (j : ℕ) (hj : 0 < j) (hjn : j ≤ n) :
           ‖iteratedFDeriv ℝ j Y x‖ ≤ (C/L) * L^j * ((j-1).factorial : ℝ)^2 := by

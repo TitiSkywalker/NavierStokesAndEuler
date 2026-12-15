@@ -132,7 +132,7 @@ theorem exists_variable_compensation (P : Patch) (lam : ℝ) (hlam : 0 ≤ lam)
   have hC : 0 < C := by dsimp [C]; positivity
   have hBC : B ≤ C := by dsimp [C]; linarith
   have hTC : T ≤ C := by dsimp [C]; linarith
-  have hDBC : D * B ≤ C := by dsimp [T] at hTC; nlinarith [mul_pos hD (mul_pos hJ hB)]
+  have hDBC : D * B ≤ C := by dsimp [T] at hTC; linarith [mul_pos hD (mul_pos hJ hB)]
   refine ⟨ε₀ / D, C, div_pos hε₀ hD, hC, ?_⟩
   intro v hv hvsmall
   let d : ℝ → Coeff := fun η => amplitudeDebt (a η) (v η)

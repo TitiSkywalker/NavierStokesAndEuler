@@ -121,7 +121,7 @@ theorem nativeRemainder_polynomial :
       (PolynomialJets.affine (D := D.slot V hV) (ContinuousLinearMap.snd ℝ PhaseCalculus.Slow ℝ)
         (fun _ => 0) (m := 1) (one_le_phaseSize (B := B) (N0 := N0))
         (fun l z hz => by
-          simp only [ContinuousLinearMap.coe_snd', add_zero, Real.norm_eq_abs, pow_one]
+          simp only [add_zero, Real.norm_eq_abs, pow_one]
           exact
             ((ActualPrimary.phases B N0 l.1).slot l.2 z.2 hz.2).trans
               (mul_le_mul_of_nonneg_right (signSize_le l.1)
@@ -351,7 +351,7 @@ theorem phaseLinear_bound {l : SignedLabel B N0} {n : ℕ}
       · exact (norm_smul_le _ _).trans
           (mul_le_mul (by simpa only [Real.norm_eq_abs] using hd) hz
             (norm_nonneg _) (mul_nonneg hM0 (inv_nonneg.mpr he.le)))
-    _ ≤ _ := by nlinarith [mul_le_mul_of_nonneg_left hprod hM0]
+    _ ≤ _ := by linarith [mul_le_mul_of_nonneg_left hprod hM0]
 
 theorem localPhase_positive_jets (m : ℕ) :
     ∃ C : ℝ, 1 ≤ C ∧ ∃ p : ℕ, ∀ n (i : CopyIndex B N0) x,

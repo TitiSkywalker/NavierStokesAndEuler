@@ -95,7 +95,7 @@ theorem anchoredSolve_timeData (d : LinearData P V E) (g : Geometry)
       copy p Y hA hf ⟨shift + rate * t, ht'⟩
     have hclock : HasDerivAt (fun t : ℝ => shift + rate * t) rate t := by
       simpa only [mul_one, id_eq] using ((hasDerivAt_id t).const_mul rate).const_add shift
-    simpa only [u, coefficientAlong_timeData, forcingAlong_timeData,
+    simpa only [coefficientAlong_timeData, forcingAlong_timeData,
       _root_.smul_apply, smul_add, Function.comp_def] using hold.scomp t hclock
   exact (anchoredSolve_unique (timeData d shift rate) (timeGeometry g shift rate hrate.ne')
     hab copy p Y hAc hfc hu0 hu hs).symm
@@ -288,7 +288,7 @@ theorem complexCopyPressure_transport (t : TangentData P ProblemStatement.Space)
     referenceFrequency frequency hrate hnormal hreference hfrequency q copy Y hA hReal hslot,
     copyPressure_transport (imagData t f) parameter g hab gap shift rate amplitude normalScale
     referenceFrequency frequency hrate hnormal hreference hfrequency q copy Y hA hImag hslot]
-  simp only [smul_add, Complex.real_smul]
+  simp only [Complex.real_smul]
   ring
 
 private theorem interval_congr {E : Type} (F : (a b : ℝ) → a ≤ b → E)

@@ -102,12 +102,12 @@ theorem early_physical_size_suppression {α : Type*} (center : α)
   have hP₀ : |σ^2*τ^2| ≤ Θ^2 := by
     rw [abs_of_nonneg (by positivity : 0 ≤ σ^2*τ^2)]
     have hh := mul_le_mul hσ2 hτ2 (sq_nonneg τ) (by norm_num : (0:ℝ) ≤ 1)
-    nlinarith only [hh, hΘ2]
+    linarith only [hh, hΘ2]
   have hQ₀ : |-2*σ^2*τ| ≤ 2*Θ^2 := by
     rw [abs_mul, abs_mul, abs_of_nonneg (sq_nonneg σ), abs_of_nonneg hτ.1]
     norm_num only [abs_neg, abs_of_nonneg (by norm_num : (0:ℝ) ≤ 2)]
     have hh := mul_le_mul hσ2 hτ.2 hτ.1 (by norm_num : (0:ℝ) ≤ 1)
-    nlinarith only [hh, hΘ2]
+    linarith only [hh, hΘ2]
   have hupper := physical_size_le_scaled_state m v (r ξ) (w ξ) hs₀ hε hε1
     (hm τ hτT) (hv τ hτT) (hmv τ hτT) (hrw ξ τ hτT) hΘ hρ0 hρ hP₀ hQ₀
     (hP ξ τ hτT) (hQ ξ τ hτT) (hN ξ τ hτT)
@@ -116,6 +116,6 @@ theorem early_physical_size_suppression {α : Type*} (center : α)
   have ht := mul_le_mul_of_nonneg_left htarget
     (show 0 ≤ 8232*exp 9*Θ^5*exp (-(1/(4*σ))) by positivity)
   apply (div_le_iff₀ htargetpos).mpr
-  nlinarith only [hupper, hs, ht]
+  linarith only [hupper, hs, ht]
 
 end EulerPacketMovingFrame

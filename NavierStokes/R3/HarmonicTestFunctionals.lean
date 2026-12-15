@@ -62,7 +62,7 @@ theorem representative_eq_zero_of_harmonic
   rw [FourierSobolevWeights.inner_B_eq_integral] at hzero
   let c : ℂ := -(4 * (Real.pi : ℂ) ^ 2)
   have hc : c ≠ 0 := by
-    dsimp [c]
+    dsimp
     apply neg_ne_zero.mpr
     apply mul_ne_zero (by norm_num)
     exact pow_ne_zero 2 (by exact_mod_cast Real.pi_ne_zero)
@@ -73,7 +73,7 @@ theorem representative_eq_zero_of_harmonic
         (((1 + ‖ξ‖ ^ 2) ^ 2 : ℝ) : ℂ) * ((‖ξ‖ ^ 2 : ℝ) : ℂ) * φ ξ)) := by
     funext ξ
     rw [fourier_laplacianCLM_apply]
-    simp only [ψ, ContinuousLinearEquiv.apply_symm_apply, smul_eq_mul, c]
+    simp only [ψ, ContinuousLinearEquiv.apply_symm_apply, smul_eq_mul]
     ring
   rw [hi, integral_smul] at hzero
   change c * (∫ ξ : Space, star (q ξ) *

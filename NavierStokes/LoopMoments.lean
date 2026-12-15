@@ -35,14 +35,12 @@ def loopA (v t : ℝ) : ℝ := v / (1 + t ^ 2)
 def loopC (v t : ℝ) : ℝ := v * t / (1 + t ^ 2)
 
 theorem one_add_sq_pos (t : ℝ) : 0 < 1 + t ^ 2 := by
-  nlinarith [sq_nonneg t]
+  linarith [sq_nonneg t]
 
-theorem loopA_pos (v t : ℝ) (hv : 0 < v) : 0 < loopA v t := by
-  exact div_pos hv (one_add_sq_pos t)
+theorem loopA_pos (v t : ℝ) (hv : 0 < v) : 0 < loopA v t := div_pos hv (one_add_sq_pos t)
 
 theorem phaseDensity_pos (a v t : ℝ) (ha : 0 < a) (hv : 0 < v) :
-    0 < phaseDensity a v t := by
-  exact div_pos (mul_pos ha (one_add_sq_pos t)) hv
+    0 < phaseDensity a v t := div_pos (mul_pos ha (one_add_sq_pos t)) hv
 
 theorem loop_speed (v t : ℝ) : loopA v t * (1 + t ^ 2) = v := by
   unfold loopA

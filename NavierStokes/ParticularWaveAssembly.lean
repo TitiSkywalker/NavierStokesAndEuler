@@ -304,7 +304,7 @@ theorem complexCopyPressure_transport (t : TangentData P ProblemStatement.Space)
         (amplitude * referenceFrequency / frequency) •
           complexCopyPressure t f g hab copy referenceFrequency (φ q, coverPower gap Y) := by
   simp only [complexCopyPressure, realData_transport, imagData_transport,
-    copyPressure_transport _ _ _ _ _ _ _ _ hreference hfrequency, smul_add, Complex.real_smul]
+    copyPressure_transport _ _ _ _ _ _ _ _ hreference hfrequency, Complex.real_smul]
   ring
 
 end ComplexTransport

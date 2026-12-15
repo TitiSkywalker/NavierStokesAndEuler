@@ -41,7 +41,7 @@ theorem dirichletOperator_coercive (J : V →L[ℝ] W) (H : W →L[ℝ] W)
   rw [dirichletOperator_inner, real_inner_self_eq_norm_sq]
   have hj := mul_le_mul_of_nonneg_left (hJ u) hK
   have hs := mul_le_mul_of_nonneg_right hsmall (sq_nonneg ‖u‖)
-  nlinarith only [hH (J u), hj, hs]
+  linarith only [hH (J u), hj, hs]
 
 /-- The actual forcing-to-derivative solution map constructed by Lax--Milgram. -/
 def dirichletSolver (J : V →L[ℝ] W) (H : W →L[ℝ] W)

@@ -306,7 +306,7 @@ private theorem modalOperator_expansion (lam damping e11 e12 e21 e22 : ℝ) :
       e21 • GrowingMode.modalOperator 0 0 0 0 1 0 +
       (-lam - damping + e22) • GrowingMode.modalOperator 0 0 0 0 0 1 := by
   ext z i
-  fin_cases i <;> simp [GrowingMode.modalOperator]
+  fin_cases i <;> simp
 
 theorem FrameData.SmoothOn.coefficient {d : FrameData Q} {Ω : Set (Q × ℝ)}
     (h : d.SmoothOn Ω) (j : ℤ) : ContDiffOn ℝ ∞ (d.coefficient j) Ω := by
@@ -444,9 +444,9 @@ theorem primary_bounds (hab : a ≤ b) (d : FrameData Q) (P : Q × ℝ → ℝ)
   · change 0 < primary hab d P p v 0 + primary hab d P p v 1
     linarith
   · change _ ≤ primary hab d P p v 0 + primary hab d P p v 1
-    nlinarith
+    linarith
   · change primary hab d P p v 0 + primary hab d P p v 1 ≤ _
-    nlinarith
+    linarith
 
 end Primary
 
@@ -491,7 +491,7 @@ theorem hasDerivAt_referenceProfile (c₀ u ell v : ℝ) :
   simp only [Nat.cast_ofNat, Nat.reduceSub, pow_one]
   generalize u / ell = q
   field_simp [hp.ne', (PulseGrowth.one_add_sq_pos (PulseGrowth.slotMagnitude u ell v)).ne']
-  nlinarith only [congrArg (fun z : ℝ => c₀ * PulseGrowth.slotMagnitude u ell v * q * z) hsq]
+  linarith only [congrArg (fun z : ℝ => c₀ * PulseGrowth.slotMagnitude u ell v * q * z) hsq]
 
 theorem referenceEigenvalue_lower {lam u ell v : ℝ} (hlam : 0 < lam) (hu : 0 ≤ u)
     (hell : 0 < ell) (hv : v ∈ Icc 0 ell) :

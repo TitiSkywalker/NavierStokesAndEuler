@@ -396,7 +396,7 @@ theorem full_divergence_zero {β : ℝ} {request : ℕ → FullPoint → SignedW
   rw [(exact_represents request hangle l).1, ← (frame_match l).radius n,
     ← (frame_match l).radial n, ← (frame_match l).axial n, hθ]
   simp only [L, ContinuousLinearMap.comp_apply, Complex.ofRealCLM_apply,
-    Complex.reCLM_apply, map_zero] at he
+    Complex.reCLM_apply] at he
   exact he
 
 theorem modeSolenoidal {β : ℝ} {request : ℕ → FullPoint → SignedWaveUpdate.Vec2}
@@ -457,7 +457,7 @@ theorem linearGood_bounds {β : ℝ} {request : ℕ → FullPoint → SignedWave
     (fun _ => (SignedWaveUpdate.coefficientBlock_symmetric _ _ _ _ _).1) hgood ?_
   · intro i j hj
     simpa [z, ErrorHarmonics.zeroBlock, HarmonicFields.constantCoefficient, Finsupp.single_apply,
-      hj, Ne.symm hj] using he i j hj
+      hj] using he i j hj
   · intro l n x hx θ i
     have hgc : SameCarrier (a l) ((parameters l).goodBlock ActualPrimaryBounds.strip request) :=
       ⟨(hc l).frequency, (hc l).phase, (hc l).angular⟩
@@ -472,8 +472,7 @@ theorem linearGood_bounds {β : ℝ} {request : ℕ → FullPoint → SignedWave
       simp only [HarmonicBlock.oscillation, hec.frequency, hec.phase, hec.angular]
     rw [heval]
     simp only [z, HarmonicWaveInteraction.withCarrier, ErrorHarmonics.zeroBlock,
-      HarmonicBlock.oscillation, HarmonicResidual.field_constant, Pi.zero_apply, Pi.add_apply,
-      Complex.ofReal_zero, Complex.zero_re, add_zero] at hh ⊢
+      HarmonicBlock.oscillation, HarmonicResidual.field_constant, Pi.zero_apply, Complex.ofReal_zero, Complex.zero_re, add_zero] at hh ⊢
     exact hh
 
 theorem actual_request_jets (G : SignedMeanGain.Geometry) (hs : G.strip = ActualPrimaryBounds.strip)

@@ -30,7 +30,7 @@ theorem norm_slowProjection_le : ‖slowProjection‖ ≤ 1 := by
   apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
   intro x
   change ‖x.2.1‖ ≤ 1 * ‖x‖
-  simp only [one_mul, Prod.norm_def]
+  simp only [one_mul]
   exact (le_max_left _ _).trans (le_max_right _ _)
 
 theorem slowClass_lift {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -60,7 +60,7 @@ theorem slowClass_lift {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
       change ‖iteratedFDeriv ℝ j (f n ∘ slowProjection) x‖ ≤ _
       rw [he]
       apply (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans
-      simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+      simp only [Finset.prod_const, Finset.card_univ]
       exact mul_le_of_le_one_right (norm_nonneg _)
         (pow_le_one₀ (norm_nonneg _) norm_slowProjection_le)
     have hs : ‖iteratedFDeriv ℝ j (f n) x.2.1‖ ≤ C * s.epsilon n ^ α * s.slow n ^ k := by

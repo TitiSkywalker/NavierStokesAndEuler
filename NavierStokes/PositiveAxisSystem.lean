@@ -176,7 +176,7 @@ theorem matrixRHS_jet (h lam C r eta : K) (b : BaseJet K) (s : SourceJet K)
   fin_cases i <;>
     simp [matrixRHS, A0, A1, forcing, jetVector, parameterJetVector,
       pressureValue, pressureSource, angularRHS, axialRHS, timeValue, axialValue,
-      betaValue, div_eq_mul_inv] <;> ring
+      betaValue] <;> ring
 
 private theorem average_row_iff {r : K} (hr : r ≠ 0) (ux kx kv : K) :
     2 * r * kx + 2 / r * kv = -(2 * r * ux) ↔ r ^ 2 * (ux + kx) + kv = 0 := by
@@ -216,8 +216,7 @@ theorem jetSystem_iff_expanded {h lam C r eta : K} (hr : r ≠ 0)
     have h5 := congrFun hh 5
     simp [radialJetVector, diagonal, jetVector] at h2 h3 h4 h5
     have hk := (average_row_iff hr _ _ _).mp h2
-    have hp : p.radial = pressureValue C b s phi := by
-      exact h3.resolve_right hr
+    have hp : p.radial = pressureValue C b s phi := h3.resolve_right hr
     have hphi := (second_row_iff hr phi.radial phi.radial2
       (angularRHS h lam eta (r ^ 2) b s phi u k) 3).mp h4
     have hu := (second_row_iff hr u.radial u.radial2
@@ -452,7 +451,7 @@ theorem profileVector_radial {phi u k p : InnerProfile} {r eta : ℝ}
   have hphi' := hphi.differentiableAt (by norm_num)
   have hu' := hu.differentiableAt (by norm_num)
   ext i
-  fin_cases i <;> simp only [profileVector, jetVector, actualJet, radialJetVector]
+  fin_cases i <;> simp only [profileVector, actualJet, radialJetVector]
   · exact (hasDerivAt_squareProfile hphi').deriv
   · exact (hasDerivAt_squareProfile hu').deriv
   · exact (hasDerivAt_squareProfile hk).deriv
@@ -469,7 +468,7 @@ theorem profileVector_parameter {phi u k p : InnerProfile} {r eta : ℝ}
         (deriv (fun z => profileVector phi u k p r z 4) eta)
         (deriv (fun z => profileVector phi u k p r z 5) eta) := by
   ext i
-  fin_cases i <;> simp only [profileVector, jetVector, actualJet, parameterJetVector]
+  fin_cases i <;> simp only [profileVector, actualJet, parameterJetVector]
   · exact (hasDerivAt_parameterProfile hphi).deriv
   · exact (hasDerivAt_parameterProfile hu).deriv
   · exact (hasDerivAt_parameterProfile hk).deriv
@@ -625,7 +624,7 @@ theorem diagonal_eq_exponent (i : Fin 6) :
     CoefficientParity (coefficient0 h lam C F) := by
   intro r z i j
   simp only [coefficient0, neg_sq, Complex.ofReal_neg]
-  fin_cases i <;> fin_cases j <;> simp [A0, paritySign, axialValue]
+  fin_cases i <;> fin_cases j <;> simp [A0, paritySign]
 
  theorem coefficient1_parity (h : ℂ) (F : CoefficientData) :
     CoefficientParity (coefficient1 h F) := by
@@ -655,8 +654,7 @@ private theorem data_square_contDiffAt {n : WithTop ℕ∞} {F : CoefficientData
   have hcoe : ContDiffAt ℝ n (fun v : ℝ × ℂ => (v.1 : ℂ)) w :=
     Complex.ofRealCLM.contDiff.contDiffAt.comp w contDiffAt_fst
   fin_cases i <;> fin_cases j <;>
-    simp [coefficient0, A0, coefficientBase, axialValue, ell, edge,
-      Matrix.cons_val_zero, Matrix.cons_val_one, div_eq_mul_inv] <;>
+    simp [coefficient0, A0, coefficientBase, axialValue, ell, Matrix.cons_val_zero, Matrix.cons_val_one, div_eq_mul_inv] <;>
     (repeat' first
       | exact contDiffAt_const
       | exact hdata _
@@ -679,8 +677,7 @@ private theorem data_square_contDiffAt {n : WithTop ℕ∞} {F : CoefficientData
   have hcoe : ContDiffAt ℝ n (fun v : ℝ × ℂ => (v.1 : ℂ)) w :=
     Complex.ofRealCLM.contDiff.contDiffAt.comp w contDiffAt_fst
   fin_cases i <;> fin_cases j <;>
-    simp [coefficient1, A1, coefficientBase, ell, edge,
-      Matrix.cons_val_zero, Matrix.cons_val_one, div_eq_mul_inv] <;>
+    simp [coefficient1, A1, coefficientBase, ell, Matrix.cons_val_zero, Matrix.cons_val_one, div_eq_mul_inv] <;>
     (repeat' first
       | exact contDiffAt_const
       | exact hdata _
@@ -703,7 +700,7 @@ private theorem data_square_contDiffAt {n : WithTop ℕ∞} {F : CoefficientData
   have hcoe : ContDiffAt ℝ n (fun v : ℝ × ℂ => (v.1 : ℂ)) w :=
     Complex.ofRealCLM.contDiff.contDiffAt.comp w contDiffAt_fst
   fin_cases i <;>
-    simp [sourceField, forcing, coefficientSource, pressureSource, ell,
+    simp [sourceField, forcing, coefficientSource, ell,
       Matrix.cons_val_zero, Matrix.cons_val_one, div_eq_mul_inv] <;>
     (repeat' first
       | exact contDiffAt_const
@@ -722,8 +719,7 @@ private theorem data_square_contDiffAt {n : WithTop ℕ∞} {F : CoefficientData
   have hlinv : AnalyticAt ℂ (fun v : ℂ => (1 - 2 * h * v ^ 2)⁻¹) z :=
     (analyticAt_const.sub (analyticAt_const.mul (analyticAt_id.pow 2))).inv hL
   fin_cases i <;> fin_cases j <;>
-    simp [coefficient0, A0, coefficientBase, axialValue, ell, edge,
-      Matrix.cons_val_zero, Matrix.cons_val_one, div_eq_mul_inv] <;>
+    simp [coefficient0, A0, coefficientBase, axialValue, ell, Matrix.cons_val_zero, Matrix.cons_val_one, div_eq_mul_inv] <;>
     (repeat' first
       | exact analyticAt_const
       | exact hF _
@@ -741,8 +737,7 @@ private theorem data_square_contDiffAt {n : WithTop ℕ∞} {F : CoefficientData
   have hlinv : AnalyticAt ℂ (fun v : ℂ => (1 - 2 * h * v ^ 2)⁻¹) z :=
     (analyticAt_const.sub (analyticAt_const.mul (analyticAt_id.pow 2))).inv hL
   fin_cases i <;> fin_cases j <;>
-    simp [coefficient1, A1, coefficientBase, ell, edge,
-      Matrix.cons_val_zero, Matrix.cons_val_one, div_eq_mul_inv] <;>
+    simp [coefficient1, A1, coefficientBase, ell, Matrix.cons_val_zero, Matrix.cons_val_one, div_eq_mul_inv] <;>
     (repeat' first
       | exact analyticAt_const
       | exact hF _
@@ -828,7 +823,7 @@ theorem A1_ofReal (h r eta : ℝ) (b : BaseJet ℝ) :
       (A1 h r eta b).map Complex.ofReal := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [A1, complexBase, complexJet, Matrix.map, dScale, ell, edge]
+    simp [A1, complexBase, complexJet, dScale, ell, edge]
 
 theorem forcing_ofReal (h C r eta : ℝ) (s : SourceJet ℝ) :
     forcing (h : ℂ) (C : ℂ) (r : ℂ) (eta : ℂ) (complexSource s) =
@@ -848,7 +843,7 @@ theorem matrixRHS_realPart (h lam C r eta : ℝ) (b : BaseJet ℝ) (s : SourceJe
       (complexBase b) (complexSource s) w v i).re =
     matrixRHS h lam C r eta b s (fun j => (w j).re) (fun j => (v j).re) i := by
   simp only [matrixRHS, A0_ofReal, A1_ofReal, forcing_ofReal, Pi.add_apply, Complex.add_re]
-  simp [Matrix.mulVec, dotProduct, Matrix.map, Complex.mul_re]
+  simp [Matrix.mulVec, dotProduct, Matrix.map]
 
 noncomputable def realTrace (W : Field) (r eta : ℝ) (i : Fin 6) : ℝ :=
   (W r (eta : ℂ) i).re

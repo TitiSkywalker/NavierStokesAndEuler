@@ -68,7 +68,7 @@ theorem uncut_numerator_variation (t : Icc (0 : ℝ) D.T) :
     fun r => -(A r).comp (A r)-H (projIcc 0 D.T D.T_pos.le r)
   have hdm (r : ℝ) (hr : r ∈ Icc (0 : ℝ) D.T) :
       HasDerivWithinAt m (m₁ r) (Icc (0 : ℝ) D.T) r := by
-    simpa only [m,m₁,A,extendPath,projIcc_of_mem D.T_pos.le hr,Data.normalDerivative_apply] using
+    simpa only [m,m₁,A,extendPath,Data.normalDerivative_apply] using
       D.normal_hasDerivWithinAt r hr x
   have hdv (r : ℝ) (hr : r ∈ Icc (0 : ℝ) D.T) :
       HasDerivWithinAt v (v₁ r) (Icc (0 : ℝ) D.T) r := by

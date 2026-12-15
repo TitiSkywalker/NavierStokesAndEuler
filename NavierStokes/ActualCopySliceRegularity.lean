@@ -107,7 +107,7 @@ theorem transported_slices (t : TangentData P Space) (φ : Q → P)
       (transported_coefficient t φ gap rate amplitude normal hn q (xi, s)).symm
   · apply (hB.comp hc).congr
     intro s
-    simpa only [Function.comp_apply, clock, CopySolveCompatibility.nativeTimeMap, zero_add] using
+    simpa only [Function.comp_apply, CopySolveCompatibility.nativeTimeMap, zero_add] using
       (transported_forcingMap t φ gap rate amplitude normal hn q (xi, s)).symm
 
 end Transport

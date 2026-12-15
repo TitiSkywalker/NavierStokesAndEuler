@@ -26,7 +26,7 @@ theorem gradient_mul {f g : Space → ℝ} {x : Space}
   rw [inner_gradient_left, (hf.hasFDerivAt.mul hg.hasFDerivAt).fderiv,
     inner_add_left, real_inner_smul_left, real_inner_smul_left,
     inner_gradient_left, inner_gradient_left]
-  simp only [add_apply, smul_apply, smul_eq_mul]
+  simp only [add_apply, smul_apply]
   ring
 
 theorem localized_gradient_identity (η h : Space → ℝ)

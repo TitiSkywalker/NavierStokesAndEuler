@@ -25,8 +25,7 @@ private theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ := by
 
 def monomial (j : ℕ) (v : E) (s : ℝ) : E := (s ^ j / (j.factorial : ℝ)) • v
 
-theorem monomial_contDiff (j : ℕ) (v : E) : ContDiff ℝ ∞ (monomial j v) := by
-  exact ((contDiff_id.pow j).div_const _).smul contDiff_const
+theorem monomial_contDiff (j : ℕ) (v : E) : ContDiff ℝ ∞ (monomial j v) := ((contDiff_id.pow j).div_const _).smul contDiff_const
 
 theorem deriv_monomial_succ (j : ℕ) (v : E) :
     deriv (monomial (j + 1) v) = monomial j v := by
@@ -260,7 +259,7 @@ theorem iteratedDeriv_extension (a : ℕ → E) (k : ℕ) (s : ℝ) :
       rw [norm_iteratedFDeriv_eq_norm_iteratedDeriv]
       exact norm_iteratedDeriv_term_le_majorant a n j x)
     (k := k) le_top s
-  simp only [iteratedDeriv_eq_equiv_comp, Function.comp_apply]
+  simp only [iteratedDeriv_eq_equiv_comp]
   change (ContinuousMultilinearMap.piFieldEquiv ℝ (Fin k) E).symm
       (iteratedFDeriv ℝ k (fun x => ∑' j : ℕ, term (scale a j) j (a j) x) s) = _
   rw [hF]

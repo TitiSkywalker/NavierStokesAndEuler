@@ -118,7 +118,7 @@ theorem coordinateDerivative_norm (hT : 0 ≤ T) (u : TimeLp T E) :
       ((2 * (c⁻¹)^2 * ‖Q‖^2 * ‖Q₁‖ + c⁻¹ * ‖Q₁‖) * T + c⁻¹ * ‖Q‖) * ‖u‖ := by
   have hs : Real.sqrt (T^2/2) ≤ T := by
     calc
-      _ ≤ Real.sqrt (T^2) := Real.sqrt_le_sqrt (by nlinarith only [sq_nonneg T])
+      _ ≤ Real.sqrt (T^2) := Real.sqrt_le_sqrt (by linarith only [sq_nonneg T])
       _ = T := Real.sqrt_sq hT
   apply (productDerivative_norm_le T hT (frameLeftInversePath T Q c hc hQ)
     (frameLeftInverseDerivativePath T Q Q₁ c hc hQ) u).trans

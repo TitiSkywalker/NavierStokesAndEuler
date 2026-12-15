@@ -7470,7 +7470,7 @@ theorem select_endpoint
       (a - cpp) * yp + (b - cpq) * yq ≤ 0 ∧
       |yp| + |yq| ≤ 8 * (C + 1) := by
   have hεsmall : ε ≤ 1 / 16 := by
-    nlinarith [mul_nonneg (show 0 ≤ C by linarith) hε]
+    linarith [mul_nonneg (show 0 ≤ C by linarith) hε]
   have hu : 0 < a - cpp := by linarith
   have huC : a - cpp ≤ C + ε := by
     have := (abs_le.mp hppε).1
@@ -7504,18 +7504,18 @@ theorem select_endpoint
     have hbpos : 0 ≤ b := by linarith
     have hb_bound : b ≤ C := (abs_le.mp hbC).2
     have hud : b ^ 2 ≤ (a - cpp) * d := by
-      nlinarith [mul_nonneg (show 0 ≤ -cpp by linarith) hd]
+      linarith [mul_nonneg (show 0 ≤ -cpp by linarith) hd]
     have hucqq : (a - cpp) * cqq ≤ (C + ε) * ε :=
       (mul_le_mul_of_nonneg_left (abs_le.mp hqq).2 hu.le).trans
         (mul_le_mul_of_nonneg_right huC hε)
     have hbpq : -(C * ε) ≤ b * cpq := by
       have h₁ := mul_le_mul_of_nonneg_left (abs_le.mp hpq).1 hbpos
       have h₂ := mul_le_mul_of_nonneg_right hb_bound hε
-      nlinarith
+      linarith
     have hbqp : -(C * ε) ≤ b * cqp := by
       have h₁ := mul_le_mul_of_nonneg_left (abs_le.mp hqp).1 hbpos
       have h₂ := mul_le_mul_of_nonneg_right hb_bound hε
-      nlinarith
+      linarith
     have hprod : cqp * cpq ≤ ε ^ 2 := by
       calc
         cqp * cpq ≤ |cqp * cpq| := le_abs_self _
@@ -7526,7 +7526,7 @@ theorem select_endpoint
       have hpq_upper := (abs_le.mp hpq).2
       have hεsq : ε ^ 2 ≤ ε := by nlinarith
       dsimp [Δ]
-      nlinarith
+      linarith
     have hΔpos : 0 < Δ := by linarith
     have hΔne : Δ ≠ 0 := ne_of_gt hΔpos
     have hnum : |b - cpq| ≤ C + ε :=
@@ -9477,14 +9477,14 @@ theorem shifted_weighted_inverse (ρ Rc M : ℝ) (hρ : 0 < ρ) (hRc : 0 ≤ Rc)
       M * ((∑ n ∈ range (N + 1), v n * F n) +
         ∑ n ∈ range (N + 1), v n * ∑ l ∈ range n,
           (n.choose (l + 1) : ℝ) * A (l + 1) * Z (n - (l + 1))) := by
-    simp only [mul_add, sum_add_distrib, mul_sum, mul_assoc, mul_left_comm, mul_comm]
+    simp only [mul_add, sum_add_distrib, mul_sum, mul_assoc, mul_left_comm]
   rw [hsumid] at hs
   have hzsum : 0 ≤ ∑ n ∈ range (N + 1), v n * Z n :=
     sum_nonneg (fun n _ => mul_nonneg (hv n) (hZ n))
   have hsmall' := mul_le_mul_of_nonneg_right hsmall hzsum
   have hcomm' := mul_le_mul_of_nonneg_left hcomm (show 0 ≤ M by linarith)
   change (∑ n ∈ range (N + 1), v n * Z n) ≤ 2 * M * ∑ n ∈ range (N + 1), v n * F n
-  nlinarith
+  linarith
 
 open EulerLiftedGradientSpace EulerSpatialSobolevInverse EulerJetProductBounds
 
@@ -9689,7 +9689,7 @@ theorem cosh_lower_of_flux_system
         nlinarith [hdt.2]
       have hmul := mul_nonneg hsinh (sub_nonneg.mpr hinv)
       simp only [div_eq_mul_inv] at hmul ⊢
-      nlinarith)
+      linarith)
     (fun t ht => by
       have hmul := mul_nonneg (sub_nonneg.mpr (hc t ht).1)
         (cosh_pos (t / √2)).le
@@ -9981,7 +9981,7 @@ theorem equation30_log_derivative_upper
   have hcoef : 0 ≤ 4 * β ^ 2 * t ^ 3 / (1 + (β * t ^ 2) ^ 2) := by positivity
   have hlog : 0 ≤ V₁ t / V t := div_nonneg (hp t hti).2 (hp t hti).1.le
   dsimp [dl]
-  nlinarith [mul_nonneg hcoef hlog]
+  linarith [mul_nonneg hcoef hlog]
 
 /-- A coarse Riccati upper barrier for the inverted equation. -/
 theorem riccati_le_four
@@ -10185,7 +10185,7 @@ theorem inverted_riccati_squared_error
     have hdpos : 0 < 1 + (1 - ε * t) ^ 4 := by positivity
     refine ⟨?_, by positivity, ?_⟩
     · apply (div_le_iff₀ hdpos).mpr
-      nlinarith [mul_nonneg (sq_nonneg ε) (sq_nonneg (1 - ε * t))]
+      linarith [mul_nonneg (sq_nonneg ε) (sq_nonneg (1 - ε * t))]
     · apply (div_le_iff₀ hdpos).mpr
       exact mul_le_mul_of_nonneg_left (hy3.trans hdge) (by positivity)
   have hzfour : ∀ t ∈ Icc 0 T, z t ≤ 4 := by
@@ -10217,7 +10217,7 @@ theorem inverted_riccati_squared_error
     have hmulupper :
         (4 * ε * (1 - ε * t) ^ 3 / (1 + (1 - ε * t) ^ 4)) * z t ≤ 16 * ε := by
       have hm := mul_le_mul hbu (hzfour t hti) (hzn t hti) (show 0 ≤ 4 * ε by positivity)
-      nlinarith
+      linarith
     have hsquare : (riccatiRoot ε t) ^ 2 = 2 / (1 + (1 - ε * t) ^ 4) :=
       sq_sqrt (by positivity)
     have heq : invertedRiccati ε t (z t) - ((riccatiRoot ε t) ^ 2 - (z t) ^ 2) =
@@ -10247,7 +10247,7 @@ theorem inverted_riccati_squared_error
     sq_sqrt (by positivity)
   rw [← hsquare, sq_sub_sq, abs_mul]
   have hm := mul_le_mul htrack hsum (abs_nonneg _) (show 0 ≤ 60 * ε by positivity)
-  nlinarith
+  linarith
 
 /-- The second derivative of a solution of the inverted scalar equation. -/
 theorem inversion_second_derivative
@@ -10569,7 +10569,7 @@ theorem equation30_post_inversion_lower
   rw [hid, hid1] at hp
   constructor
   · apply (div_le_iff₀ hxpos).mpr
-    nlinarith [hp.1]
+    linarith [hp.1]
   · exact pos_of_mul_pos_right hp.2.1 hxpos.le
 
 /-- A solution with the source's initial conditions stays positive for every
@@ -10657,10 +10657,10 @@ theorem equation30_zero_slope_prefix_upper
     have hD : 1 ≤ 1 + (ε ^ 2 * t ^ 2) ^ 2 := by nlinarith [sq_nonneg (ε ^ 2 * t ^ 2)]
     have hfirst := mul_le_mul_of_nonneg_right hD hpt.2
     have hc : 2 * (1 - ε ^ 2 * (ε ^ 2 * t ^ 2)) ≤ 2 := by
-      nlinarith [mul_nonneg (sq_nonneg ε) (mul_nonneg (sq_nonneg ε) (sq_nonneg t))]
+      linarith [mul_nonneg (sq_nonneg ε) (mul_nonneg (sq_nonneg ε) (sq_nonneg t))]
     have hsecond := mul_le_mul_of_nonneg_right hc hpt.1.le
     have hFn : 0 ≤ (1 + (ε ^ 2 * t ^ 2) ^ 2) * U₁ t := mul_nonneg (by positivity) hpt.2
-    nlinarith [exp_pos (3 * t)]
+    linarith [exp_pos (3 * t)]
   intro t ht
   have hpt := hp t ht
   have hFn : 0 ≤ (1 + (ε ^ 2 * t ^ 2) ^ 2) * U₁ t := mul_nonneg (by positivity) hpt.2
@@ -10780,8 +10780,8 @@ theorem equation30_slope_uniform_lower
       1 + lam * ∫ s in (0 : ℝ)..t, 1 / ((1 + (ε ^ 2 * s ^ 2) ^ 2) * (U s) ^ 2) := by
     have hm := mul_le_mul_of_nonneg_left hI hlam
     simp only [div_eq_mul_inv] at hc hm ⊢
-    nlinarith
-  nlinarith [mul_le_mul_of_nonneg_right hi (hpos t ht0).le]
+    linarith
+  linarith [mul_le_mul_of_nonneg_right hi (hpos t ht0).le]
 
 /-- Before `x=1`, the original scalar solution is nondecreasing. -/
 theorem equation30_prefix_monotone
@@ -10976,7 +10976,7 @@ theorem equation30_zero_slope_logderivative_bound
           nlinarith [mul_nonneg (sq_nonneg ε) (mul_nonneg (sq_nonneg ε) (sq_nonneg t))]
         have hcoef : 0 ≤ 4 * (ε ^ 2) ^ 2 * t ^ 3 / (1 + (ε ^ 2 * t ^ 2) ^ 2) := by positivity
         rw [hboundary]
-        nlinarith)
+        linarith)
     exact hfence ⟨hT, le_rfl⟩
   intro t ht
   apply abs_le.mpr
@@ -11125,7 +11125,7 @@ theorem relative_propagator_bound
     have hm := mul_le_mul
       (mul_le_mul (hD a haI).2 hE (abs_nonneg _) (by positivity)) hJ.2 hJ.1 (by positivity)
     have hp := mul_le_mul_of_nonneg_right hpow78 (show 0 ≤ 4 * N by positivity)
-    nlinarith
+    linarith
   have hval := reduction_of_order_relative hu hv hfu hfv hDc hDne
     (fun t ht => ne_of_gt (hupos t ht)) b hbI
   change v b = R * (v a + D a * E * J) at hval
@@ -11137,7 +11137,7 @@ theorem relative_propagator_bound
     rw [abs_mul, abs_mul, abs_of_nonneg hDan, abs_of_nonneg hJ.1] at htri
     have hn : |v a| ≤ N := by dsimp [N]; linarith [abs_nonneg (v₁ a)]
     have hp := mul_le_mul_of_nonneg_right hpow8 hN
-    nlinarith
+    linarith
   have hq0 : 0 ≤ u a / u b := div_nonneg (hupos a haI).le (hupos b hbI).le
   have hq : u a / u b ≤ Θ := (div_le_iff₀ (hupos b hbI)).mpr (hratio b hbI)
   have hq2 : (u a / u b) ^ 2 ≤ Θ ^ 2 := (sq_le_sq₀ hq0 hΘ0).mpr hq
@@ -11147,10 +11147,10 @@ theorem relative_propagator_bound
         (mul_le_mul hq2 (hD a haI).2 (le_trans zero_le_one (hD a haI).1) (sq_nonneg Θ))
         hE (abs_nonneg _) (by positivity)
       have hp := mul_le_mul_of_nonneg_right hpow68 (show 0 ≤ 4 * N by positivity)
-      nlinarith
+      linarith
     apply (div_le_iff₀ (lt_of_lt_of_le zero_lt_one (hD b hbI).1)).mpr
     have hm := mul_le_mul_of_nonneg_left (hD b hbI).1 (show 0 ≤ 4 * Θ ^ 8 * N by positivity)
-    nlinarith
+    linarith
   have hder := reduction_of_order_derivative_relative hu hv hfu hfv hDne
     (fun t ht => ne_of_gt (hupos t ht)) b hbI
   have heq : (u a / u b) * D a * E / D b = R * ((u a / u b) ^ 2 * D a * E / D b) := by
@@ -11173,7 +11173,7 @@ theorem relative_propagator_bound
           (mul_le_mul_of_nonneg_left hsecond hR.le)
   change |v b| + |v₁ b| ≤ 20 * Θ ^ 8 * R * N
   have hRN : 0 ≤ Θ ^ 8 * R * N := by positivity
-  nlinarith
+  linarith
 
 /-- The ideal scalar propagator has only a polynomial loss relative to the
 zero-slope growing solution.  This proves the reference propagator estimate
@@ -11206,7 +11206,7 @@ theorem equation30_relative_propagator
     have ht4 : t ^ 4 ≤ Θ ^ 4 := pow_le_pow_left₀ ht0 htΘ 4
     have hΘ4 : 1 ≤ Θ ^ 4 := one_le_pow₀ hΘ
     have hm := mul_le_mul heps4 ht4 (by positivity : 0 ≤ t ^ 4) (by norm_num : (0 : ℝ) ≤ 1)
-    constructor <;> nlinarith [sq_nonneg (ε ^ 2 * t ^ 2)]
+    constructor <;> linarith [sq_nonneg (ε ^ 2 * t ^ 2)]
   · intro t ht
     exact hp t (ha.trans ht.1)
   · intro t ht
@@ -11238,7 +11238,7 @@ theorem inverted_riccati_le_four
     have hDpos : 0 < 1 + (1 - ε * t) ^ 4 := by positivity
     apply (div_le_iff₀ hDpos).mpr
     have hm := mul_le_mul_of_nonneg_left hy3 (show 0 ≤ 4 * ε by positivity)
-    nlinarith [show 0 ≤ (1 - ε * t) ^ 4 by positivity]
+    linarith [show 0 ≤ (1 - ε * t) ^ 4 by positivity]
 
 /-- The inverted logarithmic derivative remains in `[0,4]`, derived
 directly from the scalar equation and its endpoint conditions. -/
@@ -11353,10 +11353,10 @@ theorem ideal_frame_bounds
   have hUn : 0 ≤ 2 * ε * z * y ^ 3 := by positivity
   have hUlocal : 2 * ε * z * y ^ 3 ≤ 8 * ε * y ^ 3 := by
     have hm := mul_le_mul_of_nonneg_right hzupper (show 0 ≤ 2 * ε * y ^ 3 by positivity)
-    nlinarith
+    linarith
   have hUε : 2 * ε * z * y ^ 3 ≤ 8 * ε := by
     have hm := mul_le_mul_of_nonneg_left hy3 (show 0 ≤ 8 * ε by positivity)
-    nlinarith
+    linarith
   have hB : 1 / 2 ≤ idealFrameDenominator ε y z := by
     unfold idealFrameDenominator
     nlinarith only [hTsmall, hUn]
@@ -11379,7 +11379,7 @@ theorem ideal_frame_bounds
     rw [hNrewrite]
     obtain ⟨hl, hu⟩ := abs_le.mp hDerr
     apply abs_le.mpr
-    constructor <;> nlinarith only [hl, hu, hTn, hTε, hUn, hUε, hε]
+    constructor <;> linarith only [hl, hu, hTn, hTε, hUn, hUε, hε]
   have hA : |idealFrameDenominator ε y z / sqrt (1 + y ^ 4) - 1| ≤
       y ^ 4 + ε ^ 2 * y ^ 2 + 8 * ε * y ^ 3 := by
     have heq : idealFrameDenominator ε y z / sqrt (1 + y ^ 4) - 1 =
@@ -11568,8 +11568,8 @@ theorem forced_variation_of_constants
   dsimp only
   rw [← hWu, ← hWv]
   constructor
-  · nlinarith [congrArg (fun r : ℝ => r * Y t) hW]
-  · nlinarith [congrArg (fun r : ℝ => r * Y₁ t) hW]
+  · linarith [congrArg (fun r : ℝ => r * Y t) hW]
+  · linarith [congrArg (fun r : ℝ => r * Y₁ t) hW]
 
 /-- First displacement component of the scalar fundamental propagator. -/
 def kernel11 (D u u₁ v v₁ : ℝ → ℝ) (t s : ℝ) : ℝ :=
@@ -11698,7 +11698,7 @@ theorem equation30_kernel_bound
         (hfluxU r (hs.trans hr.1)) (hfluxV r (hs.trans hr.1))).2)
   constructor
   · have hb := hlin (D s * V₁ s) (-(D s * U₁ s))
-    have hfirst : D s * V₁ s * U s + -(D s * U₁ s) * V s = 1 := by nlinarith [hW]
+    have hfirst : D s * V₁ s * U s + -(D s * U₁ s) * V s = 1 := by linarith [hW]
     have hsecond : D s * V₁ s * U₁ s + -(D s * U₁ s) * V₁ s = 0 := by ring
     rw [hfirst, hsecond] at hb
     norm_num at hb
@@ -11706,7 +11706,7 @@ theorem equation30_kernel_bound
     congr 2 <;> dsimp [kernel11, kernel21, D] <;> ring
   · have hb := hlin (-(D s * V s)) (D s * U s)
     have hfirst : -(D s * V s) * U s + D s * U s * V s = 0 := by ring
-    have hsecond : -(D s * V s) * U₁ s + D s * U s * V₁ s = 1 := by nlinarith [hW]
+    have hsecond : -(D s * V s) * U₁ s + D s * U s * V₁ s = 1 := by linarith [hW]
     rw [hfirst, hsecond] at hb
     norm_num at hb
     convert! hb using 1
@@ -12115,7 +12115,7 @@ theorem triangular_ray_kernel_bound
   have hq := mul_le_mul_of_nonneg_right hcol2 (abs_nonneg q)
   have hn := mul_le_mul_of_nonneg_right hcol3 (abs_nonneg n)
   unfold norm3
-  nlinarith
+  linarith
 
 /-- The exact triangular ray equations imply a polynomial Duhamel bound. -/
 theorem triangular_ray_forced_bound
@@ -12218,7 +12218,7 @@ theorem triangular_ray_perturbed_bound
       (fun s hs => hforcing s ⟨hs.1, hs.2.trans ht.2⟩)
     rw [intervalIntegral.integral_const_mul] at hi
     have hm := mul_le_mul_of_nonneg_left hi (show 0 ≤ 4 * Θ ^ 2 by positivity)
-    nlinarith [hforced t ht]
+    linarith [hforced t ht]
   have hresult := integral_absorb
     (g := fun t => norm3 (P t) (Q t) (N t))
     (A := 4 * Θ ^ 2 * norm3 (P 0) (Q 0) (N 0)) (K := 4 * Θ ^ 2 * δ)
@@ -12288,7 +12288,7 @@ theorem triangular_ray_difference_bound
   have hinit := mul_le_mul_of_nonneg_left hinitial (show 0 ≤ 4 * Θ ^ 2 by positivity)
   have herr := herror t ht
   simp only [zero_pow (by decide : 2 ≠ 0), mul_zero, sub_zero, add_zero] at herr
-  nlinarith
+  linarith
 
 /-- Entries of the triangular ideal ray generator. -/
 def idealRayEntry (β : ℝ) (i j : Fin 3) : ℝ :=
@@ -12304,7 +12304,7 @@ theorem three_term_bound {a b c p q n e : ℝ}
   have hq := mul_le_mul_of_nonneg_right hb (abs_nonneg q)
   have hn := mul_le_mul_of_nonneg_right hc (abs_nonneg n)
   unfold norm3
-  nlinarith
+  linarith
 
 /-- The ray closeness estimate follows from entrywise coefficient error.
 No closeness of the ray itself is assumed.  The third component stays away
@@ -12364,7 +12364,7 @@ theorem ray_closeness_of_coefficient_error
       · simpa [idealRayEntry] using hclose t ht 2 2
     unfold norm3
     unfold norm3 at hf hg hh
-    nlinarith
+    linarith
   have hΘ0 : 0 ≤ Θ := le_trans zero_le_one hΘ
   have hpow35 : Θ ^ 3 ≤ Θ ^ 5 := pow_le_pow_right₀ hΘ (by norm_num)
   have hpow25 : Θ ^ 2 ≤ Θ ^ 5 := pow_le_pow_right₀ hΘ (by norm_num)
@@ -12375,7 +12375,7 @@ theorem ray_closeness_of_coefficient_error
   have hsm : 4 * Θ ^ 2 * (3 * e) * T ≤ 1 / 2 := by
     have ht := mul_le_mul_of_nonneg_left hT (show 0 ≤ 12 * e * Θ ^ 2 by positivity)
     have hp := mul_le_mul_of_nonneg_left hpow35 (show 0 ≤ 12 * e by positivity)
-    nlinarith
+    linarith
   have hdiff := triangular_ray_difference_bound hβ hβupper hΘ hT0 hT
     (by positivity : 0 ≤ 3 * e) he hsm hPf hQg hNh hfc hgc hhc hforcing hinitial
   intro t ht
@@ -12384,13 +12384,13 @@ theorem ray_closeness_of_coefficient_error
     have h2 := mul_le_mul_of_nonneg_left (show 1 + e ≤ 2 by linarith)
       (show 0 ≤ 96 * e * Θ ^ 5 by positivity)
     have hp : 0 ≤ e * Θ ^ 5 := by positivity
-    nlinarith [hdiff t ht]
+    linarith [hdiff t ht]
   refine ⟨hbound, ?_⟩
   have hNabs : |N t - 1| ≤ 200 * e * Θ ^ 5 := by
     unfold norm3 at hbound
     linarith [abs_nonneg (P t - β * t ^ 2), abs_nonneg (Q t + 2 * β * t)]
   have hn := (abs_le.mp hNabs).1
-  nlinarith
+  linarith
 
 /-- The skew matrix of the moving orthonormal frame in the source. -/
 def frameSkew (B : Fin 3 → Fin 3 → ℝ) (i j : Fin 3) : ℝ :=
@@ -12725,7 +12725,7 @@ theorem velocity_numerator_error
       have ht1 := abs_add_le (P * r0 + Q * r1) (N * r2)
       simp only [abs_mul] at ht0 ht1
       dsimp [r0, r1, r2] at *
-      nlinarith only [h0, h1, h2, ht0, ht1]
+      linarith only [h0, h1, h2, ht0, ht1]
     have hs : |P| + |Q| + |N| ≤ 7 * Θ ^ 2 := by linarith
     have hm := mul_le_mul_of_nonneg_right hs
       (by positivity : 0 ≤ 7 * e * Θ ^ 2 * (|U| + |V|))
@@ -12904,7 +12904,7 @@ theorem velocity_projection_error
           (P / D) * J - (P₀ / D₀) * J₀ := by ring
       rw [hid] at ht
       simp only [abs_mul] at ht
-      nlinarith only [ht, h₁, h₂]
+      linarith only [ht, h₁, h₂]
     have hid : 2 * P * J / D - 2 * P₀ * J₀ / D₀ =
         2 * ((P / D) * J - (P₀ / D₀) * J₀) := by ring
     rw [hid, abs_mul]
@@ -12918,7 +12918,7 @@ theorem velocity_projection_error
     have hm₂ := mul_le_mul_of_nonneg_left hD
       (by positivity : 0 ≤ 72 * ε ^ 2 * Θ ^ 4 * (|U| + |V|))
     nlinarith only [hm₁, hm₂]
-  nlinarith only [hU, hV]
+  linarith only [hU, hV]
 
 /-- The first normalized velocity equation with pressure projection. -/
 noncomputable def velocityFirstRhs
@@ -12987,7 +12987,7 @@ theorem velocity_rhs_error
       (show |(0 : ℝ)| ≤ 2 * Θ ^ 2 by simp; positivity)
     dsimp [J₀]
     simpa only [zero_mul, add_zero, norm3, abs_zero, add_comm] using hh
-  have hD₀ : 1 ≤ D₀ := by dsimp [D₀]; nlinarith [sq_nonneg P₀]
+  have hD₀ : 1 ≤ D₀ := by dsimp [D₀]; linarith [sq_nonneg P₀]
   have hproj := velocity_projection_error (ε := ε) hΘ hρ hd hj hjupper hD hD₀ hP hP₀ hp hq hDD hJ hJ₀
   have hL : 0 ≤ |U| + |V| := add_nonneg (abs_nonneg _) (abs_nonneg _)
   have hnorm : norm3 U V W ≤ 7 * Θ ^ 2 * (|U| + |V|) := by
@@ -13040,7 +13040,7 @@ theorem velocity_rhs_error
     nlinarith only [he2, he4, he6, he7, he8, he11, hε4, hε8,
       mul_nonneg he (pow_nonneg hΘ0 12)]
   have hm := mul_le_mul_of_nonneg_right hcoefficient hL
-  nlinarith only [htU, htV, hu, hv, hproj, hm]
+  linarith only [htU, htV, hu, hv, hproj, hm]
 
 end EulerPacketRay
 
@@ -13514,7 +13514,7 @@ theorem frame_cross_numerator_error
   have hmε := mul_le_mul_of_nonneg_left h24 (by positivity : 0 ≤ 54 * ε ^ 2)
   have hpρ : 0 ≤ 86 * ρ * Θ ^ 4 := by positivity
   have hpε : 0 ≤ 86 * ε ^ 2 * Θ ^ 4 := by positivity
-  nlinarith only [hsum, hsum', hS₀, hS₁, hS₂, hmρ, hmσ, hmσ2, hmε, hpρ, hpε]
+  linarith only [hsum, hsum', hS₀, hS₁, hS₂, hmρ, hmσ, hmσ2, hmε, hpρ, hpε]
 
 /-- The cross numerator bound with every velocity-ratio and parent-action
 estimate derived from ray, state, and matrix coefficient errors. -/
@@ -13868,7 +13868,7 @@ theorem perturbed_target_compression
   have hscale2 : 1 ≤ (β * t ^ 2) ^ 2 := by nlinarith only [hscale]
   have hDupper : rayDenominator ε P Q N ≤ 5 * β ^ 2 * t ^ 4 := by
     unfold rayDenominator
-    nlinarith only [hPsq, hNsq, hεQsq, hscale2]
+    linarith only [hPsq, hNsq, hεQsq, hscale2]
   have hDpos : 0 < rayDenominator ε P Q N := by
     unfold rayDenominator
     have hh : 0 < P ^ 2 := sq_pos_of_pos hPpos
@@ -13915,10 +13915,10 @@ theorem quadratic_form_bound
     have hq := sq_abs q
     have hn := sq_abs n
     unfold norm3
-    nlinarith only [h₁, h₂, h₃, hp, hq, hn]
+    linarith only [h₁, h₂, h₃, hp, hq, hn]
   have hm := mul_le_mul_of_nonneg_left hnorm hG
   unfold quadraticForm3 norm3 at *
-  nlinarith only [h₀, h₁, h₂, ht0, ht1, hm]
+  linarith only [h₀, h₁, h₂, ht0, ht1, hm]
 
 /-- The full normalized compression is the negative shear term plus a
 controlled contribution from the older gradient and the packet error. -/
@@ -13991,7 +13991,7 @@ theorem equation30_target_frame_renewal
   have hJ₀abs : |J₀| ≤ 2 * P₀ := by
     rw [abs_of_pos hJ₀pos]
     exact (div_le_iff₀ hP₀pos).mp hJ₀upper
-  have hD₀ : 1 ≤ 1 + P₀ ^ 2 := by nlinarith [sq_nonneg P₀]
+  have hD₀ : 1 ≤ 1 + P₀ ^ 2 := by linarith [sq_nonneg P₀]
   have hroot : sqrt (1 + P₀ ^ 2) ≤ 2 * P₀ := by
     have hh := sq_sqrt (by positivity : 0 ≤ 1 + P₀ ^ 2)
     have hn := sqrt_nonneg (1 + P₀ ^ 2)
@@ -14240,7 +14240,7 @@ theorem frame_renewal_order40
   constructor
   · have hh := hrenew.1
     dsimp [P₀] at hAbound
-    nlinarith only [hh, hAbound]
+    linarith only [hh, hAbound]
   · have hh := hrenew.2
     exact hh.trans (by dsimp [P₀] at hBbound; nlinarith only [hBbound])
 

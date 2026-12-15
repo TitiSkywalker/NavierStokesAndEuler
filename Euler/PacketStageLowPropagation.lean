@@ -63,11 +63,11 @@ theorem ratio_absorption (r : ℝ) (hr : 0 ≤ r)
     exact h.trans (by linarith only [S.delta_small])
   have hM : 1 ≤ 2*gradientConstant*previousShear S.J S.X n := by
     have h := mul_le_mul_of_nonneg_left (S.previousShear_one n) gradient_nonneg
-    nlinarith only [gradient_properties.1,h]
+    linarith only [gradient_properties.1,h]
   have hgrad : shear S.J S.X n*r ≤
       2*gradientConstant*previousShear S.J S.X n*shear S.J S.X n*r := by
     have h := mul_le_mul_of_nonneg_right hM (mul_nonneg (zero_le_one.trans (S.shear_one n)) hr)
-    nlinarith only [h]
+    linarith only [h]
   have hg : shear S.J S.X n*r+(frequency S.J S.X n)^(-(1/4 : ℝ)) ≤ 1 := by
     linarith only [hgrad,hbad,hsum]
   have hh : 2*gradientConstant*previousShear S.J S.X n*shear S.J S.X n*r+
@@ -97,7 +97,7 @@ theorem next_frame_bounds :
     have h2 := mul_le_mul_of_nonneg_right hCH (sq_nonneg (previousShear S.J S.X n))
     have h3 := mul_nonneg (sq_nonneg frameConstant)
       (show 0 ≤ 1+2*previousShear S.J S.X n by positivity)
-    nlinarith only [h1,h2,h3]
+    linarith only [h1,h2,h3]
 
 theorem coupling_step (a : ℝ)
     (h : |a/P.frame.a-1| ≤ renewalCost S.J S.D 4 c frameConstant S.X n) :

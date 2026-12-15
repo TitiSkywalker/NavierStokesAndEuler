@@ -37,7 +37,7 @@ def oneAddNormSqMul : ComplexTest →L[ℂ] ComplexTest :=
 @[simp] theorem oneAddNormSqMul_apply (ψ : ComplexTest) (ξ : Space) :
     oneAddNormSqMul ψ ξ = ((1 + ‖ξ‖ ^ 2 : ℝ) : ℂ) * ψ ξ := by
   have hnorm : ‖ξ‖ ^ 2 = (ξ 0) ^ 2 + (ξ 1) ^ 2 + (ξ 2) ^ 2 := by
-    simp [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_succ, Real.norm_eq_abs, sq_abs, add_assoc]
+    simp [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_succ, sq_abs, add_assoc]
   simp only [oneAddNormSqMul, _root_.add_apply,
     ContinuousLinearMap.id_apply, ContinuousLinearMap.comp_apply, coordinateMul_apply]
   rw [hnorm]

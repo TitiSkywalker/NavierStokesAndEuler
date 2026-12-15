@@ -214,7 +214,7 @@ theorem integral_tensorDiff_divergence_mul {u v : VelocityField} {t : ℝ}
   rw [integral_finsetSum _ (fun i _ => hi i), ← Finset.sum_neg_distrib]
   apply Finset.sum_congr rfl
   intro i _
-  simpa only [spatialPartial, mul_comm] using
+  simpa only [mul_comm] using
     CompactEnergy.integral_mul_partial hψ (tensorDiff_contDiff hu hv k i) hcψ i
 
 /-- Testing the conservative equation against a compact scalar test transfers

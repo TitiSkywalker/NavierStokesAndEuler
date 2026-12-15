@@ -44,7 +44,7 @@ theorem orderZeroSource_uniform {s : ℕ} (hs : 6 ≤ s) (N : ℕ) (hN : N+6 ≤
       weightedCoefficient period K0 6 N ρ+
       2*(∑ i : Fin 3, weightedCoefficient period (K i) 6 N ρ)*productConstant period 3*weightedNorm period 6 N ρ z ≤
       productConstant period 3*B1+A0+2*A2*productConstant period 3*B0 := by
-    nlinarith only [hlin]
+    linarith only [hlin]
   exact h.trans (add_le_add (add_le_add hR (mul_le_mul_of_nonneg_right hlin' hE))
     (mul_le_mul_of_nonneg_right hquad (sq_nonneg _)))
 

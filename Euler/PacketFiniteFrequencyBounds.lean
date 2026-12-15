@@ -29,7 +29,7 @@ theorem remainder_low_high_le (k B C₂ : ℝ) (hk : 0 < k) (hB4 : B^4 ≤ k) :
     (k⁻¹)^2*C₂+2*B*(k⁻¹*B)^3 ≤ (C₂+2)/k^2 := by
   have he : (k⁻¹)^2*C₂+2*B*(k⁻¹*B)^3 = (C₂+2*B^4/k)/k^2 := by
     field_simp
-  have ht : 2*B^4/k ≤ 2 := (div_le_iff₀ hk).mpr (by nlinarith)
+  have ht : 2*B^4/k ≤ 2 := (div_le_iff₀ hk).mpr (by linarith)
   rw [he]
   exact div_le_div_of_nonneg_right (by linarith) (sq_nonneg k)
 

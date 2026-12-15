@@ -52,7 +52,7 @@ theorem shift_hasDerivAt (M : ℝ) (v Y : E) (u : ℝ) :
   unfold shift
   have h := (hasDerivAt_id u).prodMk
     ((hasDerivAt_const u Y).add (((hasDerivAt_id u).const_mul M).smul_const v))
-  simpa only [shift, Pi.add_apply, id_eq, mul_one, zero_add] using h
+  simpa only [Pi.add_apply, id_eq, mul_one, zero_add] using h
 
 theorem shift_continuous (M : ℝ) (v Y : E) : Continuous (shift M v Y) :=
   continuous_iff_continuousAt.mpr fun u => (shift_hasDerivAt M v Y u).continuousAt

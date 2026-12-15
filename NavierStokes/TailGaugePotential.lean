@@ -39,7 +39,7 @@ theorem radialNormalize_contDiffAt {K : Point → ℝ} {p : Point} {n : WithTop 
 theorem radial_slice_hasDerivAt {K : Point → ℝ} {p : Point}
     (hK : DifferentiableAt ℝ K p) :
     HasDerivAt (fun s => K (p.1, (s, p.2.2))) (AxisymmetricFields.partialS K p) p.2.1 := by
-  simpa only [AxisymmetricFields.partialS, Prod.eta, Function.comp_def, one_smul, id_eq] using
+  simpa only [AxisymmetricFields.partialS, Function.comp_def, one_smul, id_eq] using
     hK.hasFDerivAt.comp_hasDerivAt p.2.1
       ((hasDerivAt_const p.2.1 p.1).prodMk
         ((hasDerivAt_id p.2.1).prodMk (hasDerivAt_const p.2.1 p.2.2)))
@@ -246,7 +246,7 @@ theorem potential_eq_heatPotential {a : ℕ → ℕ} (ha : StrictMono a) {h C R 
   have hK := gaugedSwirl_eq_heatPrimitive ha hh hh1 hd hext hheat
     (p := AxisymmetricFields.profilePoint w.1 w.2) ht hs hseg
   simp only [potential, AxisymmetricFields.potential, AxisymmetricFields.profilePoint,
-    hH, mul_zero, zero_smul, zero_add, heatPotential] at *
+    hH, mul_zero, zero_smul, zero_add] at *
   exact congrArg (fun r : ℝ => r • coordinateVector 2) hK
 
 /-- A single full spacetime neighborhood places every point of the radial
@@ -295,7 +295,7 @@ theorem exists_terminal_segment_neighborhood {h R : ℝ}
     calc
       R * SimilarityProfile.q h (w.1, (r, w.2 2)) ≤ R * b :=
         mul_le_mul_of_nonneg_left hqb.le hR
-      _ < c := by nlinarith
+      _ < c := by linarith
       _ ≤ r := hcr
 
 /-- An explicit smooth ambient extension of the gauge-corrected potential

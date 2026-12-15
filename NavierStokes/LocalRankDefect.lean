@@ -294,7 +294,7 @@ theorem axialDefect_update_on (n : ℕ) {p : P} (hp : p ∈ U) :
   have hrl := leadingRadial_localShell ha hU hb hh hop
   have hrr := actualRadialError_localShell ha hU hb hm hh hop W hW
   unfold axialDefect
-  simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+  simp only [Pi.sub_apply, Pi.smul_apply]
   rw [axialAxial_update_split, radial_update_split,
     barMoment_add_on hU (hz0.add hzl) hzr 1 n hp, barMoment_add_on hU hz0 hzl 1 n hp,
     barMoment_add_on hU (hr0.add hrl) hrr 2 n hp, barMoment_add_on hU hr0 hrl 2 n hp]
@@ -357,7 +357,7 @@ theorem mul (hf : IsSlowOn U f) (hg : IsSlowOn U g) : IsSlowOn U (f * g) := by
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] in
 theorem smul (hf : IsSlowOn U f) (c : ℝ) : IsSlowOn U (c • f) := by
   intro n R p hp Y
-  simp only [Pi.smul_apply, smul_eq_mul, slowSlice, hf n R p hp Y]
+  simp only [Pi.smul_apply, slowSlice, hf n R p hp Y]
 
 end IsSlowOn
 
@@ -808,7 +808,7 @@ theorem RankGeometry.increment_bounds
       (fun n => PressureStream.streamBeta axial (VariableGaugeMean.rankPotential g r c u n)) := by
     have he := (hp.directional (0, axial)).map (-ContinuousLinearMap.id ℝ ℝ)
     simp only [
-      _root_.neg_apply, ContinuousLinearMap.id_apply] at he ⊢
+      _root_.neg_apply] at he ⊢
     exact he
   constructor
   · simpa only [VariableGaugeMean.rankIncrementState, streamBeta_smul, smul_eq_mul] using hb.band_smul heps

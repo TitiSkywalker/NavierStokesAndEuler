@@ -45,7 +45,7 @@ theorem withCarrier_eq {a b : CorrectionState.HarmonicBlock D}
     (hangular : b.angularFrequency = a.angularFrequency) : withCarrier a b = b := by
   cases a
   cases b
-  simp only [withCarrier] at *
+  simp only at *
   cases hfrequency
   cases hphase
   cases hangular

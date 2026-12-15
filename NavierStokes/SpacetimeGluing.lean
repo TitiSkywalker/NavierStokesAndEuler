@@ -66,8 +66,7 @@ theorem directional_commute {s : Set SpaceTime} {f : SpaceTime → V}
     (hs z hz) hd (differentiableWithinAt_const w)
   unfold directional
   rw [hv, hw]
-  simp only [fderivWithin_const_apply, ContinuousLinearMap.comp_zero, zero_add,
-    ContinuousLinearMap.flip_apply]
+  simp only [fderivWithin_const_apply, ContinuousLinearMap.comp_zero, zero_add]
   exact ((hf z hz).isSymmSndFDerivWithinAt
     (by simp [minSmoothness_of_isRCLikeNormedField])
     hs (hregular hz) hz).eq w v

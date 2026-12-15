@@ -185,7 +185,7 @@ theorem uniform_tilt_cone_margin {X : Type*} [TopologicalSpace X]
   refine ⟨ε, hε, fun x hx r hr θ => ?_⟩
   obtain ⟨θ₀, hθ₀, heq⟩ := (solvedTilt_periodic (m x) d (p₂ x) r).exists_mem_Ico₀ period_pos θ
   have hbound := hb (x, r, θ₀) ⟨hx, hr, ⟨hθ₀.1, hθ₀.2.le⟩⟩
-  dsimp [P, J, t] at hbound
+  dsimp [P, J] at hbound
   rw [heq]
   linarith
 

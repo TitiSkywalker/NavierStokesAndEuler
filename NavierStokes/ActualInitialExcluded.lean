@@ -577,7 +577,7 @@ theorem gaussianLength_near (l : SignedLabel B N0) (n : ℕ) (hn : near l n) :
     ChartScales.slotLength ActualPrimary.slots.radius ActualPrimary.h (BaseChartJets.cellBand l.2) at hl
   change _ ≤ ChartScales.slotLength ActualPrimary.slots.radius ActualPrimary.h (BaseChartJets.cellBand l.2)
   unfold gaussianLengthLower
-  nlinarith [mul_le_mul_of_nonneg_left hs ActualPrimary.slots.radius_pos.le]
+  linarith [mul_le_mul_of_nonneg_left hs ActualPrimary.slots.radius_pos.le]
 
 /-- Outside the active finite band window the copied field is identically
 zero. The auxiliary length merely makes the global index bookkeeping total. -/
@@ -829,7 +829,7 @@ theorem chartGaussian_germ (l : SignedLabel B N0) (n : ℕ) (k : TorusInverse.Fr
     (chartCutoff_germ l n k hc).fderiv
   filter_upwards [hd, ActualPrimaryDynamics.amplitude_germ l.1 l.2 n k hc] with y hy ha
   simp only [chartGaussian, LinearWaveBounds.excludedSlotError, LinearWaveBounds.GraphDirections.Dfast,
-    LinearWaveBounds.GraphDirections.fastField, HarmonicCalculus.along, Pi.zero_apply, smul_zero,
+    HarmonicCalculus.along, Pi.zero_apply, smul_zero,
     add_zero, hy, ha]
   change fderiv ℝ (fun y => ActualPrimary.gaussian l.2 (ActualPrimaryDynamics.copyPoint l.1 l.2 n k y)) y
     ((PrimaryResidualClass.directions (ActualPrimary.commonContext B)).fastField n y) •
@@ -1041,7 +1041,7 @@ theorem pressureAlias_all_gains_of_cumulative (d : ActualInitialMean.PrimaryData
   have hW : ∀ i j, MeanClass strip 1 ((ActualInitialMean.ranked B N0).covariance i j) := by
     intro i j
     simp only [CorrectionState.State.covariance, ActualInitialMean.ranked,
-      ActualInitialMean.temporal, ActualInitialMean.primary, VariableGaugeMean.rankStageState,
+      ActualInitialMean.temporal, VariableGaugeMean.rankStageState,
       VariableGaugeMean.temporalStageState, VariableGaugeMean.reconstructState,
       CorrectionState.State.addIncrement, add_zero]
     exact d.covariance i j

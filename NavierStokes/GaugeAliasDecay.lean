@@ -341,7 +341,7 @@ theorem localBandJets_compactAlias_gain {coord a b d α κ B : ℝ} (U : SlowReg
   obtain ⟨p, hpnat⟩ := exists_nat_gt ((β - α) / κ)
   have horder : β ≤ α + κ * (p : ℝ) := by
     have hh := (div_lt_iff₀ hκ).mp hpnat
-    nlinarith
+    linarith
   intro m
   obtain ⟨K, hK, hbK⟩ := compactAlias_finiteJets_local U ha hab hd direction m p
   obtain ⟨C, hC, k, hbC⟩ := hsource (m + 6 * p + 4)
@@ -573,7 +573,7 @@ theorem meanClass_fastAtIndex (s : StripData (Point Plane)) {h α : ℝ} (hh : 0
     MeanClass s α (fun n => MeanChartCompatibility.fastAtIndex h n (index n) (f n)) := by
   have hd := hf.directional ((0 : ℝ), ((0 : Plane), vector .temporal))
   have hb := hd.band_smul (actual_fast_coefficient_bandBound s hh index D hgap)
-  simp only [add_zero, smul_eq_mul] at hb ⊢
+  simp only [add_zero] at hb ⊢
   exact hb
 
 end ClassConclusions

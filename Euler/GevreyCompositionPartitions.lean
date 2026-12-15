@@ -35,7 +35,7 @@ lemma sum_partSize_succ_sq_le (c : OrderedFinpartition n) :
       apply Finset.sum_le_sum
       intro i _
       have hi : (c.partSize i : ℝ) ≤ n := by exact_mod_cast c.partSize_le i
-      nlinarith [mul_nonneg (sub_nonneg.mpr hi) (show 0 ≤ (c.partSize i : ℝ) + 1 by positivity)]
+      linarith [mul_nonneg (sub_nonneg.mpr hi) (show 0 ≤ (c.partSize i : ℝ) + 1 by positivity)]
     _ = ((n : ℝ) + 1) * ((n : ℝ) + c.length) := by
       rw [← Finset.mul_sum, Finset.sum_add_distrib, sum_partSize_real]
       simp
@@ -86,7 +86,7 @@ lemma partitionWeight_extendLeft (x : ℝ) (c : OrderedFinpartition n) :
       (x * ((c.length : ℝ) + 1)^2) * partitionWeight x c := by
   simp only [partitionWeight, OrderedFinpartition.extendLeft_length,
     factorialProduct_extendLeft, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add,
-    Nat.cast_one, pow_succ]
+    Nat.cast_one]
   ring
 
 lemma partitionWeight_extendMiddle (x : ℝ) (c : OrderedFinpartition n) (i : Fin c.length) :

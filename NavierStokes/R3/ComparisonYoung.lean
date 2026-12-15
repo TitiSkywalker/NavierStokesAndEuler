@@ -62,9 +62,9 @@ theorem exists_shifted_rpow_absorption {C δ p : ℝ}
   intro A hA
   have hboundA := hbound (A + 1) (by linarith)
   have hsquare : (A + 1) ^ 2 ≤ 2 * A ^ 2 + 2 := by
-    nlinarith [sq_nonneg (A - 1)]
+    linarith [sq_nonneg (A - 1)]
   have hscaled := mul_le_mul_of_nonneg_left hsquare (half_pos hδ).le
-  nlinarith
+  linarith
 
 /-- Dividing the shifted estimate by a radius at least one preserves the
 arbitrarily small square coefficient and makes the constant decay as `1 / R`. -/
@@ -82,7 +82,7 @@ theorem exists_scaled_shifted_rpow_absorption {C δ p : ℝ}
   have hquadratic := mul_le_mul_of_nonneg_left hInv1
     (mul_nonneg hδ.le (sq_nonneg A))
   simp only [div_eq_mul_inv]
-  nlinarith
+  linarith
 
 /-- The pressure and transport cutoff remainders are controlled by one shifted
 subquadratic power. The estimate retains the full factor `1 / R`. -/
@@ -112,7 +112,7 @@ theorem cutoff_expression_le {C A R : ℝ}
     have hone := Real.one_le_rpow hB1 (by norm_num : (0 : ℝ) ≤ 1 / 2)
     linarith
   have hlinear : R⁻¹ * A + R ^ (-2 : ℝ) ≤ R⁻¹ * (A + 1) := by
-    nlinarith
+    linarith
   have hlinear0 : 0 ≤ R⁻¹ * A + R ^ (-2 : ℝ) :=
     add_nonneg (mul_nonneg hInv hA) (Real.rpow_nonneg hRpos.le _)
   have hprod : (A + 1) ^ (1 / 2 : ℝ) * (A + 1) =
@@ -140,7 +140,7 @@ theorem cutoff_expression_le {C A R : ℝ}
     (mul_le_mul hR74 hthreeQuarters (Real.rpow_nonneg hx _) hInv) hC
   have hterm3 := mul_le_mul_of_nonneg_left hthreeHalves (mul_nonneg hC hInv)
   simp only [div_eq_mul_inv]
-  nlinarith only [hterm1, hterm2, hterm3]
+  linarith only [hterm1, hterm2, hterm3]
 
 /-- Scalar Young absorption of all cutoff remainders. The same nonnegative
 constant works for every nonnegative gradient norm and every radius at least

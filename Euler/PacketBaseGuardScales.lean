@@ -44,8 +44,7 @@ theorem baseHorizon_tendsto_zero (J : ℕ) : Tendsto (baseHorizon J) atTop (𝓝
   norm_num only [show (2-1000/2 : ℝ)= -498 by norm_num] at h
   exact h
 
-theorem baseRadius_tendsto_zero : Tendsto baseRadius atTop (𝓝 0) := by
-  exact tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1000)
+theorem baseRadius_tendsto_zero : Tendsto baseRadius atTop (𝓝 0) := tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1000)
 
 theorem baseGuardCost_tendsto_zero (J : ℕ) (K Be CM Cboundary : ℝ) :
     Tendsto (baseGuardCost J K Be CM Cboundary) atTop (𝓝 0) := by

@@ -53,7 +53,7 @@ theorem slow_high_high_high (γ H : ℝ) (hγ : 0 ≤ γ) (hγH : γ ≤ H) (hH 
     highScale γ H i*highScale γ H j ≤ highScale γ H p := by
   have hH0 : 0 ≤ H := le_trans zero_le_one hH
   have hh : H ≤ H^2 := by nlinarith
-  have hγ2 : γ^2 ≤ γ*H^2 := by nlinarith [mul_nonneg hγ (sub_nonneg.mpr (hγH.trans hh))]
+  have hγ2 : γ^2 ≤ γ*H^2 := by linarith [mul_nonneg hγ (sub_nonneg.mpr (hγH.trans hh))]
   calc
     _ = γ^2*(meanScale H i*meanScale H j) := by unfold highScale; ring
     _ ≤ (γ*H^2)*(meanScale H i*meanScale H j) :=

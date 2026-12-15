@@ -42,13 +42,13 @@ theorem liftedInputRadius_packet (R ρ : ℝ) (_hR : 0 ≤ R) (hρ : 0 < ρ) :
     ‖coordinateEquiv.symm.toContinuousLinearMap‖ * R ≤ liftedInputRadius R ρ := by
   have h := mul_nonneg (norm_nonneg coordinateEquiv.symm.toContinuousLinearMap) (inv_nonneg.mpr hρ.le)
   dsimp [liftedInputRadius]
-  nlinarith
+  linarith
 
 theorem liftedInputRadius_error (R ρ : ℝ) (hR : 0 ≤ R) :
     ‖coordinateEquiv.symm.toContinuousLinearMap‖ * ρ⁻¹ ≤ liftedInputRadius R ρ := by
   have h := mul_nonneg (norm_nonneg coordinateEquiv.symm.toContinuousLinearMap) hR
   dsimp [liftedInputRadius]
-  nlinarith
+  linarith
 
 private theorem jet_envelope_mono {C D R S : ℝ} (hD : 0 ≤ D) (hR : 0 ≤ R)
     (hCD : C ≤ D) (hRS : R ≤ S) (n : ℕ) :

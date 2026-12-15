@@ -112,7 +112,7 @@ theorem accelerationField_memLp_and_bound (B R C S C₁ S₁ : ℝ)
   refine ⟨hacc,?_⟩
   have hreal' : (eLpNorm (fun q => jetSeries P (accelerationField T A A₁ t) q n)
       2 (liftMeasure P)).toReal ≤ (eLpNorm v 2 (liftMeasure P)).toReal+(eLpNorm w 2 (liftMeasure P)).toReal := by
-    simpa only [Fin.sum_univ_two,H,ite_true,Fin.isValue,one_ne_zero,ite_false,eLpNorm_norm] using hreal
+    simpa only [Fin.sum_univ_two,H,ite_true,one_ne_zero,ite_false,eLpNorm_norm] using hreal
   have hn₁ : (eLpNorm v 2 (liftMeasure P)).toReal ≤ C₁*majorant U 0 n := by
     apply (hNorm₁ t n).trans
     simpa only [majorant,Nat.add_zero,mul_assoc] using

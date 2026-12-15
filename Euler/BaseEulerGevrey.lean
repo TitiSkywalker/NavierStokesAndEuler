@@ -22,7 +22,7 @@ theorem coordinate_norm_le (i : Fin 3) : ‖(EuclideanSpace.proj i : Space →L[
 theorem coordinate_bound_on_ball (i : Fin 3) (x : Space) (hx : ‖x‖ ≤ 2) (n : ℕ) :
     ‖iteratedFDeriv ℝ n (fun y : Space => y i) x‖ ≤ 2*majorant 256 0 n := by
   apply (linear_bound_on_ball (EuclideanSpace.proj i) 2 256 (by norm_num) (by norm_num) x hx n).trans
-  exact mul_le_mul_of_nonneg_right (by nlinarith [coordinate_norm_le i])
+  exact mul_le_mul_of_nonneg_right (by linarith [coordinate_norm_le i])
     (majorant_nonneg 256 (by norm_num) 0 n)
 
 theorem linear_coordinate_bound_on_ball (L : Space →L[ℝ] Space) (i : Fin 3)

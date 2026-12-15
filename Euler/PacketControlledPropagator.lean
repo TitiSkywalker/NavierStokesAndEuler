@@ -50,7 +50,7 @@ theorem controlled_velocity_propagator_within
   have hΘ0 : 0 ≤ Θ := by linarith only [hΘ]
   have hgeom : 10000*e*Θ^5 ≤ 1 := by
     have hh := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hΘ (by decide : 5 ≤ 21)) he
-    nlinarith only [hsmall, hh, mul_nonneg he (pow_nonneg hΘ0 21)]
+    linarith only [hsmall, hh, mul_nonneg he (pow_nonneg hΘ0 21)]
   have hcontrol := ray_controlled_velocity_error_within (sq_nonneg σ) hσ2 hΘ hT0 hT
     he hε hεe hgeom hRc hP hQ hN hRclose hAclose hCclose hrayInitial
   have hPc : ContinuousOn P (Icc 0 T) := fun t ht => (hP t ht).continuousWithinAt
@@ -62,7 +62,7 @@ theorem controlled_velocity_propagator_within
     intro t ht
     linarith only [(hcontrol t ht).1.2]
   obtain ⟨hU₁c, hV₁c⟩ := continuousOn_velocity_rhs (ε := ε) hAc hCc hPc hQc hNc hUc hVc hNne
-  have hs : 40*(200000*e)*Θ^21 ≤ 1 := by nlinarith only [hsmall]
+  have hs : 40*(200000*e)*Θ^21 ≤ 1 := by linarith only [hsmall]
   have hprop := velocity_propagator_bound_within hσ hσsmall hΘ hT0 hT
     (show 0 ≤ 200000*e by positivity) hs (fun t _ => hF t) (fun t _ => hG t)
     (fun t _ => hfluxF t) (fun t _ => hfluxG t) hF0 hF₁0 hG₁0 hU hV hU₁c hV₁c

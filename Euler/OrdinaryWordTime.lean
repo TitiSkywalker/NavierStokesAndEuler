@@ -62,8 +62,7 @@ theorem wordEnergy_continuous (A : K → SmoothL2Field Space)
   intro n _
   apply continuous_finsetSum
   intro w _
-  have hc : Continuous (fun t => (wordField (A t) w).toLp) := by
-    exact (ordinaryWordPath A hA w).continuous.congr (ordinaryWordPath_apply A hA w)
+  have hc : Continuous (fun t => (wordField (A t) w).toLp) := (ordinaryWordPath A hA w).continuous.congr (ordinaryWordPath_apply A hA w)
   exact hc.norm.pow 2
 
 variable (T : ℝ) (hT : 0 ≤ T)

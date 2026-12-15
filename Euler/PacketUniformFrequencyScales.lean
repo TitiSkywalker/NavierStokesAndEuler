@@ -67,7 +67,7 @@ theorem frequency_monotone (J : ℕ) (hJ : 2 ≤ J) (X : ℝ) (hX : 0 ≤ X) :
       rw [scaleSequence_succ]
       exact mul_nonneg (sq_nonneg _) ih
   have hbase : ((J+n : ℕ) : ℝ)+1 ≤ ((J+n : ℕ) : ℝ)^2 := by
-    nlinarith only [hj,sq_nonneg (((J+n : ℕ) : ℝ)-2)]
+    linarith only [hj,sq_nonneg (((J+n : ℕ) : ℝ)-2)]
   have hp := pow_le_pow_left₀ (show 0 ≤ ((J+n : ℕ) : ℝ)+1 by positivity) hbase 2
   have hm := mul_le_mul_of_nonneg_left hp (hxall n)
   unfold frequency
@@ -76,7 +76,7 @@ theorem frequency_monotone (J : ℕ) (hJ : 2 ≤ J) (X : ℝ) (hX : 0 ≤ X) :
   have hcast : ((J+(n+1) : ℕ) : ℝ)=((J+n : ℕ) : ℝ)+1 := by push_cast; ring
   rw [hcast]
   apply (div_le_div_iff₀ (pow_pos hjp 2) (by positivity)).mpr
-  nlinarith only [hm]
+  linarith only [hm]
 
 theorem frequency_zero_tendsto_atTop (J : ℕ) (hJ : 1 ≤ J) :
     Tendsto (fun X : ℝ => frequency J X 0) atTop atTop := by

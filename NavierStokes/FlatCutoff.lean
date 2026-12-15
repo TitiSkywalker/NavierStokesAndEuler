@@ -104,8 +104,7 @@ theorem polynomialEdge_hasDerivAt {c : ℝ} (hc : 0 < c) (p : ℝ[X]) (x : ℝ) 
     have hexp := (((hinv.pow 2).const_mul (-c)).exp)
     have hprod := hpoly.mul hexp
     convert! hprod.congr_of_eventuallyEq ?_ using 1
-    · simp [polynomialEdge, derivativePolynomial, edge_of_pos c hx, inv_pow,
-        div_eq_mul_inv]
+    · simp [polynomialEdge, derivativePolynomial, edge_of_pos c hx, div_eq_mul_inv]
       ring
     · filter_upwards [lt_mem_nhds hx] with y hy
       simp [polynomialEdge, edge_of_pos c hy, div_eq_mul_inv, inv_pow]

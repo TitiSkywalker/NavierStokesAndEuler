@@ -47,7 +47,7 @@ theorem velocity_speed_unbounded {u : VelocityField} {l : ℝ}
   have hts : t ≤ s := by
     have hprod : (t - 1) * (l ^ 2 - 1) ≤ 0 :=
       mul_nonpos_of_nonpos_of_nonneg (by linarith [ht.2]) (by linarith)
-    have hd : t - 1 ≤ (t - 1) / l ^ 2 := (le_div_iff₀ hq).2 (by nlinarith)
+    have hd : t - 1 ≤ (t - 1) / l ^ 2 := (le_div_iff₀ hq).2 (by linarith)
     dsimp [s]
     linarith
   have hclock : clock l s = t := by

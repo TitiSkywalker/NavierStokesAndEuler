@@ -66,11 +66,11 @@ theorem physical_tangent_propagator
   change 8000000*e*Θ^21 ≤ 1 at hsmall
   have heΘ : e ≤ e*Θ^21 := by
     simpa only [mul_one] using mul_le_mul_of_nonneg_left (one_le_pow₀ hΘ : 1 ≤ Θ^21) he
-  have heSmall : e ≤ 1 := by nlinarith only [hsmall, heΘ, he]
+  have heSmall : e ≤ 1 := by linarith only [hsmall, heΘ, he]
   have hpow : e*Θ^5 ≤ e*Θ^21 :=
     mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hΘ (by decide : 5 ≤ 21)) he
   have hsmallRay : 400*(4*e)*Θ^5 ≤ 1 := by
-    nlinarith only [hsmall, hpow, mul_nonneg he (pow_nonneg hΘ0 5)]
+    linarith only [hsmall, hpow, mul_nonneg he (pow_nonneg hΘ0 5)]
   have ha0 : 0 < a := by linarith
   have hσsq : σ^2 ≤ 1 := by nlinarith only [hσ, hσsmall]
   have herr := physical_matrix_errors ha hε hΘ hG hd heSmall hmap hBd hmd hvd hm0 hv0 hmv
@@ -146,9 +146,9 @@ theorem physical_tangent_propagator
   have hε1 : ε ≤ 1 := herr.1.trans heSmall
   have hρ0 : 0 ≤ 800*e*Θ^5 := by positivity
   have hρ : 800*e*Θ^5 ≤ 1/2 := by
-    nlinarith only [hsmall, hpow, mul_nonneg he (pow_nonneg hΘ0 5)]
+    linarith only [hsmall, hpow, mul_nonneg he (pow_nonneg hΘ0 5)]
   have hrt : norm3 (Rp t 0-σ^2*t^2) (Rp t 1+2*σ^2*t) (Rp t 2-1) ≤ 800*e*Θ^5 := by
-    nlinarith only [(hnear t htT).1]
+    linarith only [(hnear t htT).1]
   have hPt : |Rp t 0-σ^2*t^2| ≤ 800*e*Θ^5 := by
     dsimp [norm3] at hrt
     linarith only [hrt, abs_nonneg (Rp t 1+2*σ^2*t), abs_nonneg (Rp t 2-1)]
@@ -163,11 +163,11 @@ theorem physical_tangent_propagator
   have ht2 : t^2 ≤ Θ^2 := (sq_le_sq₀ htT.1 hΘ0).mpr htΘ
   have hP₀ : |σ^2*t^2| ≤ Θ^2 := by
     rw [abs_of_nonneg (by positivity : 0 ≤ σ^2*t^2)]
-    nlinarith only [mul_le_mul_of_nonneg_right hσsq (sq_nonneg t), ht2]
+    linarith only [mul_le_mul_of_nonneg_right hσsq (sq_nonneg t), ht2]
   have hQ₀ : |-2*σ^2*t| ≤ 2*Θ^2 := by
     rw [abs_mul, abs_mul, abs_of_nonneg (sq_nonneg σ), abs_of_nonneg htT.1]
     norm_num only [abs_neg, abs_of_nonneg (by norm_num : (0:ℝ) ≤ 2)]
-    nlinarith only [mul_le_mul_of_nonneg_right hσsq htT.1, htΘ, hΘ, sq_nonneg (Θ-1)]
+    linarith only [mul_le_mul_of_nonneg_right hσsq htT.1, htΘ, hΘ, sq_nonneg (Θ-1)]
   have hfinish := physical_velocity_le_scaled_state m v r w hs₀ hε hε1
     (hm0 _ htimeT) (hv0 _ htimeT) (hmv _ htimeT) (hpair t htT) hΘ hρ0 hρ hP₀ hQ₀ hPt hQt hNt
   have hstart := scaled_pair_le_physical_norm m v w hε hε1 (hm0 _ htimeS) (hv0 _ htimeS) (hmv _ htimeS)

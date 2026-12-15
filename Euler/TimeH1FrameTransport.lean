@@ -70,7 +70,7 @@ theorem norm_le_transportCost_productDerivative (v : TimeLp T U) :
       coordinateDerivative_norm T Q Q₁ c hc hQ hT _
     _ ≤ transportCost T Q Q₁ c * ‖productDerivative T hT Q Q₁ v‖ := by
       unfold transportCost
-      nlinarith only [norm_nonneg (productDerivative T hT Q Q₁ v)]
+      linarith only [norm_nonneg (productDerivative T hT Q Q₁ v)]
 
 include hc hQ hd in
 /-- A quantitative lower bound for the transported kinetic energy. -/

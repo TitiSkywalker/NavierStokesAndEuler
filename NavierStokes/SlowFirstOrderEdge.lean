@@ -402,7 +402,7 @@ theorem physicalChi_hasDerivAt_z (d : TailData) {p : PhysicalPoint} (ht : p.1 < 
     _ = q d.h p ^ (-CoordinateAlgebra.D d.h - CoordinateAlgebra.D d.h) *
         CoordinateAlgebra.axialCoeff (-CoordinateAlgebra.D d.h) d.h (eta d.h p)
           0 (profileChi d (eta d.h p)) 0 (deriv (profileChi d) (eta d.h p)) := by
-      simpa only [Function.comp_apply, Prod.eta, mul_comm, mul_left_comm, mul_assoc] using he
+      simpa only [Function.comp_apply, Prod.eta, mul_left_comm, mul_assoc] using he
     _ = _ := by
       rw [show -CoordinateAlgebra.D d.h - CoordinateAlgebra.D d.h =
         -2 * CoordinateAlgebra.D d.h by ring]

@@ -60,7 +60,7 @@ theorem clm_apply_memLp_and_bound
     apply Finset.sum_le_sum
     intro j hj
     exact mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_left (hb j (by simpa using (Nat.le_of_lt_succ (Finset.mem_range.mp hj))) x)
+      (mul_le_mul_of_nonneg_left (hb j ((Nat.le_of_lt_succ (Finset.mem_range.mp hj))) x)
         (Nat.cast_nonneg _)) (norm_nonneg _)
   obtain ⟨hprod,hn⟩ := finite_domination μ (Finset.range (n+1)) _ hm H hH hdom
   refine ⟨hprod,hn.trans ?_⟩

@@ -55,8 +55,7 @@ def spatialCurl (A : VelocityField) : VelocityField :=
 theorem mixed_partial_symmetry {A : Space → Space} {x : Space}
     (hA : ContDiffAt ℝ 2 A x) (i j : Fin 3) :
     fderiv ℝ (fderiv ℝ A) x (coordinateVector i) (coordinateVector j) =
-      fderiv ℝ (fderiv ℝ A) x (coordinateVector j) (coordinateVector i) := by
-  exact (hA.isSymmSndFDerivAt (by simp)).eq (coordinateVector i) (coordinateVector j)
+      fderiv ℝ (fderiv ℝ A) x (coordinateVector j) (coordinateVector i) := (hA.isSymmSndFDerivAt (by simp)).eq (coordinateVector i) (coordinateVector j)
 
 /-- Differentiating the curl is applying a fixed continuous linear map to
 the actual second derivative of its potential. -/

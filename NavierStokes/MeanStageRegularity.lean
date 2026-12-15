@@ -75,7 +75,7 @@ theorem graphDr_eq (d M : ℝ) (v : Plane) (F : Point → ℝ) (x : Point) :
   change fderiv ℝ F x (1, _ • ((0 : Plane), v)) = _
   rw [show (((1 : ℝ), PressureStream.physicalSpeed d M x.1 • ((0 : Plane), v)) : Point) =
       (1, (0, (0 : Plane))) + PressureStream.physicalSpeed d M x.1 • (0, (0, v)) by simp]
-  simp only [map_add, map_smul, smul_eq_mul]
+  simp only [map_add, map_smul]
   rfl
 
 theorem streamGamma (hf : GaugeMomentBalances.MovingField U a b f)
@@ -154,11 +154,11 @@ theorem debt_smooth {coord a b : ℝ} {U : SlowRegion coord} {c : Context Point}
   apply contDiffOn_pi.2
   intro i
   fin_cases i
-  · simp only [CorrectionState.debt, CorrectionState.pressureDefect]
+  · simp only [CorrectionState.debt]
     exact hP
-  · simp only [CorrectionState.debt, CorrectionState.thetaDefect]
+  · simp only [CorrectionState.debt]
     exact hT
-  · simp only [CorrectionState.debt, CorrectionState.axialDefect, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+  · simp only [CorrectionState.debt, CorrectionState.axialDefect, Pi.sub_apply, Pi.smul_apply]
     exact hZ.sub (contDiffOn_const.mul hP₂)
 
 /-- The fixed rank geometry can be reused at a new state.  Its only

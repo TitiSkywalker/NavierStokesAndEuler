@@ -18,8 +18,8 @@ def idealPrimarySize (σ : ℝ) (Z : ℝ → ℝ) (t : ℝ) : ℝ :=
 theorem quadratic_weight_sqrt {p : ℝ} (hp : 0 ≤ p) :
     Real.sqrt (1+p^2) ≤ 1+p ∧ 1+p ≤ 2*Real.sqrt (1+p^2) := by
   constructor
-  · exact Real.sqrt_le_iff.mpr ⟨by positivity, by nlinarith only [hp]⟩
-  · have h1 : 1 ≤ Real.sqrt (1+p^2) := Real.one_le_sqrt.mpr (by nlinarith [sq_nonneg p])
+  · exact Real.sqrt_le_iff.mpr ⟨by positivity, by linarith only [hp]⟩
+  · have h1 : 1 ≤ Real.sqrt (1+p^2) := Real.one_le_sqrt.mpr (by linarith [sq_nonneg p])
     have hp' : p ≤ Real.sqrt (1+p^2) := Real.le_sqrt_of_sq_le (by linarith)
     linarith only [h1, hp']
 
@@ -40,7 +40,7 @@ theorem equation30_polynomial_size_monotone {σ : ℝ} {Z Z₁ : ℝ → ℝ}
     have hz := hpre ⟨hs, hst.trans ht⟩ ⟨ht0, ht⟩ hst
     have hpow : s^2 ≤ t^2 := (sq_le_sq₀ hs ht0).mpr hst
     have hcoef : 1+σ^2*s^2 ≤ 1+σ^2*t^2 := by
-      nlinarith only [mul_le_mul_of_nonneg_left hpow (sq_nonneg σ)]
+      linarith only [mul_le_mul_of_nonneg_left hpow (sq_nonneg σ)]
     exact (mul_le_mul_of_nonneg_left hz (by positivity)).trans
       (mul_le_mul_of_nonneg_right hcoef (hpos t ht0).le)
   have hpostW : ∀ s t, 1/σ ≤ s → s ≤ t → (1+σ^2*s^2)*Z s ≤ (1+σ^2*t^2)*Z t := by
@@ -49,17 +49,17 @@ theorem equation30_polynomial_size_monotone {σ : ℝ} {Z Z₁ : ℝ → ℝ}
     have ht := hs.trans hst
     have ht0 := hs0.le.trans hst
     have hz := hpost hs ht hst
-    have hss : 1 ≤ σ*s := by have hh := (div_le_iff₀ hσ).mp hs; nlinarith only [hh]
-    have hst' : 1 ≤ σ*t := by have hh := (div_le_iff₀ hσ).mp ht; nlinarith only [hh]
+    have hss : 1 ≤ σ*s := by have hh := (div_le_iff₀ hσ).mp hs; linarith only [hh]
+    have hst' : 1 ≤ σ*t := by have hh := (div_le_iff₀ hσ).mp ht; linarith only [hh]
     have hproduct : 1 ≤ (σ*s)*(σ*t) := by
       simpa only [one_mul] using mul_le_mul hss hst' zero_le_one (le_trans zero_le_one hss)
     have hpositive : 0 ≤ (t-s)*(σ^2*s*t-1) :=
-      mul_nonneg (sub_nonneg.mpr hst) (by nlinarith only [hproduct])
-    have hcoef : t*(1+σ^2*s^2) ≤ s*(1+σ^2*t^2) := by nlinarith only [hpositive]
+      mul_nonneg (sub_nonneg.mpr hst) (by linarith only [hproduct])
+    have hcoef : t*(1+σ^2*s^2) ≤ s*(1+σ^2*t^2) := by linarith only [hpositive]
     have h1 := mul_le_mul_of_nonneg_left hz (show 0 ≤ 1+σ^2*s^2 by positivity)
     have h2 := mul_le_mul_of_nonneg_right hcoef (hpos t ht0).le
     apply (mul_le_mul_iff_right₀ hs0).mp
-    nlinarith only [h1, h2]
+    linarith only [h1, h2]
   intro s hs t _ht hst
   by_cases htpre : t ≤ 1/σ
   · exact hpreW s t hs hst htpre
@@ -84,6 +84,6 @@ theorem equation30_ideal_size_comparison {σ s t : ℝ} {Z Z₁ : ℝ → ℝ}
   have h1 := mul_le_mul_of_nonneg_right hws (hpos s hs).le
   have h2 := mul_le_mul_of_nonneg_right hwt (hpos t (hs.trans hst)).le
   unfold idealPrimarySize
-  nlinarith only [h1, hmono, h2]
+  linarith only [h1, hmono, h2]
 
 end EulerPacketMovingFrame

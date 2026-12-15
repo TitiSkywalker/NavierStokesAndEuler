@@ -496,8 +496,7 @@ theorem exterior_timeOp {S : Set ℝ} {h : ℝ} (d : Domain S h) (b : ℝ)
     (f : EvenProfile S) {B : ℝ} (hB : 0 < B) (hf : Exterior B S f) :
     Exterior B S (timeOp d b f) := by
   intro eta heta R hR
-  simp only [timeOp, mul_apply, add_apply, neg_apply,
-    hf eta heta R hR, exterior_xDerivative d.isOpen f hB hf eta heta R hR,
+  simp only [timeOp, mul_apply, add_apply, hf eta heta R hR, exterior_xDerivative d.isOpen f hB hf eta heta R hR,
     exterior_etaDerivative d.isOpen f hf eta heta R hR, mul_zero, add_zero, zero_mul]
 
 theorem exterior_axialOp {S : Set ℝ} {h : ℝ} (d : Domain S h) (b : ℝ)
@@ -585,7 +584,7 @@ theorem moments_congr_positive {n : ℕ}
   apply setIntegral_congr_fun measurableSet_Ioi
   intro R hR
   simp only [PositiveOrderMoments.rowDensity, PositiveOrderMoments.pressureGradient,
-    PositiveOrderMoments.cauchy, PositiveAxisSystem.convolution, hu R hR, he R hR, ho R hR]
+    PositiveOrderMoments.cauchy, hu R hR, he R hR, ho R hR]
 
 theorem actual_pressureGradient_smooth {S : Set ℝ} (C : ℝ) (phi : ℕ → EvenProfile S)
     (omega : EvenProfile S) (n : ℕ) :
@@ -1152,7 +1151,7 @@ theorem partialX_hasDerivAt {f : Field} {w : ℝ × ℝ} (hf : DifferentiableAt 
 
 theorem partialEta_hasDerivAt {f : Field} {w : ℝ × ℝ} (hf : DifferentiableAt ℝ f w) :
     HasDerivAt (fun eta => f (w.1, eta)) (SimilarityProfile.partialEta f w) w.2 := by
-  simpa only [SimilarityProfile.partialEta, Function.comp_def, id_eq, Prod.eta] using
+  simpa only [SimilarityProfile.partialEta, Function.comp_def, id_eq] using
     hf.hasFDerivAt.comp_hasDerivAt w.2 ((hasDerivAt_const w.2 w.1).prodMk (hasDerivAt_id w.2))
 
 theorem xProfile_partialEta {S : Set ℝ} (hS : IsOpen S) (f : EvenProfile S)
@@ -1233,7 +1232,7 @@ theorem xProfile_axialOp {S : Set ℝ} {h : ℝ} (d : Domain S h) (b : ℝ) (f :
     xProfile_radiusSquared S hX.le]
   change (2 * b * w.2 * xProfile f w + (1 - w.2 ^ 2) * xProfile (etaDerivative d.isOpen f) w -
     2 * w.2 * w.1 * xProfile (xDerivative d.isOpen f) w) * (PositiveAxisSystem.ell h w.2)⁻¹ = _
-  simp only [PositiveAxisSystem.ell, CoordinateAlgebra.L, CoordinateAlgebra.d, div_eq_mul_inv]
+  simp only [PositiveAxisSystem.ell, CoordinateAlgebra.L, CoordinateAlgebra.d]
   ring
 
 theorem xProfile_axialOp_germ {S : Set ℝ} {h : ℝ} (d : Domain S h) (b : ℝ) (f : EvenProfile S)
@@ -1265,7 +1264,7 @@ theorem xProfile_previousOmegaDivX {S : Set ℝ} {h : ℝ} (d : Domain S h)
       | succ k => exact xProfile_axialOp2 d _ _ hX heta
     simp only [previousOmegaDivX, AxisSourceRegularity.previousOmegaDivX, omegaDivX,
       AxisSourceRegularity.omegaDivX, xProfile_sub, xProfile_add, xProfile_mul,
-      xProfile_constant, hsum, hs, xProfile_timeOp d _ _ hX heta,
+      xProfile_constant, hsum, xProfile_timeOp d _ _ hX heta,
       xProfile_radiusSquared S hX.le]
     simp only [
       xProfile_axialOp d _ _ hX heta, xProfile_partialX d.isOpen _ hX heta,
@@ -1430,7 +1429,7 @@ theorem massHistory_of_composition (u : EvenProfile S) (g : Field) {R eta : ℝ}
   have hint := intervalIntegral.integral_comp_mul_deriv'
     (f := fun r : ℝ => r ^ 2 / 2) (f' := fun r => r) (g := fun X => g (X, eta))
     (fun r _ => hder r) continuousOn_id (hg.mono him)
-  simp only [zero_pow (by norm_num : 2 ≠ 0), zero_div, Function.comp_apply] at hint
+  simp only [zero_pow (by norm_num : 2 ≠ 0), zero_div] at hint
   change (∫ r in (0 : ℝ)..R, r * u (r, eta)) = ∫ X in (0 : ℝ)..(R ^ 2 / 2), g (X, eta)
   rw [← hint]
   apply intervalIntegral.integral_congr
@@ -1540,7 +1539,7 @@ theorem profiles_radial_inner_beta_axis {n : ℕ} (hn : 0 < n) {eta : ℝ} (heta
     have hi : R ^ 2 / 2 ≤ inner := by
       have hh := (sq_le_sq₀ hR.1.le hs.le).2 hR.2.le
       rw [Real.sq_sqrt L.inner_pos.le] at hh
-      nlinarith [sq_nonneg R]
+      linarith [sq_nonneg R]
     change (profiles s n).beta (R, eta) = localExtension L n 4 (R, eta)
     rw [profiles_radial_inner_beta_pos L hn hR.1 hi heta, localExtension_radial L n 4 hR.1.le hi]
   have hc := he.closure (slice_smooth (profiles s n).beta.smooth heta).continuous
@@ -1627,7 +1626,7 @@ theorem profiles_pressureSource_local {n : ℕ} (hn : 0 < n) {R eta : ℝ} (hR :
     (L.parameter_embedding eta heta)).2.1
   simp only [pressureSource, sub_apply, mul_apply, constant_apply, sum_apply, hphi, ho]
   simpa only [PositiveAxisSystem.actualJet, PositiveAxisSystem.convolution,
-    PositiveAxisSystem.inverseSquare, inv_pow, div_eq_mul_inv, one_mul, mul_comm] using hp.symm
+    PositiveAxisSystem.inverseSquare, div_eq_mul_inv, one_mul, mul_comm] using hp.symm
 
 omit B0 in
 theorem localExtension_radial_derivative (n : ℕ) (i : Fin 5) {R eta : ℝ} (hR : 0 < R)
@@ -1750,7 +1749,7 @@ theorem profiles_pressureCoefficient {S : Set ℝ} {h C : ℝ} (s : Scheme S h C
   rw [profiles_x_pressure_derivative s hn hX heta, SlowResidualMatching.convolution_eq_positiveAxis]
   simp only [pressureSource,
     xProfile, sum_apply, mul_apply, sub_apply, constant_apply,
-    PositiveAxisSystem.convolution, inv_pow, div_eq_mul_inv]
+    PositiveAxisSystem.convolution, div_eq_mul_inv]
   ring
 
 noncomputable def component {S : Set ℝ} (q : Coefficient S) (i : Fin 4) : EvenProfile S :=

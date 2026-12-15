@@ -69,7 +69,7 @@ theorem radialExponent_pos (h : ℝ) (hh : 0 ≤ h) : 0 < radialExponent h := by
   have hk : kappa < rho := by unfold kappa; linarith [rho_lower]
   have hm := mul_nonneg hh (sub_nonneg.mpr hk.le)
   unfold radialExponent
-  nlinarith [rho_pos]
+  linarith [rho_pos]
 
 theorem Q_pos (n : ℕ) : 0 < Q n := Real.rpow_pos_of_pos (by norm_num) _
 
@@ -127,7 +127,7 @@ theorem native_power_bounds (h : ℝ) (hh : 0 ≤ h) {n : ℕ} (hn : 4 ≤ n) :
   rw [growth_at_nativeArgument h (by omega), Real.rpow_natCast] at lo
   rw [growth_at_nativeArgument h (by omega), Real.rpow_add Tg_pos,
     Real.rpow_natCast, Real.rpow_one] at hi
-  exact ⟨lo, by simpa only [nativeIndex, SlotColoring.nativeIndex, mul_comm] using hi⟩
+  exact ⟨lo, by simpa only [SlotColoring.nativeIndex, mul_comm] using hi⟩
 
 private theorem target_times_Q (h : ℝ) {n : ℕ} :
     (Q n ^ (-1 - h) / S n) * Q n ^ (1 + h) = 1 / S n := by
@@ -187,7 +187,7 @@ private theorem one_div_TS_rpow {n : ℕ} (hn : 1 ≤ n) :
     (1 / (Tg * S n)) ^ rho = S n ^ (-rho) / Lambda := by
   rw [Real.div_rpow zero_le_one (mul_pos Tg_pos (S_pos hn)).le, Real.one_rpow,
     Real.mul_rpow Tg_pos.le (S_pos hn).le, Tg_rpow_rho, Real.rpow_neg (S_pos hn).le]
-  simp [div_eq_mul_inv, mul_comm]
+  simp [div_eq_mul_inv]
 
 /-- The full `M_i` comparison in (25), obtained from the actual native index. -/
 theorem radialCoefficient_bounds (h : ℝ) (hh : 0 ≤ h) {n : ℕ} (hn : 4 ≤ n) :
@@ -220,7 +220,7 @@ theorem radialCoefficient_inv_upper (h : ℝ) (hh : 0 ≤ h) {n : ℕ} (hn : 4 �
   have hi := one_div_le_one_div_of_le hpos hl
   have hS : 0 < S n := S_pos (by omega)
   simpa [Real.rpow_neg (epsilon_pos h n).le, Real.rpow_neg hS.le,
-    div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm] using hi
+    div_eq_mul_inv, mul_assoc, mul_left_comm] using hi
 
 theorem timeCoefficient_inv_lower (h : ℝ) (hh : 0 ≤ h) {n : ℕ} (hn : 4 ≤ n) :
     S n ≤ (timeCoefficient h n)⁻¹ := by

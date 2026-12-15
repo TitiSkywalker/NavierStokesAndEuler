@@ -138,7 +138,7 @@ theorem norm_iteratedFDeriv_scalar_snd_le {f : ℝ → ℝ}
   change ‖iteratedFDeriv ℝ n (f ∘ (ContinuousLinearMap.snd ℝ E ℝ)) y‖ ≤ _
   rw [heq]
   exact (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans_eq
-    (by simp [norm_iteratedFDeriv_eq_norm_iteratedDeriv, Real.norm_eq_abs])
+    (by simp [norm_iteratedFDeriv_eq_norm_iteratedDeriv])
 
 def coordinateExpr : Expr := .mul .x .invRoot
 
@@ -198,14 +198,13 @@ theorem transform_derivative_bound (n : ℕ) {R : ℝ} (hR : 0 ≤ R) :
     intro y t hy ht
     have hcoord : |y.2| ≤ R := by
       simpa only [Real.norm_eq_abs] using (norm_snd_le y).trans hy
-    have hpow : 1 ≤ (1 + t) ^ N := by
-      simpa using pow_le_pow_right₀ (by linarith : 1 ≤ 1 + t) (Nat.zero_le N)
+    have hpow : 1 ≤ (1 + t) ^ N := pow_le_pow_right₀ (by linarith : 1 ≤ 1 + t) (Nat.zero_le N)
     calc
       ‖iteratedFDeriv ℝ n (transform t) y‖ ≤
         1 + |iteratedDeriv n (fun x => coordinate x t) y.2| :=
           norm_iteratedFDeriv_transform_le n hn ht y
       _ ≤ 1 + C * (1 + t) ^ N := add_le_add_right (hbound y.2 t hcoord ht) 1
-      _ ≤ (C + 1) * (1 + t) ^ N := by nlinarith
+      _ ≤ (C + 1) * (1 + t) ^ N := by linarith
 
 def amplitude (j : ℕ) (x t : ℝ) : ℝ := denominator x t ^ j / denominator x t ^ 3
 
@@ -263,8 +262,7 @@ theorem profile_comp_derivative_bound {b : E × ℝ → ℝ} (hb : ContDiff ℝ 
   refine ⟨(n.factorial : ℝ) * B * (1 + A) ^ n, M * n, by positivity, ?_⟩
   intro y t hy ht
   have ht1 : 1 ≤ 1 + t := by linarith
-  have hpow : 1 ≤ (1 + t) ^ M := by
-    simpa using pow_le_pow_right₀ ht1 (Nat.zero_le M)
+  have hpow : 1 ≤ (1 + t) ^ M := pow_le_pow_right₀ ht1 (Nat.zero_le M)
   have hD : 1 ≤ (1 + A) * (1 + t) ^ M := by nlinarith
   have hcomp := norm_iteratedFDeriv_comp_le hb (transform_contDiff ht)
     (nat_le_smooth n) y
@@ -279,7 +277,7 @@ theorem profile_comp_derivative_bound {b : E × ℝ → ℝ} (hb : ContDiff ℝ 
   · calc
       ‖iteratedFDeriv ℝ k (transform t) y‖ ≤ A * (1 + t) ^ M :=
         htransform k hkn y t hy ht
-      _ ≤ (1 + A) * (1 + t) ^ M := by nlinarith
+      _ ≤ (1 + A) * (1 + t) ^ M := by linarith
       _ ≤ ((1 + A) * (1 + t) ^ M) ^ k := by
         simpa only [pow_one] using pow_le_pow_right₀ hD hk1
 

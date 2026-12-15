@@ -47,16 +47,14 @@ theorem parameterPartial_hasDerivAt (D : RadialDomain) {F : Field}
     (hF : ContDiffOn ℝ ∞ F D.carrier) {p : Point} (hp : p ∈ D.carrier) :
     HasDerivAt (fun η => F (p.1, η)) (parameterPartial F p) p.2 := by
   have hf := (hF.contDiffAt (D.isOpen.mem_nhds hp)).differentiableAt (by simp)
-  simpa only [parameterPartial, Function.comp_def, id_eq, Prod.eta] using
+  simpa only [parameterPartial, Function.comp_def, id_eq] using
     hf.hasFDerivAt.comp_hasDerivAt p.2 ((hasDerivAt_const p.2 p.1).prodMk (hasDerivAt_id p.2))
 
 theorem radialPartial_smooth (D : RadialDomain) {F : Field}
-    (hF : ContDiffOn ℝ ∞ F D.carrier) : ContDiffOn ℝ ∞ (radialPartial F) D.carrier := by
-  exact (hF.fderiv_of_isOpen D.isOpen (by simp)).clm_apply contDiffOn_const
+    (hF : ContDiffOn ℝ ∞ F D.carrier) : ContDiffOn ℝ ∞ (radialPartial F) D.carrier := (hF.fderiv_of_isOpen D.isOpen (by simp)).clm_apply contDiffOn_const
 
 theorem parameterPartial_smooth (D : RadialDomain) {F : Field}
-    (hF : ContDiffOn ℝ ∞ F D.carrier) : ContDiffOn ℝ ∞ (parameterPartial F) D.carrier := by
-  exact (hF.fderiv_of_isOpen D.isOpen (by simp)).clm_apply contDiffOn_const
+    (hF : ContDiffOn ℝ ∞ F D.carrier) : ContDiffOn ℝ ∞ (parameterPartial F) D.carrier := (hF.fderiv_of_isOpen D.isOpen (by simp)).clm_apply contDiffOn_const
 
 section CompactParameterIntegral
 

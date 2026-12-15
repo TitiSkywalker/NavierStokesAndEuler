@@ -54,7 +54,7 @@ theorem initial_increment : S.velocityIncrement T 0 = I.exactInitial k hk.four F
   change (T).evolution.velocity (0,x)-S.evolution.velocity (0,x)=_
   rw [he]
   simp only [addVelocity,add_sub_cancel_left,
-    normalized_initial I S k hk nextEll hnext hnext1 F,EulerPacketInitial.Input.exactInitial,scale]
+    normalized_initial I S k hk nextEll hnext hnext1 F,EulerPacketInitial.Input.exactInitial]
   rfl
 
 theorem initial_increment_eq : S.velocityIncrement T 0 = I.high k+I.mean k :=

@@ -67,7 +67,7 @@ theorem normalized_lipschitz (B : E →L[ℝ] E →L[ℝ] E) :
   intro x y
   have he : normalized B x-normalized B y =
       B (radial x-radial y) (radial x)+B (radial y) (radial x-radial y) := by
-    simp only [normalized,map_sub,sub_apply]
+    simp only [map_sub,sub_apply]
     abel
   rw [he]
   apply (norm_add_le _ _).trans

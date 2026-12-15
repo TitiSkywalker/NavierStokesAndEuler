@@ -50,7 +50,7 @@ private theorem quadratic_taylor_bound
     (𝕜 := ℝ) (f := f) (s := Metric.closedBall x ‖v‖) (C := M * ‖v‖)
     (φ := fderiv ℝ f x) (x := x) (y := x+v)
     (fun y _ => (hf.differentiable (by simp)) y) hbound (convex_closedBall x ‖v‖)
-    (by simp) (by simp [dist_eq_norm])
+    (by simp) (by simp)
   simpa only [add_sub_cancel_left, pow_two, mul_assoc] using H
 
 def superposition (A : SmoothTimeField K E V) (u : C(K, E)) : C(K,V) where

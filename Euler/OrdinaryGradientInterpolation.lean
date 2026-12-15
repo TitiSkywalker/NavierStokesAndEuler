@@ -42,7 +42,7 @@ theorem directional_square_identity (A : SmoothL2Field ℝ) (v : Space) :
     apply integral_congr_ae
     filter_upwards with x
     simp only [C,S,scalarProduct_directional,addField_field,scalarProduct_field,
-      RCLike.inner_apply,conj_trivial,smul_eq_mul]
+      RCLike.inner_apply,conj_trivial]
     ring
   have hi := field_directional_inner A C v
   change ⟪B.toLp,C.toLp⟫_ℝ = -⟪A.toLp,(C.directionalField v).toLp⟫_ℝ at hi

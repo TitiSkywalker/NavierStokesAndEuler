@@ -75,7 +75,7 @@ theorem rowDensity_increment {n : ℕ} (hn : 0 < n) (u e : History) (omega du de
   ext i
   fin_cases i <;>
     simp only [rowDensity, pressureGradient, cauchy_increment hn, Pi.add_apply] <;>
-    simp [linearDensity, increment, Function.update_self, div_eq_mul_inv]
+    simp [linearDensity, increment, Function.update_self]
   all_goals try ring1
   by_cases hR : R = 0
   · simp [hR]
@@ -411,10 +411,10 @@ theorem fluxHistory_hasDerivAt_on (h lam : ℝ) {S : Set ℝ} (hS : IsOpen S)
   rw [weightedAxial_parameterPartial_on hS hu hw] at he
   convert! he using 1
   · funext R
-    simp [fluxHistory, massHistory, parameterMassHistory, id_eq]
+    simp [fluxHistory, massHistory, parameterMassHistory]
     ring
   · simp only [weightedAxial, radialZ, PositiveAxisSystem.a, PositiveAxisSystem.dScale,
-      id_eq, div_eq_mul_inv]
+      id_eq]
     ring
 
 theorem fluxHistory_exterior_on (h lam : ℝ) {S : Set ℝ} (hS : IsOpen S)
@@ -591,7 +591,7 @@ theorem exists_parameterized_exact_repair (lam a b : ℝ) (hlam : 0 < lam)
   · intro eta heta
     have hi := jointRowDensity_integrableOn (S := S) (n := n) (u := u) (e := e)
       (omega := omega) (B := B) (fun i => (hd i).continuousOn) hs heta
-    simpa only [du, de, debt, zero_sub] using moments_repair_target lam (A eta) a b 0 hn
+    simpa only [du, de, zero_sub] using moments_repair_target lam (A eta) a b 0 hn
       (slice u eta) (slice e eta) (fun R => omega (R, eta)) hlam (hAn eta heta) ha hab
       (hU₀ eta heta) (hE₀ eta heta) hi
 

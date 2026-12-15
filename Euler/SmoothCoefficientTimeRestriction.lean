@@ -72,7 +72,7 @@ theorem initial_extend (S τ : ℝ) (hS : 0 ≤ S) (hτ : 0 ≤ τ) (hτS : τ �
     (A : C(Icc (0 : ℝ) S,V)) (t : ℝ) (ht : t ∈ Icc (0 : ℝ) τ) :
     extendPath τ hτ (initialPath S τ hτS A) t = extendPath S hS A t := by
   simp only [extendPath, projIcc_of_mem hτ ht, initialPath, ContinuousMap.compCLM_apply,
-    ContinuousMap.comp_apply, initialInclusion]
+    initialInclusion]
   rw [projIcc_of_mem hS ⟨ht.1,ht.2.trans hτS⟩]
   rfl
 
@@ -81,7 +81,7 @@ theorem tail_extend (S τ : ℝ) (hS : 0 ≤ S) (hτ : 0 ≤ τ) (hτS : τ ≤ 
     extendPath (S-τ) (sub_nonneg.mpr hτS) (tailPath S τ hτ A) t = extendPath S hS A (τ+t) := by
   have hs : τ+t ∈ Icc (0 : ℝ) S := ⟨add_nonneg hτ ht.1,by linarith [ht.2]⟩
   simp only [extendPath, projIcc_of_mem (sub_nonneg.mpr hτS) ht, tailPath, ContinuousMap.compCLM_apply,
-    ContinuousMap.comp_apply, tailInclusion, projIcc_of_mem hS hs]
+    tailInclusion, projIcc_of_mem hS hs]
   rfl
 
 /-- A true within-time derivative restricts to the closed history interval. -/

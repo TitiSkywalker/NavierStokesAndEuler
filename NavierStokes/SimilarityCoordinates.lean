@@ -40,7 +40,7 @@ theorem exists_positive_solution {a τ : ℝ} (ha : 0 < a) (ha1 : a < 1)
   have hp : 0 < p := div_pos ha hd
   let w₁ : ℝ := z ^ 2 + τ + 1
   let g : ℝ → ℝ := fun w => w ^ p * (w - z ^ 2)
-  have hw₁ : 1 ≤ w₁ := by dsimp [w₁]; nlinarith [sq_nonneg z]
+  have hw₁ : 1 ≤ w₁ := by dsimp [w₁]; linarith [sq_nonneg z]
   have hg : Continuous g :=
     (Real.continuous_rpow_const hp.le).mul (continuous_id.sub continuous_const)
   have hg₀ : g (z ^ 2) = 0 := by simp [g]
@@ -48,7 +48,7 @@ theorem exists_positive_solution {a τ : ℝ} (ha : 0 < a) (ha1 : a < 1)
     have hw : 1 ≤ w₁ ^ p := by
       simpa only [Real.one_rpow] using
         (Real.rpow_le_rpow (by norm_num : (0 : ℝ) ≤ 1) hw₁ hp.le)
-    dsimp [g, w₁] at *
+    dsimp [g] at *
     nlinarith
   have hab : z ^ 2 ≤ w₁ := by dsimp [w₁]; linarith
   obtain ⟨w, hw, hgw⟩ := intermediate_value_Icc hab hg.continuousOn
@@ -141,7 +141,7 @@ theorem scalarSlope_pos {a z q : ℝ} (ha : 0 < a) (ha1 : a < 1)
     dsimp [forwardScalar] at hf
     linarith
   have hprod := mul_nonneg ha.le (sub_nonneg.mpr hsmall.le)
-  have hpos : 0 < 1 - a * (z ^ 2 * q ^ a / q) := by nlinarith
+  have hpos : 0 < 1 - a * (z ^ 2 * q ^ a / q) := by linarith
   unfold scalarSlope
   rw [Real.rpow_sub_one hq.ne']
   convert! hpos using 1
@@ -304,7 +304,7 @@ theorem coordinateQ_hasDerivAt_tau {a τ z : ℝ}
   have hd := ((coordinateQ_smooth ha ha1 (p := (τ, z)) hτ).differentiableAt (by simp)).hasFDerivAt
   have hc := hd.comp_hasDerivAt τ ((hasDerivAt_id τ).prodMk (hasDerivAt_const τ z))
   rw [coordinateQ_fderiv_apply ha ha1 hτ] at hc
-  simpa only [Function.comp_def, id_eq, Prod.fst, Prod.snd, mul_zero, add_zero] using hc
+  simpa only [Function.comp_def, id_eq, Prod.fst, mul_zero, add_zero] using hc
 
 theorem coordinateQ_hasDerivAt_z {a τ z : ℝ}
     (ha : 0 < a) (ha1 : a < 1) (hτ : 0 < τ) :

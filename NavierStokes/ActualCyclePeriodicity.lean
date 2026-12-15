@@ -70,7 +70,7 @@ theorem constant {f : D → ℂ} (hf : TranslationOn U v f) :
     CoefficientsTranslation U v (constantCoefficient f) := by
   classical
   intro j x hx
-  simp only [constantCoefficient, AddMonoidAlgebra.coeff_single, Finsupp.single_apply, ite_apply]
+  simp only [constantCoefficient, AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
   split_ifs <;> simp only [hf x hx, Pi.zero_apply]
 
 theorem differentiate (ha : CoefficientsTranslation U v a) (hU : IsOpen U)

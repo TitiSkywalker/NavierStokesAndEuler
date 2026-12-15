@@ -209,7 +209,7 @@ theorem periodic_directional {f : Lift S → ℝ}
     simpa [a, Prod.add_def] using hp x.1 x.2.1 x.2.2 k
   have hd := congrArg (fun g : Lift S → ℝ => fderiv ℝ g (R, (s, Y))) he
   rw [fderiv_comp_add_right] at hd
-  simpa [a, Prod.add_def] using congrArg (fun L : Lift S →L[ℝ] ℝ => L v) hd
+  simpa [a] using congrArg (fun L : Lift S →L[ℝ] ℝ => L v) hd
 
 theorem periodic_dr (o : MeanIncrementBounds.Operators (Lift S))
     (hprofile : ∀ R z Y, o.radialProfile (R, (z, Y)) = o.radialProfile (R, (z, 0)))

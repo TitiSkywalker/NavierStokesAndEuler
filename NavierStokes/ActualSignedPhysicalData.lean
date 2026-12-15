@@ -105,7 +105,7 @@ theorem width_on_core (label : SlotColoring.Label) (gap : ℕ) (k : Frequency) (
       2 * sys.radius := by
     unfold ChartScales.slotLength
     field_simp
-  exact abs_le.mpr ⟨by nlinarith [mul_nonneg hci.le hv.1], by nlinarith⟩
+  exact abs_le.mpr ⟨by linarith [mul_nonneg hci.le hv.1], by linarith⟩
 
 noncomputable def nativeMask (label : SlotColoring.Label) (z : Plane) : ℝ :=
   PartitionedCovariance.cutoff sys.radius z.1 *
@@ -281,8 +281,7 @@ theorem rotateCoefficient_vectorMode (Y : Plane) (K : ℝ) (Phi : Cylinder → �
     (v : Cylinder → ComplexVector) (x : Cylinder) (i : Fin 3) :
     rotateCoefficient Y (HarmonicCalculus.vectorMode K Phi v x) i =
       rotateCoefficient Y (v x) i * HarmonicCalculus.carrier K Phi x := by
-  fin_cases i <;> simp [rotateCoefficient, HarmonicCalculus.vectorMode, HarmonicCalculus.mode,
-    Complex.real_smul] <;> ring
+  fin_cases i <;> simp [rotateCoefficient, HarmonicCalculus.vectorMode, HarmonicCalculus.mode] <;> ring
 
 theorem chart_radius {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index) {Y : Plane}
     (hY : Y ∈ PolarCharts.chartDomain a j) :
@@ -309,7 +308,7 @@ theorem rotateCoefficient_chart_re {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index
     rw [← hs]
     field_simp
   fin_cases i <;> simp [rotateCoefficient, hcos, hsin, CylindricalResidual.frame_apply,
-    PhysicalCurlCovariance.realVector, AxisymmetricResidual.pack, coordinateVector,
+    AxisymmetricResidual.pack, coordinateVector,
     -Complex.ofReal_cos, -Complex.ofReal_sin]
 
 theorem cylinderAt_fst {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index) {x : LiftPoint}
@@ -382,7 +381,7 @@ theorem cylinderAt_physical_forward (h : ℝ) (n : ℕ) {a : ℝ} (ha : 0 < a)
           PhysicalGraphBounds.nativeGraph h n (z.1, CylindricalResidual.chart z.2))), z.2 1) := by
     unfold cylinderAt
     rw [PhysicalGraphBounds.liftXY_physicalLift, hp]
-    ext <;> simp [PhysicalGraphBounds.liftZT, PhysicalGraphBounds.physicalLift,
+    ext <;> simp [PhysicalGraphBounds.physicalLift,
       PhysicalGraphBounds.physicalChart, PhysicalGraphBounds.chartLinear_apply,
       CylindricalResidual.chart, AxisymmetricResidual.pack, coordinateVector]
     ring
@@ -1067,7 +1066,7 @@ theorem primitive_annulus (hh0 : 0 < h) (hh1 : h < 1 / 2) (ha : 0 < a) (hb : 0 <
   have hs := Real.sqrt_pos.mpr hq
   have hslow := normalized_slow_norm hh0 hh1 hy.1 hy.2.1 hy.2.2.1
   have hlo : 1 / 2 ≤ Real.sqrt (SimilarityCoordinates.coordinateQ (2 * h) y.2.1) :=
-    (Real.le_sqrt (by norm_num) hq.le).mpr (by nlinarith [hy.2.1])
+    (Real.le_sqrt (by norm_num) hq.le).mpr (by linarith [hy.2.1])
   have hhi : Real.sqrt (SimilarityCoordinates.coordinateQ (2 * h) y.2.1) ≤ 2 :=
     (Real.sqrt_le_left (by norm_num)).mpr (by linarith [hy.2.2.1])
   have hradlo := (le_div_iff₀ hs).mp hy.2.2.2.1
@@ -1385,11 +1384,11 @@ theorem polarCoordinates_backward {a : ℝ} (ha : 0 < a) (j : PolarCharts.Index)
   ext i
   fin_cases i
   · simpa [PhysicalCurlCovariance.polarCoordinates, PhysicalCurlCovariance.polarInput,
-      CylindricalResidual.chart, AxisymmetricResidual.pack, coordinateVector,
+      CylindricalResidual.chart, coordinateVector,
       PiLp.single_apply, PolarCharts.polar, PhysicalGraphBounds.radialProjection_apply]
       using congrArg Prod.fst hp
   · simpa [PhysicalCurlCovariance.polarCoordinates, PhysicalCurlCovariance.polarInput,
-      CylindricalResidual.chart, AxisymmetricResidual.pack, coordinateVector,
+      CylindricalResidual.chart, coordinateVector,
       PiLp.single_apply, PolarCharts.polar, PhysicalGraphBounds.radialProjection_apply]
       using congrArg Prod.snd hp
   · simp [PhysicalCurlCovariance.polarCoordinates, CylindricalResidual.chart]

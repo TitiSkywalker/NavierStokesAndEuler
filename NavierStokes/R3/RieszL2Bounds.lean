@@ -144,8 +144,7 @@ theorem memLp_two_and_integral_le_of_pairing_bound {f : Space → ℂ}
   have hlin : (∫⁻ x : Space, ENNReal.ofReal (‖f x‖ ^ 2)) ≤ ENNReal.ofReal C := by
     calc
       _ = ∫⁻ x : Space, atTop.liminf
-          (fun n : ℕ => ENNReal.ofReal (l2Cutoff n x * ‖f x‖ ^ 2)) := by
-        exact lintegral_congr fun x => (hlim x).liminf_eq.symm
+          (fun n : ℕ => ENNReal.ofReal (l2Cutoff n x * ‖f x‖ ^ 2)) := lintegral_congr fun x => (hlim x).liminf_eq.symm
       _ ≤ atTop.liminf (fun n : ℕ =>
           ∫⁻ x : Space, ENNReal.ofReal (l2Cutoff n x * ‖f x‖ ^ 2)) :=
         lintegral_liminf_le fun n => (ENNReal.continuous_ofReal.comp (hcont n)).measurable

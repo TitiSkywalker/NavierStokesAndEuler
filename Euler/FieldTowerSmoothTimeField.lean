@@ -26,7 +26,7 @@ def coverBasis : Module.Basis (Fin 4) ℝ LiftTangent :=
 
 @[simp] theorem coverBasis_apply (i : Fin 4) : coverBasis i = standardDirection i := by
   simp only [coverBasis, Module.Basis.map_apply, OrthonormalBasis.coe_toBasis,
-    EuclideanSpace.basisFun_apply, standardDirection]
+    EuclideanSpace.basisFun_apply]
   rfl
 
 variable {P T : ℝ} [Fact (0 < P)] (A : EulerAllOrderCorrectionData.FieldTower P T)

@@ -267,7 +267,7 @@ theorem literal_particular_velocity {B N0 : ℕ} (x : CycleState (Index B N0))
           ((x.coefficients.blocks l).frequency n * (x.coefficients.blocks l).phase n z +
             ((x.coefficients.blocks l).angularFrequency n : ℝ) * theta)).re := by
   simp only [CycleParameters.particularBlock, StateReindex.block_oscillation,
-    StateReindex.oscillation, StateReindex.cylinder, ParticularParameters.updateBlock,
+    StateReindex.oscillation, ParticularParameters.updateBlock,
     ParticularWaveAssembly.assembledBlock_value]
   rfl
 

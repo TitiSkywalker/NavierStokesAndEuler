@@ -35,7 +35,7 @@ theorem initialPrimitive_norm_le_time : ‖initialPrimitiveTimeLp (E := E) T hT�
   apply (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hT (norm_nonneg _))).1
   rw [mul_pow]
   exact (initialPrimitiveTimeLp_norm_sq_le T hT u).trans
-    (mul_le_mul_of_nonneg_right (by nlinarith only [sq_nonneg T]) (sq_nonneg ‖u‖))
+    (mul_le_mul_of_nonneg_right (by linarith only [sq_nonneg T]) (sq_nonneg ‖u‖))
 
 omit [CompleteSpace U] in
 theorem constantFieldOperator_norm_le : ‖constantFieldOperator (E := U) T hT‖ ≤ 1 + T := by
@@ -48,7 +48,7 @@ theorem constantFieldOperator_norm_le : ‖constantFieldOperator (E := U) T hT�
       sub_zero, smul_eq_mul]
   apply (sq_le_sq₀ (norm_nonneg _) (mul_nonneg (by linarith) (norm_nonneg _))).1
   rw [he, mul_pow]
-  exact mul_le_mul_of_nonneg_right (by nlinarith only [sq_nonneg T, hT]) (sq_nonneg ‖u‖)
+  exact mul_le_mul_of_nonneg_right (by linarith only [sq_nonneg T, hT]) (sq_nonneg ‖u‖)
 
 omit [CompleteSpace U] [CompleteSpace E] in
 theorem multiplier_sub_norm_le (A B : C(Icc (0 : ℝ) T, U →L[ℝ] E)) :

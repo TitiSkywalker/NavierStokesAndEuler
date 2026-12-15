@@ -99,7 +99,7 @@ theorem freezeContext_coherent (c : Context D) (m n nr : ℕ) (U : Set D) :
     PhysicalResidualNaturality.ContextOn U (ContinuousLinearEquiv.refl ℝ D) 1 1
       (freezeContext c m) (freezeContext c m) n nr := by
   refine ⟨?_, ⟨?_, ?_, ?_⟩, ?_, ?_⟩
-  · refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp [freezeContext_frame]
+  · refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp
   all_goals simp [PhysicalResidualNaturality.ScalarOn, freezeContext, freezeTriple]
 
 end Freeze
@@ -173,7 +173,7 @@ noncomputable def identityViews (B : PhysicalSignedWave.PrimaryData U) (m : ℕ)
     (n : ℕ) (x : Cylinder) :
     (identityViews B m h Q cover hQ hfrequency).map n x = x := by
   simp [PhysicalSignedWave.PrimaryData.Views.map, identityViews,
-    PhysicalParticularWave.cylinderChange, ratioPower_self hQ, CommonCoverSolve.coverPower]
+    ratioPower_self hQ, CommonCoverSolve.coverPower]
 
 @[simp] theorem identityViews_velocity (B : PhysicalSignedWave.PrimaryData U) (m : ℕ)
     (h Q : ℝ) (cover : ℕ) (hQ : 0 < Q) (hfrequency : B.base.frequency m ≠ 0) (n : ℕ) :

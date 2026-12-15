@@ -36,7 +36,7 @@ theorem vector_laplacian_eq_sum (f : Space → Space) (hf : ContDiff ℝ ∞ f) 
   have hdf : DifferentiableAt ℝ (fderiv ℝ f) x :=
     ((hf.fderiv_right (m := ∞) (by simp)).differentiable (by simp)).differentiableAt
   simp only [EuclideanSpace.basisFun_apply, iteratedFDeriv_two_apply, Matrix.cons_val_zero,
-    Matrix.cons_val_one, vectorPartial]
+    Matrix.cons_val_one]
   change _ = (fderiv ℝ (fun y => fderiv ℝ f y (EuclideanSpace.single i 1)) x)
     (EuclideanSpace.single i 1)
   rw [fderiv_clm_apply hdf (differentiableAt_const _)]

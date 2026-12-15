@@ -39,10 +39,10 @@ theorem path_envelope_bounds (E : SobolevData D ι q R)
       (mul_le_mul_of_nonneg_left (hb n a) (Real.sqrt_nonneg D.T))
     have hm := mul_nonneg hA (majorant_nonneg R E.radius_nonneg d n)
     have hc := mul_le_mul_of_nonneg_right hCfT hm
-    exact h.trans (by nlinarith)
+    exact h.trans (by linarith)
   · intro n a
     have hm := mul_nonneg hA (majorant_nonneg R E.radius_nonneg d n)
     have hc := mul_le_mul_of_nonneg_right hCf1 hm
-    exact (hb n a).trans (by nlinarith)
+    exact (hb n a).trans (by linarith)
 
 end EulerMeanPacketProvider.SobolevData

@@ -102,7 +102,7 @@ theorem divergence_rotationField {F : AxisymmetricFields.Profile} {w : SpaceTime
   rw [show fderiv ℝ (fun x => rotationField F (w.1, x)) w.2 = _ from hd.fderiv,
     Fin.sum_univ_three]
   simp [AxisymmetricResidual.packDerivative_apply, AxisymmetricFields.profileDerivative_apply,
-    AxisymmetricFields.projection, coordinateVector]
+    coordinateVector]
   ring
 
 theorem rotationField_smoothAt {F : AxisymmetricFields.Profile} {w : SpaceTime}

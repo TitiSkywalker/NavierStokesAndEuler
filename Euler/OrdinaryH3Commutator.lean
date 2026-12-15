@@ -91,7 +91,7 @@ theorem transportCommutator_word_bound (A B : SmoothL2Field Space) (M N : ℝ)
     have h1 := gradient_advection_outer A B M N hA hB (by norm_num : 1 ≤ 1)
       (by omega : n+1+l ≤ 3) (Fin.init a) (Fin.cons (a (Fin.last n)) Fin.elim0) v
     have h2 := ih (by omega : n+(l+1) ≤ 3) (Fin.init a) (Fin.cons (a (Fin.last n)) v)
-    simp only [wordField_cons,wordField_zero] at h1
+    simp only [wordField_cons] at h1
     exact (add_le_add h1 h2).trans_eq (by rw [pow_succ]; ring)
 
 theorem transportCommutator_bound (A B : SmoothL2Field Space) (M N : ℝ)

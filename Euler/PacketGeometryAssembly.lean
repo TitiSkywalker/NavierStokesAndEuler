@@ -200,7 +200,7 @@ theorem PhysicalGeometryData.exists_geometry {α : Type*} (D : PhysicalGeometryD
       (hτ.2.trans D.horizon_le_Theta) D.small (fun t _ => hZ t) (fun t _ => hfluxZ t) hZ0 hZ₁pos
       hp.1 hp.2.1 hp.2.2 hv.2.2 (D.action_error ξ (hsub hτ))).2
   · have hn := add_le_add (D.B_bound _ htframes) (D.E_bound D.center _ htframes)
-    exact hcomp.1.trans (by nlinarith only [hn])
+    exact hcomp.1.trans (by linarith only [hn])
   · apply csSup_le
     · exact ⟨D.amplitude*Z 0, 0, ⟨le_rfl, D.horizon_pos.le⟩, rfl⟩
     · rintro _ ⟨τ, hτ, rfl⟩

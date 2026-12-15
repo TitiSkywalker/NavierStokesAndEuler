@@ -42,13 +42,13 @@ theorem scalarMollification_sq_le (φ : ContDiffBump (0 : Space))
       m^2 * φ.normed volume y ≤ φ.normed volume y * f (x-y)^2
     have h := mul_nonneg (φ.nonneg_normed (μ := (volume : Measure Space)) y)
       (sq_nonneg (f (x-y)-m))
-    nlinarith
+    linarith
   rw [integral_sub (hi.const_mul (2*m)) (hi0.const_mul (m^2)),
     integral_const_mul, integral_const_mul, φ.integral_normed] at H
   have hm : (∫ y, φ.normed volume y * f (x-y)) = m := rfl
   rw [hm] at H
   change m^2 ≤ ∫ y, φ.normed volume y * f (x-y)^2
-  nlinarith
+  linarith
 
 theorem scalarMollification_sq_integrable (φ : ContDiffBump (0 : Space))
     (f : Space → ℝ) (hf : MemLp f 2 volume) :

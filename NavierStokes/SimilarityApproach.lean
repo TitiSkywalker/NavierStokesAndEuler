@@ -39,7 +39,7 @@ theorem coordinateQ_le_upperScale {a : ℝ} (ha : 0 < a) (ha1 : a < 1)
       apply (mul_lt_mul_iff_left₀ hqa).mp
       rw [mul_comm (coordinateQ a p ^ (1 - a)), hprod]
       dsimp [forwardScalar] at he
-      nlinarith
+      linarith
     have hbound := Real.rpow_le_rpow
       (Real.rpow_nonneg hq.le (1 - a)) hpower.le (inv_pos.mpr hd).le
     rw [Real.rpow_rpow_inv hq.le hd.ne'] at hbound

@@ -53,7 +53,7 @@ theorem neg_coupling_le_weightedEnergy {χ : Space → ℝ} {u w : VelocityField
     G * (χ x * ‖w (t, x)‖ ^ 2)
   have h := NavierStokes.PeriodicUniqueness.nonlinear_energy_bound
     (spatialDerivative u t x) (w (t, x)) (hG x)
-  nlinarith [mul_le_mul_of_nonneg_left h (hχ0 x)]
+  linarith [mul_le_mul_of_nonneg_left h (hχ0 x)]
 
 /-- Derivative of the energy weight. -/
 theorem fderiv_cutoff_eight {φ : Space → ℝ} {x : Space}

@@ -298,7 +298,6 @@ theorem initial_invariant (B N0 : ℕ) :
       (ActualPrimary.commonContext B)
       (ActualInitialization.tangentBlock (B := B) (N0 := N0))
       ActualInitialization.envelope refinedCarrier (1 / 5)
-      (ActualInitialization.initialCycleState B N0) := by
-  exact { ActualInitialization.initial_invariant B N0 with inputSupport := initial_inputSupport }
+      (ActualInitialization.initialCycleState B N0) := { ActualInitialization.initial_invariant B N0 with inputSupport := initial_inputSupport }
 
 end NavierStokes.ActualCoreSupport

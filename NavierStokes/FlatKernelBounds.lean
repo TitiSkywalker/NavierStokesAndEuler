@@ -44,7 +44,7 @@ theorem denominator_sq {x t : ℝ} (ht : 0 ≤ t) :
 
 theorem one_le_denominator {x t : ℝ} (ht : 0 ≤ t) : 1 ≤ denominator x t := by
   apply Real.one_le_sqrt.2
-  nlinarith [mul_nonneg (sq_nonneg x) ht]
+  linarith [mul_nonneg (sq_nonneg x) ht]
 
 theorem hasDerivAt_denominator {x t : ℝ} (ht : 0 ≤ t) :
     HasDerivAt (fun y => denominator y t)
@@ -53,7 +53,7 @@ theorem hasDerivAt_denominator {x t : ℝ} (ht : 0 ≤ t) :
     simpa only [Pi.pow_apply, id_eq, Nat.cast_ofNat, Nat.reduceSub, pow_one, mul_one] using
       (((hasDerivAt_id x).pow 2).mul_const t).const_add 1
   convert! hbase.sqrt (ne_of_gt (base_pos ht)) using 1
-  simp only [denominator, div_eq_mul_inv, mul_inv_rev]
+  simp only [denominator, div_eq_mul_inv]
   ring
 
 theorem hasDerivAt_inv_denominator {x t : ℝ} (ht : 0 ≤ t) :
@@ -70,7 +70,7 @@ theorem hasDerivAt_coordinate {x t : ℝ} (ht : 0 ≤ t) :
   have hsq := denominator_sq (x := x) ht
   simp only [id_eq] at *
   field_simp [hd]
-  nlinarith [congrArg (fun z : ℝ => z * denominator x t) hsq]
+  linarith [congrArg (fun z : ℝ => z * denominator x t) hsq]
 
 /-- Finite expressions in the variables needed by every kernel derivative. -/
 inductive Expr where
@@ -169,7 +169,7 @@ theorem denominator_le_polynomial {R x t : ℝ} (hR : 0 ≤ R)
   have hd : denominator x t ≤ 1 + x ^ 2 * t := by
     nlinarith [denominator_sq (x := x) ht, one_le_denominator (x := x) ht,
       sq_nonneg (denominator x t - 1)]
-  exact hd.trans (by nlinarith [mul_le_mul_of_nonneg_right hsq ht, sq_nonneg R])
+  exact hd.trans (by linarith [mul_le_mul_of_nonneg_right hsq ht, sq_nonneg R])
 
 theorem abs_inv_denominator_le_one {x t : ℝ} (ht : 0 ≤ t) :
     |(denominator x t)⁻¹| ≤ 1 := by
@@ -271,8 +271,7 @@ theorem Expr.polynomialBound (e : Expr) {b : ℝ → ℝ}
     PolynomialBound R (e.eval b) :=
   e.polynomialBound_of_jetBound hR (fun k _ => bounded_profile_jet hb R k)
 
-theorem continuous_denominator_t (x : ℝ) : Continuous (denominator x) := by
-  exact (continuous_const.add (continuous_const.mul continuous_id)).sqrt
+theorem continuous_denominator_t (x : ℝ) : Continuous (denominator x) := (continuous_const.add (continuous_const.mul continuous_id)).sqrt
 
 theorem continuousOn_coordinate_t (x : ℝ) :
     ContinuousOn (coordinate x) (Ici 0) := by

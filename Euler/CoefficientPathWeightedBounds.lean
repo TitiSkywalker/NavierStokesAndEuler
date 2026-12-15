@@ -38,7 +38,7 @@ theorem amplitude_majorant_le_normalized (q : ℕ) (Rc C : ℝ) (hRc : 0 ≤ Rc)
     _ ≤ (max 1 (sobolevCoefficientAmplitude (Fin 4) q Rc C))^n *
         majorant (sobolevCoefficientRadius (Fin 4) Rc) 0 n :=
       mul_le_mul_of_nonneg_right hp (majorant_nonneg _ (sobolevCoefficientRadius_nonneg Rc hRc) 0 n)
-    _ = _ := by simp only [majorant,normalizedCoefficientRadius,Nat.add_zero,mul_pow]; ring
+    _ = _ := by simp only [majorant,normalizedCoefficientRadius,Nat.add_zero]; ring
 
 variable {K : Type*} [TopologicalSpace K] [CompactSpace K]
   (P : ℝ) [Fact (0 < P)]

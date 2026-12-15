@@ -234,7 +234,7 @@ theorem currentPotential_curl_forward (l : SignedLabel B N0)
       (ChartScales.Q n ^ (-h)) hA (by
         simp only [currentPotential, cylindricalPotential, rescaledPotential, nativePoint,
           PhysicalCurlCovariance.ScaledGraph.realPotential,
-          PhysicalCurlCovariance.ScaledGraph.complexPotential, G] at hrep ⊢
+          G] at hrep ⊢
         exact hrep) j
     rw [reindexed_curl l u n] at ht
     have hr := native_curl_real l u hamp n hx j
@@ -323,8 +323,7 @@ theorem nativePoint_angle (n : ℕ) (t r θ z : ℝ) :
     nativePoint n (t, AxisymmetricResidual.pack r θ z) =
       ((nativePoint n (t, AxisymmetricResidual.pack r 0 z)).1, θ) := by
   simp only [nativePoint, PhysicalResidualBridge.ScaledGraph.map,
-    PhysicalResidualTZ.swapCylinder_apply, PhysicalResidualTZ.swapSlow_apply,
-    AxisymmetricResidual.pack_zero, AxisymmetricResidual.pack_one,
+    PhysicalResidualTZ.swapCylinder_apply, AxisymmetricResidual.pack_zero, AxisymmetricResidual.pack_one,
     AxisymmetricResidual.pack_two]
 
 theorem cylindricalPotential_periodic (l : SignedLabel B N0) (u : CorrectionState.State Point)
@@ -332,7 +331,7 @@ theorem cylindricalPotential_periodic (l : SignedLabel B N0) (u : CorrectionStat
     Function.Periodic (fun θ => cylindricalPotential l u n
       (t, AxisymmetricResidual.pack r θ z)) (2 * Real.pi) := by
   intro θ
-  simp only [cylindricalPotential, rescaledPotential]
+  simp only [cylindricalPotential]
   rw [nativePoint_angle n t r (θ + 2 * Real.pi) z, nativePoint_angle n t r θ z]
   exact congrArg (fun v => ChartScales.Q n ^ (-h) • v)
     (potential_periodic l u n _ θ)
@@ -420,7 +419,7 @@ theorem realCylindricalPressure_periodic (l : SignedLabel B N0)
   intro θ
   simp only [cylindricalPressureMode, rescaledPressureMode]
   rw [nativePoint_angle n t r (θ + 2 * Real.pi) z, nativePoint_angle n t r θ z]
-  simp only [Complex.real_smul, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+  simp only [Complex.real_smul, Complex.mul_re, Complex.ofReal_im,
     zero_mul, sub_zero]
   exact congrArg (ChartScales.Q n ^ (-(2 * CoordinateAlgebra.A h)) * ·)
     (realPressureMode_periodic l u n _ θ)

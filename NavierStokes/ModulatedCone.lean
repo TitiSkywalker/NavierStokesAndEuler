@@ -1014,13 +1014,13 @@ theorem profile_stocks_rate {D D' : RadialDomain}
     have hb : Cc / δr ≤ n :=
       ((le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _))).trans (hN.le.trans hn)
     have := (div_le_iff₀ hδr).mp hb
-    nlinarith
+    linarith
   have hsmalls : Ddata / n ≤ δs := by
     apply (div_le_iff₀ hnpos).mpr
     have hb : Ddata / δs ≤ n :=
       ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))).trans (hN.le.trans hn)
     have := (div_le_iff₀ hδs).mp hb
-    nlinarith
+    linarith
   have hdatap := hdata n hn1 (c n) (hc n) (Cc / n) (div_nonneg hCc hnpos.le) hsmallr
     (hcoeff n hnr hn1) (P n) Q (hPf n) (hPU n) hQf hQU (hP0 n) p (hX p hp).le
     (hTJ p hp) (hTD hp) (hTD' hp)

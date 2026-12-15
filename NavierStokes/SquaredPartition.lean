@@ -58,7 +58,7 @@ theorem translatedBump_support (k : ℤ) :
   ext x
   change bump (x - k) ≠ 0 ↔ _
   rw [← mem_support, bump.support_eq]
-  simp only [Metric.mem_ball, Real.dist_eq, sub_zero, bump, abs_lt, mem_Ioo]
+  simp only [Metric.mem_ball, Real.dist_eq, sub_zero, bump, abs_lt]
   constructor <;> intro h <;> constructor <;> linarith [h.1, h.2]
 
 theorem integer_intervals_locallyFinite :
@@ -177,7 +177,7 @@ theorem gridMask_support (δ : ℝ) (hδ : 0 < δ) (k : ℤ) :
   rw [lineMask_support]
   simp only [mem_Ioo]
   rw [lt_div_iff₀ hδ, div_lt_iff₀ hδ]
-  constructor <;> intro h <;> constructor <;> nlinarith [h.1, h.2]
+  constructor <;> intro h <;> constructor <;> linarith [h.1, h.2]
 
 theorem gridMask_tsupport (δ : ℝ) (hδ : 0 < δ) (k : ℤ) :
     tsupport (gridMask δ k) = Icc (δ * k - δ) (δ * k + δ) := by
@@ -589,7 +589,7 @@ theorem physicalSlowMask_tsupport_smallBox (D : ℝ) {n : ℕ} (hn : 1 ≤ n)
     change x j ∈ Icc (SlotColoring.width D j n * k j - SlotColoring.width D j n)
       (SlotColoring.width D j n * k j + SlotColoring.width D j n)
     rw [hw]
-    constructor <;> nlinarith
+    constructor <;> linarith
   · exact (isCompact_univ_pi fun _ => isCompact_Icc).isClosed
 
 /-- The constructed masks fit inside the exact enlarged boxes already colored

@@ -30,7 +30,7 @@ theorem majorant_next_four_radius (R : ℝ) (hR : 0 ≤ R) (n : ℕ) :
   unfold majorant
   simp only [Nat.add_zero, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one,
     pow_succ, mul_pow]
-  nlinarith only [H]
+  linarith only [H]
 
 def cutoffGevreyAmplitude (supportRadius coefficientRadius coefficientSize : ℝ) : ℝ :=
   3 * cutoffCurlConstant * coefficientSize *

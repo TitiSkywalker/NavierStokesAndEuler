@@ -46,7 +46,7 @@ theorem regularized_l2_comparison {T : ℝ} {hT : 0 ≤ T} {j k : ℕ}
       hinit,sub_self,norm_zero,zero_pow (by decide : 2 ≠ 0)]
   have hd (r : ℝ) (hr : r ∈ Icc 0 T) : HasDerivWithinAt X (X' r) (Icc 0 T) r := by
     have h := ((V.l2_time ⟨r,hr⟩).sub (U.l2_time ⟨r,hr⟩)).norm_sq
-    simpa only [X,X',Pi.sub_apply,projIcc_of_mem hT hr] using h
+    simpa only [X',Pi.sub_apply,projIcc_of_mem hT hr] using h
   have hb (r : ℝ) (_hr : r ∈ Icc 0 T) : X' r ≤ C*X r+E^2 := by
     have h := perturbed_difference_energy (U.velocity (projIcc 0 T hT r))
       (V.velocity (projIcc 0 T hT r)) (U.solenoidal _) (V.solenoidal _)
@@ -55,7 +55,7 @@ theorem regularized_l2_comparison {T : ℝ} {hT : 0 ≤ T} {j k : ℕ}
       (wordBound_gradient (wordBound_mono (hU _) (by omega)))
       (regularized_rhs_error j _ (U.solenoidal _) M (hU _))
       (regularized_rhs_error k _ (V.solenoidal _) M (hV _))
-    simpa only [X,X',C,E,add_mul] using h
+    simpa only [X,C,E,add_mul] using h
   have hnorm (t : Icc (0 : ℝ) T) :
       ‖(V.velocity t).toLp-(U.velocity t).toLp‖ ≤ E*Real.sqrt (Real.exp (C*T)) := by
     have h := forced_linear_zero_bound T C E hC X X' hc hx0 hd hb t t.property
@@ -86,6 +86,6 @@ theorem regularized_cauchy {T : ℝ} {hT : 0 ≤ T}
   apply (regularized_l2_comparison (U j) (U k) M (hM j) (hM k) (hinit j k)).trans_lt
   have hj' := hN j hj
   have hk' := hN k hk
-  nlinarith
+  linarith
 
 end EulerOrdinarySobolev

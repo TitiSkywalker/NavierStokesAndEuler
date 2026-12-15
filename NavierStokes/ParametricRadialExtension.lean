@@ -233,7 +233,7 @@ theorem extension_zero_exterior {S : Set ℝ} (w : ParameterWindow S) {F : Plane
     {B : ℝ} (hB : 0 ≤ B)
     (hzero : ∀ eta ∈ S, ∀ r, B ≤ r → F (r, eta) = 0)
     {p : Plane} (hX : B ^ 2 / 2 ≤ p.1) : extension w F hF he p = 0 := by
-  have hX0 : 0 ≤ p.1 := by nlinarith [sq_nonneg B]
+  have hX0 : 0 ≤ p.1 := by linarith [sq_nonneg B]
   have hsqrt : B ≤ Real.sqrt (2 * p.1) := by
     apply (Real.le_sqrt hB (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hX0)).mpr
     linarith

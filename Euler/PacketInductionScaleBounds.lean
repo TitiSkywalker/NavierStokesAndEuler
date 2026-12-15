@@ -70,7 +70,7 @@ theorem olderShear_le (n : ℕ) : olderShear S.J S.X n ≤ previousShear S.J S.X
     have hp := S.previousShear_one n
     have hs := S.shear_separation n
     change previousShear S.J S.X n ≤ shear S.J S.X n
-    nlinarith only [hp,hs,sq_nonneg (previousShear S.J S.X n-1)]
+    linarith only [hp,hs,sq_nonneg (previousShear S.J S.X n-1)]
 
 theorem frequency_cost (n : ℕ) :
     (EulerNormalPacketParameters.frequencySpec 4).cost S.J (scaleSequence S.J S.X) n ≤ 1 :=

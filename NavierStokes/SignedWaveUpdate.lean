@@ -117,7 +117,7 @@ theorem along_smul (V : D → D) {f : D → ℝ} {g : D → E} {x : D}
     (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     along V (fun y => f y • g y) x = along V f x • g x + f x • along V g x := by
   simp only [along, fderiv_fun_smul hf hg, _root_.add_apply,
-    ContinuousLinearMap.smulRight_apply, _root_.smul_apply]
+    ContinuousLinearMap.smulRight_apply]
   exact add_comm _ _
 
 theorem projectedRhs_smul (N Ndot v Av : Space) (δ c : ℝ) :
@@ -133,7 +133,7 @@ theorem shear_smul (R F G : D → ℝ) (Vr : D → D) (v : D → ComplexVector)
     LinearWaveResidual.shear R F G Vr (fun y => c y • v y) x =
       c x • LinearWaveResidual.shear R F G Vr v x := by
   ext i
-  fin_cases i <;> simp [LinearWaveResidual.shear, Complex.real_smul] <;> ring
+  fin_cases i <;> simp [LinearWaveResidual.shear] <;> ring
 
 /-! ## Instantiation with the constructed primary phase and pulse -/
 
@@ -159,7 +159,7 @@ theorem conjugatePair_apply (a : D → ℂ) (j : ℤ) (x : D) :
   change Finsupp.single (1 : ℤ) (fun x => a x / 2) j x +
     conj (Finsupp.single (1 : ℤ) (fun x => a x / 2) (-j) x) = _
   by_cases hj : j = 1 <;> by_cases hjn : -j = 1 <;>
-    simp [hj, hjn, eq_comm]
+    simp [hj, hjn]
 
 noncomputable def coefficientBlock (frequency : ℕ → ℝ) (phase : ℕ → D → ℝ)
     (angularFrequency : ℕ → ℤ) (v : ℕ → D → ComplexVector) (p : ℕ → D → ℂ) :
@@ -204,8 +204,7 @@ omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
 theorem coefficientBlock_velocity (k : ℕ → ℝ) (Φ : ℕ → D → ℝ) (kp : ℕ → ℤ)
     (v : ℕ → D → ComplexVector) (p : ℕ → D → ℂ) (n : ℕ) (x : D × ℝ) (i : Fin 3) :
     (coefficientBlock k Φ kp v p).oscillation n x i =
-      (v n x.1 i * HarmonicFields.character 1 (k n * Φ n x.1 + (kp n : ℝ) * x.2)).re := by
-  exact ErrorHarmonics.pairedBlock_evaluation 1 k Φ kp v n x i
+      (v n x.1 i * HarmonicFields.character 1 (k n * Φ n x.1 + (kp n : ℝ) * x.2)).re := ErrorHarmonics.pairedBlock_evaluation 1 k Φ kp v n x i
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
 theorem coefficientBlock_pressure (k : ℕ → ℝ) (Φ : ℕ → D → ℝ) (kp : ℕ → ℤ)

@@ -99,8 +99,7 @@ theorem doublingEnvelope_ge (b : ℕ → ℕ) (n : ℕ) :
   | succ n => exact le_max_left _ _
 
 theorem doublingEnvelope_growth (b : ℕ → ℕ) (n : ℕ) :
-    2 * doublingEnvelope b n ≤ doublingEnvelope b (n + 1) := by
-  exact le_max_right _ _
+    2 * doublingEnvelope b n ≤ doublingEnvelope b (n + 1) := le_max_right _ _
 
 theorem doublingEnvelope_pos (b : ℕ → ℕ) (n : ℕ) :
     0 < doublingEnvelope b n := by
@@ -189,7 +188,7 @@ theorem exists_diagonal_scales (C p : ℕ → ℕ → ℝ) (g : ℕ → ℝ)
 /-- The exact dyadic tail used to sum the scalar majorants. -/
 theorem dyadic_tail_sum (J : ℕ) (A : ℝ) :
     (∑' n : ℕ, (1 / 2 : ℝ) ^ (J + 1 + n) * A) = (1 / 2 : ℝ) ^ J * A := by
-  simp only [pow_add, pow_succ, mul_assoc, tsum_mul_left, tsum_mul_right, tsum_geometric_two]
+  simp only [pow_add, pow_succ, tsum_mul_left, tsum_mul_right, tsum_geometric_two]
   ring
 
 /-- The scalar tail bound printed in Lemma 11.3, valid uniformly for every

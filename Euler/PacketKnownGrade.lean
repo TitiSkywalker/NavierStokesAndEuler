@@ -17,7 +17,7 @@ theorem history_congr (p : ℕ) (u v : ℕ → VectorJet) (c : VectorJet)
     (huv : ∀ i<p, u i=v i) : history p u c=history p v c := by
   funext i
   by_cases hi : i<p
-  · simp only [history, hi, ite_true, huv i hi]
+  · simp only [history, hi, huv i hi]
   · simp only [history, hi, ite_false]
 
 end EulerPacketPointJets

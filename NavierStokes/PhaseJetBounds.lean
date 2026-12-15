@@ -117,8 +117,7 @@ theorem PolynomialJets.add {f g : ι → E → F}
   nlinarith
 
 theorem PolynomialJets.neg {f : ι → E → F} (hf : PolynomialJets D f) :
-    PolynomialJets D (fun i x => -f i x) := by
-  simpa using hf.clm (-ContinuousLinearMap.id ℝ F)
+    PolynomialJets D (fun i x => -f i x) := hf.clm (-ContinuousLinearMap.id ℝ F)
 
 theorem PolynomialJets.sub {f g : ι → E → F}
     (hf : PolynomialJets D f) (hg : PolynomialJets D g) :
@@ -142,7 +141,7 @@ theorem PolynomialJets.bilinear {f : ι → E → F} {g : ι → E → G}
   obtain ⟨C, hC, c, hc⟩ := hg.bound N
   refine ⟨(‖B‖ + 1) * 2 ^ N * A * C, ?_, a + c, ?_⟩
   · have hpow : (1 : ℝ) ≤ 2 ^ N := one_le_pow₀ (by norm_num)
-    have hba : 1 ≤ (‖B‖ + 1) * 2 ^ N := one_le_mul' (by nlinarith [norm_nonneg B]) hpow
+    have hba : 1 ≤ (‖B‖ + 1) * 2 ^ N := one_le_mul' (by linarith [norm_nonneg B]) hpow
     exact one_le_mul' (one_le_mul' hba hA) hC
   intro i
   apply (JetBounds.FiniteJetBound.bilinear B (D.isOpen i)
@@ -157,13 +156,11 @@ theorem PolynomialJets.bilinear {f : ι → E → F} {g : ι → E → G}
 
 theorem PolynomialJets.mul {f g : ι → E → ℝ}
     (hf : PolynomialJets D f) (hg : PolynomialJets D g) :
-    PolynomialJets D (fun i x => f i x * g i x) := by
-  simpa using hf.bilinear hg (ContinuousLinearMap.mul ℝ ℝ)
+    PolynomialJets D (fun i x => f i x * g i x) := hf.bilinear hg (ContinuousLinearMap.mul ℝ ℝ)
 
 theorem PolynomialJets.smul {f : ι → E → ℝ} {g : ι → E → F}
     (hf : PolynomialJets D f) (hg : PolynomialJets D g) :
-    PolynomialJets D (fun i x => f i x • g i x) := by
-  simpa using hf.bilinear hg (ContinuousLinearMap.lsmul ℝ ℝ)
+    PolynomialJets D (fun i x => f i x • g i x) := hf.bilinear hg (ContinuousLinearMap.lsmul ℝ ℝ)
 
 theorem PolynomialJets.fderiv {f : ι → E → F} (hf : PolynomialJets D f) :
     PolynomialJets D (fun i => fderiv ℝ (f i)) := by
@@ -182,7 +179,7 @@ theorem PolynomialJets.affine (L : E →L[ℝ] F) (c : ι → F) {C : ℝ} {m : 
     PolynomialJets D (fun i x => L x + c i) := by
   refine ⟨fun _ => L.contDiff.contDiffOn.add contDiffOn_const, ?_⟩
   intro N
-  refine ⟨C + ‖L‖, by nlinarith [norm_nonneg L], m, ?_⟩
+  refine ⟨C + ‖L‖, by linarith [norm_nonneg L], m, ?_⟩
   intro i n hn x hx
   have hs : 1 ≤ D.scale i ^ m := one_le_pow₀ (D.one_le_scale i)
   have hfd : _root_.fderiv ℝ (fun y => L y + c i) = fun _ => L := by
@@ -237,11 +234,11 @@ theorem PolynomialJets.precomp_affine {D' : Domain ι F} {f : ι → F → G}
     (L.contDiff.contDiffOn.add contDiffOn_const) (hmap i), ?_⟩
   intro N
   obtain ⟨C, hC, m, hm⟩ := hf.bound N
-  refine ⟨C * (‖L‖ + 1) ^ N, one_le_mul' hC (one_le_pow₀ (by nlinarith [norm_nonneg L])), m, ?_⟩
+  refine ⟨C * (‖L‖ + 1) ^ N, one_le_mul' hC (one_le_pow₀ (by linarith [norm_nonneg L])), m, ?_⟩
   intro i n hn x hx
   have hp : ‖L‖ ^ n ≤ (‖L‖ + 1) ^ N :=
     (pow_le_pow_left₀ (norm_nonneg L) (by linarith) n).trans
-      (pow_le_pow_right₀ (by nlinarith [norm_nonneg L]) hn)
+      (pow_le_pow_right₀ (by linarith [norm_nonneg L]) hn)
   calc
     _ ≤ ‖iteratedFDeriv ℝ n (f i) (L x + c i)‖ * ‖L‖ ^ n :=
       norm_jet_comp_affine (D'.isOpen i) (hf.smooth i) L (c i) (hmap i x hx) n
@@ -550,13 +547,13 @@ theorem PhaseFamily.polynomial_jets (a : PhaseFamily ι) (D : Domain ι Slow)
       PolynomialJets (D.slot V hV) a.velocity ∧
       PolynomialJets (D.slot V hV) a.shear := by
   have hpε : PolynomialJets (D.slot V hV) (fun i _ => a.epsilon i) :=
-    PolynomialJets.const_uniform _ hM (fun i => by simpa using (hconstant i).1)
+    PolynomialJets.const_uniform _ hM (fun i => (hconstant i).1)
   have hpp : PolynomialJets (D.slot V hV) (fun i _ => a.p i) :=
-    PolynomialJets.const_uniform _ hM (fun i => by simpa using (hconstant i).2.1)
+    PolynomialJets.const_uniform _ hM (fun i => (hconstant i).2.1)
   have hppz : PolynomialJets (D.slot V hV) (fun i _ => a.pz i) :=
-    PolynomialJets.const_uniform _ hM (fun i => by simpa using (hconstant i).2.2.1)
+    PolynomialJets.const_uniform _ hM (fun i => (hconstant i).2.2.1)
   have hpx : PolynomialJets (D.slot V hV) (fun i _ => a.x0 i) :=
-    PolynomialJets.const_uniform _ hM (fun i => by simpa using (hconstant i).2.2.2)
+    PolynomialJets.const_uniform _ hM (fun i => (hconstant i).2.2.2)
   have hpR : PolynomialJets D (fun _ q => q.1) := by
     simpa only [ContinuousLinearMap.coe_fst', add_zero] using
       (PolynomialJets.affine (D := D) (ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ))
@@ -658,13 +655,13 @@ theorem FrameJets.modal_errors {d : ι → PrimaryODE.FrameData Q} (h : FrameJet
     simpa only [PrimaryODE.FrameData.error11, MovingFrameODE.modal11, div_eq_mul_inv] using
       (((h.errorA.add hb).add hc).sub h.eigenRate).div_const 2
   · unfold PrimaryODE.FrameData.error12
-    simpa only [PrimaryODE.FrameData.error12, MovingFrameODE.modal12, div_eq_mul_inv] using
+    simpa only [MovingFrameODE.modal12, div_eq_mul_inv] using
       (((h.errorA.sub hb).add hc).add h.eigenRate).div_const 2
   · unfold PrimaryODE.FrameData.error21
-    simpa only [PrimaryODE.FrameData.error21, MovingFrameODE.modal21, div_eq_mul_inv] using
+    simpa only [MovingFrameODE.modal21, div_eq_mul_inv] using
       (((h.errorA.add hb).sub hc).add h.eigenRate).div_const 2
   · unfold PrimaryODE.FrameData.error22
-    simpa only [PrimaryODE.FrameData.error22, MovingFrameODE.modal22, div_eq_mul_inv] using
+    simpa only [MovingFrameODE.modal22, div_eq_mul_inv] using
       (((h.errorA.sub hb).sub hc).sub h.eigenRate).div_const 2
 
 theorem FrameJets.coefficient {d : ι → PrimaryODE.FrameData Q} (h : FrameJets D d) (j : ℤ) :
@@ -680,8 +677,7 @@ theorem FrameJets.coefficient {d : ι → PrimaryODE.FrameData Q} (h : FrameJets
   apply hh.congr
   intro i z _
   ext w k
-  fin_cases k <;> simp [PrimaryODE.FrameData.coefficient, PrimaryODE.FrameData.damping,
-    GrowingMode.modalOperator]
+  fin_cases k <;> simp [PrimaryODE.FrameData.coefficient, PrimaryODE.FrameData.damping]
 
 /-- The actual projection and eigenbasis conversion of a supplied source
 preserve polynomial jets.  A scalar weight on the source can be carried
@@ -746,13 +742,13 @@ theorem PolynomialJets.parameter_bound {F : Type*} [NormedAddCommGroup F] [Norme
   obtain ⟨C, hC, m, hm⟩ := hf.bound N
   let L := ContinuousLinearMap.inl ℝ Q ℝ
   refine ⟨C * (‖L‖ + 1) ^ N,
-    one_le_mul' hC (one_le_pow₀ (by nlinarith [norm_nonneg L])), m, ?_⟩
+    one_le_mul' hC (one_le_pow₀ (by linarith [norm_nonneg L])), m, ?_⟩
   intro i p v hp k hk
   have hmap : L p + (0, v) ∈ D.carrier i := by simpa [L] using hp
   have hjet := norm_jet_comp_affine (D.isOpen i) (hf.smooth i) L (0, v) hmap k
   have hfac : ‖L‖ ^ k ≤ (‖L‖ + 1) ^ N :=
     (pow_le_pow_left₀ (norm_nonneg L) (by linarith) k).trans
-      (pow_le_pow_right₀ (by nlinarith [norm_nonneg L]) hk)
+      (pow_le_pow_right₀ (by linarith [norm_nonneg L]) hk)
   calc
     _ ≤ ‖iteratedFDeriv ℝ k (f i) (p, v)‖ * ‖L‖ ^ k := by simpa [L] using hjet
     _ ≤ (C * D.scale i ^ m) * (‖L‖ + 1) ^ N :=
@@ -797,7 +793,7 @@ theorem normal_range_of_reference_close {n : ι → E → Space}
       have h1 := mul_le_mul (hB i).2 (hs i z hz) (abs_nonneg _) (by linarith : 0 ≤ M)
       have h2 := mul_le_mul (hB i).2 (hc 0) (abs_nonneg _) (by linarith : 0 ≤ M)
       have h3 := mul_le_mul (hB i).2 (hc 1) (abs_nonneg _) (by linarith : 0 ≤ M)
-      nlinarith
+      linarith
     have hh := norm_sub_le_norm_sub_add_norm_sub (n i z)
       (MovingFrameODE.pack (B i * s i z) (B i • K i)) 0
     simp only [sub_zero] at hh
@@ -849,11 +845,11 @@ theorem reference_jets (lam c0 u ell : ι → ℝ)
       |PrimaryODE.referenceProfile (c0 i) (u i) (ell i) z.2| ≤ M * (1 + M + M ^ 2)) := by
   have hq (i) : |u i / ell i| ≤ M := by
     nlinarith [hrate i, D.one_le_scale i, abs_nonneg (u i / ell i)]
-  have pu := PolynomialJets.const_uniform (D := D) u hM (fun i => by simpa using hu i)
+  have pu := PolynomialJets.const_uniform (D := D) u hM (fun i => hu i)
   have pq := PolynomialJets.const_uniform (D := D) (fun i => u i / ell i) hM
     (fun i => by simpa only [Real.norm_eq_abs] using hq i)
-  have plam := PolynomialJets.const_uniform (D := D) lam hM (fun i => by simpa using hlam i)
-  have pc := PolynomialJets.const_uniform (D := D) c0 hM (fun i => by simpa using (hc i).2)
+  have plam := PolynomialJets.const_uniform (D := D) lam hM (fun i => hlam i)
+  have pc := PolynomialJets.const_uniform (D := D) c0 hM (fun i => (hc i).2)
   have pv : PolynomialJets D (fun _ z => z.2) := by
     simpa only [ContinuousLinearMap.coe_snd', add_zero] using
       (PolynomialJets.affine (D := D) (ContinuousLinearMap.snd ℝ Q ℝ)
@@ -872,7 +868,7 @@ theorem reference_jets (lam c0 u ell : ι → ℝ)
       rw [abs_mul]
       have hh := mul_le_mul_of_nonneg_left (hslot i z hz) (abs_nonneg (u i / ell i))
       have hh' := mul_le_mul_of_nonneg_right (hrate i) (show 0 ≤ M by linarith)
-      nlinarith
+      linarith
     exact (abs_add_le _ _).trans (by linarith)
   obtain ⟨pr, pri, pdi⟩ := ps.radius hsb
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
@@ -888,7 +884,7 @@ theorem reference_jets (lam c0 u ell : ι → ℝ)
       (add_le_add_right (hsb i z hz) 1)
     simp only [PrimaryODE.referenceProfile, abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)]
     have hh := mul_le_mul (hc i).2 h (Real.sqrt_nonneg _) (show 0 ≤ M by linarith)
-    nlinarith
+    linarith
 
 end ReferenceJets
 

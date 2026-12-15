@@ -580,7 +580,7 @@ theorem current_loss_le_wave (degree : ℝ) (m : ℕ) :
   have hh : 0 ≤ 2 - 3 * h := by linarith [outgoing.data.h_lt_half]
   have hb := mul_nonneg hh hm
   unfold PhysicalGraphBounds.waveLoss
-  nlinarith
+  linarith
 
 omit R in
 theorem current_potential_loss_le (m : ℕ) :

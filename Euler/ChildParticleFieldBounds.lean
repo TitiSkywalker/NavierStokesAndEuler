@@ -98,7 +98,7 @@ theorem parentComposed_bound (U : SmoothL2Field Space) (hU : HasLabelBound G.K U
     (by linarith [G.amp_nonneg]) (by linarith [G.rad_nonneg]) G.inner_positive
     U G.K G.K G.K_nonneg G.K_nonneg (hasJetBound_of_labelBound U G.K hU)
   exact h.mono G.K_nonneg (G.compositionRadius_nonneg G.K G.K_nonneg) le_rfl
-    (G.compositionRadius_le_radius G.K (by nlinarith [G.K_nonneg]))
+    (G.compositionRadius_le_radius G.K (by linarith [G.K_nonneg]))
 
 def firstCoefficient (U : SmoothL2Field Space) (x : Space) : Space →L[ℝ] Space :=
   fderiv ℝ U.field (G.inner x)
@@ -117,8 +117,8 @@ theorem firstCoefficient_bound (U : SmoothL2Field Space) (hU : HasLabelBound G.K
   have hc := hd.comp G.inner_smooth (U.smooth.fderiv_right (m := ∞) (by simp))
     G.firstAmplitude_nonneg (by linarith [G.amp_nonneg]) (by linarith [G.rad_nonneg])
     (mul_nonneg (by norm_num) G.K_nonneg) G.inner_positive
-  exact hc.mono G.firstAmplitude_nonneg (G.compositionRadius_nonneg _ (by nlinarith [G.K_nonneg]))
-    le_rfl (G.compositionRadius_le_radius (4*G.K) (by nlinarith [G.K_nonneg]))
+  exact hc.mono G.firstAmplitude_nonneg (G.compositionRadius_nonneg _ (by linarith [G.K_nonneg]))
+    le_rfl (G.compositionRadius_le_radius (4*G.K) (by linarith [G.K_nonneg]))
 
 theorem secondCoefficient_bound (U : SmoothL2Field Space) (hU : HasLabelBound G.K U) :
     HasSupBound (G.secondCoefficient U) G.secondAmplitude G.radius := by
@@ -128,10 +128,10 @@ theorem secondCoefficient_bound (U : SmoothL2Field Space) (hU : HasLabelBound G.
   have hc := hd.comp G.inner_smooth
     ((U.smooth.fderiv_right (m := ∞) (by simp)).fderiv_right (m := ∞) (by simp))
     G.secondAmplitude_nonneg (by linarith [G.amp_nonneg]) (by linarith [G.rad_nonneg])
-    (by nlinarith [G.K_nonneg]) G.inner_positive
+    (by linarith [G.K_nonneg]) G.inner_positive
   have he : (4 : ℝ)*(4*G.K)=16*G.K := by ring
   rw [he] at hc
-  exact hc.mono G.secondAmplitude_nonneg (G.compositionRadius_nonneg _ (by nlinarith [G.K_nonneg]))
+  exact hc.mono G.secondAmplitude_nonneg (G.compositionRadius_nonneg _ (by linarith [G.K_nonneg]))
     le_rfl (G.compositionRadius_le_radius (16*G.K) le_rfl)
 
 theorem velocity_bound_radius : G.velocity.HasJetBound G.amp G.radius :=
@@ -210,16 +210,16 @@ theorem childDisplacement_bound : G.childDisplacement.HasJetBound G.amplitude G.
   have h₁ := mul_nonneg G.firstAmplitude_nonneg G.amp_nonneg
   have h₂ := mul_nonneg G.secondAmplitude_nonneg (sq_nonneg G.amp)
   unfold amplitude
-  nlinarith
+  linarith
 
 theorem childVelocity_bound : G.childVelocity.HasJetBound G.amplitude G.radius := by
   have h := ((G.parentComposed_bound G.parentVelocity G.parentVelocity_bound).add G.velocity_bound_radius).add
     (G.firstTerm_bound G.parentDisplacement G.parentDisplacement_bound)
   have h₁ := mul_nonneg G.firstAmplitude_nonneg G.amp_nonneg
   have h₂ := mul_nonneg G.secondAmplitude_nonneg (sq_nonneg G.amp)
-  apply h.mono (by nlinarith [G.K_nonneg,G.amp_nonneg]) G.radius_nonneg _ le_rfl
+  apply h.mono (by linarith [G.K_nonneg,G.amp_nonneg]) G.radius_nonneg _ le_rfl
   unfold amplitude
-  nlinarith
+  linarith
 
 theorem childAcceleration_bound : G.childAcceleration.HasJetBound G.amplitude G.radius := by
   have h := (((((G.parentComposed_bound G.parentAcceleration G.parentAcceleration_bound).add

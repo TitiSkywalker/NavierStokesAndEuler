@@ -71,7 +71,7 @@ theorem rho_scale {l a b : ℝ} (hl : 0 < l) (hab : a < b) (x : ℝ) :
   unfold PressureStream.rho
   rw [ContDiffBump.normed_def, ContDiffBump.normed_def, meanBump_scale hl hab,
     meanBump_integral_scale hl hab]
-  simp only [div_eq_mul_inv, mul_inv_rev]
+  simp only [div_eq_mul_inv]
   ring
 
 end RadialScale
@@ -201,7 +201,7 @@ theorem streamPotential_pull {l a b d : ℝ} (hl : 0 < l) (ha : 0 < a)
     (PressureStream.weightedSource f) (chartLinear l C z)) / z.1 =
       (u / l) * (RadialPullback.physicalCompact d (l * a) (l * b) N w
         (PressureStream.weightedSource f) (chartLinear l C z) / (l * z.1))
-  simp only [div_eq_mul_inv, mul_inv_rev]
+  simp only [div_eq_mul_inv]
   ring
 
 theorem fderiv_pull_apply (l : ℝ) (C : E →L[ℝ] F) (u : ℝ) {f : ℝ × F → ℝ}

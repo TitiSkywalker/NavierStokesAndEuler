@@ -23,7 +23,7 @@ theorem quadratic_lower_of_difference (M N : Matrix) (C e : ℝ)
     -(C+e)*‖z‖^2 ≤ ⟪N z,z⟫_ℝ := by
   have h := quadratic_lower_of_norm (N-M) e he z
   simp only [sub_apply,inner_sub_left] at h
-  nlinarith only [h,hC z]
+  linarith only [h,hC z]
 
 end EulerPacketPhysicalLowBounds
 

@@ -75,7 +75,7 @@ theorem bilinear_bound (B : E →L[ℝ] F →L[ℝ] G) (hB : ‖B‖ ≤ 1)
     (fun k => by simpa only [abs_norm] using hb k x)
     (fun k => by simpa only [abs_norm] using hc k x) n
   exact (B.norm_iteratedFDeriv_le_of_bilinear_of_le_one hf hg x (by simp) hB).trans
-    ((le_abs_self _).trans (by simpa using hp))
+    ((le_abs_self _).trans (hp))
 
 /-- Actual operator application has the shifted factorial product bound. -/
 theorem clm_apply_bound (A : P → E →L[ℝ] F) (u : P → E)

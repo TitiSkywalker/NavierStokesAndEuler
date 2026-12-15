@@ -89,7 +89,7 @@ theorem coordinateRhs_block_bound
     (supported_product_orbit_contDiff P B hB S hS a ha)
     (projectedForcing_contDiff P S hS Q c hc hQ f hf) n 0
   have hbound := hsum.trans (add_le_add hfirst hsecond)
-  simpa only [coordinateRhs,coordinateCost,B,map_add,Pi.add_def,add_mul] using hbound
+  simpa only [coordinateRhs,coordinateCost,map_add,Pi.add_def,add_mul] using hbound
 
 theorem physicalRhs_block_bound
     (directions : ι → LiftTangent) (hd : ∀ i, ‖directions i‖ ≤ 1) (q : ℕ)

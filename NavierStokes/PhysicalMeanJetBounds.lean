@@ -96,7 +96,7 @@ theorem exists_comparable_band (N : ℕ) {q : ℝ} (hq : 0 < q) (hsmall : q ≤ 
   · have hh := (lt_div_iff₀ hQN).mp hlo
     rw [pow_succ] at hh
     rw [Q_add, Q_eq_half_pow k]
-    nlinarith
+    linarith
 
 /-! ## The local, nonoscillatory graph estimate -/
 
@@ -264,10 +264,10 @@ theorem graph_length_bounds {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) (n d : ℕ)
   have hq := physicalQ_pos hh hh1 hw
   have hlow : (1 / 4 : ℝ) ≤ physicalQ h w / ChartScales.Q n := by
     apply (le_div_iff₀ hQ).mpr
-    nlinarith
+    linarith
   have hhigh : physicalQ h w / ChartScales.Q n ≤ (4 : ℝ) := by
     apply (div_le_iff₀ hQ).mpr
-    nlinarith
+    linarith
   change 1 / 2 ≤ Real.sqrt (SimilarityCoordinates.coordinateQ (2 * h) (graph h n d w).2.1) ∧ _
   rw [graph_q_eq hh hh1 n d hw]
   constructor

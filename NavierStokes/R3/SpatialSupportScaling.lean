@@ -51,7 +51,7 @@ theorem CompactPositiveTimeSupport.spatialScale {f : VelocityField}
         (continuous_fst.prodMk (continuous_snd.const_smul b))
         (tsupport_smul_subset_right (fun _ : SpaceTime => a)
           (fun z => f (z.1, b • z.2)) hz)
-    exact ⟨(z.1, b • z.2), hz', by simp [smul_smul, hb]⟩
+    exact ⟨(z.1, b • z.2), hz', by simp [hb]⟩
   constructor
   · exact (isCompact_spacetimeSpatialScale_image hf.1 b).of_isClosed_subset
       (isClosed_tsupport _) hsub

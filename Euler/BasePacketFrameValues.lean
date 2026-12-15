@@ -28,7 +28,7 @@ theorem first_normalizedTilt (β : ℝ) :
   have hp : unit firstNormal=firstNormal := by rw [unit,firstNormal_unit,inv_one,one_smul]
   have hq : unit (EuclideanSpace.single 1 1 : Space)=EuclideanSpace.single 1 1 := by simp [unit]
   rw [hp,hq,first_basis_cross,linear_q]
-  simp [EuclideanSpace.inner_single_left,PiLp.add_apply,PiLp.smul_apply]
+  simp [EuclideanSpace.inner_single_left,PiLp.smul_apply]
 
 variable (β : ℝ) (hβ : |β| ≤ 1) (ell : ℝ) (hell : 0 < ell) (hell1 : ell ≤ 1)
   (T : ℝ) (hT : 0 < T) (hTB : T ≤ initialTime)

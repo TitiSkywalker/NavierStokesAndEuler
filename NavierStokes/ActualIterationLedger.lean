@@ -75,7 +75,7 @@ theorem gain_add_tendsto_atTop {h : ℝ} (hh : 0 < h) (a : ℝ) :
   have hp := (div_lt_iff₀ hh).mp hN
   have hm := mul_le_mul_of_nonneg_left hn hh.le
   unfold gain
-  nlinarith
+  linarith
 
 theorem gain_tendsto_atTop {h : ℝ} (hh : 0 < h) : Tendsto (gain h) atTop atTop := by
   simpa only [add_zero] using gain_add_tendsto_atTop hh 0

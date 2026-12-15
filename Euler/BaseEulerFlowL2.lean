@@ -97,7 +97,7 @@ theorem displacement_jet_integral (n : ℕ) (t : Icc (0 : ℝ) I.T) (x : Space) 
     rfl
   simp only [extendPath,projIcc_of_mem I.T_pos.le t.property,
     projIcc_of_mem I.T_pos.le (show (0 : ℝ) ∈ Icc 0 I.T from ⟨le_rfl,I.T_pos.le⟩),hz,
-    zero_add,EulerContinuousTimeIntegral.integral_apply,EulerContinuousTimeIntegral.realIntegral] at h
+    zero_add,EulerContinuousTimeIntegral.integral_apply] at h
   exact h
 
 theorem displacement_memLp_and_bound (n : ℕ) (t : Icc (0 : ℝ) I.T) :

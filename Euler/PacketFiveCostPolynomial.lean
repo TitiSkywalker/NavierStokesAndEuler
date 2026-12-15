@@ -104,7 +104,7 @@ theorem growthPolynomial_eval (X : ℝ) : (growthPolynomial P).eval X=growthEnve
   unfold growthPolynomial growthEnvelope rawGrowth sourceConstant transportConstant lossConstant
   dsimp only
   simp only [Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_pow,Polynomial.eval_C,
-    Polynomial.eval_X,Polynomial.eval_ofNat,Polynomial.eval_one,velocityPolynomial_eval,div_eq_mul_inv]
+    Polynomial.eval_X,Polynomial.eval_ofNat,Polynomial.eval_one,velocityPolynomial_eval]
   ring
 
 theorem fivePolynomial_eval (X : ℝ) : (fivePolynomial P).eval X=fiveEnvelope P X := by

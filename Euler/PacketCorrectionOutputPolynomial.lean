@@ -93,7 +93,7 @@ theorem correction_output_bound (R H C X : ℝ) (hR : 0 ≤ R) (hH : 0 ≤ H) (h
     simp only [initialRadius,one_div,inv_inv]
     unfold inverseRadiusEnvelope
     have hp := mul_le_mul hM hRc Kc.Rc_nonneg hX
-    nlinarith
+    linarith
   have hiX : 0 ≤ inverseRadiusEnvelope X := by unfold inverseRadiusEnvelope; positivity
   have hder : 12*velocity R H C*(4*R) ≤ 48*velocity X X X*X := by
     calc

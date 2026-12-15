@@ -173,7 +173,7 @@ theorem referenceCone_of_shear_coordinates {F a b : ℝ} (hF : 0 < F) (ha : 0 < 
     change ‖F • !₂[-a, b]‖ ^ 2 = (F * -a) ^ 2 + (F * b) ^ 2 at hn
     change 0 < 2 * F * (F * -a) + ‖F • !₂[-a, b]‖ ^ 2
     rw [hn]
-    nlinarith [mul_pos (sq_pos_of_pos hF) (sub_pos.mpr hv)]
+    linarith [mul_pos (sq_pos_of_pos hF) (sub_pos.mpr hv)]
 
 theorem normalDirection_unit {g : Plane} (hg : g ≠ 0) : ‖normalDirection g‖ = 1 := by
   simp only [normalDirection, norm_smul, norm_inv, norm_norm]
@@ -323,7 +323,7 @@ theorem compact_parameter_bounds {K : Set Slow} (hK : IsCompact K)
   · simpa [parameterScalars, abs_of_pos (hc q hq).lambda0_pos] using hb 3
   · simpa [parameterScalars] using hb 4
   · simpa [parameterScalars, abs_of_pos (inv_pos.mpr (hR q hq))] using hb 5
-  · simpa [parameterScalars, abs_of_pos (inv_pos.mpr hgq)] using hb 6
+  · simpa [parameterScalars] using hb 6
   · simpa [parameterScalars, abs_of_pos (inv_pos.mpr (hc q hq).lambda0_pos)] using hb 7
   · simpa [parameterScalars, abs_inv] using hb 8
 
@@ -459,7 +459,7 @@ theorem physicalMask_normalized_mem {h a b : ℝ} (L : Label) {q : ℝ} {x : Pos
       (x 1 / ChartScales.Q L.1 ^ CoordinateAlgebra.D h) (q / ChartScales.Q L.1) =
       x 2 / ChartScales.Q L.1 := by
     apply (eq_div_iff hQ.ne').mpr
-    nlinarith [hs]
+    linarith [hs]
   have hroot : (ChartScales.Q L.1 ^ (1 / 2 : ℝ)) ^ 2 = ChartScales.Q L.1 := by
     rw [← Real.rpow_mul_natCast hQ.le]
     norm_num
@@ -495,7 +495,7 @@ theorem exists_slopeRatio_gt {r : ℝ} (hr : 0 ≤ r) (hr1 : r < 1) :
   have hroot : 0 < Real.sqrt (1 + u ^ 2) := Real.sqrt_pos.mpr (by positivity)
   have hsquare : (r * Real.sqrt (1 + u ^ 2)) ^ 2 < u ^ 2 := by
     rw [mul_pow, Real.sq_sqrt (show 0 ≤ 1 + u ^ 2 by positivity)]
-    nlinarith
+    linarith
   refine ⟨u, hu, (lt_div_iff₀ hroot).mpr ?_⟩
   by_contra! hn
   have hbad := pow_le_pow_left₀ hu.le hn 2

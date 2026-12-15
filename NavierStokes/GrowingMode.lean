@@ -78,9 +78,9 @@ theorem upper_edge_factor_negative
     mul_le_mul_of_nonneg_left (by linarith [(abs_le.mp he11).1, (abs_le.mp he22).2]) hr.le
   have hquad : -(r ^ 2 * e12) ≤ r ^ 2 * eps := by
     have h := mul_le_mul_of_nonneg_left (abs_le.mp he12).1 (sq_nonneg r)
-    nlinarith
+    linarith
   have hrate : lamMin * r ≤ lam * r := mul_le_mul_of_nonneg_right hlam hr.le
-  nlinarith [(abs_le.mp he21).2]
+  linarith [(abs_le.mp he21).2]
 
 /-- The inward algebra at the lower edge follows by reversing the off-diagonal signs. -/
 theorem lower_edge_factor_negative
@@ -93,7 +93,7 @@ theorem lower_edge_factor_negative
   have h := upper_edge_factor_negative (e12 := -e12) (e21 := -e21)
     hr hlam he11 (by simpa only [abs_neg] using he12)
     (by simpa only [abs_neg] using he21) he22 hgap
-  nlinarith
+  linarith
 
 /-- The quadratic cone boundary has strictly negative derivative at every
 nonzero boundary point. Scalar damping cancels from this computation. -/
@@ -106,17 +106,17 @@ theorem cone_boundary_derivative_negative
     (hgap : eps * (1 + r) ^ 2 < 2 * lamMin * r) :
     2 * q * (e21 * p + (-lam - damping + e22) * q) -
       r ^ 2 * (2 * p * ((lam - damping + e11) * p + e12 * q)) < 0 := by
-  have hsq : q ^ 2 = (r * p) ^ 2 := by nlinarith [hboundary]
+  have hsq : q ^ 2 = (r * p) ^ 2 := by linarith [hboundary]
   have hpos : 0 < 2 * r * p ^ 2 := mul_pos (by linarith) (sq_pos_of_ne_zero hp)
   rcases sq_eq_sq_iff_eq_or_eq_neg.mp hsq with hq | hq
   · rw [hq]
     have h := mul_neg_of_pos_of_neg hpos
       (upper_edge_factor_negative hr hlam he11 he12 he21 he22 hgap)
-    nlinarith [h]
+    linarith [h]
   · rw [hq]
     have h := mul_neg_of_pos_of_neg hpos
       (lower_edge_factor_negative hr hlam he11 he12 he21 he22 hgap)
-    nlinarith [h]
+    linarith [h]
 
 theorem hasDerivAt_coordinate {z : ℝ → State} {z' : State} {t : ℝ}
     (hz : HasDerivAt z z' t) (i : Fin 2) :
@@ -163,7 +163,7 @@ theorem positive_invariant_cone
       (B := fun _ => (0 : ℝ)) (B' := fun _ => (0 : ℝ))
     · dsimp [barrier]
       rw [hminus]
-      nlinarith [mul_nonneg (sq_nonneg r) (sq_nonneg (z a 0))]
+      linarith [mul_nonneg (sq_nonneg r) (sq_nonneg (z a 0))]
     · exact continuousOn_const
     · exact fun t _ => (hasDerivAt_const t (0 : ℝ)).hasDerivWithinAt
     · intro t ht heq
@@ -201,7 +201,7 @@ theorem positive_invariant_cone
   refine ⟨hppos, abs_le_of_sq_le_sq ?_ (mul_nonneg hr.le hppos.le)⟩
   have hb := hbarrier t ht
   dsimp [barrier] at hb
-  nlinarith
+  linarith
 
 /-- A fixed constant for the manuscript's `O(1/S)` cone width. The added one
 allows the same statement when the perturbation bound is zero. -/
@@ -235,7 +235,7 @@ theorem scaled_cone_conditions {lamMin C S : ℝ}
     convert! h using 1
     ring
   refine ⟨hr, hrhalf, ?_⟩
-  nlinarith [mul_pos hlamMin hr]
+  linarith [mul_pos hlamMin hr]
 
 /-- The fixed-width result in the exact `K/S` form used in (28). -/
 theorem scaled_positive_invariant_cone
@@ -392,7 +392,7 @@ theorem scaled_growing_mode_bounds
       simpa only [mul_one] using h
     calc
       D / S + (C / S) * (1 + coneConstant lamMin C / S) ≤ D / S + 2 * (C / S) := by
-        nlinarith
+        linarith
       _ = (D + 2 * C) / S := by ring
   let p' : ℝ → ℝ := fun t => (lam t - damping t + e11 t) * z t 0 + e12 t * z t 1
   have hp (t : ℝ) (ht : t ∈ Icc a b) : HasDerivAt (fun s => z s 0) (p' t) t :=
@@ -415,7 +415,7 @@ theorem scaled_growing_mode_bounds
   have hlo : Real.exp (-(D + 2 * C) * L) ≤
       Real.exp (-((D + 2 * C) / S) * (t - a)) := by
     apply Real.exp_le_exp.mpr
-    nlinarith
+    linarith
   have hhi : Real.exp (((D + 2 * C) / S) * (t - a)) ≤
       Real.exp ((D + 2 * C) * L) := Real.exp_le_exp.mpr hexponent
   have hratio : 0 ≤ z a 0 / P a := div_nonneg hplus.le (hPpos a ⟨le_rfl, hab⟩).le
@@ -447,6 +447,6 @@ theorem original_coordinate_bounds {p q h r : ℝ}
     mul_le_mul_of_nonneg_left hxlower (by positivity)
   simp only [abs_mul, abs_neg]
   rw [abs_of_pos (show (0 : ℝ) < 2 by norm_num)]
-  nlinarith
+  linarith
 
 end NavierStokes.GrowingMode

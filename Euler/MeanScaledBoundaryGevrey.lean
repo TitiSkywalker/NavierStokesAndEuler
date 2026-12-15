@@ -43,7 +43,7 @@ theorem scaledCutoff_scaledRadiusGevrey (ℓ : ℝ) (hℓ : 0 < ℓ) (n : ℕ) (
     (pow_nonneg hℓ.le n)
   apply H.trans_eq
   unfold scaledCutoffGevreySize majorant
-  simp only [Nat.add_zero, mul_pow]
+  simp only [Nat.add_zero]
   ring
 
 theorem scaledCutoff_support_ball (ℓ : ℝ) (hℓ : 0 < ℓ) :

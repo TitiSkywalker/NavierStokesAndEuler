@@ -267,10 +267,10 @@ theorem moving_radial_bounds {coord a b : ℝ} (U : SlowRegion coord) (ha : 0 < 
   · calc
       Real.sqrt U.qlo * a ≤ Real.sqrt (MeanRankUpdate.chartQ coord x) * a :=
         mul_le_mul_of_nonneg_right hL ha.le
-      _ ≤ x.1 := by nlinarith [(lt_div_iff₀ hs).mp hr.1]
+      _ ≤ x.1 := by linarith [(lt_div_iff₀ hs).mp hr.1]
   · calc
       x.1 ≤ Real.sqrt (MeanRankUpdate.chartQ coord x) * b :=
-        by nlinarith [(div_lt_iff₀ hs).mp hr.2]
+        by linarith [(div_lt_iff₀ hs).mp hr.2]
       _ ≤ Real.sqrt U.qhi * b := mul_le_mul_of_nonneg_right hR (ha.trans hab).le
 
 section ClassMaps
@@ -868,8 +868,7 @@ theorem physicalDensity_meanClass {coord : ℝ} (U : SlowRegion coord)
     exact (((contDiffAt_fst.sqrt (ne_of_gt hx)).pow (e + 1)).inv
       (pow_ne_zero _ (Real.sqrt_pos.mpr hx).ne')).contDiffWithinAt
   have h := MeanIncrementBounds.Class.coefficient_mul hm hp
-  simp only [zero_add, SignedStressPrimitive.physicalDensity, SignedStressPrimitive.lengthScale,
-    profileMap, MeanRankUpdate.chartQ, MeanRankUpdate.chartInput_apply, PhysicalCoordinateBounds.qCoord,
+  simp only [zero_add, SignedStressPrimitive.physicalDensity, profileMap, MeanRankUpdate.chartQ, MeanRankUpdate.chartInput_apply, PhysicalCoordinateBounds.qCoord,
     div_eq_mul_inv, mul_comm] at h ⊢
   exact h
 
@@ -907,7 +906,7 @@ theorem physicalBump_improvedClass_of_moment {coord : ℝ} (U : SlowRegion coord
   apply MeanRankUpdate.meanClass_congr_on hb
   intro n x hx
   simp only [SignedStressPrimitive.physicalBump, hmoment n x.2.1 hx.1,
-    Real.rpow_one, smul_eq_mul, Pi.mul_apply]
+    Real.rpow_one, Pi.mul_apply]
   rw [fderiv_slowLift (D n) x v
     (((hD n).contDiffAt (U.isOpen.mem_nhds hx.1)).differentiableAt (by simp))]
   change _ = ε n * _

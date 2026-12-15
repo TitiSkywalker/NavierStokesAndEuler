@@ -546,7 +546,7 @@ theorem torusAverage_physicalAlias {d a b M : ℝ}
       (RadialPullback.normalizeSource_contDiff ha hd hf).continuous
       (RadialPullback.normalizeSource_supported ha hab hd hs),
       RadialPullback.normalized_radial_integral ha hd hab.le hf M U ((0 : S), v) (p.2, Y)]
-    simp [Prod.add_def, Prod.smul_def]
+    simp [Prod.smul_def]
   rw [heq, torusMean_shifted_integral hab.le hf.continuous hp
     (continuous_const.fun_mul ((Real.continuous_rpow_const hd.le).fun_sub continuous_const)) v p.2,
     ← pressureMass_eq_interval hf hs p.2]
@@ -575,7 +575,7 @@ theorem torusAverage_physicalCompact {d a b M : ℝ}
   have heq : (fun Y => RadialPullback.physicalCompact d a b M ((0 : S), v) f
       (p.1, (p.2, Y))) = fun Y => A Y - C • B Y := by
     funext Y
-    simpa [A, B, C, φ, Prod.add_def, Prod.smul_def] using
+    simpa [A, B, C, Prod.add_def, Prod.smul_def] using
       RadialPullback.physicalCompact_eq_radialIntegral ha hab hd hf hs M ((0 : S), v)
         (p.1, (p.2, Y)) hr
   change FourierAlias.torusMean (fun Y => RadialPullback.physicalCompact d a b M ((0 : S), v) f

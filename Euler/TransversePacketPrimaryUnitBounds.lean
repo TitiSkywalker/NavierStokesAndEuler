@@ -56,7 +56,7 @@ theorem future_velocity_bound (n : ℕ) :
   have hf (j : ℕ) : block directions q (fun a => pathTranslate P a
       (normalize L.g L.positive (HistoryData.forcingPath (zeroForcing (P := P) (D.tail τ hτ.le hτT)))))
         j 0 ≤ 0*majorant L.R (d+2) j := by
-    simp only [HistoryData.forcingPath,zeroForcing,map_zero,zero_mul]
+    simp only [HistoryData.forcingPath,zeroForcing,zero_mul]
     erw [map_zero]
     simp only [map_zero,block_zero_function,le_refl]
   dsimp only [futureVelocity]
@@ -80,7 +80,7 @@ theorem future_derivative_bound (n : ℕ) :
   have hf (j : ℕ) : block directions q (fun a => pathTranslate P a
       (normalize L.g L.positive (HistoryData.forcingPath (zeroForcing (P := P) (D.tail τ hτ.le hτT)))))
         j 0 ≤ 0*majorant L.R (d+2) j := by
-    simp only [HistoryData.forcingPath,zeroForcing,map_zero,zero_mul]
+    simp only [HistoryData.forcingPath,zeroForcing,zero_mul]
     erw [map_zero]
     simp only [map_zero,block_zero_function,le_refl]
   dsimp only [futureDerivative]

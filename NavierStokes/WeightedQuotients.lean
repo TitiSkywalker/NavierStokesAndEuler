@@ -176,7 +176,7 @@ theorem normalized_bounds {g : E → ℝ} {s : Set E} {w B : ℝ} (hw : 0 < w) (
   · apply (inv_le_iff_one_le_mul₀ (normalized_pos hw hg hx)).2
     have hm := (div_le_iff₀ hBpos).mp hlo
     have h := mul_le_mul_of_nonneg_left hm (inv_pos.mpr hw).le
-    simpa only [normalizeAt, mul_left_comm, mul_comm, inv_mul_cancel₀ hw.ne', mul_inv_cancel₀ hw.ne',
+    simpa only [normalizeAt, mul_comm, inv_mul_cancel₀ hw.ne', mul_inv_cancel₀ hw.ne',
       mul_assoc, one_mul] using h
 
 theorem normalized_contDiffOn {g : E → ℝ} {s : Set E} (hg : ContDiffOn ℝ ∞ g s) (w : ℝ) :

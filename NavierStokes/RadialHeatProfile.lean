@@ -406,7 +406,7 @@ theorem profile_logSlopeWithin_lt {a z : ℝ} (ha : 1 < a) (hz : 0 ≤ z) :
     (moment_slope_gap_pos ha hz)
   rw [profile_derivWithin ha hz]
   dsimp only [profile]
-  nlinarith
+  linarith
 
 theorem profile_logSlope_lt {a z : ℝ} (ha : 1 < a) (hz : 0 < z) :
     -z * deriv (profile a) z / profile a z < a - 1 := by
@@ -504,7 +504,7 @@ theorem spatialProfile_hasDerivAt_time {a τ s : ℝ} (ha : 1 < a) (hτ : 0 < τ
   have hz : 0 < 2 * τ / s := by positivity
   have hd := ((profile_hasDerivAt ha hz).comp τ
     (((hasDerivAt_id τ).const_mul 2).div_const s)).const_mul (s ^ spatialExponent a)
-  simp only [Function.comp_def, id_eq] at hd
+  simp only [Function.comp_def] at hd
   convert! hd using 1
   rw [Real.rpow_sub_one hs.ne']
   ring
@@ -624,7 +624,7 @@ theorem spatialFirst_neg {a τ s : ℝ} (ha : 1 < a) (hτ : 0 < τ) (hs : 0 < s)
   have hb : spatialExponent a * profile a (2 * τ / s) -
       (2 * τ / s) * profileJet a 1 (2 * τ / s) < 0 := by
     dsimp only [spatialExponent]
-    nlinarith
+    linarith
   exact mul_neg_of_pos_of_neg (Real.rpow_pos_of_pos hs _) hb
 
 theorem radialProfile_derivative_neg {a τ r : ℝ} (ha : 1 < a) (hτ : 0 < τ) (hr : 0 < r) :

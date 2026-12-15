@@ -389,7 +389,7 @@ theorem integral_indicator_window (W : Window) (F : ℝ → ℝ) {X : ℝ} (hX :
         exact max_eq_right (le_min W.ordered.le haX)
       rw [hc]
       ext s
-      simp only [mem_inter_iff, mem_Ioc, le_min_iff]
+      simp only [mem_Ioc, le_min_iff]
       constructor
       · rintro ⟨⟨ha, hb⟩, ⟨_, hX⟩⟩
         exact ⟨ha, hb, hX⟩
@@ -488,7 +488,7 @@ theorem smooth_solver_linear_jets {g : Coeff → Coeff} {r C : ℝ}
   let V : Set Coeff := L ⁻¹' Metric.ball 0 r
   let T : Set ℝ := v ⁻¹' V
   have hLv (x : ℝ) : L (v x) = f x := by
-    simp [L, v, smul_smul, hd.ne']
+    simp [L, v, hd.ne']
   have hLnorm : ‖L‖ ≤ delta := by
     dsimp [L]
     rw [norm_smul delta (ContinuousLinearMap.id ℝ Coeff), Real.norm_of_nonneg hd.le]
@@ -693,7 +693,7 @@ theorem repair_family_rate (P : FiveProfileMoments.Patch) (b : ℝ)
   have hsmall : B0 * D / N ≤ delta := by
     apply (div_le_iff₀ hNpos).mpr
     have ht := (div_le_iff₀ hdelta).mp ((le_max_right _ _).trans hN)
-    nlinarith
+    linarith
   let v : ℝ → Coeff := fun eta => FiveProfileMoments.normalizedDebt (A eta) (G eta) (d N eta)
   have hv : ContDiff ℝ ∞ v := FiveProfileMoments.normalizedDebt_contDiff hA hG (hd N)
     (fun eta => (hApos eta).ne')
@@ -874,7 +874,7 @@ theorem physical_mixed_edits_bound (P : FiveProfileMoments.Patch) (S : Set ℝ)
     congr 1
     funext x
     simp [editE, v, FiveProfileMoments.e, FiveProfileMoments.correction,
-      Pi.smul_apply, smul_eq_mul, Finset.mul_sum, mul_assoc]
+      Pi.smul_apply, Finset.mul_sum, mul_assoc]
   rw [hUfun, hEfun]
   have hb := hjets k hk j v eta hv.contDiffAt X
   have hcost : J * ‖iteratedFDeriv ℝ j v eta‖ ≤ (J * (2 : ℝ) ^ q * B0) * eps := by
@@ -1071,7 +1071,7 @@ theorem density_perturbation_jet_bound (f U df dU : ℝ → ℝ)
   rw [heq]
   have hK0 : 1 ≤ (1 + 2 * R) * (1 + H) := by nlinarith
   have hK1 : 2 * R ≤ (1 + 2 * R) * (1 + H) := by nlinarith
-  have hK2 : (2 * R) * H ≤ (1 + 2 * R) * (1 + H) := by nlinarith
+  have hK2 : (2 * R) * H ≤ (1 + 2 * R) * (1 + H) := by linarith
   have hK3 : (1 + R) * H ≤ (1 + 2 * R) * (1 + H) := by nlinarith
   have hK4 : H ≤ (1 + 2 * R) * (1 + H) := by nlinarith
   fin_cases i
@@ -1209,7 +1209,7 @@ theorem repairHistory_scalar_jets (P : FiveProfileMoments.Patch) (S : Set ℝ)
   intro c hc eps heps hepsJ hcb X eta heta j hjq i
   have hsmall : J * eps ≤ 1 := by
     have h := (le_div_iff₀ hJ).mp hepsJ
-    nlinarith
+    linarith
   have hdensity : ∀ s ∈ Ioc P.left ((patchWindow P).clamp X),
       |iteratedDeriv j (fun e => repairDensity P A c f U (s, e) i) eta| ≤ K0 * eps := by
     intro s hs

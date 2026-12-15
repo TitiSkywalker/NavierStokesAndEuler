@@ -30,7 +30,7 @@ theorem horizon_le_cost (H ε : ℝ) (hH : 1 ≤ H) (hε : 0 < ε) (hε1 : ε �
   have hp : H ≤ H^10 := by simpa only [pow_one] using pow_le_pow_right₀ hH (by norm_num : 1 ≤ 10)
   apply (le_div_iff₀ hε).mpr
   have hm : H*ε ≤ H := (mul_le_mul_of_nonneg_left hε1 (zero_le_one.trans hH)).trans_eq (mul_one _)
-  nlinarith only [hp,hm,pow_nonneg (zero_le_one.trans hH) 10]
+  linarith only [hp,hm,pow_nonneg (zero_le_one.trans hH) 10]
 
 end EulerPacketInitialAmplitude
 

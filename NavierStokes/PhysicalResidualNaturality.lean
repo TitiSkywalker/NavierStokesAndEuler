@@ -742,7 +742,7 @@ theorem dr_eq_along (C : CorrectionState.Context D) (f : MeanIncrementBounds.Fie
     (n : ℕ) (x : D) : C.operators.dr f n x =
       HarmonicCalculus.along (HarmonicResidual.contextFrame C n).radial (f n) x := by
   simp only [MeanIncrementBounds.Operators.dr, WeightedClasses.graphDerivative,
-    HarmonicResidual.contextFrame, HarmonicCalculus.along, map_add, map_smul, smul_eq_mul]
+    HarmonicResidual.contextFrame, HarmonicCalculus.along, map_add, map_smul]
   ring
 
 theorem dz_eq_along (C : CorrectionState.Context D) (f : MeanIncrementBounds.Field D)

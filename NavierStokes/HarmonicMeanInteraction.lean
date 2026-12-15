@@ -61,7 +61,7 @@ theorem differentiate_constant (V : D → D) (k : ℝ) (Φ : D → ℝ) (f : D �
   ext j x
   by_cases hj : j = 0
   · subst j
-    simp [differentiate_apply, derivativeCoefficient, constantCoefficient, phaseFactor]
+    simp [derivativeCoefficient, constantCoefficient, phaseFactor]
   · have hz : (constantCoefficient f : Coefficients D) j = 0 := by
       simp [constantCoefficient, hj]
     simp [differentiate_apply, derivativeCoefficient_zero, constantCoefficient, hj]
@@ -72,8 +72,8 @@ theorem angularDifferentiate_constant (kp : ℤ) (f : D → ℂ) :
   ext j x
   by_cases hj : j = 0
   · subst j
-    simp [angularDifferentiate_apply]
-  · simp [angularDifferentiate_apply, constantCoefficient, hj]
+    simp
+  · simp [constantCoefficient, hj]
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
 theorem rotate_constant (m : D → ComplexVector) (i : Fin 3) :

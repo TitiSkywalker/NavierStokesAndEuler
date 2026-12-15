@@ -541,7 +541,7 @@ theorem navierStokesResidual_eq_stress_add_truncation {S : Set ℝ} (hS : IsOpen
     dsimp only
     rw [finiteSeries_eq_zero _ _ _ _ _ hpressure]
     ext i
-    fin_cases i <;> simp [AxisymmetricResidual.pack]
+    fin_cases i <;> simp
   rw [he, add_zero]
 
 theorem toRadius_differentiableAt {f : InnerProfile} {w : InnerPoint}

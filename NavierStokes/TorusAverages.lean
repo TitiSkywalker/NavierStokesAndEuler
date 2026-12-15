@@ -187,7 +187,7 @@ theorem fundamentalSquare_isAddFundamentalDomain :
   refine ⟨(-⌊z.1⌋, -⌊z.2⌋), ?_, ?_⟩
   · change ((-⌊z.1⌋ : ℤ) : ℝ) + z.1 ∈ Ico (0 : ℝ) 1 ∧
       ((-⌊z.2⌋ : ℤ) : ℝ) + z.2 ∈ Ico (0 : ℝ) 1
-    simpa only [Int.cast_neg, Int.fract, sub_eq_add_neg, add_comm]
+    simpa only [Int.cast_neg, sub_eq_add_neg, add_comm]
       using And.intro ⟨Int.fract_nonneg z.1, Int.fract_lt_one z.1⟩
         ⟨Int.fract_nonneg z.2, Int.fract_lt_one z.2⟩
   · intro k hk
@@ -394,11 +394,11 @@ noncomputable def slotLinearMap (vr vt : Plane) : Plane →ₗ[ℝ] Plane :=
 theorem slotLinearMap_apply (vr vt z : Plane) :
     slotLinearMap vr vt z = z.1 • vr + z.2 • vt := by
   rw [slotLinearMap, Matrix.toLin_finTwoProd_apply]
-  ext <;> simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul] <;> ring
+  ext <;> simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd] <;> ring
 
 theorem det_slotLinearMap (vr vt : Plane) :
     LinearMap.det (slotLinearMap vr vt) = vr.1 * vt.2 - vr.2 * vt.1 := by
-  simp [slotLinearMap, LinearMap.det_toLin, Matrix.det_fin_two, mul_comm]
+  simp [slotLinearMap, LinearMap.det_toLin, mul_comm]
 
 /-- The genuine nondegenerate native chart. -/
 noncomputable def slotChart (vr vt : Plane) (hdet : vr.1 * vt.2 - vr.2 * vt.1 ≠ 0) :

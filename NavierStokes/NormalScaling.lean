@@ -22,7 +22,7 @@ variable {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 theorem tangentProj_smul_normal (n f : H) {s : ℝ} (hs : s ≠ 0) :
     tangentProj (s • n) f = tangentProj n f := by
   by_cases hn : n = 0
-  · simp [hn, tangentProj]
+  · simp [hn]
   have hn2 : ⟪n, n⟫_ℝ ≠ 0 := inner_self_ne_zero.mpr hn
   simp only [tangentProj, real_inner_smul_left, real_inner_smul_right, smul_smul]
   congr 2

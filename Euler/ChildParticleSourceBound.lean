@@ -36,7 +36,7 @@ theorem amplitude_le_power (k : ℝ) (hk1 : 1 ≤ k)
     unfold amplitude secondAmplitude firstAmplitude
     ring
   calc
-    G.amplitude ≤ (2+45*embeddingCost)*k^5 := by rw [he]; nlinarith [hs]
+    G.amplitude ≤ (2+45*embeddingCost)*k^5 := by rw [he]; linarith [hs]
     _ ≤ k*k^5 := mul_le_mul_of_nonneg_right hbig (pow_nonneg hk0 5)
     _ = k^6 := by ring
 
@@ -49,7 +49,7 @@ theorem radius_le_power (k : ℝ) (hk : 69 ≤ k)
   have hamp : 1+G.amp ≤ 2*k := by linarith
   have h16 : 16*G.K ≤ 16*k := mul_le_mul_of_nonneg_left hK (by norm_num)
   have hm := mul_le_mul hamp h16 (mul_nonneg (by norm_num) G.K_nonneg) (mul_nonneg (by norm_num) hk0)
-  have hinner : (1+G.amp)*(16*G.K)+2 ≤ 34*k^2 := by nlinarith [hm]
+  have hinner : (1+G.amp)*(16*G.K)+2 ≤ 34*k^2 := by linarith [hm]
   have hinner0 : 0 ≤ (1+G.amp)*(16*G.K)+2 := by
     have := G.amp_nonneg
     have := G.K_nonneg
@@ -58,7 +58,7 @@ theorem radius_le_power (k : ℝ) (hk : 69 ≤ k)
   have hk24 : k^2 ≤ k^4 := pow_le_pow_right₀ hk1 (by omega)
   have hsum := add_le_add hprod (hR.trans hk24)
   calc
-    G.radius ≤ 69*k^4 := by unfold radius compositionRadius; nlinarith [hsum]
+    G.radius ≤ 69*k^4 := by unfold radius compositionRadius; linarith [hsum]
     _ ≤ k*k^4 := mul_le_mul_of_nonneg_right hk (pow_nonneg hk0 4)
     _ = k^5 := by ring
 

@@ -56,13 +56,13 @@ theorem d_nonneg {η : ℝ} (hη : η ∈ Icc (-1 : ℝ) 1) : 0 ≤ d η := by
   have hp := mul_nonneg (sub_nonneg.mpr hη.2)
     (show 0 ≤ η + 1 by linarith [hη.1])
   unfold d
-  nlinarith
+  linarith
 
 theorem L_lower_bound {h j η : ℝ} (p : SmallParameters h j)
     (hη : η ∈ Icc (-1 : ℝ) 1) : 499 / 500 ≤ L h η := by
   have hp := mul_nonneg p.h_pos.le (d_nonneg hη)
   dsimp [d, L] at *
-  nlinarith [p.h_le]
+  linarith [p.h_le]
 
 theorem L_pos {h j η : ℝ} (p : SmallParameters h j)
     (hη : η ∈ Icc (-1 : ℝ) 1) : 0 < L h η := by
@@ -79,15 +79,15 @@ theorem neg_W_lower_bound {h j η : ℝ} (p : SmallParameters h j)
   have hDj : 0 ≤ 2 * D h * j :=
     mul_nonneg (mul_nonneg (by norm_num) (D_pos p).le) p.j_pos.le
   have hDjle : 2 * D h * j ≤ j := by
-    nlinarith [mul_nonneg (show 0 ≤ 1 - 2 * D h by linarith [(D_bounds p).2]) p.j_pos.le]
+    linarith [mul_nonneg (show 0 ≤ 1 - 2 * D h by linarith [(D_bounds p).2]) p.j_pos.le]
   have hηDj : -(2 * D h * j) ≤ 2 * D h * j * η := by
-    nlinarith [mul_nonneg hDj (show 0 ≤ η + 1 by linarith [hη.1])]
+    linarith [mul_nonneg hDj (show 0 ≤ η + 1 by linarith [hη.1])]
   have hhη : h * η ^ 2 ≤ h := by
     have hp := mul_nonneg p.h_pos.le (d_nonneg hη)
     dsimp [d] at hp
-    nlinarith
+    linarith
   rw [neg_W_formula]
-  nlinarith [p.h_le, p.j_le]
+  linarith [p.h_le, p.j_le]
 
 theorem H_contDiff (h j : ℝ) : ContDiff ℝ ∞ (H h j) := by
   unfold H U d
@@ -168,13 +168,13 @@ theorem pressureData_of_ideal_prefix {g a : ℝ → ℝ} {cap B : ℝ}
       apply (le_div_iff₀ hden).mpr
       linarith
     have hisq : (1 / 4 : ℝ) ≤ ((1 + η ^ 2)⁻¹) ^ 2 := by
-      nlinarith [sq_nonneg ((1 + η ^ 2)⁻¹ - 1 / 2)]
+      linarith [sq_nonneg ((1 + η ^ 2)⁻¹ - 1 / 2)]
     have hBsq : (4 : ℝ) ≤ B ^ 2 := by nlinarith
     have hprod : (1 : ℝ) ≤ B ^ 2 * ((1 + η ^ 2)⁻¹) ^ 2 := by
       have hm := mul_le_mul hBsq hisq (by norm_num : (0 : ℝ) ≤ 1 / 4) (sq_nonneg B)
-      nlinarith
+      linarith
     have hpressure := PressureDatum.pressure_le_of_ideal_prefix hp hg ha η
-    nlinarith
+    linarith
   · intro η hη
     rcases lt_trichotomy η 0 with hn | rfl | hpη
     · exact (mul_pos_of_neg_of_neg hn (PressureDatum.deriv_pressure_neg hp hmass hn)).le

@@ -171,7 +171,7 @@ private theorem lpNorm_two_fin3_sum_le {E : Type*} [NormedAddCommGroup E]
     ((hf 0).add (hf 1)) (hf 2)).trans
       (add_le_add_left (LpNormTools.lpNorm_add_le
         (by norm_num : (1 : ℝ≥0∞) ≤ 2) (hf 0) (hf 1)) _)
-  simpa only [Fin.sum_univ_three, Pi.add_apply, add_assoc] using h
+  simpa only [Fin.sum_univ_three, Pi.add_apply] using h
 
 theorem lpNorm_two_fderiv_rieszTest_le (i j : Fin 3) (ψ : ComplexTest) :
     comparisonLpNorm 2 (fderiv ℝ (rieszTest i j ψ)) ≤

@@ -614,7 +614,7 @@ theorem interiorRadii_pos {δ : ℝ} (hδ : 0 < δ) (j : ℕ) : 0 < interiorRadi
   apply sub_pos.mpr
   apply (div_lt_iff₀ (by positivity : 0 < (j : ℝ) + 2)).mpr
   have hp : 0 ≤ δ * (j : ℝ) := mul_nonneg hδ.le (Nat.cast_nonneg j)
-  nlinarith
+  linarith
 
 theorem interiorRadii_lt {δ : ℝ} (hδ : 0 < δ) (j : ℕ) : interiorRadii δ j < δ := by
   exact sub_lt_self _ (div_pos hδ (by positivity))

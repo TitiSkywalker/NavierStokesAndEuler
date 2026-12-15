@@ -55,7 +55,7 @@ theorem phase_split (l : Index B N0) (n : ℕ) (x : Point) (theta : ℝ) :
   change (ActualPrimary.chartCoefficients l.2 l.1).frequency n * (ActualPrimary.chartCoefficients l.2 l.1).phase n (x, theta) =
     (ActualPrimary.chartCoefficients l.2 l.1).frequency n * (ActualPrimary.chartCoefficients l.2 l.1).phase n (x, 0) + _
   rw [ActualPrimary.chartCoefficients_phase, ActualPrimary.chartCoefficients_phase]
-  simp only [ActualPrimary.absolutePhase, angularMode, mul_zero, zero_add]
+  simp only [ActualPrimary.absolutePhase, angularMode, mul_zero]
   ring
 
 theorem cutoff_smooth (l : Index B N0) (n : ℕ) : ContDiff ℝ ∞ ((primaryPiece l).cutoff n) :=
@@ -179,7 +179,7 @@ theorem initialState_error_components (B N0 : ℕ) :
     (ActualPrimary.commonContext B) (coefficients B N0).labels primaryPiece (baseError B)
   refine ⟨he.1, he.2.1, ?_⟩
   have ha := he.2.2
-  simp only [initialAlias, VariableGaugeMean.temporalAliasState, VariableGaugeMean.pressureAliasState] at ha ⊢
+  simp only [initialAlias, VariableGaugeMean.pressureAliasState] at ha ⊢
   exact ha
 
 theorem initialCycleState_represents (B N0 : ℕ) :
@@ -219,7 +219,7 @@ theorem initialCycleState_represents (B N0 : ℕ) :
   · intro n x i
     change (initialState B N0).errors.aliasError n x i = _
     rw [(initialState_error_components B N0).2.2]
-    simp [initialCycleState, coefficients, CorrectionStep.coefficientField, HarmonicFields.field]
+    simp [initialCycleState, coefficients, CorrectionStep.coefficientField]
 
 end NavierStokes.ActualInitialization
 
@@ -414,7 +414,7 @@ theorem goodBlock_represents (l : Index B N0) :
       (ActualPrimary.commonContext B) n).component i
   have he := congrArg Complex.re (PrimaryResidualClass.pair_field_of_invariant
     ((primaryPiece l).coefficients.frequency n) (angularMode l n) hi (phase_split l n) x)
-  simp only [PrimaryResidualClass.realProjection_apply, Complex.ofReal_re] at he
+  simp only [PrimaryResidualClass.realProjection_apply] at he
   exact he
 
 theorem goodBlock_symmetric (l : Index B N0) (n : ℕ) (i : Fin 3) :
@@ -520,7 +520,7 @@ theorem initial_residual_uniform_of_primary (B N0 : ℕ)
     (initialState B N0).mean he (base_bounds B).smooth hs
     (CorrectionStep.meanIncrement_of_cumulative hmean.velocity) primaryBlock hprimary
     hNormal hFreq hAng hz (fun l => (gaussianBlock l).velocity) 0 0
-    (fun _ _ _ => by simpa using (HarmonicResidual.band_zero 0 (D := Point)))
+    (fun _ _ _ => (HarmonicResidual.band_zero 0 (D := Point)))
     hzero (by norm_num)
 
 end NavierStokes.ActualInitialization
@@ -824,7 +824,7 @@ theorem phase_angular_affine {B N0 : ℕ} (l : Index B N0) (n : ℕ) :
   change (ActualPrimary.absolutePhase l.2 l.1 (ActualPrimary.toAbsolute n (x.1 + t • 0), x.2 + t * 1) /
       (ChartScales.carrier ActualPrimary.h n : ℝ)) = _
   simp only [smul_zero, add_zero, mul_one]
-  simp only [ActualPrimary.absolutePhase, angularMode]
+  simp only [angularMode]
   dsimp only [primaryPiece, ActualPrimary.piece, ActualPrimary.chartCoefficients]
   change (_ * (x.2 + t) + _) / _ = (_ * x.2 + _) / _ + (_ / _) * t
   ring
@@ -840,7 +840,7 @@ theorem angularMode_from_normal {B N0 : ℕ} (l : Index B N0) (n : ℕ)
       ((angularMode l n : ℝ) / (primaryPiece l).coefficients.frequency n) / x.1 := by
     have hc := congrArg (fun a : ℝ => a / x.1) hd
     simp only [fullNormal, LinearWaveBounds.WaveCoefficients.normal, phaseNormal, along, Matrix.cons_val_one, Matrix.cons_val_zero, ActualPrimary.piece,
-      PrimaryResidualClass.directions, primaryPiece] at hc ⊢
+      primaryPiece] at hc ⊢
     exact hc
   rw [hn]
   have hK := (ActualPrimary.chartCoefficients_frequency_pos l.2 l.1 n).ne'
@@ -863,8 +863,7 @@ theorem fullNormal_slice_local (B N0 : ℕ) (i : Fin 3) :
     LocalizedWaveBounds.LocalUnweighted strip meanControlCell 0
       (fun n (l : Index B N0) x => fullNormal l n (x,0) i) := by
   have hs (l : ActualPrimaryBounds.SignedLabel B N0) (n : ℕ) :
-      ContDiffOn ℝ ∞ (fun x => ActualPrimaryBounds.chartNormal l n x i) (productStrip strip).domain := by
-    exact (contDiffOn_piLp 2).mp (fullNormal_smooth (l.2,l.1) n) i
+      ContDiffOn ℝ ∞ (fun x => ActualPrimaryBounds.chartNormal l n x i) (productStrip strip).domain := (contDiffOn_piLp 2).mp (fullNormal_smooth (l.2,l.1) n) i
   exact local_slice_union (s := strip) (C := ActualPrimaryBounds.controlCell)
     (f := fun l n x => ActualPrimaryBounds.chartNormal l n x i) Prod.swap hs
     (ActualPrimaryBounds.chart_normal_local.map (EuclideanSpace.proj i))
@@ -1004,9 +1003,9 @@ theorem native_source_core {B N0 : ℕ} (l : Index B N0) (x : ActualSignedGeomet
     linarith [(abs_lt.mp hga).2]
   refine ⟨hs, ⟨ht.1.le, ht.2.le⟩, ?_, ?_⟩
   · change ((ActualPrimary.phases B N0 0).L l.1 / 1) / 6 ≤ x.2.2
-    simpa only [div_eq_mul_inv, inv_one, mul_one, one_mul, mul_comm] using (le_div_iff₀ hL).mp hlo
+    simpa only [div_eq_mul_inv, inv_one, one_mul, mul_comm] using (le_div_iff₀ hL).mp hlo
   · change x.2.2 ≤ 5 * ((ActualPrimary.phases B N0 0).L l.1 / 1) / 6
-    simpa only [div_eq_mul_inv, inv_one, mul_one, one_mul, mul_comm, mul_assoc, mul_left_comm] using
+    simpa only [div_eq_mul_inv, inv_one, one_mul, mul_comm, mul_assoc, mul_left_comm] using
       (div_le_iff₀ hL).mp hhi
 
 theorem cut_amplitude_source_support {B N0 : ℕ} (l : Index B N0) (n : ℕ) :
@@ -1108,7 +1107,7 @@ theorem initial_inputSupport {B N0 : ℕ} (l : Index B N0) :
   · intro n x _ hx theta i
     exact congrFun (gaussian_velocity_zero_outside_source l n hx theta) i
   · intro n x _ hx theta i
-    simp [HarmonicResidual.vectorField, HarmonicResidual.field_zero]
+    simp [HarmonicResidual.vectorField]
 
 theorem gaussian_coefficients_flat (B N0 : ℕ) (beta : ℝ) (i : Fin 3) (j : ℤ) :
     LabelSumBounds.UniformClass strip (fun _ _ x => Real.sqrt (strip.zeta x)) beta

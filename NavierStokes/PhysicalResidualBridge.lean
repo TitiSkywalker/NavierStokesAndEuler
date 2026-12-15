@@ -121,7 +121,7 @@ theorem graphResidual_scaled_pull {Ω : Set E} {U : Set F} {Γ : E → F}
     simp [graphResidual, LinearWaveResidual.realTransport,
       LinearWaveResidual.realFrameLaplacian, LinearWaveResidual.realAngularGenerator,
       cylindricalLaplacian, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, hAr, hAθ, hAz, hAt, hArr, hAθθ, hAzz, hPr, hPθ, hPz,
+      hAr, hAθ, hAz, hAt, hArr, hAθθ, hAzz, hPr, hPθ, hPz,
       smul_eq_mul, G.radius x hx] <;>
     field_simp [hl, hr] <;> rw [hε] <;> ring
 
@@ -255,7 +255,7 @@ theorem fderiv_map_apply (G : ScaledGraph) {p : SpaceTime}
     (hY.add hT))).prodMk (hP 1)
   change HasFDerivAt G.map _ p at hd
   rw [hd.fderiv]
-  ext <;> simp [ContinuousLinearMap.fst, GraphCalculus.radialSpeed,
+  ext <;> simp [GraphCalculus.radialSpeed,
     smul_eq_mul] <;> ring_nf <;> simp
 
 theorem map_radial (G : ScaledGraph) {p : SpaceTime}
@@ -279,7 +279,7 @@ theorem map_axial (G : ScaledGraph) {p : SpaceTime}
       G.radialScale • G.axial (G.map p) := by
   rw [G.fderiv_map_apply hr]
   ext <;> simp [axial, LinearWaveResidual.spaceDirection,
-    coordinateVector, smul_eq_mul]
+    coordinateVector]
 
 /-- Forward physical time produces minus the slow-time direction. -/
 theorem map_temporal (G : ScaledGraph) {p : SpaceTime}
@@ -287,7 +287,7 @@ theorem map_temporal (G : ScaledGraph) {p : SpaceTime}
     fderiv ℝ G.map p (LinearWaveResidual.physicalTimeDirection p) =
       (G.velocityScale * G.radialScale) • G.temporal (G.map p) := by
   rw [G.fderiv_map_apply hr]
-  ext <;> simp [temporal, LinearWaveResidual.physicalTimeDirection, smul_eq_mul] <;> ring
+  ext <;> simp [temporal, LinearWaveResidual.physicalTimeDirection] <;> ring
 
 theorem radial_smooth (G : ScaledGraph) {U : Set Cylinder}
     (hR : ∀ x ∈ U, x.1.1 ≠ 0) : ContDiffOn ℝ ∞ G.radial U := by
@@ -576,7 +576,7 @@ theorem graphResidual_add {U : Set E} (hU : IsOpen U) (ε : ℝ) (R : E → ℝ)
     simp [graphResidual, LinearWaveResidual.realComponentLinearResidual,
       LinearWaveResidual.realTransport, LinearWaveResidual.realFrameLaplacian,
       LinearWaveResidual.realAngularGenerator, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, hfirst, hLap, hP] <;> ring
+      hfirst, hLap, hP] <;> ring
 
 theorem transport_realLift (R : E → ℝ) (Vr Vθ Vz : E → E)
     {a : E → Fin 3 → ℝ} {x : E}
@@ -676,8 +676,7 @@ theorem MatchesAt.radialDirection {c : CorrectionState.Context Lift} {G : Scaled
     (H : MatchesAt c.operators G n) : LiftedMeanResidual.radialDirection c n = G.radial := by
   funext x
   simp [LiftedMeanResidual.radialDirection, LiftedMeanResidual.liftDirection,
-    LiftedMeanResidual.radialVector, H.eR, H.frequency, H.profile, H.vR,
-    ScaledGraph.radial]
+    LiftedMeanResidual.radialVector, H.eR, H.frequency, H.profile, H.vR]
   rfl
 
 theorem MatchesAt.axialDirection {c : CorrectionState.Context Lift} {G : ScaledGraph} {n : ℕ}

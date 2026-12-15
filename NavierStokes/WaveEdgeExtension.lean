@@ -138,7 +138,7 @@ private theorem tensor_hasFDerivAt {f : D → E} {x : D} (hf : ContDiffAt ℝ �
   have hi : ContDiffAt ℝ 1 (iteratedFDeriv ℝ n f) x :=
     hf.iteratedFDeriv_right (by exact_mod_cast (le_top : 1 + (n : ℕ∞) ≤ ⊤))
   have hd := (hi.differentiableAt (by simp)).hasFDerivAt
-  simp only [fderiv_iteratedFDeriv, Function.comp_apply] at hd
+  simp only [fderiv_iteratedFDeriv] at hd
   exact hd
 
 theorem extendedJets_hasFDerivAt {Ω : Set D} (hΩ : IsOpen Ω) {ρ : D → ℝ}

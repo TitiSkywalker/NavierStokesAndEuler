@@ -144,7 +144,7 @@ theorem forced_joint_jet_bound
     (mul_nonneg ht.1 hμ) (fun σ => hP _) hweight henergy' hExp' hS hK' hw
     (show (1 : ℝ) - 0 ≤ K' * S by nlinarith) (m + 1) N hAjet hxjet hfjet j hj
     ⟨1, zero_le_one, le_rfl⟩
-  simp only [one_mul, Nat.add_assoc] at hh ⊢
+  simp only [one_mul] at hh ⊢
   exact hh
 
 
@@ -361,12 +361,12 @@ theorem principal_eq_neg_source_of_projected
     calc
       _ = ((Complex.I * (frequency : ℂ)) * (Complex.I * (c : ℂ) / (frequency : ℂ))) *
           (N i : ℂ) := by
-        simp only [phaseFactor, projectedPressure, N, c]
+        simp only [phaseFactor, projectedPressure, N]
         ring
       _ = _ := by rw [hp]
   change _ + _ + _ + phaseFactor frequency * (N i : ℂ) * _ = _
   rw [hp']
-  simp only [Complex.ofReal_mul, sub_eq_add_neg, neg_mul, c, N] at hi ⊢
+  simp only [Complex.ofReal_mul, neg_mul, c, N] at hi ⊢
   exact hi
 
 end PrincipalCancellation
@@ -747,7 +747,7 @@ theorem copySolve_principal_of_path (t : TangentData P ProblemStatement.Space) (
   ext i
   have hi := congrFun hh i
   simp only [LinearWaveResidual.principal, projectedPressure, copyPressure, copyPressureReal,
-    copyVelocity, nativePoint, hN, Pi.neg_apply] at hi ⊢
+    nativePoint, hN, Pi.neg_apply] at hi ⊢
   exact hi
 
 end LocalCopyEquation

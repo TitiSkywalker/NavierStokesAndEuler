@@ -33,7 +33,7 @@ theorem firstParameterSize_literal (J : ℕ) (hJ : 1 ≤ J) (X : ℝ) (hX : 1 �
     simpa only [mul_one] using mul_le_mul_of_nonneg_left hone (by linarith : 0 ≤ 4+solutionLabelConstant)
   unfold firstParameterSize
   rw [hd]
-  nlinarith only [hT.trans ht,hh,hc]
+  linarith only [hT.trans ht,hh,hc]
 
 def firstFrequencyConstant : ℝ := frequencyConstant*(7+solutionLabelConstant)^frequencyPower
 def firstFrequencyPower : ℕ := 1010*frequencyPower

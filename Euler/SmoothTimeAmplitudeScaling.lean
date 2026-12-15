@@ -46,8 +46,7 @@ theorem coefficient_time (ε : ℝ) (hε : 0 < ε)
       (coefficient ε hε A).realField ε hε.le r x =
         ε⁻¹ • A.realField 1 zero_le_one (r/ε) x := by
     simp only [coefficient,SmoothTimeField.realField,extendPath,projIcc_of_mem hε.le hr,
-      SmoothTimeField.map_apply,smul_apply,id_apply,SmoothTimeField.compTime_apply,
-      projIcc_of_mem zero_le_one (hmap hr)]
+      SmoothTimeField.map_apply,smul_apply,id_apply,projIcc_of_mem zero_le_one (hmap hr)]
     rfl
   exact hd.congr_of_mem he t.property
 

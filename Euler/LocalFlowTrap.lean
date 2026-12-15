@@ -74,6 +74,6 @@ theorem norm_lt_of_local_speed_bound (X : ℝ → E) (V : ℝ → E → E)
       _ ≤ ‖X s - X 0‖ + ‖X 0‖ := norm_add_le _ _
       _ ≤ M * s + A := add_le_add hdisplacement hinitial
   have hbudget : M * s ≤ M * δ := mul_le_mul_of_nonneg_left hsI.2 hM
-  nlinarith
+  linarith
 
 end EulerComparatorLocalFlow

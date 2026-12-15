@@ -34,8 +34,7 @@ theorem differenceRhs_l2_bound (U W P : SmoothL2Field Space) (K : ℝ)
     zero_sub] at he
   rw [he]
   calc
-    _ ≤ 2*|⟪(advectionField W U).toLp,W.toLp⟫_ℝ| := by
-      exact mul_le_mul_of_nonneg_left (neg_le_abs _) (by norm_num)
+    _ ≤ 2*|⟪(advectionField W U).toLp,W.toLp⟫_ℝ| := mul_le_mul_of_nonneg_left (neg_le_abs _) (by norm_num)
     _ ≤ 2*(‖(advectionField W U).toLp‖*‖W.toLp‖) :=
       mul_le_mul_of_nonneg_left (abs_real_inner_le_norm _ _) (by norm_num)
     _ ≤ 2*((K*‖W.toLp‖)*‖W.toLp‖) := mul_le_mul_of_nonneg_left

@@ -119,7 +119,7 @@ theorem positive_norm_le_of_quadratic (B : E →L[ℝ] E) (hB : B.IsPositive)
   have hprod := mul_le_mul hx' hy' (hB.inner_nonneg_left y) hC
   have hs : |⟪B x, y⟫_ℝ| ^ 2 ≤ C ^ 2 := by
     rw [sq_abs]
-    nlinarith only [hcross, hprod]
+    linarith only [hcross, hprod]
   have habs := (sq_le_sq₀ (abs_nonneg _) hC).1 hs
   exact (le_abs_self _).trans habs
 

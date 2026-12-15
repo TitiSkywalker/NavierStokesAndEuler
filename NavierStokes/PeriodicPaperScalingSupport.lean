@@ -30,7 +30,7 @@ theorem compressed_velocity_supported {ν l r : ℝ} {u f : VelocityField}
         NavierStokesR3.ParabolicScaling.zeroBefore, ht0, ite_eq_left, hz, smul_zero]
     apply hK
     refine ⟨l • x, hc.velocity_support _ ⟨ht0, hclock⟩ (subset_tsupport _ hu), ?_⟩
-    simp [smul_smul, hl.ne']
+    simp [hl.ne']
   · exfalso
     apply hne
     simp [NavierStokesR3.ParabolicScaling.velocity, NavierStokesR3.ParabolicScaling.pull,
@@ -55,7 +55,7 @@ theorem compressed_pressure_supported {ν l r : ℝ} {u f : VelocityField}
         NavierStokesR3.ParabolicScaling.zeroBefore, ht0, ite_eq_left, hz, smul_zero]
     apply hK
     refine ⟨l • x, hc.pressure_support _ ⟨ht0, hclock⟩ (subset_tsupport _ hp), ?_⟩
-    simp [smul_smul, hl.ne']
+    simp [hl.ne']
   · exfalso
     apply hne
     simp [NavierStokesR3.ParabolicScaling.pressure, NavierStokesR3.ParabolicScaling.pull,
@@ -75,7 +75,7 @@ theorem compressed_force_supported {l r : ℝ} {f : VelocityField}
       NavierStokesR3.ParabolicScaling.pull, hfzero, smul_zero]
   apply hf
   refine ⟨l • z.2, ⟨(_, l • z.2), subset_tsupport _ hne, rfl⟩, ?_⟩
-  simp [smul_smul, hl.ne']
+  simp [hl.ne']
 
 /-- One spatial scaling factor simultaneously compresses the velocity,
 pressure, and all spacetime slices of the force into the quarter cube. -/

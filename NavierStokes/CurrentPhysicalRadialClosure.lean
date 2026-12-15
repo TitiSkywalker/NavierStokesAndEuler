@@ -24,7 +24,7 @@ def radialScale (w : SpaceTime) (c : ℝ) : SpaceTime :=
 @[simp] theorem radialScale_axial (w : SpaceTime) (c : ℝ) :
     (radialScale w c).2 2 = w.2 2 := by
   simp only [radialScale, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
-    PiLp.single_apply, ite_eq_left, mul_one]
+    PiLp.single_apply, ite_eq_left]
   ring
 
 @[simp] theorem radialScale_q (h : ℝ) (w : SpaceTime) (c : ℝ) :

@@ -311,11 +311,11 @@ theorem meanBar_radialDiv_on {U : Set S} (hU : IsOpen U)
         fderiv ℝ (f n) (x.1, (x.2.1, Y)) := (he.eventuallyEq x.1 Y).fderiv_eq
     have hv := (he.eventuallyEq x.1 Y).self_of_nhds
     simp only [Operators.radialDiv, Operators.dr, graphDerivative, Operators.invRadius,
-      Pi.add_apply, Pi.smul_apply, Pi.mul_apply, smul_eq_mul, F, hj, hv]
+      Pi.add_apply, Pi.smul_apply, Pi.mul_apply, F, hj, hv]
   have hb := (liftedTorusAverage_fiberLocal.germ he).eventuallyEq x.1 x.2.2
   have hr : o.radialDiv e (meanBar F) n x = o.radialDiv e (meanBar f) n x := by
     simp only [Operators.radialDiv, Operators.dr, graphDerivative, Operators.invRadius,
-      Pi.add_apply, Pi.smul_apply, Pi.mul_apply, smul_eq_mul, meanBar, F,
+      Pi.add_apply, Pi.smul_apply, Pi.mul_apply, meanBar, F,
       hb.fderiv_eq, hb.self_of_nhds]
   exact hl.symm.trans ((congrArg (fun a : ScalarField (PressureStream.Lift S) => a n x)
     (AuxiliaryAverage.meanBar_radialDiv o hradius hprofile F (fun _ => hχf)
@@ -351,7 +351,7 @@ theorem native_radialDiv_slow_on (r : ReconstructionData) (ε fast : ℕ → ℝ
         (fun _ => F n (x.1, x.2.1)) := by
       funext q
       simp [liftSlow]
-    simpa only [zero_smul, add_zero, zero_add, one_smul, hc, Function.comp_def, deriv_const] using hh.deriv.symm
+    simpa only [zero_smul, add_zero, one_smul, hc, Function.comp_def, deriv_const] using hh.deriv.symm
   simp only [Operators.radialDiv, Operators.dr, graphDerivative, Operators.invRadius,
     Pi.add_apply, Pi.smul_apply, Pi.mul_apply, smul_eq_mul, nativeOperators, graphOperators,
     hv, mul_zero, add_zero, liftSlow, IntegratedMeanBalances.radialDivergence, hdr,
@@ -446,7 +446,7 @@ theorem incrementTensor_mem (f : SignedFamily s P α δ β η) (a : Assembly f)
       (f.tangent_carrier l).angular⟩) f.old_bounds hi f.envelope_nonneg f.envelope_le_one
     f.angular_ne_zero a.old_support hsi i j
   simp only [he, fieldSum_add, incrementTensor, covarianceIncrement, oldField,
-    tangentField, curlField, Pi.sub_apply] at hh ⊢
+    tangentField, curlField] at hh ⊢
   exact hh
 
 theorem signed_tensor_bounds {σ κ : ℝ} (hσ : 1 / 5 ≤ σ)
@@ -585,7 +585,7 @@ theorem slowClass_lift (G : Geometry) {α : ℝ} {f : ℕ → Plane → ℝ}
       ‖iteratedFDeriv ℝ j (f n) x.2.1‖ := by
     rw [show (fun y : Point => f n y.2.1) = f n ∘ pr from rfl, he]
     apply (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans
-    simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+    simp only [Finset.prod_const, Finset.card_univ]
     exact mul_le_of_le_one_right (norm_nonneg _)
       (pow_le_one₀ (norm_nonneg pr) StateMomentBalances.norm_slowProjection_le)
   apply hnorm.trans
@@ -663,7 +663,7 @@ theorem pressureChange_mem (G : Geometry) (c : Context Point) (u : State Point)
     hclass G.gauge.radial.frequency (fun _ => G.gauge.radial.radialDirection)
   convert! hh using 1
   funext n x
-  simp only [pressureChange, Pi.sub_apply, hold]
+  simp only [pressureChange, hold]
   exact congrArg (fun a : ℝ => a - VariableGaugeMean.meanPressure G.gauge.radial.exponent
     G.patch.a G.patch.b (G.gauge.radial.frequency n) G.patch.a_lt_b
     (VariableGaugeMean.qLength G.coord) G.gauge.radial.radialDirection (u.gr c n) x)
@@ -715,7 +715,7 @@ theorem removed_bumps_mem (G : Geometry) (c : Context Point) (u : State Point) {
   have hP := G.slowClass_lift (hD 0)
   have hθ := G.slowClass_lift (hD 1)
   have hz := G.slowClass_lift (hD 2)
-  simp only [debt, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] at hP hθ hz
+  simp only [debt, Matrix.cons_val_zero, Matrix.cons_val] at hP hθ hz
   constructor
   · exact GaugeMomentBalances.state_angular_bump_improvedClass G.region G.patch G.left_pos G.right_pos
       G.patch.a_pos G.patch.a_lt_b G.gauge.radial G.epsilon G.fast G.slow G.epsilon_pos

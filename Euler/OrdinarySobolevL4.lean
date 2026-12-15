@@ -83,7 +83,7 @@ private theorem square_domination (a z : ℝ) (ha : 0 < a) (hz : 0 ≤ z) :
   have he : a*z+a⁻¹*z^3=(a^2*z+z^3)/a := by field_simp
   rw [he]
   apply (le_div_iff₀ ha).mpr
-  nlinarith
+  linarith
 
 theorem square_memLp {f : Space → E} (h2 : MemLp f 2 volume) (h6 : MemLp f 6 volume) :
     MemLp (fun x => ‖f x‖^2) 2 volume := by

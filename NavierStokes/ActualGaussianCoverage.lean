@@ -99,7 +99,7 @@ theorem envelope_uniform_bound {lam0 u0 : ℝ} (_hlam0 : 0 < lam0) (hu0 : 0 < u0
   have hm := mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_right hcoeff (sq_nonneg (theta F clock l n v - 1 / 2)))
     (ScaledActualParticularControl.length_pos F clock l n).le
-  nlinarith
+  linarith
 
 end ScaledEnvelope
 
@@ -181,7 +181,7 @@ theorem sourceCell_subset_outer {r L c : ℝ} (hr : 0 < r) (hL : 0 < L) (hc : 0 
   apply (referenceWindow r L hr hL).core_subset_outer
   have ht := sourceCell_time hL hc hz
   simp only [referenceWindow, PeriodicPhaseAssembly.ClockWindow.core,
-    CopySolveCompatibility.nativeTimeMap, zero_add, mem_prod]
+    CopySolveCompatibility.nativeTimeMap, zero_add]
   change z.1 ∈ Icc (-r) r ∧ c * z.2 ∈ Icc 0 L
   exact ⟨hz.1, mul_nonneg hc.le ht.1.le,
     by simpa only [mul_comm] using (le_div_iff₀ hc).mp ht.2.le⟩
@@ -198,7 +198,7 @@ theorem nativeCutoff_central_germ {r L c : ℝ} (hr : 0 < r) (hL : 0 < L) (hc : 
     nativeCutoff r L hr hL c =ᶠ[𝓝 z] fun _ => 1 := by
   have hm : CopySolveCompatibility.nativeTimeMap 0 c z ∈ (referenceWindow r L hr hL).core := by
     simp only [referenceWindow, PeriodicPhaseAssembly.ClockWindow.core,
-      CopySolveCompatibility.nativeTimeMap, zero_add, mem_prod]
+      CopySolveCompatibility.nativeTimeMap, zero_add]
     exact ⟨hz.1, mul_nonneg hc.le hz.2.1,
       by simpa only [mul_comm] using (le_div_iff₀ hc).mp hz.2.2⟩
   have ho := ((referenceWindow r L hr hL).cutoff_germ hm).comp_tendsto
@@ -241,7 +241,7 @@ theorem coordinates_path_outer (g : Geometry) (k : Frequency) {Y : Plane}
     g.coordinates k (g.path k Y v) ∈ outerCell r L c := by
   rw [g.coordinates_path]
   refine ⟨hY.1, ?_, ?_⟩
-  · exact (div_nonpos_of_nonpos_of_nonneg (by nlinarith [padding_pos hr hL]) hc.le).trans hv.1
+  · exact (div_nonpos_of_nonpos_of_nonneg (by linarith [padding_pos hr hL]) hc.le).trans hv.1
   · exact hv.2.trans (div_le_div_of_nonneg_right (by linarith [padding_pos hr hL]) hc.le)
 
 theorem other_sourceCell_excluded (g : Geometry) {r L c : ℝ}
@@ -461,7 +461,7 @@ theorem gaussian_clock_uniform_jets
         mul_le_mul (inverse_length_bound F clock hu0 hu l n) (hcost l n)
           (zero_le_one.trans (CommonCoverClass.one_le_argumentCost _)) hc
       _ ≤ (1 + (clock.upper * F.M / u0) * K) * s.slow n ^ p := by
-        nlinarith [pow_nonneg (zero_le_one.trans (s.one_le_slow n)) p]
+        linarith [pow_nonneg (zero_le_one.trans (s.one_le_slow n)) p]
   have hj := affine_profile_uniform_jets s C
     (fun l n => normalizedLinear (P := P) (g l n) (ScaledActualParticularControl.length F clock l n))
     (fun l n k => ((g l n).coordinates k 0).2 / ScaledActualParticularControl.length F clock l n) hA
@@ -660,7 +660,7 @@ theorem indexed_gaussian_weighted_all_gains {s : StripData X} {K : ℕ → I →
   have hPg : W n i x ≤ Real.exp (-(c * ell / 25) * ChartScales.S n) := by
     apply (hW n i x hx hi).trans
     apply (Real.exp_le_exp.2 ?_).trans (gaussian_length_comparison hc.le (hLell n i))
-    nlinarith [mul_le_mul_of_nonneg_left hsq (mul_nonneg hc.le (hL n i).le)]
+    linarith [mul_le_mul_of_nonneg_left hsq (mul_nonneg hc.le (hL n i).le)]
   have hweight : s.epsilon n ^ α * W n i x ≤ B * s.epsilon n ^ β :=
     (mul_le_mul_of_nonneg_left hPg (Real.rpow_pos_of_pos (s.epsilon_pos n) α).le).trans (hshift n)
   calc

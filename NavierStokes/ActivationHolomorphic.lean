@@ -396,7 +396,7 @@ theorem continuation_ofReal {T δ : ℝ} (hT : 0 < T) (hδ : 0 < δ) (hδT : 2*�
       simp only [dampedSlope,ReferencePath.dampedSlope,hd,Complex.ofReal_mul]
     · have hz := ReferencePath.slopeCutoff_zero hδ (hδT.le.trans (le_of_not_gt hy))
       simp only [dampedSlope,ReferencePath.dampedSlope,hz,Complex.ofReal_zero,zero_mul]
-  simp only [continuation,ReferencePath.continuation,primitive,ProfileHistories.primitive,Complex.ofReal_add]
+  simp only [continuation,ReferencePath.continuation,ProfileHistories.primitive,Complex.ofReal_add]
   rw [heq 0 hT η hη]
   congr 1
   calc
@@ -412,7 +412,7 @@ theorem controlled_ofReal (T κ : ℝ) {J : Set ℝ} (hJ : IsOpen J)
   have hD (y : ℝ) : radial G (y,(η : ℂ)) = (ProfileHistories.radialPartial g (y,η) : ℂ) :=
     radial_ofReal isOpen_univ (mem_univ _)
       (hg.contDiffAt ((isOpen_univ.prod hJ).mem_nhds ⟨mem_univ _,hη⟩)) (fun z _ => heq z η hη)
-  simp only [controlled,StressActivation.controlled,primitive,ProfileHistories.primitive,Complex.ofReal_add]
+  simp only [controlled,StressActivation.controlled,ProfileHistories.primitive,Complex.ofReal_add]
   rw [heq 0 η hη]
   congr 1
   calc
@@ -832,7 +832,7 @@ theorem natural_log_radius (hΛ : 0 < Λ) {t : ℝ} (ht : t < ReferencePath.ramp
   constructor
   · positivity
   · rw [div_mul_eq_mul_div]
-    exact (div_lt_div_iff_of_pos_right hΛ).2 (by nlinarith)
+    exact (div_lt_div_iff_of_pos_right hΛ).2 (by linarith)
 
 /-- Construction from the actual coefficient witness. In particular the
 natural extension and its common positive neighborhood are not assumptions. -/

@@ -87,7 +87,7 @@ theorem term_factorial_bound (I : Window) {ε R s : ℝ} (hε : 0 < ε)
         ((1 / (1 - s) ^ (m + 1)) * (R / 20 / s) ^ n) := by
       gcongr
     _ = _ := by
-      simp only [mul_inv_rev, mul_pow, pow_succ, div_eq_mul_inv, mul_inv_rev]
+      simp only [mul_inv_rev, pow_succ, div_eq_mul_inv, mul_inv_rev]
       ring
 
 /-- Uniform genuine factorial bounds for all evaluated parameter derivatives.
@@ -202,7 +202,7 @@ theorem verticalTerm_hasFDerivAt {c : ℕ → ℝ → ℝ} {z : ℂ} (m : ℕ)
   cases m with
   | zero => simp [verticalX, verticalY, verticalTerm, complexLinearForm, mul_comm]
   | succ m =>
-    simp [verticalX, verticalY, verticalTerm, complexLinearForm, pow_succ]
+    simp [verticalX, verticalTerm, complexLinearForm, pow_succ]
     ring
 
 theorem verticalTerm_bound {c : ℕ → ℝ → ℝ} {C a : ℝ} (hC : 0 ≤ C) (ha : 0 < a)
@@ -225,7 +225,7 @@ theorem verticalX_bound {c : ℕ → ℝ → ℝ} {C a : ℝ} (hC : 0 ≤ C) (ha
   have hs : ∀ n, ‖c (n + 1) z.re‖ ≤ (C / a) * (a⁻¹) ^ n := by
     intro n
     convert! hc (n + 1) using 1
-    simp only [pow_succ, div_eq_mul_inv]
+    simp only [div_eq_mul_inv]
     ring
   have hm : ‖(m : ℂ) + 1‖ = (m : ℝ) + 1 := by
     rw [← Nat.cast_one, ← Nat.cast_add, Complex.norm_natCast]
@@ -247,7 +247,7 @@ theorem verticalY_bound {c : ℕ → ℝ → ℝ} {C a : ℝ} (hC : 0 ≤ C) (ha
     simp only [verticalY_succ, norm_mul, Complex.norm_I, one_mul]
     refine (verticalX_bound hC ha hz hc m).trans ?_
     simp only [Nat.cast_add, Nat.cast_one, pow_succ]
-    nlinarith [mul_nonneg (div_nonneg hC ha.le) (pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) m)]
+    linarith [mul_nonneg (div_nonneg hC ha.le) (pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) m)]
 
 theorem summable_verticalTerm {c : ℕ → ℝ → ℝ} {C a : ℝ} (hC : 0 ≤ C) (ha : 0 < a)
     {z : ℂ} (hz : |z.im| ≤ a / 2)

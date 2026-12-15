@@ -45,7 +45,7 @@ theorem cover_injective : Function.Injective cover := by
 
 theorem cover_pow_injective (n : ℕ) : Function.Injective (cover ^ n : Plane →L[ℝ] Plane) := by
   induction n with
-  | zero => simpa using Function.injective_id
+  | zero => exact Function.injective_id
   | succ n ih =>
       intro x y h
       rw [pow_succ', _root_.mul_apply_eq_comp, _root_.mul_apply_eq_comp] at h
@@ -78,7 +78,7 @@ theorem norm_cover_pow_le (n : ℕ) (x : Plane) :
 theorem cover_pow_positive (n : ℕ) (x : Plane) (hx : 0 < x.1) (hy : 0 ≤ x.2) :
     0 < ((cover ^ n) x).1 ∧ 0 ≤ ((cover ^ n) x).2 := by
   induction n with
-  | zero => simpa using And.intro hx hy
+  | zero => exact And.intro hx hy
   | succ n ih =>
       rw [pow_succ', _root_.mul_apply_eq_comp, cover_apply]
       dsimp
@@ -183,8 +183,7 @@ theorem centers_avoid_covering (m D : ℕ) (i j : Fin m) (n : ℕ) (hn : n ≤ D
     (hij : 0 < n ∨ i ≠ j) : ¬ torusEq ((cover ^ n) (center m D i)) (center m D j) := by
   intro h
   have hi := cover_pow_positive n (center m D i) (center_first_pos m D i) le_rfl
-  have hj : ‖center m D j‖ < 1 := by
-    simpa using cover_center_norm_lt_one m D j 0 (Nat.zero_le D)
+  have hj : ‖center m D j‖ < 1 := cover_center_norm_lt_one m D j 0 (Nat.zero_le D)
   have heq := torusEq_of_unit_square h hi.1.le hi.2 (center_first_pos m D j).le le_rfl
     (cover_center_norm_lt_one m D i n hn) hj
   rcases hij with hpos | hne
@@ -193,7 +192,7 @@ theorem centers_avoid_covering (m D : ℕ) (i j : Fin m) (n : ℕ) (hn : n ≤ D
     exact (lt_irrefl 0) hp
   · by_cases hn0 : n = 0
     · subst n
-      exact hne (center_injective m D (by simpa using heq))
+      exact hne (center_injective m D (heq))
     · have hp := cover_pow_second_positive (Nat.pos_of_ne_zero hn0)
         (center m D i) (center_first_pos m D i) le_rfl
       rw [heq] at hp
@@ -341,7 +340,7 @@ theorem cover_torusEq {x y : Plane} (h : torusEq x y) : torusEq (cover x) (cover
 theorem cover_pow_torusEq (n : ℕ) {x y : Plane} (h : torusEq x y) :
     torusEq ((cover ^ n) x) ((cover ^ n) y) := by
   induction n with
-  | zero => simpa using h
+  | zero => exact h
   | succ n ih =>
       rw [pow_succ', _root_.mul_apply_eq_comp, _root_.mul_apply_eq_comp]
       exact cover_torusEq ih
@@ -382,7 +381,7 @@ theorem orientedRectangle_subset (c a b : Plane) (r : ℝ) (hr : 0 ≤ r) :
     _ ≤ (r / (1 + ‖a‖ + ‖b‖)) * (‖a‖ + ‖b‖) := by
       nlinarith [mul_le_mul_of_nonneg_right hξ (norm_nonneg a),
         mul_le_mul_of_nonneg_right hη (norm_nonneg b)]
-    _ ≤ (r / (1 + ‖a‖ + ‖b‖)) * (1 + ‖a‖ + ‖b‖) := by nlinarith
+    _ ≤ (r / (1 + ‖a‖ + ‖b‖)) * (1 + ‖a‖ + ‖b‖) := by linarith
     _ = r := div_mul_cancel₀ _ (ne_of_gt hden)
 
 /-- In particular this applies to the manuscript's two eigendirections.

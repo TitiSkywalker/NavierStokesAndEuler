@@ -60,7 +60,7 @@ theorem velocity_difference_bound
   have hδ : 0 ≤ e*Θ^12 := by positivity
   have hs : 20*Θ^8*(e*Θ^12)*(T-0) ≤ 1/2 := by
     have hm := mul_le_mul_of_nonneg_left hT (show 0 ≤ 20*e*Θ^20 by positivity)
-    nlinarith only [hsmall, hm]
+    linarith only [hsmall, hm]
   have hh := equation30_perturbed_difference_bound hσ hσsmall hΘ (by norm_num : (0:ℝ) ≤ 0)
     hT0 hT hδ hs hF hG hfluxF hfluxG hF0 hF₁0 hG₁0 hY hfluxY hZ hfluxZ hfc hgc hforcing
   have habs (x y : ℝ) : |-x-y| = |x+y| := by rw [show -x-y = -(x+y) by ring, abs_neg]
@@ -119,6 +119,6 @@ theorem neighbor_initial_error_bound
   have hnorm : |v₀|+|u₀| ≤ 1+lam+η := by linarith only [hv, hu, hi]
   have h1 := mul_le_mul_of_nonneg_left hi (show 0 ≤ 20*Θ^8*Ft by positivity)
   have h2 := mul_le_mul_of_nonneg_left hnorm (show 0 ≤ 800*e*Θ^29*Ft by positivity)
-  nlinarith only [hb, h1, h2]
+  linarith only [hb, h1, h2]
 
 end EulerPacketMovingFrame

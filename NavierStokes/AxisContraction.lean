@@ -279,7 +279,7 @@ theorem exists_fixedPoint_of_controlled [CompleteSpace E]
     have h := hdiff hym hx
     change ‖F y - F x‖ ≤ (1 / 2 : ℝ) * ‖y - x‖ at h
     rw [show F y = y from hyfix, hfix.eq] at h
-    have : ‖y - x‖ = 0 := by nlinarith [norm_nonneg (y - x)]
+    have : ‖y - x‖ = 0 := by linarith [norm_nonneg (y - x)]
     exact sub_eq_zero.mp (norm_eq_zero.mp this)
 
 /-- Actual bounded coefficient operators, later instantiated by AxisOperators.

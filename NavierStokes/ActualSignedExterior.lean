@@ -103,7 +103,7 @@ theorem bandLabel_injective : Injective (bandLabel (B := B) (N0 := N0)) := by
   have hfirst := PrimaryGeometryAssembly.label_injective nominal hu
   apply Prod.ext hfirst
   apply PartitionedCovariance.signedLabel_injective (PrimaryGeometryAssembly.label nominal k.1)
-  simpa only [bandLabel, ActualSignedPhysicalBinding.spatialLabel, hfirst] using he
+  simpa only [ActualSignedPhysicalBinding.spatialLabel, hfirst] using he
 
 noncomputable def labels (B N0 : ℕ) : Set BandLabel := range (bandLabel (B := B) (N0 := N0))
 

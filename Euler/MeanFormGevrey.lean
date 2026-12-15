@@ -95,7 +95,7 @@ theorem pullbackMeanOperator_bound
       ‖iteratedFDeriv ℝ k (fun p => (meanOperator J R (H p) (C p)).comp (D p)) y‖ ≤
         (3*baseAmplitude J R CH CC*CD) * majorant r 0 k := by
     intro k y
-    simpa only [Nat.zero_add] using clm_comp_bound
+    simpa only using clm_comp_bound
       (fun p => meanOperator J R (H p) (C p)) D hB hD r (baseAmplitude J R CH CC) CD
       hr hB0 hCD 0 0 hBb hDb k y
   have hDa := (realAdjoint (U := V) (E := W)).contDiff.comp hD
@@ -105,7 +105,7 @@ theorem pullbackMeanOperator_bound
     r CD (3*baseAmplitude J R CH CC*CD) hr hCD (by positivity) 0 0 hDab hBD n x
   calc
     _ ≤ (3*CD*(3*baseAmplitude J R CH CC*CD)) * majorant r 0 n := by
-      simpa only [transportedOperator, Nat.zero_add] using h
+      simpa only [transportedOperator] using h
     _ = _ := by ring
 
 end EulerMeanFormGevrey

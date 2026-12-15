@@ -61,7 +61,7 @@ theorem linearCoefficient_bound (n : ℕ) (a : Space) :
   apply MatrixCoefficient.bound_mono_radius (linearCoefficient D) R (4*R) (6*CI*C1)
     hR (by linarith) (by positivity) _ n a
   intro k x
-  simpa only [linearCoefficient,abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)] using
+  simpa only [linearCoefficient] using
     (hs k x).trans_eq (show (|2| * (3*CI*C1))*majorant R 0 k =
       (6*CI*C1)*majorant R 0 k by rw [abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]; ring)
 

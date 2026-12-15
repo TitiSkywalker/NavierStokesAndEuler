@@ -70,11 +70,10 @@ theorem segment_product_hasDerivAt {U : Set ℂ} (ho : IsOpen U) {g : ℂ → �
     (hg : DifferentiableOn ℂ g U) {z : ℂ} {t : ℝ} (htz : (t : ℂ) * z ∈ U) :
     HasDerivAt (fun s : ℝ => (s : ℂ) * g ((s : ℂ) * z))
       (integrandDerivative g z t) t := by
-  have ht : HasDerivAt (fun s : ℝ => (s : ℂ)) (1 : ℂ) t := by
-    exact Complex.ofRealCLM.hasDerivAt (x := t)
+  have ht : HasDerivAt (fun s : ℝ => (s : ℂ)) (1 : ℂ) t := Complex.ofRealCLM.hasDerivAt (x := t)
   have hgd := (hg _ htz).differentiableAt (ho.mem_nhds htz)
   convert! ht.mul (hgd.hasDerivAt.comp t (ht.mul_const z)) using 1
-  simp only [integrandDerivative, Function.comp_apply, one_mul]
+  simp only [integrandDerivative, Function.comp_apply]
   ring
 
 theorem integral_integrandDerivative {U : Set ℂ} (ho : IsOpen U)

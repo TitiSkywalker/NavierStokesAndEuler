@@ -161,7 +161,7 @@ theorem local_compact_comp {f : ℕ → I → D → ℝ}
       · exact pow_le_pow_right₀ hJ hj
       · positivity
       · positivity
-    _ = _ := by simp only [majorant, Real.rpow_zero, mul_one, mul_pow, ← pow_mul]; ring
+    _ = _ := by simp only [majorant, Real.rpow_zero, mul_one, mul_pow]; ring
 
 theorem local_inv {f : ℕ → I → D → ℝ}
     (hf : LocalJets s (fun _ _ => 1) 0 K f) {b M : ℝ} (hb : 0 < b)
@@ -355,7 +355,7 @@ theorem local_signed_quotient_zero (hw : ∀ n x, x ∈ s.domain → 0 < w n x)
           (Real.sqrt_nonneg _)) (pow_le_pow_right₀ hB (by omega))
           (pow_nonneg (zero_le_one.trans hB) _)
           (mul_nonneg (Real.sqrt_nonneg _) (SignedCovariance.prefixJetCost_pos m).le)
-      _ = _ := by simp only [majorant, Real.rpow_zero, mul_one, mul_pow, pow_mul]; ring
+      _ = _ := by simp only [majorant, Real.rpow_zero, mul_one, pow_mul]; ring
 
 theorem local_signed_quotient {β : ℝ} (hw : ∀ n x, x ∈ s.domain → 0 < w n x)
     (hg : LocalJets s w 0 K g) (hr : LocalJets s w β K r)
@@ -447,17 +447,17 @@ theorem weights_jets {R : I → ℕ → D → Vec2} {w : ℕ → D → ℝ} {β 
     have hB := mul_le_mul (h.entries n i x hx hi 0 1) (h.entries n i x hx hi 1 0)
       (abs_nonneg _) (zero_le_one.trans h.entry_one)
     simp only [abs_mul] at hA hB ⊢
-    nlinarith
+    linarith
   have hinv := local_inv hD h.gap_pos h.determinant hupper
   have hscale := local_coeff_mul (local_coeff_mul hr hr h1) hinv h1
   have hprod (a b k : Fin 2) := local_coeff_mul (h.matrix_jets a b) (hR k) hw
   have hnum : LocalJets s w β K (fun n i x => SmoothCovariance.cramerNumerator (H i n x) (R i n x) j) := by
     fin_cases j
     · have hh := local_sub (hprod 1 1 0) (hprod 0 1 1) hw
-      simp only [SmoothCovariance.cramerNumerator, mul_comm] at hh ⊢
+      simp only [mul_comm] at hh ⊢
       exact hh
     · have hh := local_sub (hprod 0 0 1) (hprod 1 0 0) hw
-      simp only [SmoothCovariance.cramerNumerator, mul_comm] at hh ⊢
+      simp only [mul_comm] at hh ⊢
       exact hh
   apply local_congr (local_coeff_mul hscale hnum hw)
   intro n i x hx hi
@@ -500,7 +500,7 @@ theorem signedScalar_jets (h : NativeCovariance s K H T)
   have he := local_band_smul hh (bandBound_rpow s (1 / 2)) (fun _ _ _ => Real.sqrt_nonneg _)
   apply local_of_eq he
   intro n i x
-  simp only [SignedWaveUpdate.signedScalar, smul_eq_mul, ← Real.sqrt_eq_rpow]
+  simp only [SignedWaveUpdate.signedScalar, ← Real.sqrt_eq_rpow]
   ring
 
 theorem signedVector_jets (h : NativeCovariance s K H T)
@@ -512,7 +512,7 @@ theorem signedVector_jets (h : NativeCovariance s K H T)
       (fun n i => SignedWaveUpdate.signedVector s (H i) (T i) (R i) (mask i) (v i) j n) := by
   have hh := (signedScalar_jets h hR hm j).bilinear hv (ContinuousLinearMap.lsmul ℝ ℝ)
       (fun _ _ _ => Real.sqrt_nonneg _) hW
-  simp only [add_zero, ContinuousLinearMap.lsmul_apply] at hh ⊢
+  simp only [add_zero] at hh ⊢
   exact hh
 
 end SignedAmplitude

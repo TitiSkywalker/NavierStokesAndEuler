@@ -29,8 +29,7 @@ variable {ι Q : Type} [NormedAddCommGroup Q] [NormedSpace ℝ Q]
   {U : Domain ι (Q × ℝ)} {d : ι → PrimaryODE.FrameData Q}
 
 theorem frame_normal_jets (h : FrameJets U d) :
-    PolynomialJets U (fun i => (d i).normal) := by
-  exact ((h.beta.mul h.rho).pair (h.beta.smul h.K)).clm MovingFrameODE.packCLM
+    PolynomialJets U (fun i => (d i).normal) := ((h.beta.mul h.rho).pair (h.beta.smul h.K)).clm MovingFrameODE.packCLM
 
 theorem frame_motion_jets (h : FrameJets U d) :
     PolynomialJets U (fun i => (d i).normalMotion) := by
@@ -157,7 +156,7 @@ theorem frame_field_native_jets {E : Type} [NormedAddCommGroup E] [NormedSpace �
     apply (argumentLinear_norm χ (g l n)).trans
     have hs := one_le_pow₀ (s.one_le_slow n) (n := a)
     have hp := mul_le_mul_of_nonneg_left hs (norm_nonneg χ)
-    nlinarith [hgeometry l n]
+    linarith [hgeometry l n]
   have hj := polynomial_native_jets (CommonCoverClass.sourceStrip s) hf
     (ScaledActualParticularControl.patch s F χ φ clock g r)
     (fun l n => argumentLinear χ (g l n)) (fun l n k => (0,(g l n).coordinates k 0 |>.2))
@@ -229,7 +228,7 @@ theorem native_normal_eq_scaled (source : Label → ℕ → P × Plane → Space
   change (transportedFrame (F.frame (l,n)) (φ (l,n)) 0 (clock.value l n) (normal.value l n)).normal
     (argument χ (g l n) k x) = _
   rw [transported_normal]
-  simp only [argument, zero_add]
+  simp only [zero_add]
   congr 1
   exact selected_frame_normal_eq F ⟨hx.1.2.1,
     F.interval (l,n) (ScaledActualParticularControl.clock_mem F clock ⟨hx.1.2.2.1.le,hx.1.2.2.2.le⟩)⟩

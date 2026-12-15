@@ -44,7 +44,7 @@ theorem solenoidalFrame_lower
       ring
     _ ≤ ‖solenoidalFrame T F t z‖^2 := by
       apply (div_le_iff₀ (sq_pos_of_pos hd)).2
-      nlinarith only [hs]
+      linarith only [hs]
 
 /-- The actual mean constraint and right inversion place every physical
 primitive in the range of the solenoidal frame, at every time. -/

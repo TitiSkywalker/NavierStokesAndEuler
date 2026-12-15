@@ -45,7 +45,7 @@ theorem exists_common_guards {ι : Type*} [Fintype ι] (s : ι → CostSpec)
   have hδK : 1000000*K*δ ≤ 1 := by
     have hh : δ ≤ 1/(1000000*K) := (min_le_right _ _).trans (min_le_right _ _)
     have hm := (le_div_iff₀ (show 0 < 1000000*K by positivity)).mp hh
-    nlinarith only [hm]
+    linarith only [hm]
   obtain ⟨Y,hY,hbounds⟩ := hchoice (δ/96) (by positivity)
   obtain ⟨Z,hZ⟩ := eventually_atTop.mp
     ((baseErrorCost_tendsto_zero J D (by omega) hD C hC1).eventually_le_const

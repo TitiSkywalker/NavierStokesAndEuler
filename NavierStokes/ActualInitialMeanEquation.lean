@@ -252,7 +252,7 @@ theorem radialDirection_match {c : Context Point} {G : PhysicalResidualBridge.Sc
   funext x
   simp [LiftedMeanResidual.radialDirection, LiftedMeanResidual.liftDirection,
     LiftedMeanResidual.radialVector, H.eR, H.frequency, H.profile, H.vR,
-    PhysicalResidualTZ.graphRadialTZ_eq, PhysicalResidualBridge.ScaledGraph.radial]
+    PhysicalResidualTZ.graphRadialTZ_eq]
   rfl
 
 theorem axialDirection_match {c : Context Point} {G : PhysicalResidualBridge.ScaledGraph} {n : ℕ}
@@ -360,8 +360,7 @@ theorem piece_divergence {B N0 : ℕ} (l : Label B N0 × Fin 2) (n : ℕ) {x : F
         LiftedMeanResidual.axialDirection (commonContext B) n := by
     funext y
     simp [PrimaryResidualClass.directions, LinearWaveBounds.GraphDirections.axialField,
-      LiftedMeanResidual.axialDirection, LiftedMeanResidual.axialVector,
-      LiftedMeanResidual.liftDirection]
+      LiftedMeanResidual.axialDirection, LiftedMeanResidual.liftDirection]
     rfl
   rw [hr, hzz] at hz
   exact componentDivergence_of_complex _ _ _ _ hv hz
@@ -401,7 +400,7 @@ theorem primary_fullDivergence (B N0 n : ℕ) {x : Full}
     fin_cases i <;> simp [State.totalVelocity, ActualInitialCoherence.primary,
       CorrectionInitialization.GaugeInitialization.primaryBands, VariableGaugeMean.reconstructState,
       ActualInitialCoherence.seed, CorrectionInitialization.bandSeed, LiftedMeanResidual.baseLift,
-      LiftedMeanResidual.tripleVector, Matrix.cons_val, Matrix.cons_val_zero, Matrix.cons_val_one]
+      LiftedMeanResidual.tripleVector, Matrix.cons_val, Matrix.cons_val_one]
   have hb (i : Fin 3) := (LiftedMeanResidual.liftScalar_smooth
     (LiftedMeanResidual.tripleVector_smooth (GaugeDebtIncrement.smoothTriple_mono
       (ActualInitialCoherence.common_base_data B).smooth (fun _ hx => strip_to_positive hx)) n i))

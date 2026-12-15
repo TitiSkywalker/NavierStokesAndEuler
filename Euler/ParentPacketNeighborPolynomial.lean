@@ -102,9 +102,9 @@ theorem epsilon_inv_le_twice_shear (ha : 1/2 ≤ P.a) (hH : 1 ≤ P.shear) :
   rw [epsilon,← Real.sqrt_inv,inv_div]
   calc
     _ ≤ Real.sqrt (2*P.shear) := Real.sqrt_le_sqrt ((div_le_iff₀ ha0).2
-      (by nlinarith only [mul_le_mul_of_nonneg_left ha hH0]))
+      (by linarith only [mul_le_mul_of_nonneg_left ha hH0]))
     _ ≤ 2*P.shear := Real.sqrt_le_iff.mpr ⟨by positivity,
-      by nlinarith only [hH,sq_nonneg (P.shear-1)]⟩
+      by linarith only [hH,sq_nonneg (P.shear-1)]⟩
 
 end EulerPacketSourceGeometry.ParentFrame
 
@@ -165,7 +165,7 @@ theorem neighborScaleCost_envelope :
       16*(L.initialHistoryDifferenceScaleCost m hm R S hS H τ hτ hτT)*
         (5+64*CM^2+2*CH)*D.inverseBound*P.shear⁻¹*P.epsilon⁻¹ := by
     unfold neighborScaleCost ParentFrame.terminalBound activationConstant
-    simp only [div_eq_mul_inv,mul_inv_rev]
+    simp only [div_eq_mul_inv]
     ring
   rw [heq]
   unfold envelope formula strainDifferenceCost normalDifferenceCost
@@ -204,7 +204,7 @@ theorem neighborScaleCost_low_polynomial (ha : 1/2 ≤ P.a) (hH : 1 ≤ P.shear)
   have hab : 1+L.K+Ti+P.epsilon⁻¹+P.shear⁻¹+CM+CH ≤
       2*(1+CM+CH)*(1+L.K+Ti+P.shear) := by
     have hc := mul_le_mul_of_nonneg_left hbase (show 0 ≤ CM+CH by positivity)
-    nlinarith only [hEi,hHi,hK,hTi0,hc,hCM,hCH]
+    linarith only [hEi,hHi,hK,hTi0,hc,hCM,hCH]
   have hA0 : 0 ≤ 1+L.K+Ti+P.epsilon⁻¹+P.shear⁻¹+CM+CH := by positivity
   have hC := EulerParentNeighborCost.constant_pos
   calc

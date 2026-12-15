@@ -64,7 +64,7 @@ theorem previousShear_monotone : Monotone (previousShear S.J S.X) := by
   have hp := S.previousShear_one n
   have hs := S.shear_separation n
   change previousShear S.J S.X n ≤ shear S.J S.X n
-  nlinarith only [hp,hs,sq_nonneg (previousShear S.J S.X n-1)]
+  linarith only [hp,hs,sq_nonneg (previousShear S.J S.X n-1)]
 
 theorem previousShear_double_base {n : ℕ} (hn : n ≠ 0) :
     2*S.X^1000 ≤ previousShear S.J S.X n := by
@@ -74,7 +74,7 @@ theorem previousShear_double_base {n : ℕ} (hn : n ≠ 0) :
   change shear S.J S.X 0 ≤ previousShear S.J S.X n at hm
   change (S.X^1000)^2 ≤ shear S.J S.X 0/4 at hs
   change 1 ≤ S.X^1000 at hp
-  nlinarith only [hm,hs,hp,sq_nonneg (S.X^1000-1)]
+  linarith only [hm,hs,hp,sq_nonneg (S.X^1000-1)]
 
 end EulerPacketInductionScales.Scales
 
@@ -157,7 +157,7 @@ theorem joined_history_hessian (hn : n ≠ 0) :
     (initialInclusion P.restrictedParent.T P.time P.time_lt_nextHorizon.le t) 0
   have hm := mul_le_mul_of_nonneg_left (S.olderShear_le n)
     (mul_nonneg hessian_nonneg (zero_le_one.trans (S.previousShear_one n)))
-  exact hp.trans (by nlinarith only [hm])
+  exact hp.trans (by linarith only [hm])
 
 end General
 

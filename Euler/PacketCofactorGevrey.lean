@@ -34,7 +34,7 @@ theorem adjugate_bound (F : P → EndSpace) (hF : ContDiff ℝ ∞ F)
     (fun k => by simpa only [abs_norm] using hFb k x) n
   have hs : (∑ i ∈ Finset.range (n+1), (n.choose i : ℝ)*
       ‖iteratedFDeriv ℝ i F x‖*‖iteratedFDeriv ℝ (n-i) F x‖) ≤
-      (3*C*C)*majorant R 0 n := (le_abs_self _).trans (by simpa only [zero_add] using hp)
+      (3*C*C)*majorant R 0 n := (le_abs_self _).trans (by simpa only using hp)
   calc
     _ ≤ ‖cofactorBilinear‖*(∑ i ∈ Finset.range (n+1), (n.choose i : ℝ)*
         ‖iteratedFDeriv ℝ i F x‖*‖iteratedFDeriv ℝ (n-i) F x‖) :=
@@ -110,7 +110,7 @@ theorem curvature_bound (F F₂ H : P → EndSpace)
   rw [recovered_curvature_eq F F₂ H hdet h₂]
   have h := neg_bound (fun y => (F₂ y).comp (adjugate (F y))) R (3*C₂*(9*C^2)) 0
     (fun n x => by
-      simpa only [zero_add] using clm_comp_bound F₂ (fun y => adjugate (F y))
+      simpa only using clm_comp_bound F₂ (fun y => adjugate (F y))
         hF₂ (adjugate_contDiff F hF) R C₂ (9*C^2) hR hC₂ (by positivity) 0 0 hF₂b
         (adjugate_bound F hF R C hR hC hFb) n x) n x
   exact h.trans_eq (by ring)

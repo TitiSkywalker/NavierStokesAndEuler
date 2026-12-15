@@ -31,7 +31,7 @@ theorem weights_smul_target (H : Mat2) (T : Vec2) (a : ℝ) :
     SmoothCovariance.weights H (a • T) = a • SmoothCovariance.weights H T := by
   ext j
   fin_cases j <;> simp [SmoothCovariance.weights, SmoothCovariance.cramerNumerator,
-    Pi.smul_apply, smul_eq_mul] <;> ring
+    smul_eq_mul] <;> ring
 
 theorem inverse_smul_target (H : Mat2) (T : Vec2) (a : ℝ) :
     H⁻¹.mulVec (a • T) = a • H⁻¹.mulVec T := by
@@ -182,8 +182,7 @@ theorem fullRequest_chart (s sr : StripData Point) (P : SignedStressPrimitive.Pa
       Matrix.cons_val_zero, h1] ;
     field_simp [hl.ne']
   · simp [LocalSignedRequest.fullRequest, LocalSignedRequest.normalizedRequest,
-      LocalSignedRequest.requestedStress, Pi.smul_apply, smul_eq_mul,
-      Matrix.cons_val_one, h2] ;
+      LocalSignedRequest.requestedStress, Pi.smul_apply, Matrix.cons_val_one, h2] ;
     field_simp [hl.ne']
 
 theorem source_over_radial {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr) (h : ℝ) :
@@ -225,8 +224,7 @@ theorem requestChart_apply (h : ℝ) {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr)
   rfl
 
 theorem ratioPower_eq_div_rpow {Q Qr : ℝ} (hQ : 0 < Q) (hQr : 0 < Qr) (p : ℝ) :
-    PhysicalParticularWave.ratioPower Q Qr p = (Q / Qr) ^ p := by
-  exact (Real.div_rpow hQ.le hQr.le p).symm
+    PhysicalParticularWave.ratioPower Q Qr p = (Q / Qr) ^ p := (Real.div_rpow hQ.le hQr.le p).symm
 
 theorem slowChange_coordinateQ {h Q Qr : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     (hQ : 0 < Q) (hQr : 0 < Qr) {t : LocalSignedRequest.Plane} (ht : 0 < t.1) :

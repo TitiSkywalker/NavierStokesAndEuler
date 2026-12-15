@@ -127,7 +127,7 @@ theorem term_contiguous (k n : ℕ) (t : ℝ) :
   simp only [term, show n + 1 + k = (n + k) + 1 by omega,
     show n + 1 + (k + 1) = (n + k) + 1 + 1 by omega,
     show n + (k + 2) = (n + k) + 1 + 1 by omega,
-    Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one, pow_succ]
+    Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
   field_simp; ring
 
 theorem factorial_reciprocal (k : ℕ) :
@@ -265,7 +265,7 @@ theorem profile_gt_quarter (χ Y : ℝ) (hχ0 : 0 ≤ χ) (hχ1 : χ ≤ 1)
     (hY0 : 0 ≤ Y) (hY1 : Y ≤ 41 / 10) : 1 / 4 < profile χ Y := by
   apply bessel_one_gt_quarter
   · positivity
-  · nlinarith [mul_nonneg (sub_nonneg.mpr hχ1) hY0]
+  · linarith [mul_nonneg (sub_nonneg.mpr hχ1) hY0]
 
 /-- A convergent alternating tail beginning with its positive sign has
 nonnegative total, for every offset starting after at least one term. -/
@@ -279,7 +279,7 @@ theorem alternating_tail_nonneg (k j : ℕ) (hj : 1 ≤ j)
     simp
   have hb := Antitone.alternating_series_le_tendsto hs.hasSum.tendsto_sum_nat
     (magnitude_tail_antitone k j hj t ht0 ht) 0
-  simpa using hb
+  exact hb
 
 /-- Every odd-length truncation with at least one term is an upper bound
 on the actual series on this interval. -/
@@ -335,7 +335,7 @@ theorem bessel_one_log_slope_gt (t : ℝ) (ht0 : 99 / 50 ≤ t) (ht1 : t ≤ 2) 
   have hsign := bessel_zero_lt_neg_eighteen_hundredths t ht0 ht1
   rw [← bessel_one_add_mul_deriv t] at hsign
   apply (lt_div_iff₀ hpos).mpr
-  nlinarith
+  linarith
 
 /-- The exact leading profile has the stated `2.36` slope margin at `Y=4`
 when `χ≥0.99`. No perturbation estimate is asserted. -/

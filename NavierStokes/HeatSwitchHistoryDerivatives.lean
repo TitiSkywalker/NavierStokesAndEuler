@@ -105,7 +105,7 @@ theorem logPi_hasDerivAt (F : Profile) {XR C : ℝ} (w : HeatedOutgoing.Compensa
     ((integral_hasDerivAt hc (OutgoingDilation.patchClock F) p.1).const_mul (1 / 2 : ℝ))
   change HasDerivAt (fun y => logPi F XR w.coefficients (y, p.2)) _ p.1 at hd
   convert! hd using 1
-  simp only [OutgoingHistories.E, OutgoingProfile.Profile.logE, Prod.mk.eta]
+  simp only [OutgoingHistories.E, OutgoingProfile.Profile.logE]
   ring
 
 noncomputable def angularWeight (F : Profile) (XR : ℝ) (c : ℝ → Coeff) (p : Point) : ℝ :=
@@ -228,7 +228,7 @@ theorem energyWeight_parameter (F : Profile) {XR C : ℝ}
   have hd := ((hu.pow 2).sub ((he.pow 2).div_const 2)).const_mul (Real.exp p.1)
   have hh := (ProfileHistories.parameterPartial_hasDerivAt interiorDomain
     (energyWeight_contDiffOn F w) hp).unique hd
-  simp only [Nat.cast_ofNat, pow_one, Nat.reduceSub] at hh
+  simp only [pow_one, Nat.reduceSub] at hh
   exact hh.trans (by ring)
 
 theorem pressureWeight_parameter (F : Profile) {XR C : ℝ}

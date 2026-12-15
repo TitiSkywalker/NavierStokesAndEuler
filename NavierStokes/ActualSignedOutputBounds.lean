@@ -299,8 +299,7 @@ theorem localPotential_jets {β : ℝ} {request : ℕ → FullPoint → SignedWa
     intro n i x
     ext j
     simp only [_root_.smul_apply, ContinuousLinearMap.id_apply,
-      Pi.smul_apply, Complex.real_smul, smul_eq_mul, localPotential,
-      CurlClassBounds.inverseCarrier]
+      Pi.smul_apply, Complex.real_smul, smul_eq_mul, localPotential]
     push_cast
     ring_nf
     rfl

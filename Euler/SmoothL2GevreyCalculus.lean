@@ -64,8 +64,7 @@ theorem positive_id_add_bound (f : E → E) (hf : ContDiff ℝ ∞ f) (B R : ℝ
     have h := EulerGevreyGeneratingDerivatives.norm_iteratedFDeriv_id_le n hn x
     split_ifs at h <;> linarith
   have hfact : (1 : ℝ) ≤ n.factorial := by exact_mod_cast Nat.succ_le_of_lt (Nat.factorial_pos n)
-  have hweight : (1 : ℝ) ≤ (1+R)^n*(n.factorial : ℝ)^2 := by
-    exact one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by linarith)) (by nlinarith)
+  have hweight : (1 : ℝ) ≤ (1+R)^n*(n.factorial : ℝ)^2 := one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by linarith)) (by nlinarith)
   have hdisp : ‖iteratedFDeriv ℝ n f x‖ ≤ B*(1+R)^n*(n.factorial : ℝ)^2 :=
     (hb.mono hB hR le_rfl (by linarith)) n x
   exact (norm_add_le _ _).trans ((add_le_add (hi.trans hweight) hdisp).trans_eq (by ring))

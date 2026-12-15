@@ -34,14 +34,14 @@ theorem target_le_Theta : D.target ≤ D.Θ := D.target_le_horizon.trans D.horiz
 
 theorem sigma_Theta : 1 ≤ D.σ*D.Θ := by
   have h := (div_le_iff₀ D.sigma_pos).mp (D.target_from_sigma.trans D.target_le_Theta)
-  nlinarith only [h]
+  linarith only [h]
 
 theorem target_scale : 1 ≤ D.σ^2*D.target^2 := by
   have h : 1 ≤ D.σ*D.target := by
     have hh := (div_le_iff₀ D.sigma_pos).mp D.target_from_sigma
-    nlinarith only [hh]
+    linarith only [hh]
   have hh := mul_le_mul h h (by norm_num : (0:ℝ) ≤ 1) (by positivity : 0 ≤ D.σ*D.target)
-  nlinarith only [hh]
+  linarith only [hh]
 
 theorem time_mem {τ : ℝ} (hτ : τ ∈ Icc 0 D.H) : D.time τ ∈ D.S :=
   D.time_maps ⟨hτ.1, hτ.2.trans D.horizon_le_Theta⟩
@@ -56,18 +56,18 @@ theorem error_le_half : D.error ≤ 1/2 := by
   have hs := D.small
   change 1000000*neighborStabilityConstant*D.error*D.Θ^40 ≤ 1 at hs
   norm_num only [pow_zero, mul_one] at hp
-  nlinarith only [hp, hs]
+  linarith only [hp, hs]
 
 theorem error_le_one : D.error ≤ 1 := D.error_le_half.trans (by norm_num)
 
 theorem epsilon_le_error : D.ε ≤ D.error := by
-  have hg : 1 ≤ (4*D.G)^2 := by nlinarith only [D.G_lower, sq_nonneg (D.G-1)]
+  have hg : 1 ≤ (4*D.G)^2 := by linarith only [D.G_lower, sq_nonneg (D.G-1)]
   have hc : 1 ≤ D.Θ*(4*D.G)^2 := by
     simpa only [one_mul] using mul_le_mul D.Theta_lower hg
       (by norm_num : (0:ℝ) ≤ 1) D.Theta_pos.le
   have hh := mul_le_mul_of_nonneg_left hc D.epsilon_pos.le
   unfold error
-  nlinarith only [hh, D.d_nonneg, D.epsilon_pos]
+  linarith only [hh, D.d_nonneg, D.epsilon_pos]
 
 theorem epsilon_le_one : D.ε ≤ 1 := D.epsilon_le_error.trans D.error_le_one
 
@@ -77,7 +77,7 @@ theorem ray_error_small : 800*D.error*D.Θ^5 ≤ 1/2 := by
     (by decide : 5 ≤ 40)
   have hs := D.small
   change 1000000*neighborStabilityConstant*D.error*D.Θ^40 ≤ 1 at hs
-  nlinarith only [hp, hs]
+  linarith only [hp, hs]
 
 theorem relative_error_small : neighborStabilityConstant*D.error*D.Θ^29 ≤ 1/2 := by
   have hK : 0 ≤ neighborStabilityConstant := (by norm_num : (0:ℝ) ≤ 1000000000).trans neighborStabilityConstant_ge
@@ -85,7 +85,7 @@ theorem relative_error_small : neighborStabilityConstant*D.error*D.Θ^29 ≤ 1/2
     (mul_nonneg hK D.error_nonneg)
   have hs := D.small
   change 1000000*neighborStabilityConstant*D.error*D.Θ^40 ≤ 1 at hs
-  nlinarith only [hp, hs]
+  linarith only [hp, hs]
 
 theorem scalar_error_small : 4*exp 6*(400000000*D.error*D.Θ^29) ≤ 1 := by
   have hr := D.relative_error_small
@@ -96,7 +96,7 @@ theorem scalar_error_small : 4*exp 6*(400000000*D.error*D.Θ^29) ≤ 1 := by
   have hs := D.small
   change 1000000*neighborStabilityConstant*D.error*D.Θ^40 ≤ 1 at hs
   unfold neighborStabilityConstant at hp hs hr
-  nlinarith only [hp, hs, hr]
+  linarith only [hp, hs, hr]
 
 theorem propagator_small : 8000000*D.error*D.Θ^21 ≤ 1 := by
   have hp := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ D.Theta_lower (by decide : 21 ≤ 40)) D.error_nonneg
@@ -104,7 +104,7 @@ theorem propagator_small : 8000000*D.error*D.Θ^21 ≤ 1 := by
   have hmul := mul_nonneg hk (mul_nonneg D.error_nonneg (pow_nonneg D.Theta_pos.le 40))
   have hs := D.small
   change 1000000*neighborStabilityConstant*D.error*D.Θ^40 ≤ 1 at hs
-  nlinarith only [hp, hmul, hs]
+  linarith only [hp, hmul, hs]
 
 theorem action_error (ξ : α) {τ : ℝ} (hτ : τ ∈ Icc 0 D.H) :
     ∀ i j, |scaledAction (D.M ξ (D.time τ)) D.m D.v D.a D.ε (D.time τ) i j-
@@ -126,7 +126,7 @@ theorem target_shear_lower : D.a/(2*D.ε^2) ≤ D.targetShear := by
     linarith only [hb, D.error_le_half]
   have hmul := (le_div_iff₀ D.a_pos).mp hratio
   apply (div_le_iff₀ (show 0 < 2*D.ε^2 by positivity [D.epsilon_pos])).mpr
-  nlinarith only [hmul]
+  linarith only [hmul]
 
 theorem target_shear_pos : 0 < D.targetShear :=
   lt_of_lt_of_le (by positivity [D.a_pos, D.epsilon_pos]) D.target_shear_lower
@@ -140,11 +140,11 @@ theorem compression_domination :
     field_simp [ne_of_gt D.epsilon_pos]
   rw [heq] at hlower
   have hsmall : 30*(D.G+D.d)*D.target < D.a/(2*D.ε) :=
-    (lt_div_iff₀ (show 0 < 2*D.ε by positivity [D.epsilon_pos])).mpr (by nlinarith only [hguard])
+    (lt_div_iff₀ (show 0 < 2*D.ε by positivity [D.epsilon_pos])).mpr (by linarith only [hguard])
   have hnorm := add_le_add (D.B_bound _ D.target_time_mem) (D.E_bound D.center _ D.target_time_mem)
   have hm := mul_le_mul_of_nonneg_right hnorm (show 0 ≤ 30*D.target by positivity [D.target_pos])
   have hfirst : 30*(‖D.B D.targetTime‖+‖D.E D.center D.targetTime‖)*D.target ≤
-      30*(D.G+D.d)*D.target := by nlinarith only [hm]
+      30*(D.G+D.d)*D.target := by linarith only [hm]
   exact hfirst.trans_lt (hsmall.trans_le hlower)
 
 end EulerPacketMovingFrame.PhysicalGeometryData

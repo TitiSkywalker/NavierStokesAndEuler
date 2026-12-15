@@ -80,7 +80,7 @@ theorem discriminant_pos (d : TailData) (c : ℝ → Coeff) (eta : ℝ) : 0 < di
   unfold discriminant
   have ha := PulseAmplitude.quadraticCoefficient_pos d.core
   have hc := PulseAmplitude.negativeClamp_neg (constantTerm d c eta)
-  nlinarith [sq_nonneg (PulseAmplitude.linearTerm d.core eta), mul_neg_of_pos_of_neg ha hc]
+  linarith [sq_nonneg (PulseAmplitude.linearTerm d.core eta), mul_neg_of_pos_of_neg ha hc]
 
 def amplitude (d : TailData) (c : ℝ → Coeff) (eta : ℝ) : ℝ :=
   (-PulseAmplitude.linearTerm d.core eta + Real.sqrt (discriminant d c eta)) /
@@ -153,7 +153,7 @@ theorem power29_le_lambda (d : TailData) : d.core.lam ^ (29 : ℕ) ≤ d.core.la
     pow_le_one₀ d.core.lam_pos.le (by linarith [d.core.lam_lt])
   calc
     _ = d.core.lam * d.core.lam ^ (28 : ℕ) := by ring
-    _ ≤ _ := by nlinarith [mul_le_mul_of_nonneg_left hpow d.core.lam_pos.le]
+    _ ≤ _ := by linarith [mul_le_mul_of_nonneg_left hpow d.core.lam_pos.le]
 
 theorem energyShift_bounds {d : TailData} {K : ℝ} (w : ResetWitness d K) (hK : 0 < K) (eta : ℝ)
     (heta : eta ^ 2 ≤ 1) :
@@ -176,10 +176,10 @@ theorem energyShift_bounds {d : TailData} {K : ℝ} (w : ResetWitness d K) (hK :
   constructor
   · unfold energyShift
     rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-    nlinarith [mul_nonneg hK.le (pow_nonneg d.core.lam_pos.le (29 : ℕ))]
+    linarith [mul_nonneg hK.le (pow_nonneg d.core.lam_pos.le (29 : ℕ))]
   · change |deriv (fun t => ResetEnergyBounds.normalizedResetEnergy d w.coefficients t / 2) eta| ≤ _
     rw [hd, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-    nlinarith
+    linarith
 
 theorem old_error_bounds (d : TailData) (K : ℝ) (hK : 0 < K)
     (hsmall : d.core.lam ≤ 1 / 120) (hwait : d.core.wait = 60 * Real.log (1 / d.core.lam))
@@ -210,7 +210,7 @@ theorem numerical_coefficient_bounds (d : TailData) (c : ℝ → Coeff) (eta e :
       PulseAmplitude.etaPolynomial eta ^ 2 ≤ 8 * e := by
     have hm := mul_le_mul (add_le_add h.correction_error h.prefix_axial_error) hq2
       (sq_nonneg (PulseAmplitude.etaPolynomial eta)) (by linarith [h.scale_nonneg])
-    nlinarith
+    linarith
   have hD := RadialSchedule.pulse_energy_debt_bounds
   obtain ⟨hsl, hsu⟩ := abs_le.mp hshift
   refine ⟨ha, ha', hb, ?_, ?_⟩
@@ -278,7 +278,7 @@ theorem amplitude_derivative_bound (d : TailData) {c : ℝ → Coeff}
       PulseAmplitude.linearTerm d.core eta := by
     have hm := mul_le_mul_of_nonneg_right ha (amplitude_pos d c eta).le
     have hbl := (abs_le.mp hb).1
-    nlinarith
+    linarith
   have hid := amplitude_derivative_identity d hc eta (by linarith)
   have heq : (2 * PulseAmplitude.quadraticCoefficient d.core * amplitude d c eta +
       PulseAmplitude.linearTerm d.core eta) * deriv (amplitude d c) eta =
@@ -301,7 +301,7 @@ theorem amplitude_derivative_bound (d : TailData) {c : ℝ → Coeff}
   have hupper := mul_le_mul hdb hr'.le (amplitude_pos d c eta).le
     (by linarith [h.scale_nonneg] : 0 ≤ 4 * e)
   have hlower := mul_le_mul_of_nonneg_right hden (abs_nonneg (deriv (amplitude d c) eta))
-  nlinarith [h.scale_nonneg]
+  linarith [h.scale_nonneg]
 
 theorem energyPolynomial_strictMonoOn (d : TailData) (c : ℝ → Coeff) (eta e : ℝ)
     (heta : eta ^ 2 ≤ 1) (h : PulseAmplitude.EnergyErrorBounds d eta e)
@@ -315,13 +315,13 @@ theorem energyPolynomial_strictMonoOn (d : TailData) (c : ℝ → Coeff) (eta e 
       PulseAmplitude.linearTerm d.core eta := by
     have hbl := (abs_le.mp hb).1
     simp only [mem_Ici] at hA hB
-    nlinarith
+    linarith
   have hp := mul_pos (sub_pos.mpr hAB) hcoef
   change PulseAmplitude.quadraticCoefficient d.core * A ^ 2 +
       PulseAmplitude.linearTerm d.core eta * A + constantTerm d c eta <
     PulseAmplitude.quadraticCoefficient d.core * B ^ 2 +
       PulseAmplitude.linearTerm d.core eta * B + constantTerm d c eta
-  nlinarith only [hp]
+  linarith only [hp]
 
 theorem amplitude_unique (d : TailData) (c : ℝ → Coeff) (eta e : ℝ)
     (heta : eta ^ 2 ≤ 1) (h : PulseAmplitude.EnergyErrorBounds d eta e)

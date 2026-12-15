@@ -37,7 +37,7 @@ theorem scalar_product_bound {p q r : ℝ≥0∞} [ENNReal.HolderTriple p q r]
       eLpNorm f p volume * eLpNorm g q volume := by
     simpa using eLpNorm_le_eLpNorm_mul_eLpNorm'_of_norm hf.1 hg.1
       (fun a b : ℝ => a * b) 1
-      (Eventually.of_forall fun x => by simp [norm_mul])
+      (Eventually.of_forall fun x => by simp)
   refine ⟨hprod, ?_⟩
   simpa only [comparisonLpNorm, ENNReal.toReal_mul] using
     ENNReal.toReal_mono (ENNReal.mul_ne_top hf.eLpNorm_ne_top hg.eLpNorm_ne_top) hb
@@ -84,8 +84,7 @@ theorem quadratic_cutoff_bound {φ : Space → ℝ} {w : Space → Space}
   calc
     comparisonLpNorm (12 / 5) (fun x => φ x • w x) ^ 2 ≤
         (comparisonLpNorm 2 w ^ (3 / 4 : ℝ) *
-          comparisonLpNorm 6 (fun x => φ x ^ 4 • w x) ^ (1 / 4 : ℝ)) ^ 2 := by
-      exact pow_le_pow_left₀ hA hb 2
+          comparisonLpNorm 6 (fun x => φ x ^ 4 • w x) ^ (1 / 4 : ℝ)) ^ 2 := pow_le_pow_left₀ hA hb 2
     _ = comparisonLpNorm 2 w ^ (3 / 2 : ℝ) *
         comparisonLpNorm 6 (fun x => φ x ^ 4 • w x) ^ (1 / 2 : ℝ) := by
       rw [← Real.rpow_natCast _ 2,
@@ -152,7 +151,7 @@ theorem norm_weighted_tensorDiff_le (u v : VelocityField) (t : ℝ) (i j : Fin 3
       mul_le_mul_of_nonneg_left ht (sq_nonneg s)
     _ ≤ 2 * (‖a‖ * ‖w‖) + ‖s • w‖ ^ 2 := by
       rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hs0]
-      nlinarith [mul_nonneg (sub_nonneg.mpr hs2) (mul_nonneg (norm_nonneg a) (norm_nonneg w))]
+      linarith [mul_nonneg (sub_nonneg.mpr hs2) (mul_nonneg (norm_nonneg a) (norm_nonneg w))]
 
 /-- Compactness supplies finite weighted tensor norms without any growth
 assumption on either velocity. -/
@@ -198,7 +197,7 @@ theorem weighted_tensorDiff_bound {φ : Space → ℝ} {u v : VelocityField} {t 
       change ‖φ x ^ 2 * tensorDiff u v t i j x‖ ≤ ‖2 * P x + Q x‖
       have hn : ‖2 * P x + Q x‖ = 2 * P x + Q x := by
         rw [Real.norm_eq_abs, abs_of_nonneg]
-        dsimp [P, Q]
+        dsimp [P]
         positivity
       rw [hn]
       exact norm_weighted_tensorDiff_le u v t i j x (hφ0 x) (hφ1 x)
@@ -214,6 +213,6 @@ theorem weighted_tensorDiff_bound {φ : Space → ℝ} {u v : VelocityField} {t 
         comparisonLpNorm 2 (fun x => (u - v) (t, x)) ^ (3 / 2 : ℝ) *
           comparisonLpNorm 6 (fun x => φ x ^ 4 • (u - v) (t, x)) ^ (1 / 2 : ℝ) +
         2 * comparisonLpNorm 2 (fun x => (u - v) (t, x)) * comparisonLpNorm 3 (fun x => u (t, x))
-      nlinarith
+      linarith
 
 end NavierStokesR3.LocalizedTensorBounds

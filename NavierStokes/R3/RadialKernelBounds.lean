@@ -168,7 +168,7 @@ theorem radialCommutatorKernel_scale {R : ℝ} (hR : 0 < R) (z : Space) :
     abs_of_pos (inv_pos.mpr hR), div_one]
   rw [Real.mul_rpow (inv_nonneg.mpr hR.le) (norm_nonneg z), Real.inv_rpow hR.le]
   have hpow : R ^ (-3 : ℝ) ≠ 0 := (Real.rpow_pos_of_pos hR _).ne'
-  simp only [div_eq_mul_inv, mul_comm R⁻¹ ‖z‖]
+  simp only [div_eq_mul_inv]
   field_simp
 
 private theorem kernel_power_scale {R : ℝ} (hR : 0 < R) (z : Space) :
@@ -201,8 +201,7 @@ private theorem kernel_power_integral_scale {R : ℝ} (hR : 0 < R) :
       R ^ (-1 : ℝ) * ∫ z : Space, radialCommutatorKernel 1 z ^ (4 / 3 : ℝ) := by
   have hpow : R ^ (-4 : ℝ) * R ^ (3 : ℕ) = R ^ (-1 : ℝ) := by
     calc
-      _ = R ^ (-4 : ℝ) * R ^ (3 : ℝ) := by
-        exact congrArg (fun a => R ^ (-4 : ℝ) * a) (Real.rpow_natCast R 3).symm
+      _ = R ^ (-4 : ℝ) * R ^ (3 : ℝ) := congrArg (fun a => R ^ (-4 : ℝ) * a) (Real.rpow_natCast R 3).symm
       _ = R ^ ((-4 : ℝ) + 3) := (Real.rpow_add hR _ _).symm
       _ = _ := by norm_num
   simp_rw [kernel_power_scale hR]

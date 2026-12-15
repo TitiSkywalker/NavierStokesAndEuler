@@ -71,7 +71,7 @@ theorem pressure_time_block_bounds {ι : Type*} [Fintype ι]
     refine (congrArg (fun v : TimeLp T solenoidalSpace =>
       block directions q (fun b : Space => timeSolenoidalTranslation T b v) n a)
       (s.acceleration_eq_meanAcceleration c hc hLower)).trans_le ?_
-    simpa only [Nat.add_assoc] using meanAcceleration_translation_block_gevrey directions hd q
+    simpa only using meanAcceleration_translation_block_gevrey directions hd q
       T hT F F₁ c hc hLower s.velocityLp f hF hF₁ hv hf Rc R CF CF₁ Cf 1
       hRc hRcR hCF hCF₁ hCf zero_le_one hstrong hFb hF₁b (d+1) hf1 hv1 n a
   have ha := s.acceleration_orbit_contDiff c hc hLower hF hF₁ hv hf
@@ -91,7 +91,7 @@ theorem pressure_time_block_bounds {ι : Type*} [Fintype ι]
   have hac (n a) : block directions q
       (fun b : Space => coordinatePathTranslation T b (s.classicalAcceleration c hc hLower fC)) n a ≤
         majorant R (d+3) n := by
-    simpa only [Nat.add_assoc, meanAccelerationPath, classicalAcceleration] using meanAccelerationPath_translation_block_gevrey
+    simpa only [meanAccelerationPath, classicalAcceleration] using meanAccelerationPath_translation_block_gevrey
       T F F₁ c hc hLower s.coordinateVelocityPath fC directions hd q hF hF₁ hvc hfC
       Rc R CF CF₁ Cf (coordinateTraceCost T) hRc hRcR hCF hCF₁ hCf htrace
       hstrongC hFb hF₁b (d+2) hfc2 hvcb n a

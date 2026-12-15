@@ -56,8 +56,7 @@ theorem moment_zero_pos (s : ℝ) : 0 < moment 0 s := by
   exact expNormalizer_pos s
 
 theorem moment_hasDerivAt (n : ℕ) (s : ℝ) :
-    HasDerivAt (moment n) (moment (n + 1) s) s := by
-  exact (hasDerivAt_integral_pow_mul_exp_real (mem_interior_integrableExpSet s) n).div_const _
+    HasDerivAt (moment n) (moment (n + 1) s) s := (hasDerivAt_integral_pow_mul_exp_real (mem_interior_integrableExpSet s) n).div_const _
 
 theorem moment_analyticAt (n : ℕ) (s : ℝ) : AnalyticAt ℝ (moment n) s := by
   have heq : moment n = fun t => iteratedDeriv n (mgf Real.cos angleMeasure) t / (2 * Real.pi) := by
@@ -275,7 +274,7 @@ theorem quadraticFactor_identity (s : ℝ) : baseVariance s = s ^ 2 * quadraticF
   have h₂ := sub_smul_dslope (dslope baseVariance 0) (0 : ℝ) s
   simp only [sub_zero, smul_eq_mul, baseVariance_zero, dslope_same, baseVariance_deriv_zero] at h₁ h₂
   change baseVariance s = s ^ 2 * dslope (dslope baseVariance 0) 0 s
-  nlinarith [congrArg (fun z : ℝ => s * z) h₂]
+  linarith [congrArg (fun z : ℝ => s * z) h₂]
 
 theorem quadraticFactor_analyticAt (s : ℝ) : AnalyticAt ℝ quadraticFactor s := by
   by_cases hs : s = 0
@@ -424,7 +423,7 @@ theorem normalizer_double_square_lower (t : ℝ) (ht : 1 ≤ t) :
     apply Real.exp_le_exp.mpr
     have hc := Real.one_sub_sq_div_two_le_cos (x := x)
     have hm := mul_le_mul_of_nonneg_left hc (show 0 ≤ 2 * t ^ 2 by positivity)
-    nlinarith
+    linarith
   have hloc := intervalIntegral.integral_mono_on (μ := volume) hab
     (continuous_const.intervalIntegrable _ _) (he.intervalIntegrable _ _) hbound
   rw [intervalIntegral.integral_const] at hloc
@@ -558,7 +557,7 @@ theorem inverseRoot_deriv_zero : deriv inverseRoot 0 = 1 / Real.sqrt (1 / 2) := 
   have hprod := hcomp.unique (hasDerivAt_id 0)
   have hroot : Real.sqrt (1 / 2) ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
   apply (eq_div_iff hroot).mpr
-  nlinarith
+  linarith
 
 /-- An analytic divided difference of the actual inverse, which removes the
 apparent `1/p` singularity in the parameter-dependent variance solve. -/
@@ -616,7 +615,7 @@ theorem scaledRoot_hasDerivAt (d p μ : ℝ) :
   · subst p
     have h := ((hasDerivAt_id μ).const_mul d).mul_const (Real.sqrt (quadraticFactor 0))
     unfold scaledRoot
-    simpa only [scaledRoot, mul_zero, signedRoot_hasDerivAt_zero.deriv, quadraticFactor_zero,
+    simpa only [mul_zero, signedRoot_hasDerivAt_zero.deriv, quadraticFactor_zero,
       id_eq, mul_one] using h
   · have heq : scaledRoot d p = fun x => (d / p) * signedRoot (x * p) := by
       funext x
@@ -741,7 +740,7 @@ theorem regularizedDensitySlope_identity (s θ : ℝ) :
   have hnz := ne_of_gt (expNormalizer_pos s)
   field_simp
   dsimp [expDivided, normalizerDivided]
-  nlinarith
+  linarith
 
 theorem regularizedDensitySlope_joint_contDiff :
     ContDiff ℝ ω (fun x : ℝ × ℝ => regularizedDensitySlope x.1 x.2) := by

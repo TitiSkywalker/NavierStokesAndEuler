@@ -126,7 +126,7 @@ theorem forwardInitializedExactPhysicalPressure_gradient
       (continuousInverse_hasFDerivAt D X Y hX hXY hY t x) (hp.differentiable (by simp) _)]
   congr 1
   simp only [coordinatePressure,covector,angularPressure,Pi.add_apply,Pi.smul_apply,
-    map_add,map_smul,smul_add,smul_smul]
+    map_add,map_smul,smul_smul]
   match_scalars <;> field_simp
 
 include hX hXY hY in

@@ -31,7 +31,7 @@ theorem previousShear_ge_index {c B : ℝ} (S : Scales c B) (n : ℕ) :
     have hp := S.previousShear_one n
     change ((n+1 : ℕ) : ℝ)+1 ≤ shear S.J S.X n
     push_cast
-    nlinarith only [ih,h,hp,sq_nonneg (previousShear S.J S.X n-1)]
+    linarith only [ih,h,hp,sq_nonneg (previousShear S.J S.X n-1)]
 
 end Scales
 end EulerPacketInductionScales
@@ -74,9 +74,8 @@ theorem gradient_lower (hn : n ≠ 0) : previousShear S.J S.X n/2 ≤ P.activati
   have he : P.frame.G+P.frame.error ≤ previousShear S.J S.X n/2 := by
     have hc := (add_le_add P.frame_bound P.frame_error).trans (S.activation_small hn)
     have hh := mul_le_mul_of_nonneg_right activationMargin_le_half (zero_le_one.trans hs)
-    nlinarith only [hc,hh]
-  have heq : ‖M‖=P.activationGradient := by
-    exact congrArg norm (P.state.evolution.strain_origin P.state.odd t)
+    linarith only [hc,hh]
+  have heq : ‖M‖=P.activationGradient := congrArg norm (P.state.evolution.strain_origin P.state.odd t)
   rw [heq] at hM
   linarith only [hM,he]
 

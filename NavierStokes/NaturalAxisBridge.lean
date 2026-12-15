@@ -580,7 +580,7 @@ theorem integrated_solution (I : Window) {ε : ℝ} (hε : 0 < ε)
           (2 * s) * angularRemainder (parameters I ε χ d) t
             (AxisEvaluation.profile I ε x.1) (AxisEvaluation.profile I ε x.2)
             (AxisEvaluation.profile I ε (AxisOperators.average I hε x.2)) p := by
-        nlinarith only [he]
+        linarith only [he]
       _ = _ := by rw [hst]
   · intro p hp
     have hY : |p.1| < 20 := abs_lt.mpr hp.1
@@ -602,7 +602,7 @@ theorem integrated_solution (I : Window) {ε : ℝ} (hε : 0 < ε)
             (AxisEvaluation.profile I ε x.2)
             (AxisEvaluation.profile I ε (AxisOperators.average I hε x.2))
             (AxisEvaluation.profile I ε (pressureCoefficient I hε a x.1)) p := by
-        nlinarith only [he]
+        linarith only [he]
       _ = _ := by rw [hst]
 
 /-- The leading pair defined using the proved angular resolvent. -/

@@ -142,7 +142,7 @@ theorem logarithmicRate_le_one (c : Parameters) : PulseAmplitude.logarithmicRate
   have he : c.lam * (1 / c.lam - 1) = 1 - c.lam := by field_simp [c.lam_pos.ne']
   rw [he] at hm
   unfold PulseAmplitude.logarithmicRate
-  nlinarith
+  linarith
 
 theorem prefix_sum_bound (c : Parameters)
     (hwait : c.wait = 60 * Real.log (1 / c.lam)) :
@@ -159,12 +159,12 @@ theorem prefix_sum_bound (c : Parameters)
   rw [he] at hb
   have h := (div_le_iff₀ (PulseAmplitude.normalization_pos c)).mp hb
   apply (le_div_iff₀ c.lam_pos).mpr
-  nlinarith
+  linarith
 
 theorem shape_bounds {eta : ℝ} (heta : |eta| ≤ 1) :
     (1 / 4 : ℝ) ≤ shape eta ^ 2 ∧ shape eta ^ 2 ≤ 1 ∧ |shapeRate eta| ≤ 2 := by
   have hs : eta ^ 2 ≤ 1 := by
-    nlinarith [sq_le_sq₀ (abs_nonneg eta) (by norm_num : (0 : ℝ) ≤ 1) |>.mpr heta, sq_abs eta]
+    linarith [sq_le_sq₀ (abs_nonneg eta) (by norm_num : (0 : ℝ) ≤ 1) |>.mpr heta, sq_abs eta]
   have hlo : (1 / 2 : ℝ) ≤ shape eta := by
     change 1 / 2 ≤ (1 + eta ^ 2)⁻¹
     rw [← one_div]
@@ -174,7 +174,7 @@ theorem shape_bounds {eta : ℝ} (heta : |eta| ≤ 1) :
   rw [shapeRate, abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2),
     abs_of_pos (by positivity : 0 < 1 + eta ^ 2)]
   apply (div_le_iff₀ (by positivity : 0 < 1 + eta ^ 2)).mpr
-  nlinarith [sq_nonneg eta]
+  linarith [sq_nonneg eta]
 
 /-- One bound covers both normalized source factors. -/
 theorem source_factor_bounds {R Reta rate B : ℝ} (hB : 0 ≤ B)
@@ -182,7 +182,7 @@ theorem source_factor_bounds {R Reta rate B : ℝ} (hB : 0 ≤ B)
     |R ^ 2 - 1 / 2| ≤ 6 * B ^ 2 + 2 ∧
       |2 * R * Reta - 2 * rate * (R ^ 2 - 1 / 2)| ≤ 6 * B ^ 2 + 2 := by
   have hRsq : R ^ 2 ≤ B ^ 2 := by
-    nlinarith [sq_le_sq₀ (abs_nonneg R) hB |>.mpr hR, sq_abs R]
+    linarith [sq_le_sq₀ (abs_nonneg R) hB |>.mpr hR, sq_abs R]
   have hbase : |R ^ 2 - 1 / 2| ≤ B ^ 2 + 1 / 2 := by
     apply (abs_sub _ _).trans
     rw [abs_of_nonneg (sq_nonneg R), abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
@@ -196,8 +196,8 @@ theorem source_factor_bounds {R Reta rate B : ℝ} (hB : 0 ≤ B)
     linarith
   have hsecond : |2 * rate * (R ^ 2 - 1 / 2)| ≤ 4 * (B ^ 2 + 1 / 2) := by
     rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-    nlinarith [mul_le_mul hrate hbase (abs_nonneg _) (by norm_num : (0 : ℝ) ≤ 2)]
-  exact ⟨hbase.trans (by nlinarith [sq_nonneg B]),
+    linarith [mul_le_mul hrate hbase (abs_nonneg _) (by norm_num : (0 : ℝ) ≤ 2)]
+  exact ⟨hbase.trans (by linarith [sq_nonneg B]),
     (abs_sub _ _).trans (by linarith)⟩
 
 /-- The actual energy source and its actual parameter derivative have a common bound. -/
@@ -239,25 +239,25 @@ theorem initial_history_bounds (w : ResetWitness d K) {amp : ℝ → ℝ}
   have hG : 0 ≤ G := PulseAmplitude.prefixAngularEnergy_nonneg d.core
   have hs := shape_bounds heta
   have heta2 : eta ^ 2 ≤ 1 := by
-    nlinarith [sq_le_sq₀ (abs_nonneg eta) (by norm_num : (0 : ℝ) ≤ 1) |>.mpr heta, sq_abs eta]
+    linarith [sq_le_sq₀ (abs_nonneg eta) (by norm_num : (0 : ℝ) ≤ 1) |>.mpr heta, sq_abs eta]
   have hval : |S w amp (d.core.pulseStart, eta)| ≤ 4 * (A + G) := by
     rw [S_at_pulseStart w ha]
     change |A * eta ^ 2 - G * shape eta ^ 2| ≤ _
     apply (abs_sub _ _).trans
     rw [abs_of_nonneg (mul_nonneg hA (sq_nonneg _)),
       abs_of_nonneg (mul_nonneg hG (sq_nonneg _))]
-    nlinarith [mul_le_of_le_one_right hA heta2, mul_le_of_le_one_right hG hs.2.1]
+    linarith [mul_le_of_le_one_right hA heta2, mul_le_of_le_one_right hG hs.2.1]
   have hder : |dEta (S w amp) (d.core.pulseStart, eta)| ≤ 4 * (A + G) := by
     rw [dEta_S_at_pulseStart w ha]
     change |2 * A * eta + 2 * G * shape eta ^ 2 * shapeRate eta| ≤ _
     apply (abs_add_le _ _).trans
     have hfirst : |2 * A * eta| ≤ 2 * A := by
       rw [abs_mul, abs_of_nonneg (mul_nonneg (by norm_num) hA)]
-      nlinarith [mul_le_of_le_one_right (show 0 ≤ 2 * A by positivity) heta]
+      linarith [mul_le_of_le_one_right (show 0 ≤ 2 * A by positivity) heta]
     have hsecond : |2 * G * shape eta ^ 2 * shapeRate eta| ≤ 4 * G := by
       rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2 * G * shape eta ^ 2)]
       have hh := mul_le_mul hs.2.1 hs.2.2 (abs_nonneg _) (by norm_num : (0 : ℝ) ≤ 1)
-      nlinarith [mul_le_mul_of_nonneg_left hh (show 0 ≤ 2 * G by positivity)]
+      linarith [mul_le_mul_of_nonneg_left hh (show 0 ≤ 2 * G by positivity)]
     linarith
   have hscale : 4 * (A + G) ≤
       pulseNormalization d.core eta * (16 * PulseAmplitude.prefixBoundConstant d.core.P d.core.m) /
@@ -306,7 +306,7 @@ theorem normalized_history_bound {H g : ℝ → ℝ} {lam N C M y : ℝ}
   have hfactor : 1 ≤ Real.exp 26 * Real.exp (-2 * lam * y) := by
     rw [← Real.exp_add]
     apply Real.one_le_exp
-    nlinarith [(le_div_iff₀ hlam).mp hy']
+    linarith [(le_div_iff₀ hlam).mp hy']
   apply (div_le_iff₀ (mul_pos hN (Real.exp_pos _))).mpr
   calc
     _ ≤ N * (C + 13 * M) / lam := hvalue
@@ -396,7 +396,7 @@ theorem forcing_abs_bound (c : Parameters) (hsmall : c.lam ≤ 1 / 120) (q A y :
         OutgoingPulseBounds.correctionJetBound c.P c.m 0 * (|q| + |A|) := add_le_add hm hc'
     _ ≤ _ := by
       unfold forceConstant
-      nlinarith [mul_nonneg OutgoingPulseBounds.mainBound_pos.le (abs_nonneg q)]
+      linarith [mul_nonneg OutgoingPulseBounds.mainBound_pos.le (abs_nonneg q)]
 
 /-- The parameter derivative includes the derivative of the actual moment repair. -/
 theorem pulseRatio_eta_hasDerivAt (c : Parameters) {amp : ℝ → ℝ} {eta amp' : ℝ}

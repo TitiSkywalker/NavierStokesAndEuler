@@ -32,8 +32,7 @@ theorem profileRadius_eq (y : Native) :
 theorem mask_q_mem (l : Label B N0) (y : Native)
     (hm : (ActualSignedPhysicalBinding.primary l).mask
       (ActualSignedPhysicalBinding.reference l) (ActualSignedPhysicalData.nativeCylinder y) ≠ 0) :
-    SimilarityCoordinates.coordinateQ (2 * h) y.2.1 ∈ Ioo (1 / 2 : ℝ) 2 := by
-  exact spatialMask_q_range l.1 (ActualSignedPhysicalData.nativeSlow y) hm
+    SimilarityCoordinates.coordinateQ (2 * h) y.2.1 ∈ Ioo (1 / 2 : ℝ) 2 := spatialMask_q_range l.1 (ActualSignedPhysicalData.nativeSlow y) hm
 
 /-- Positivity comes from the same chosen prepared carrier, without an
 additional nondegeneracy premise on the signed output. -/

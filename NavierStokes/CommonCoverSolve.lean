@@ -123,7 +123,7 @@ theorem path_eq_shift (k : Frequency) (Y : Plane) (eta : ℝ) :
       ((eta - (g.coordinates k Y).2) • g.basis (0, 1)) := by
   let z := g.coordinates k Y
   have hz : (z.1, eta) = z + (eta - z.2) • (0, 1) := by
-    ext <;> simp [z]
+    ext <;> simp
   change g.point k (z.1, eta) = _
   rw [hz, g.point_add, map_smul]
   rw [g.point_coordinates]

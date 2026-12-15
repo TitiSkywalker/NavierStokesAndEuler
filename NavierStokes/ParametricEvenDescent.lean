@@ -86,7 +86,7 @@ theorem radialReduce_integral (F : Plane → E) (q : Plane) :
     radialReduce F q = (1 / 2 : ℝ) •
       ∫ t in (0 : ℝ)..1, radialPartial (radialPartial F) (q.1, t * q.2) := by
   simp only [radialReduce, EvenSmoothDescent.radialDerivative, EvenSmoothDescent.average,
-    radialPartial, show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ]
+    radialPartial, iteratedDeriv_succ]
   simp only [iteratedDeriv_zero]
 
 theorem contDiff_radialReduce {F : Plane → E} (hF : ContDiff ℝ ∞ F) :

@@ -38,7 +38,7 @@ theorem positiveMap_pos {a : ℝ} (ha : 0 < a) (X : ℝ) : 0 < positiveMap a X :
     · have hc := (TransportPrimitive.cutoff_mem_Icc (a / 2) a X).2
       have hm := mul_le_mul_of_nonneg_right hc (sub_nonneg.mpr (le_of_not_ge hXa))
       dsimp [positiveMap]
-      nlinarith
+      linarith
 
 section Transplant
 

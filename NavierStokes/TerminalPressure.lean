@@ -222,7 +222,7 @@ theorem deficitDensity_integrable {h ν y : ℝ} {f : ℝ → ℝ} (hh : 0 < h)
 
 theorem compactDeficit_eq_interval (h B : ℝ) (f : ℝ → ℝ) (p : ℝ × ℝ) :
     compactDeficit h f B p = ∫ v in (1 : ℝ)..B, deficitDensity h f p v := by
-  simp [compactDeficit, add_comm]
+  simp [compactDeficit]
 
 theorem integral_tail_eq_interval {g : ℝ → ℝ} {a B : ℝ} (hB : a ≤ B)
     (hg : ∀ v, B < v → g v = 0) : (∫ v in Ioi a, g v) = ∫ v in a..B, g v := by
@@ -274,7 +274,7 @@ theorem compactDeficit_integrand_smooth {h B : ℝ} {f : ℝ → ℝ}
     (p : ℝ × ℝ) (hν : 0 < p.1) (u : ℝ) (hu : u ∈ Icc (0 : ℝ) 1) :
     ContDiffAt ℝ ∞
       (fun z : (ℝ × ℝ) × ℝ => deficitDensity h f z.1 (1 + (B - 1) * z.2)) (p, u) := by
-  have hv : 0 < 1 + (B - 1) * u := by nlinarith [mul_nonneg (sub_nonneg.mpr hB) hu.1]
+  have hv : 0 < 1 + (B - 1) * u := by linarith [mul_nonneg (sub_nonneg.mpr hB) hu.1]
   exact (deficitDensity_contDiffAt hh hf hν hv).comp (p, u)
     (contDiffAt_fst.prodMk (contDiffAt_const.add (contDiffAt_const.mul contDiffAt_snd)))
 
@@ -804,7 +804,7 @@ theorem logScaleDerivative_bound {h : ℝ} {p : SimilarityProfile.PhysicalPoint}
     abs_of_pos (mul_pos hpow hL)]
   calc
     _ ≤ 2 / (SimilarityProfile.q h p ^ CoordinateAlgebra.D h * CoordinateAlgebra.L h (SimilarityProfile.eta h p)) := by
-      exact div_le_div_of_nonneg_right (by nlinarith) (mul_pos hpow hL).le
+      exact div_le_div_of_nonneg_right (by linarith) (mul_pos hpow hL).le
     _ ≤ 2 / (SimilarityProfile.q h p ^ CoordinateAlgebra.D h * (1 - 2 * h)) :=
       div_le_div_of_nonneg_left (by norm_num) (mul_pos hpow hh0)
         (mul_le_mul_of_nonneg_left hL0 hpow.le)
@@ -1132,7 +1132,7 @@ theorem heatAmplitude_annulus_lower {C h t r R Λ : ℝ}
   have hpow : Λ ^ (-amplitudeExponent h) * (r ^ 2 / 2) ^ (-amplitudeExponent h) ≤
       (R ^ 2 / 2) ^ (-amplitudeExponent h) := by
     rw [← Real.mul_rpow hΛp.le ha.le]
-    exact Real.rpow_le_rpow_of_nonpos hb (by nlinarith) (by dsimp [amplitudeExponent]; linarith)
+    exact Real.rpow_le_rpow_of_nonpos hb (by linarith) (by dsimp [amplitudeExponent]; linarith)
   have harg : 2 * (1 - t) / (R ^ 2 / 2) ≤ 2 * (1 - t) / (r ^ 2 / 2) :=
     div_le_div_of_nonneg_left (by positivity) ha hab
   have hH := heatProfile_antitoneOn hh (div_pos (by positivity) hb) (div_pos (by positivity) ha) harg
@@ -1141,7 +1141,7 @@ theorem heatAmplitude_annulus_lower {C h t r R Λ : ℝ}
   have he := mul_le_mul hpow hH hHa (Real.rpow_nonneg hb.le _)
   have heC := mul_le_mul_of_nonneg_left he hC.le
   simpa only [TerminalStress.heatAmplitude, RadialHeatProfile.radialProfile_source_formula,
-    amplitudeExponent, mul_assoc, mul_left_comm, mul_comm] using heC
+    amplitudeExponent, mul_assoc, mul_left_comm] using heC
 
 theorem timeDenominator_le_q {h t z : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) (ht : t < 1) :
     TerminalStress.timeDenominator h t z ≤ SimilarityProfile.q h (t, (0, z)) := by
@@ -1198,7 +1198,7 @@ theorem terminal_tilt_bound {C h t z r R Y Λ : ℝ} {f : ℝ → ℝ}
   have hax := (axialBackwardStress_bound hC hh hh1 ht hr hrR hf hb hmono hplateau hR).2
   have hlength : (R ^ 2 - r ^ 2) / (2 * r) ≤ (Λ - 1) * r / 2 := by
     apply (div_le_iff₀ (by positivity : 0 < 2 * r)).mpr
-    nlinarith
+    linarith
   have hB : |axialBackwardStress C h f t z r| ≤
       ((Λ - 1) * r / 2) * (c * q ^ (-CoordinateAlgebra.D h)) * K ^ 2 * E := by
     apply hax.trans

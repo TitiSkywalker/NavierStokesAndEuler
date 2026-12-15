@@ -52,11 +52,11 @@ theorem guardTime_small (T K : ℝ) :
   have hc' : C*(1/(4*(1+C+R))) ≤ 1/4 := by
     rw [mul_one_div]
     apply (div_le_iff₀ hd).mpr
-    nlinarith
+    linarith
   have hr' : R*(1/(4*(1+C+R))) ≤ 1/4 := by
     rw [mul_one_div]
     apply (div_le_iff₀ hd).mpr
-    nlinarith
+    linarith
   exact ⟨hc.trans hc',hr.trans hr'⟩
 
 theorem inner_bounds_of_norm (A : Space →L[ℝ] Space) (C : ℝ)
@@ -71,7 +71,7 @@ theorem inner_bounds_of_norm (A : Space →L[ℝ] Space) (C : ℝ)
       _ ≤ (C*‖v‖)*‖v‖ := mul_le_mul_of_nonneg_right hn (norm_nonneg _)
       _ = _ := by ring
   constructor
-  · nlinarith [(abs_le.mp hi).1]
+  · linarith [(abs_le.mp hi).1]
   · exact (abs_le.mp hi).2
 
 variable {G : Parent} (L : LabelData G)

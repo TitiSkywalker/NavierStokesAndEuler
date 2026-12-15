@@ -19,7 +19,7 @@ theorem normalization_hasDerivAt {t : ℝ} (ht : 0 < t) :
     (p := -(3:ℝ)/2) (Or.inl (mul_pos Real.pi_pos ht).ne')
   change HasDerivAt normalization _ t at h
   convert h using 1
-  simp only [id_eq, mul_one]
+  simp only [id_eq]
   rw [Real.rpow_sub_one (mul_pos Real.pi_pos ht).ne']
   unfold normalization
   field_simp
@@ -30,7 +30,7 @@ theorem kernel_hasDerivAt {t : ℝ} (ht : 0 < t) (y : Space) :
     (((hasDerivAt_inv ht.ne').neg.mul_const (‖y‖^2)).exp)
   change HasDerivAt (fun s : ℝ => kernel s y) _ t at h
   convert h using 1
-  simp only [timeKernel, kernel, inv_pow, Pi.neg_apply, neg_neg]
+  simp only [timeKernel, kernel, Pi.neg_apply, neg_neg]
   ring
 
 theorem timeKernel_continuous (t : ℝ) : Continuous (timeKernel t) := by

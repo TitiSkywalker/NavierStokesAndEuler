@@ -166,7 +166,7 @@ theorem coverLinear_temporal :
     coverLinear (vector .temporal) = ChartScales.Tg • vector .temporal := by
   rw [coverLinear_apply]
   ext <;> dsimp [TorusAverages.covering, vector, ChartScales.Tg, SlotColoring.coverGrowth]
-  · nlinarith [DiophantineGraph.sqrt_two_square]
+  · linarith [DiophantineGraph.sqrt_two_square]
   · ring
 
 theorem coverMap_temporal (n : ℕ) :

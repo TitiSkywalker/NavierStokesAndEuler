@@ -221,7 +221,7 @@ theorem normalized_coordinates {h e : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
   have hτ : 0 < 1 - e ^ 2 := by
     have hp := mul_pos (show 0 < 1 - e by linarith [he.2])
       (show 0 < 1 + e by linarith [he.1])
-    nlinarith
+    linarith
   have hq : Q h (1 - e ^ 2) e = 1 :=
     (SimilarityCoordinates.eq_coordinateQ (by linarith : 0 < 2 * h)
       (by linarith : 2 * h < 1) (p := (1 - e ^ 2, e)) hτ zero_lt_one
@@ -330,7 +330,7 @@ theorem profileMoment_integrable_physical {h τ C : ℝ} (hh : 0 < h) (hh1 : h <
   have hq := Q_pos hh hh1 hτ z
   have hc : IntegrableOn (fun r => radialDifference h C F (eta h τ z)
       (r / Real.sqrt (Q h τ z))) (Ioi 0) := by
-    simpa only [div_eq_mul_inv, zero_mul] using
+    simpa only [div_eq_mul_inv] using
       (integrableOn_Ioi_comp_mul_right_iff (radialDifference h C F (eta h τ z)) 0
         (inv_pos.mpr (Real.sqrt_pos.mpr hq))).mpr (by simpa only [zero_mul] using hi _ (eta_mem hh hh1 hτ z))
   apply (hc.const_mul (Q h τ z * Q h τ z ^ (-A h))).congr
@@ -382,7 +382,7 @@ theorem weighted_referencePower_nonneg_radius {h : ℝ} (hh1 : h < 1 / 2)
     (C : ℝ) {r : ℝ} (hr : 0 ≤ r) :
     r ^ 2 * referencePower h C r = C * (2 : ℝ) ^ A h * r ^ (1 - 2 * h) := by
   rcases eq_or_lt_of_le hr with rfl | hr
-  · simp [referencePower, Real.zero_rpow (by linarith : 1 - 2 * h ≠ 0)]
+  · simp [Real.zero_rpow (by linarith : 1 - 2 * h ≠ 0)]
   · exact weighted_referencePower h C hr
 
 theorem radialDifference_continuousOn {h C : ℝ} {F : ℝ × ℝ → ℝ}
@@ -457,8 +457,7 @@ theorem radialDifference_integrable {h C B : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
       F (R, eta) = heatCarrier h C (1 - eta ^ 2) R)
     {eta : ℝ} (hη : eta ∈ Ioo (-1 : ℝ) 1) :
     IntegrableOn (radialDifference h C F eta) (Ioi 0) := by
-  have hν : 1 - eta ^ 2 ∈ Icc (0 : ℝ) 1 := by
-    exact ParametricHeatTail.diffusion_mem ⟨hη.1.le, hη.2.le⟩
+  have hν : 1 - eta ^ 2 ∈ Icc (0 : ℝ) 1 := ParametricHeatTail.diffusion_mem ⟨hη.1.le, hη.2.le⟩
   have hout : IntegrableOn (radialDifference h C F eta) (Ioi B) := by
     apply ((integrableOn_Ioi_rpow_of_lt (a := -1 - 2 * h) (by linarith) hB).const_mul
       (4 * |C| * (2 : ℝ) ^ A h * h * (1 + h))).mono'
@@ -574,7 +573,7 @@ theorem radial_exterior_of_X_exterior {h C T : ℝ} (hT : 0 < T) {F E : ℝ × �
   have hXT : T ≤ R ^ 2 / 2 := by
     have hs := Real.sq_sqrt (show 0 ≤ 2 * T from mul_nonneg (by norm_num) hT.le)
     have hsq := sq_le_sq₀ (Real.sqrt_nonneg (2 * T)) hRp.le
-    nlinarith [(hsq.mpr hR)]
+    linarith [(hsq.mpr hR)]
   rw [hFE R hRp eta hη, he eta hη _ hXT]
   have hexp : RadialHeatProfile.spatialExponent (1 + h) = -A h := by
     unfold RadialHeatProfile.spatialExponent A
@@ -716,7 +715,7 @@ theorem heated_nominal_axial_viscosity (P : OutgoingProfile.Profile)
     rw [xMoment_eq_outgoing_reference P w.radius_pos, hreset eta hη]
     exact w.renormalized_zero eta ⟨hη.1.le, hη.2.le⟩
   unfold uTheta
-  simpa only [show 2 = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one, iteratedDeriv_zero] using
+  simpa only [iteratedDeriv_succ, iteratedDeriv_one, iteratedDeriv_zero] using
     physical_axial_viscosity_zero_of_X_profile P.data.h_pos hh1 (sub_pos.mpr ht)
       hT hF hFE he hm z
 

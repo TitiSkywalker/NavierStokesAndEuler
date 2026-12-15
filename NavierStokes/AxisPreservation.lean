@@ -42,7 +42,7 @@ theorem physicalQ_origin {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
   change SimilarityCoordinates.coordinateQ (2 * h) (1 - t, 0) = 1 - t
   have hq := SimilarityCoordinates.coordinateQ_spec
     (by linarith : 0 < 2 * h) (by linarith : 2 * h < 1)
-    (p := (1 - t, 0)) (by simpa using sub_pos.mpr ht)
+    (p := (1 - t, 0)) (sub_pos.mpr ht)
   simpa only [SimilarityCoordinates.forwardScalar, zero_pow (by norm_num : 2 ≠ 0),
     zero_mul, sub_zero] using hq.2
 

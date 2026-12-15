@@ -110,7 +110,7 @@ theorem matrixAction_lowZero_eq_zero {A : Coeff} (hA : DerivativeShape A)
 
 @[simp] theorem matrixAction_zero (A : Coeff) : matrixAction A 0 = 0 := by
   funext r z i
-  simp [matrixAction, Matrix.mulVec, dotProduct]
+  simp [matrixAction, Matrix.mulVec]
 
 @[simp] theorem letter_zero (A₀ A₁ : Coeff) (b : Bool) : letter A₀ A₁ b 0 = 0 := by
   cases b <;> simp [letter]
@@ -350,7 +350,7 @@ theorem word_radialBound {A₀ A₁ : Coeff} {F : Field} {T σ B M δ : ℝ} {c 
       | true =>
           have hg : ρ + δ + (losses w : ℝ) * δ ≤ σ := by
             simp only [losses, Nat.cast_add, Nat.cast_one] at hgap
-            nlinarith
+            linarith
           have hr : ρ + δ ≤ σ := le_trans (le_add_of_nonneg_right
             (mul_nonneg (Nat.cast_nonneg _) hδ.le)) hg
           have hd := (ih hg).parameterDeriv hδ ((ha w).mono_radius hr)
@@ -360,7 +360,7 @@ theorem word_radialBound {A₀ A₁ : Coeff} {F : Field} {T σ B M δ : ℝ} {c 
           change RadialBound (radialInverse (matrixAction A₁ (parameterDeriv (word A₀ A₁ w F))))
             T c ρ _ _
           convert! h using 1
-          simp only [List.length_cons, losses, pow_succ, div_eq_mul_inv]
+          simp only [List.length_cons, losses, pow_succ]
           ring
 
 /-- Half the word length, rounded upward. -/
@@ -424,7 +424,7 @@ theorem norm_word_le {A₀ A₁ : Coeff} {F : Field} {T ρ σ B M : ℝ} {c : �
           (w.length.factorial : ℝ) := hwbound
       _ ≤ B * M ^ w.length * (max 1 (σ - ρ)⁻¹ * q) ^ p * T ^ w.length /
           (w.length.factorial : ℝ) := by gcongr
-      _ = _ := by dsimp [wordMajorant, p, q]; rw [mul_pow]; ring
+      _ = _ := by dsimp [wordMajorant, p]; rw [mul_pow]; ring
   · rw [word_eq_zero_of_not_good A₀ hshape w hw F]
     simpa using mul_nonneg hB
       (wordMajorant_nonneg (mul_nonneg hM hT) (le_trans zero_le_one (le_max_left _ _)) w.length)

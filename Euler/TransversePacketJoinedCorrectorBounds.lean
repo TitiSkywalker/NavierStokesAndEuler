@@ -85,7 +85,7 @@ theorem correctorTimePath_normalized_bound (n : ℕ) :
     have hn := mul_nonneg
       (show 0 ≤ sobolevCoefficientAmplitude (Fin 4) q Rc C*(P*A) by positivity)
       (majorant_nonneg R hRn d j)
-    nlinarith
+    linarith
   have h := EulerCylinderSlowCurl.normalized_derivative_block_bound P D.T g hg
     D.FInv.field D.inverseDerivative (potentialPath τ hτ hτT B G) (potentialTimePath τ hτ hτT B G)
     (potentialPath_orbit τ hτ hτT B G) (potentialTimePath_orbit τ hτ hτT B G) D.FInv.translation_contDiff D.inverseDerivative_orbit

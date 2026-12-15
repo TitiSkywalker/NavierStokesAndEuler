@@ -26,15 +26,13 @@ theorem cross_add_left (x y z : Space) : cross (x+y) z = cross x z+cross y z := 
   change crossBilinear (x+y) z = crossBilinear x z+crossBilinear y z
   simp only [map_add, add_apply]
 
-theorem cross_add_right (x y z : Space) : cross x (y+z) = cross x y+cross x z := by
-  exact (crossBilinear x).map_add y z
+theorem cross_add_right (x y z : Space) : cross x (y+z) = cross x y+cross x z := (crossBilinear x).map_add y z
 
 theorem cross_smul_left (a : ℝ) (x y : Space) : cross (a • x) y = a • cross x y := by
   change crossBilinear (a • x) y = a • crossBilinear x y
   simp only [map_smul, smul_apply]
 
-theorem cross_smul_right (a : ℝ) (x y : Space) : cross x (a • y) = a • cross x y := by
-  exact (crossBilinear x).map_smul a y
+theorem cross_smul_right (a : ℝ) (x y : Space) : cross x (a • y) = a • cross x y := (crossBilinear x).map_smul a y
 
 theorem cross_same (x : Space) : cross x x = 0 := by
   simp only [cross, _root_.cross_self, toLp_zero]

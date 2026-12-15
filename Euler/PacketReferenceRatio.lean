@@ -31,7 +31,7 @@ theorem equation30_slope_ratio_dominates
       (D := D) (c := fun x => 2*(1-σ^2*(σ^2*x^2)))
       (fun x (hx : x ∈ Icc 0 t) => hF x hx.1)
       (fun x hx => hZ x hx.1) (fun x hx => hfluxF x hx.1) (fun x hx => hfluxZ x hx.1)
-      (fun _ _ => by dsimp [D]; positivity)
+      (fun _ _ => by dsimp; positivity)
       (fun x hx => ne_of_gt (hFp x hx.1))
     intro x hx
     simpa only [hF0, hF₁0, hZ₁0, D, zero_pow (by decide : 2 ≠ 0), mul_zero, zero_mul,
@@ -45,6 +45,6 @@ theorem equation30_slope_ratio_dominates
   have hr := hmono ⟨hs, hst⟩ ⟨ht, le_rfl⟩ hst
   have hp := (div_le_div_iff₀ (hFp s hs) (hFp t ht)).mp hr
   apply (div_le_div_iff₀ (hFp s hs) (hZp s hs)).mpr
-  nlinarith only [hp]
+  linarith only [hp]
 
 end EulerPacketMovingFrame
