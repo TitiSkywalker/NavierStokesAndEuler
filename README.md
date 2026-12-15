@@ -1,46 +1,30 @@
-# Finite time blowup for Navier–Stokes and Euler equations
+# Stage 1 — dead_commands
 
-This repository contains Lean 4 formalizations of the results presented in
-“[Finite time blowup for Navier–Stokes](https://cdn.openai.com/pdf/32d9f210-8b73-45e0-91bc-82a30aef8a9a/navier-stokes.pdf)” and
-“[Finite time blowup for the Euler equation](https://cdn.openai.com/pdf/315b36cd-ec98-4023-8342-93345194ece1/euler.pdf)” by OpenAI.
+This branch is stage 1 of Treant's performance run on this project: deletes inert commands (`#check`, `example`, …). It is built on `base (f9e8bc5)`; the whole run is [the default branch's README](https://github.com/TitiSkywalker/NavierStokesAndEuler/blob/main/README.md).
 
-- [Read the blog post](https://openai.com/index/navier-stokes-solution/)
-- [Read the Navier-Stokes paper](https://cdn.openai.com/pdf/32d9f210-8b73-45e0-91bc-82a30aef8a9a/navier-stokes.pdf)
-- [Read the Euler paper](https://cdn.openai.com/pdf/315b36cd-ec98-4023-8342-93345194ece1/euler.pdf)
+## What changed
 
-## Navier Stokes
+none outside the roots.
 
-For every positive viscosity, we prove two results:
+## Effect
 
-- **Whole space $\mathbb{R}^3$:** There exist smooth initial data and forcing for
-  which no global smooth solution with uniformly bounded kinetic energy exists.
-- **Periodic torus $\mathbb{R}^3/\mathbb{Z}^3$:** There exist smooth periodic
-  initial data and forcing for which no global smooth solution exists.
+Whole tree, one thread per module, `perf stat -e instructions:u`.
 
-These are alternatives [**(C)**](https://www.claymath.org/wp-content/uploads/2022/06/navierstokes.pdf#page=2) “Breakdown of Navier–Stokes solutions on ℝ³”
-and [**(D)**](https://www.claymath.org/wp-content/uploads/2022/06/navierstokes.pdf#page=2) “Breakdown of Navier–Stokes Solutions on ℝ³/ℤ³”
-in the Clay Mathematics Institute’s [official problem description](https://www.claymath.org/wp-content/uploads/2022/06/navierstokes.pdf)
-of the [Navier–Stokes existence and smoothness](https://www.claymath.org/millennium/navier-stokes-equation/)
-[Millennium Prize Problem](https://www.claymath.org/millennium-problems/).
+| tree | instructions | vs previous stage | cumulative |
+|---|---|---|---|
+| `base (f9e8bc5)` | 67.11T | — | — |
+| stage 1 (`treant/01-dead_commands`) | 64.49T | **−3.90%** | **−3.90%** |
 
-## Euler
+Peak RSS mean / p99 / max: 3.73 / 6.94 / 7.02 GiB. Build disk: 9.57 GB.
 
-We construct smooth, compactly supported, divergence-free initial velocity on
-$\mathbb{R}^3$ whose solution to the unforced incompressible Euler equations
-develops a singularity in finite time. The velocity’s $C^1$ norm becomes unbounded
-near that time, and the time integral of the vorticity’s $L^\infty$ norm diverges.
+## Verification
 
-## Building the formalizations
+The build gate is green. The statement guard of the four kept theorems is byte-identical to base and the axioms are unchanged.
 
-The project uses Lean 4.34.0-rc2, Mathlib, and Lake. With
-[elan](https://github.com/leanprover/elan) installed, fetch the mathlib cache and build the formalizations with:
+## Where this sits
 
-```sh
-lake exe cache get
-lake build
-```
+Previous stage: `base (f9e8bc5)`. Next stage: `02-dead_theorems`. Whole run: [the default branch's README](https://github.com/TitiSkywalker/NavierStokesAndEuler/blob/main/README.md).
 
-## Independent proof checking
+## The project's README
 
-For instructions on checking the formalizations with Comparator, see the
-[ComparatorChallenges README](ComparatorChallenges/README.md).
+[The project's own README](https://github.com/anthropics/NavierStokesAndEuler/blob/main/README.md).
