@@ -6,19 +6,20 @@
 > 1. **Performance optimization** (2026-12-15 nine-stage run, from `f9e8bc5`) — makes the build cheaper to
 >    elaborate: −25.23% instructions, −45.7% peak RSS. The performance line has nine stages; `kernel` is no longer
 >    in it.
-> 2. **Proof rewrite** (branch `treant/10-rewrite`, earlier run) — shortens and canonicalizes proofs on the earlier
->    performance run's final tree. It is a size step, not a speed step: −6.5% source lines, +0.78% instructions.
+> 2. **Proof rewrite** (branch `treant/10-rewrite`, new run) — shortens and canonicalizes proofs on the final
+>    performance tree. It is a size step, not a speed step: −5.97% source lines, −4.02% source size; its instruction
+>    cost was not remeasured.
 >
-> The second run takes the earlier performance tree as its input and was not remeasured after the 2026-12-14 rerun. Every
-> number in both sections is instructions retired by Lean's own elaboration, measured module by module, so it does
-> not depend on machine load.
+> The rewrite takes the final performance tree as its input. Every number in section 1 is instructions retired by
+> Lean's own elaboration, measured module by module, so it does not depend on machine load; section 2 reports source
+> lines and source size.
 
 ## 1. Performance optimization (2026-12-15 nine-stage run)
 
 > Performance branches: `treant/01-dead_commands`, `treant/02-dead_theorems`, `treant/03-speedup_trials`,
 > `treant/04-modularize`, `treant/05-privatize`, `treant/06-merge`, `treant/07-imports`,
-> `treant/08-dead_modules`, `treant/09-instances`. The rewrite branch `treant/10-rewrite` is the earlier, independent
-> rewrite run and was not remeasured.
+> `treant/08-dead_modules`, `treant/09-instances`. `treant/10-instances` carries the same source tree as
+> `treant/09-instances` (only its README differs); the new rewrite branch is its child.
 >
 > Starts from `f9e8bc5`; the stages run as `dead_commands → dead_theorems → speedup_trials → modularize →
 > privatize → merge → imports → dead_modules → instances`. `kernel` is no longer in the performance line.
@@ -71,72 +72,61 @@ The dominant operations are `dead_theorems` (−14.24%), `modularize` (−5.45%)
 
 The rerun's config, stage logs, reports and det tables are in `local/ns-rerun/` in the Treant checkout; the stage-04 input tree is `local/ns-fork-naive/base`. Measure with `python -m scripts.det_cost run <tree> <prefix> -w <cores>` and compare with `compare <base prefix> <prefix>`.
 
-## 2. Proof rewrite (independent run)
+## 2. Proof rewrite (new pipeline)
 
-> Starts from the earlier performance run's final tree (the historical pre-2026-12-15 `treant/09-instances`) and applies only the rewrite line: ten operations
-> that shorten and canonicalize proofs. Branch `treant/10-rewrite` carries the tree; its README and artifacts are
+> Starts from the final performance tree — the source tree of `treant/10-instances`, which is identical to
+> `treant/09-instances` — and applies the current eight-operation rewrite pipeline:
+> `library_dups → alias_merge → collapse → have_elim → local_rewrites → proof_rules → text_rules → proof_mutation`.
+> Branch `treant/10-rewrite` carries the tree; its README and artifacts are
 > [here](https://github.com/TitiSkywalker/NavierStokesAndEuler/tree/treant/10-rewrite).
 
 ### Result
 
-**The rewritten tree is 6.5% smaller — 528,077 → 493,800 raw source lines, 25.87 → 24.55 MB over the same 2,572 files —
-with every statement and every kept theorem's axioms unchanged. It is not cheaper to compile: +0.78% instructions,
-50.33T → 50.72T.**
+**483,677 raw source lines, 24.81 MB (from 514,384 lines and 25.85 MB): −5.97% lines, −4.02% source size. The final
+tree builds green, and the four comparator theorems' statements and axioms match the start tree. Compile cost was not
+remeasured for this tree.**
 
-| tree | lines | source size | instructions | peak RSS mean | p99 | max | sum |
-|---|---|---|---|---|---|---|---|
-| `treant/09-instances` (start) | 528,077 | 25.87 MB | 50.33T | 2.08 GiB | 3.97 GiB | 6.48 GiB | 5,342 GiB |
-| **`treant/10-rewrite`** | **493,800 (−6.5%)** | **24.55 MB (−5.1%)** | **50.72T (+0.78%)** | 2.08 GiB | 3.96 GiB | 6.48 GiB | 5,343 GiB |
+| tree | lines | source size |
+|---|---|---|
+| `treant/10-instances` (start) | 514,384 | 25.85 MB |
+| **`treant/10-rewrite`** | **483,677 (−5.97%)** | **24.81 MB (−4.02%)** |
 
-The rewrite line is a size and canonical-form step, not a speed step: it makes no compile-cost claim, and this run
-measured a small regression. 1,392 of the 2,572 modules got more expensive and 1,180 got cheaper; no import line
-changed, so the whole delta is elaboration. The largest rises are `NavierStokes.NominalProfile` (55.8G → 90.9G),
-`NavierStokes.ActualParticularDynamics` (255.3G → 284.1G) and `NavierStokes.BasePhaseGeometry` (61.0G → 88.6G); the
-largest falls are `Euler.EulerProof` (1,211.8G → 1,152.3G), `Euler.MildTopWord` (92.0G → 39.4G) and
-`NavierStokes.CorrectionInitialization` (294.5G → 244.1G). Several operations rewrite proofs into forms that are
-shorter to read but not cheaper to elaborate.
-
-Measured with the same deterministic cost as section 1 (every module alone, one thread, `lean -j1
--DElab.async=false`, `perf stat -e instructions:u`, peak RSS from `wait4`), both trees back to back; no module failed
-under synchronous elaboration.
+The rewrite line is a size and canonical-form step, not a speed step. The earlier rewrite run measured a small
+instruction regression, so this tree makes no instruction-cost claim; its cost was not remeasured.
 
 ### What was rewritten
 
-Ten operations ran, one per `treant optimize --step` invocation, 23,974 s (6 h 40 m) in total. Line counts are gross
-removals/insertions across the touched files, so their sum exceeds the net −34,277 lines: a re-rendered proof often
-replaces a multi-line block.
+Eight operations ran once each, 24,515 s (6 h 48 m) in total. `simp_hoist` is retired, and `dead_haves` is folded
+into `proof_rules`. `proof_rules` used its stable `rules` engine in this run.
 
 | operation | what it does | edits | wall |
 |---|---|---|---|
-| library_dups | a theorem a library constant already proves: delete it and redirect its uses, or re-prove it with the library term | 115 edits in 123 files (15 deleted, 100 re-proved) | 2,030 s |
-| alias_merge | pass-through wrapper theorems and duplicate statements replaced by their target, then deleted | 18 files | 645 s |
-| collapse | a single-use file-local lemma moved into its one caller, then the new `have` eliminated | 953 files | 3,437 s |
-| dead_haves | `have`/`let` that the final proof term never uses, deleted | 56 haves in 38 files | 635 s |
-| have_elim | a single-use `have` substituted at its use as a term, typed forms first, each variant Lean-checked | 1,740 files | 1,226 s |
-| local_rewrites | local body edits: inline single-use haves, drop unused ones, fold a `calc` into one `rw`, close a subtree with one tactic, golf | 1,210 files | 3,981 s |
-| proof_rules | every tactic proof re-rendered from its proof tree in canonical form | 292 files, 3,412 theorems | 446 s |
-| simp_hoist | a lemma repeated in many non-`only` `simp` lists becomes `attribute [local simp] L` | 103 files | 1,042 s |
-| text_rules | Lean-checked textual proof rules over whole files | 2,112 files | 9,296 s |
-| proof_mutation | expensive tactic calls profiled in heartbeats, cheaper equivalents tried under `first`, the branch that ran kept | 3,498 targets in 733 files | 1,236 s |
+| library_dups | a theorem a library constant already proves: delete it and redirect its uses, or re-prove it with the library term | 118 files; 1,790 hits (13 deleted, 97 re-proved, 102 rejected, 1,578 skipped) | 1,062 s |
+| alias_merge | pass-through wrapper theorems and duplicate statements replaced by their target, then deleted | 18 files | 2,727 s |
+| collapse | a single-use file-local lemma moved into its one caller, then the new `have` eliminated | 972 files | 4,480 s |
+| have_elim | a single-use `have` substituted at its use as a term, typed forms first, each variant Lean-checked | 1,767 files | 1,641 s |
+| local_rewrites | local body edits: inline single-use haves, drop unused ones, fold a `calc` into one `rw`, close a subtree with one tactic, golf | 244 files | 5,747 s |
+| proof_rules | every tactic proof re-rendered from its proof tree in canonical form | 294 files, 3,473 theorems | 187 s |
+| text_rules | Lean-checked textual proof rules over whole files | 2,139 files | 7,093 s |
+| proof_mutation | expensive tactic calls profiled in heartbeats, cheaper equivalents tried under `first`, the branch that ran kept | 3,546 targets in 730 files | 1,578 s |
 
-The 69 and 184 restores in `local_rewrites` and `text_rules` are candidates the per-file checker accepted and the
-whole-project build rejected (cross-file interaction); the gate reverted them, so they are not in the tree.
+`text_rules` finished 2,139 files, of which the whole-project build gate restored 192; `local_rewrites` had no
+restores. `proof_mutation` kept `rw→simp only` 615, `exact→apply` 195, `have→have by apply` 47,
+`nlinarith→nlinarith only` 116 and `nlinarith→linarith` 75 targets.
 
 ### Verification
 
-- **Build.** The final tree builds green (`lake build`, exit 0).
-- **Statement guard.** After every operation, the four comparator theorems' elaborated statements are byte-identical
-  to the start tree; no operation was undone for a statement or axiom change.
-- **Axioms.** `#print axioms` of those four theorems, run on both trees, is identical. The `sorryAx` seen when the
-  same names are read from `ComparatorChallenges/{NavierStokes,Euler}` is pre-existing: those challenge files declare
-  their own `sorry`-proved copies, and the start tree shows exactly the same.
-- **Scope.** 2,314 of the 2,572 files changed; no file added or removed; no import line added, removed or changed.
+- **Build.** All eight stages passed their gates; the final tree builds green (`lake build`, 11,337 jobs).
+- **Statements and axioms.** For the four comparator theorems, `#check` output and `#print axioms` output on the
+  final tree are identical to the start tree. No statement or axiom changed.
+- **Scope.** 2,370 of the 2,572 files changed; no file was added or removed; no import line was added, removed or
+  changed.
 
 ### Reproduce
 
-The run's configuration, per-step reports and patches, and both measurement tables are in
+The run's summary, per-step reports and patches are in
 [`experiments/treant-rewrite/`](https://github.com/TitiSkywalker/NavierStokesAndEuler/tree/treant/10-rewrite/experiments/treant-rewrite).
-The operations were run on a copy of `treant/09-instances`; apply the patches in order to reproduce the tree:
+The operations were run on a copy of `treant/10-instances`; apply the patches in order to reproduce the tree:
 
 ```
 for p in experiments/treant-rewrite/0*/changes.patch.gz; do gzip -dc "$p" | git apply --whitespace=nowarn; done
@@ -144,9 +134,13 @@ for p in experiments/treant-rewrite/0*/changes.patch.gz; do gzip -dc "$p" | git 
 
 ### Where this sits
 
-This run is **not a stage of the performance run** and does not extend it: the performance run ends at
-`treant/09-instances` with its 50.33T (−25.00%) result unchanged; that branch is from the earlier run and is retained in history. `treant/10-rewrite` is a second, independent
-experiment that takes that final tree as its input; `treant/10-rewrite`'s README documents it in full.
+This run is **not a stage of the performance run** and does not extend its instruction result: the performance final
+source tree (`treant/09-instances`, also carried by `treant/10-instances`) keeps its 50.18T (−25.23%) result
+unchanged. `treant/10-rewrite` is a second, independent experiment that takes that final tree as its input.
+
+The earlier rewrite run on the historical pre-2026-12-15 `treant/09-instances` (493,800 lines, 24.55 MB) is
+superseded by this branch and preserved at tag `archive/treant-10-rewrite-20261216` and branch
+`backup/treant-10-rewrite-20261216`.
 
 ## The project's README
 
