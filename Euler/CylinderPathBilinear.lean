@@ -1,5 +1,11 @@
-import Euler.CylinderPathProduct
-import Euler.CylinderConstantMap
+module
+public import Euler.CylinderPathProduct
+public import Euler.CylinderConstantMap
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Literal bounded bilinear nonlinearities preserve smooth continuous cylinder L² paths. -/
 

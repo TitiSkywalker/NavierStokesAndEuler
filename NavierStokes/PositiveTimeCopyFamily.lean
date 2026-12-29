@@ -1,4 +1,10 @@
-import NavierStokes.LocalPhysicalCopyBounds
+module
+public import NavierStokes.LocalPhysicalCopyBounds
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Positive lift-time localization of actual copy amplitudes

@@ -1,5 +1,11 @@
-import Euler.MeanHarmonicLaplacian
-import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
+module
+public import Euler.MeanHarmonicLaplacian
+public import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The scalar R³ H² estimate used for harmonic interior control. -/
 

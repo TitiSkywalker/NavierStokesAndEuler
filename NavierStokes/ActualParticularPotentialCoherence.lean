@@ -1,4 +1,10 @@
-import NavierStokes.ActualParticularCoherence
+module
+public import NavierStokes.ActualParticularCoherence
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Coherence of the actual current-band particular potential

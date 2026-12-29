@@ -1,10 +1,16 @@
-import Euler.TransversePacketHistoryData
-import Euler.TransversePacketForcing
-import Euler.CylinderDirichletEquation
-import Euler.CylinderDirichletRegularity
-import Euler.CylinderDirichletSupport
-import Euler.CylinderDirichletParity
-import Euler.SourceNormalResidualBounds
+module
+public import Euler.TransversePacketHistoryData
+public import Euler.TransversePacketForcing
+public import Euler.CylinderDirichletEquation
+public import Euler.CylinderDirichletRegularity
+public import Euler.CylinderDirichletSupport
+public import Euler.CylinderDirichletParity
+public import Euler.SourceNormalResidualBounds
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual forced transverse history on packet fields

@@ -1,6 +1,11 @@
-import Mathlib.Analysis.Normed.Group.Continuity
-import Mathlib.Analysis.Normed.Field.Basic
-import Mathlib.Tactic.Ring
+module
+public import Mathlib.Analysis.Normed.Group.Continuity
+public import Mathlib.Analysis.Normed.Field.Basic
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Scalar flatness and fixed power losses

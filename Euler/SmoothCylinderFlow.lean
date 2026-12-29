@@ -1,5 +1,11 @@
-import Euler.CylinderPeriodicFlow
-import Euler.SmoothFlowVolume
+module
+public import Euler.CylinderPeriodicFlow
+public import Euler.SmoothFlowVolume
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A smooth periodic divergence-free cover velocity constructs an actual
 volume-preserving cylinder flow with continuous inverse. -/

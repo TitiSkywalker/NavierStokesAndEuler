@@ -1,6 +1,12 @@
-import Euler.ParameterWordProduct
-import Euler.ParameterWordHigher
-import Euler.H6Pressure
+module
+public import Euler.ParameterWordProduct
+public import Euler.ParameterWordHigher
+public import Euler.H6Pressure
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Fixed Sobolev blocks of genuine external parameter words

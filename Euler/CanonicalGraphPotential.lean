@@ -1,5 +1,10 @@
-import Euler.GraphPressurePotential
-import Mathlib.MeasureTheory.Integral.Bochner.Set
+module
+public import Euler.GraphPressurePotential
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Radial reconstruction of a canonically normalized scalar potential. -/
 

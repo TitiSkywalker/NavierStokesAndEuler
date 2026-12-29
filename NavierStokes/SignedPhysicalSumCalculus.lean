@@ -1,5 +1,11 @@
-import NavierStokes.PhysicalWaveSum
-import NavierStokes.PhysicalCurlCovariance
+module
+public import NavierStokes.PhysicalWaveSum
+public import NavierStokes.PhysicalCurlCovariance
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Finite-support sums in physical coordinates

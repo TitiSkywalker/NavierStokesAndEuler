@@ -1,5 +1,11 @@
-import Euler.CylinderCoveringDerivative
-import Euler.PacketProfileRecursion
+module
+public import Euler.CylinderCoveringDerivative
+public import Euler.PacketProfileRecursion
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual cylinder-path witnesses for raw packet fields

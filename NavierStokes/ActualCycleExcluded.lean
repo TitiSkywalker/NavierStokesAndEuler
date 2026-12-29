@@ -1,5 +1,11 @@
-import NavierStokes.CorrectionStep
-import NavierStokes.GaugeExcludedBounds
+module
+public import NavierStokes.CorrectionStep
+public import NavierStokes.GaugeExcludedBounds
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Every-power bounds for the literal cycle's axisymmetric alias

@@ -1,4 +1,10 @@
-import NavierStokes.ScaledActualParticularControl
+module
+public import NavierStokes.ScaledActualParticularControl
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Geometric jets for the actual scaled particular inverse

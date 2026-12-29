@@ -1,4 +1,10 @@
-import Euler.GevreyPressureEnergy
+module
+public import Euler.GevreyPressureEnergy
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Complete finite-cutoff pressure commutator bounds for both actual source components. -/
 

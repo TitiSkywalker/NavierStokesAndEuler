@@ -1,5 +1,10 @@
-import Euler.SourceCylinderDerivativeWeight
-import Euler.PacketMajorantShift
+module
+public import Euler.SourceCylinderDerivativeWeight
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual forward coordinate and time-derivative bounds at one radius

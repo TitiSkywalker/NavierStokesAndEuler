@@ -1,5 +1,11 @@
-import Euler.GevreyCorrectionForcing
-import Euler.SobolevNonlinearCompatibility
+module
+public import Euler.GevreyCorrectionForcing
+public import Euler.SobolevNonlinearCompatibility
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact spatial differentiation of the actual nonlinear correction equation. -/
 

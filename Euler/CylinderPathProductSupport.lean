@@ -1,5 +1,10 @@
-import Euler.CylinderPathAdvection
-import Euler.LpCylinderPaths
+module
+public import Euler.CylinderPathAdvection
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine nonlinear cylinder products preserve support of their multiplying factor. -/
 

@@ -1,4 +1,10 @@
-import Euler.CorrectionEnergyScalar
+module
+public import Euler.CorrectionEnergyScalar
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual nonlinear viscous correction closes its shrinking-radius Gevrey bootstrap from the constructed mild equation. -/
 

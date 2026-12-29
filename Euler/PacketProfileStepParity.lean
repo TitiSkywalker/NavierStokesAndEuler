@@ -1,5 +1,11 @@
-import Euler.PacketProfileParity
-import Euler.TransversePacketPressureGradientProperties
+module
+public import Euler.PacketProfileParity
+public import Euler.TransversePacketPressureGradientProperties
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! One actual mean/transverse solve preserves every joint profile symmetry. -/
 

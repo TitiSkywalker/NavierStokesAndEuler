@@ -1,4 +1,10 @@
-import Euler.HeatGradientEnergy
+module
+public import Euler.HeatGradientEnergy
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact L² Hessian coercivity from actual commuting strong derivatives. -/
 

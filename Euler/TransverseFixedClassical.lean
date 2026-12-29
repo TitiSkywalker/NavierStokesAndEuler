@@ -1,5 +1,11 @@
-import Euler.TransverseFixedEvolution
-import Euler.ContinuousTimeIntegral
+module
+public import Euler.TransverseFixedEvolution
+public import Euler.ContinuousTimeIntegral
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Classical time evolution for the fixed-coordinate Dirichlet solve

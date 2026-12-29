@@ -1,5 +1,11 @@
-import NavierStokes.AxisJointAnalytic
-import NavierStokes.NaturalEntrance
+module
+public import NavierStokes.AxisJointAnalytic
+public import NavierStokes.NaturalEntrance
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Joint analyticity of the constructed natural-axis solution
 

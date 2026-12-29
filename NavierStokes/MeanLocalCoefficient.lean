@@ -1,4 +1,10 @@
-import NavierStokes.WeightedClasses
+module
+public import NavierStokes.WeightedClasses
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 namespace NavierStokes.MeanLocalCoefficient
 

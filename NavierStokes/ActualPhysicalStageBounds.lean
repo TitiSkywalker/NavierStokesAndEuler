@@ -1,7 +1,13 @@
-import NavierStokes.LocalMeanPhysicalBounds
-import NavierStokes.InitializedPhysicalBackground
-import NavierStokes.ActualIterationLedger
-import NavierStokes.ActualMeanPhysicalData
+module
+public import NavierStokes.LocalMeanPhysicalBounds
+public import NavierStokes.InitializedPhysicalBackground
+public import NavierStokes.ActualIterationLedger
+public import NavierStokes.ActualMeanPhysicalData
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Physical stage estimates from the actual native mean region

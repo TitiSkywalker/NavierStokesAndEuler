@@ -1,5 +1,11 @@
-import Euler.TransverseFixedSpaceInverse
-import Euler.TimeLpBoundedMap
+module
+public import Euler.TransverseFixedSpaceInverse
+public import Euler.TimeLpBoundedMap
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Naturality of the actual fixed-frame Dirichlet inverse

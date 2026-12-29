@@ -1,6 +1,12 @@
-import Euler.BasePacketSetup
-import Euler.ParentStateGeometry
-import Euler.ParentEulerLowBounds
+module
+public import Euler.BasePacketSetup
+public import Euler.ParentStateGeometry
+public import Euler.ParentEulerLowBounds
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact initial frame parameters for the first normal stage: its
 coupling is one, tilt is beta, and shear is the prescribed first shear. -/

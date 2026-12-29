@@ -1,5 +1,10 @@
-import Euler.TransverseCoefficientGevrey
-import Euler.HilbertCoerciveGevrey
+module
+public import Euler.TransverseCoefficientGevrey
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform factorial estimates for the constructed transverse inverse

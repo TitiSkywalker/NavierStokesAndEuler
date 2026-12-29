@@ -1,6 +1,12 @@
-import Euler.CylinderSlowCurl
-import Euler.CylinderPotentialPath
-import Euler.CylinderRawSupport
+module
+public import Euler.CylinderSlowCurl
+public import Euler.CylinderPotentialPath
+public import Euler.CylinderRawSupport
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Spatial support is preserved by the actual angular primitive, mixed derivative, and slow curl paths. -/
 

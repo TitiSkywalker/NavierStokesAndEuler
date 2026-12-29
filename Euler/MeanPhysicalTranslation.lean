@@ -1,6 +1,12 @@
-import Euler.MeanOperatorTranslation
-import Euler.MeanStrongEstimates
-import Euler.MeanFixedCoefficientGevrey
+module
+public import Euler.MeanOperatorTranslation
+public import Euler.MeanStrongEstimates
+public import Euler.MeanFixedCoefficientGevrey
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Spatial orbit estimates for the actual physical mean fields

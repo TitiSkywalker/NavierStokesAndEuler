@@ -1,5 +1,11 @@
-import NavierStokes.ComparatorR3Theorem
-import NavierStokes.ComparatorTheorem
+module
+public import NavierStokes.ComparatorR3Theorem
+public import NavierStokes.ComparatorTheorem
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Navier–Stokes Comparator submission: options (C) and (D)

@@ -1,6 +1,12 @@
-import Euler.PacketScaledRay
-import Euler.PacketMovingVelocity
-import Euler.PacketScaledVelocityAlgebra
+module
+public import Euler.PacketScaledRay
+public import Euler.PacketMovingVelocity
+public import Euler.PacketScaledVelocityAlgebra
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The actual projected velocity equation after the source scaling, with its

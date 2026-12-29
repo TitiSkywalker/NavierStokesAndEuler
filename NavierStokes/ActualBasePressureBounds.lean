@@ -1,5 +1,11 @@
-import NavierStokes.ActualBaseVelocityBounds
-import NavierStokes.WholeDomainHeatBounds
+module
+public import NavierStokes.ActualBaseVelocityBounds
+public import NavierStokes.WholeDomainHeatBounds
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Fixed polynomial losses for the actual slow pressure. -/
 

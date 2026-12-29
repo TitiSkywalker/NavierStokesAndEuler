@@ -1,5 +1,11 @@
-import NavierStokes.MixedCandidateAssembly
-import NavierStokes.CandidateConsequences
+module
+public import NavierStokes.MixedCandidateAssembly
+public import NavierStokes.CandidateConsequences
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Retaining the actual mixed candidate and its consequences

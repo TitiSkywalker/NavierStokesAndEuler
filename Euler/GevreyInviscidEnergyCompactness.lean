@@ -1,7 +1,13 @@
-import Euler.ViscousCorrectionFamily
-import Euler.GevreyStabilityBudget
-import Euler.GevreyFamilyCompactness
-import Euler.GevreyEnergyPathLimit
+module
+public import Euler.ViscousCorrectionFamily
+public import Euler.GevreyStabilityBudget
+public import Euler.GevreyFamilyCompactness
+public import Euler.GevreyEnergyPathLimit
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual strong inviscid compactness retaining the quantitative Gevrey metric energies. -/
 

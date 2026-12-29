@@ -1,5 +1,11 @@
-import NavierStokes.MeanStateRegularity
-import NavierStokes.FiniteHeadClass
+module
+public import NavierStokes.MeanStateRegularity
+public import NavierStokes.FiniteHeadClass
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Weighted bounds for the literal signed cross-covariance defect

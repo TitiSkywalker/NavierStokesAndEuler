@@ -1,5 +1,11 @@
-import Euler.EulerProof
-import Mathlib.Geometry.Euclidean.Angle.Unoriented.CrossProduct
+module
+public import Euler.EulerProof
+public import Mathlib.Geometry.Euclidean.Angle.Unoriented.CrossProduct
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The ordinary Euclidean cross product as an actual bounded linear operator. -/
 

@@ -1,4 +1,10 @@
-import Euler.TransverseStrongEquation
+module
+public import Euler.TransverseStrongEquation
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Quantitative bounds for the actual transverse coordinate inverse

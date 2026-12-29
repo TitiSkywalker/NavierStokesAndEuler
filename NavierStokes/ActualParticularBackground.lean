@@ -1,5 +1,10 @@
-import NavierStokes.ActualPrimaryBounds
-import NavierStokes.ParticularWaveAssembly
+module
+public import NavierStokes.ActualPrimaryBounds
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Local background bounds for the actual particular harmonics

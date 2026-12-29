@@ -1,5 +1,11 @@
-import NavierStokes.HeatProfileExtension
-import NavierStokes.ParametricTerminalCompensation
+module
+public import NavierStokes.HeatProfileExtension
+public import NavierStokes.ParametricTerminalCompensation
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Literal heat debts on an open physical parameter domain

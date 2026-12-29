@@ -1,4 +1,10 @@
-import NavierStokes.TerminalEdgeFactor
+module
+public import NavierStokes.TerminalEdgeFactor
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The first slow-order stress at the terminal edge

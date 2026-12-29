@@ -1,5 +1,11 @@
-import Euler.PacketSourceParameterScales
-import Euler.ParentInitializedRadiusPolynomial
+module
+public import Euler.PacketSourceParameterScales
+public import Euler.ParentInitializedRadiusPolynomial
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The source size used by the canonical packet solve is bounded by
 one explicit polynomial-exponential envelope, including the base-sized

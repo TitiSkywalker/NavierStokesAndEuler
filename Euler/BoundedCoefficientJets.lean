@@ -1,5 +1,10 @@
-import Euler.BoundedCoefficientSmooth
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
+module
+public import Euler.BoundedCoefficientSmooth
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual derivatives and factorial bounds for the translated multiplication operators. -/
 

@@ -1,4 +1,10 @@
-import Euler.TransverseHistoryBounds
+module
+public import Euler.TransverseHistoryBounds
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The explicit history perturbation estimate yields actual coefficient Lipschitz control. -/
 

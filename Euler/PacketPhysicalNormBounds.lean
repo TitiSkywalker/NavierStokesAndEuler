@@ -1,4 +1,10 @@
-import Euler.PacketPhysicalFrameRenewal
+module
+public import Euler.PacketPhysicalFrameRenewal
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual Euclidean norm estimates for the scaled moving coordinates. -/
 

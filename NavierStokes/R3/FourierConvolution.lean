@@ -1,4 +1,10 @@
-import NavierStokes.R3.ComparisonFourierSetup
+module
+public import NavierStokes.R3.ComparisonFourierSetup
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # An inverse Fourier multiplier as a convolution

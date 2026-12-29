@@ -1,7 +1,13 @@
-import Euler.MeanTranslatedGevrey
-import Euler.ParameterSobolevGevrey
-import Euler.ParameterSobolevCoefficient
-import Euler.ParameterSobolevProductGevrey
+module
+public import Euler.MeanTranslatedGevrey
+public import Euler.ParameterSobolevGevrey
+public import Euler.ParameterSobolevCoefficient
+public import Euler.ParameterSobolevProductGevrey
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Genuine fixed-Hq bounds for the constructed mean inverse

@@ -1,6 +1,12 @@
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Algebra.Module.LinearMap.Basic
-import Mathlib.Tactic
+module
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Algebra.Module.LinearMap.Basic
+public import Mathlib.Tactic
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact finite graded identities for the literal packet residual. -/
 

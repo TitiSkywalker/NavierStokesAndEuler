@@ -1,5 +1,11 @@
-import Euler.MeanPacketOrbitForcing
-import Euler.MeanPacketReflection
+module
+public import Euler.MeanPacketOrbitForcing
+public import Euler.MeanPacketReflection
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Homogeneity of the genuine mean packet solution

@@ -1,5 +1,11 @@
-import NavierStokes.ProfileSpectralCone
-import NavierStokes.EntranceAlignedBase
+module
+public import NavierStokes.ProfileSpectralCone
+public import NavierStokes.EntranceAlignedBase
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The spectral cone of the actual aligned modulated base

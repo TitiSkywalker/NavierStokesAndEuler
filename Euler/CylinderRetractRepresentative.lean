@@ -1,5 +1,11 @@
-import Euler.CylinderConstantMap
-import Euler.CylinderTimeRegularity
+module
+public import Euler.CylinderConstantMap
+public import Euler.CylinderTimeRegularity
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Actual pointwise representatives for coordinate spaces embedded in Space.

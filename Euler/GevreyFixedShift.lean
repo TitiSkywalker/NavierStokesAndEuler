@@ -1,4 +1,10 @@
-import Euler.OperatorGevreyCalculus
+module
+public import Euler.OperatorGevreyCalculus
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Absorbing a fixed factorial shift into a coefficient radius

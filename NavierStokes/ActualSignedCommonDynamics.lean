@@ -1,6 +1,12 @@
-import NavierStokes.ActualSignedOutputBounds
-import NavierStokes.ClosedNativeWaveIdentities
-import NavierStokes.ActualInitialization
+module
+public import NavierStokes.ActualSignedOutputBounds
+public import NavierStokes.ClosedNativeWaveIdentities
+public import NavierStokes.ActualInitialization
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual common signed-wave equations

@@ -1,6 +1,11 @@
-import Euler.PacketInitialCostPolynomial
-import Euler.PacketInitializedInitialExact
-import Euler.PacketInitializedUniformBudget
+module
+public import Euler.PacketInitialCostPolynomial
+public import Euler.PacketInitializedInitialExact
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual initial increments for the canonical uniformly selected
 packet satisfy source (22), with fixed-order polynomial costs. -/

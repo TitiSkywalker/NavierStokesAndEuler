@@ -1,5 +1,11 @@
-import Euler.CylinderEndpointBudget
-import Euler.CylinderTerminalAmplitude
+module
+public import Euler.CylinderEndpointBudget
+public import Euler.CylinderTerminalAmplitude
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Actual fixed-Hq mixed-word estimates for unit terminal data. The spatial

@@ -1,4 +1,10 @@
-import Euler.PacketExactPhysicalDivergence
+module
+public import Euler.PacketExactPhysicalDivergence
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual parent velocity plus the constructed exact packet satisfies
 both classical Euler equations in physical coordinates. -/

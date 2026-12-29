@@ -1,5 +1,10 @@
-import Euler.SobolevHeat
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+public import Euler.SobolevHeat
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Jointly continuous positive-time heat kernels with an explicit integrable parabolic bound. -/
 

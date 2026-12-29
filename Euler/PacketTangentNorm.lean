@@ -1,4 +1,10 @@
-import Euler.PacketPhysicalNormBounds
+module
+public import Euler.PacketPhysicalNormBounds
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Polynomial conversion between physical tangent vectors and the two-state system. -/
 

@@ -1,7 +1,13 @@
-import Euler.EulerC1Limsup
-import Euler.OrdinaryEulerBKM
-import Euler.OrdinaryEulerClassicalClass
-import Euler.OrdinaryEulerNontriviality
+module
+public import Euler.EulerC1Limsup
+public import Euler.OrdinaryEulerBKM
+public import Euler.OrdinaryEulerClassicalClass
+public import Euler.OrdinaryEulerNontriviality
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The final statement for the concrete packet construction. The initial

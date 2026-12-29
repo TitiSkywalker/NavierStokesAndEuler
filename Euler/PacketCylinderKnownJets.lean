@@ -1,4 +1,10 @@
-import Euler.PacketCylinderSpatialJet
+module
+public import Euler.PacketCylinderSpatialJet
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Literal known-grade jet data are reconstructed from only the genuine prefix fields. -/
 

@@ -1,7 +1,13 @@
-import Euler.LpCylinderCoefficients
-import Euler.LinearDuhamelNaturality
-import Euler.LinearDuhamelWeighted
-import Euler.LinearDuhamelWeightedNaturality
+module
+public import Euler.LpCylinderCoefficients
+public import Euler.LinearDuhamelNaturality
+public import Euler.LinearDuhamelWeighted
+public import Euler.LinearDuhamelWeightedNaturality
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The cylinder forward solution has its actual mixed translation orbit

@@ -1,5 +1,11 @@
-import Euler.CylinderEndpointData
-import Euler.FixedEndpointForcing
+module
+public import Euler.CylinderEndpointData
+public import Euler.FixedEndpointForcing
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The actual cylinder endpoint inverse is affine data minus the genuine

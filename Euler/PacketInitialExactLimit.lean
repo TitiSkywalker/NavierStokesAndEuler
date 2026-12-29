@@ -1,4 +1,10 @@
-import Euler.PacketInitialSmoothLimit
+module
+public import Euler.PacketInitialSmoothLimit
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Initial-data convergence for the very same correction witnesses used
 in the exact packets. No correction is chosen again for this conclusion. -/

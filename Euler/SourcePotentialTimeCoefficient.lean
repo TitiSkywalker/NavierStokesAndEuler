@@ -1,5 +1,11 @@
-import Euler.SourcePotentialCoefficient
-import Euler.PacketNormalTimeMap
+module
+public import Euler.SourcePotentialCoefficient
+public import Euler.PacketNormalTimeMap
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual time coefficient of the vector potential, with uniform factorial bounds. -/
 

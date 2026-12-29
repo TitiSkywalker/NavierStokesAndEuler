@@ -1,6 +1,12 @@
-import Euler.MeanCylinderSolenoidal
-import Euler.PacketSourceEquations
-import Euler.PacketSourceRegularity
+module
+public import Euler.MeanCylinderSolenoidal
+public import Euler.PacketSourceEquations
+public import Euler.PacketSourceRegularity
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual inverse-frame mean profiles satisfy the closed lifted divergence constraint. -/
 

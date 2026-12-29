@@ -1,5 +1,10 @@
-import Euler.ParentPacketHistoryPolynomial
-import Euler.PacketActivationSourceData
+module
+public import Euler.ParentPacketHistoryPolynomial
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A fixed polynomial controls the full actual neighboring-label cost,
 including the normal normalization and the selected terminal datum. The

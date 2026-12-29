@@ -1,5 +1,11 @@
-import Euler.BaseEulerParent
-import Euler.ParentPacketParity
+module
+public import Euler.BaseEulerParent
+public import Euler.ParentPacketParity
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Oddness of the genuine base velocity propagates through its actual
 flow to the base parent, using ODE uniqueness. -/

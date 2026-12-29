@@ -1,4 +1,10 @@
-import Euler.ParentEulerSobolev
+module
+public import Euler.ParentEulerSobolev
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The physical gradient is continuous up to the endpoints in the
 actual Sobolev class. Incompressibility therefore holds at time zero

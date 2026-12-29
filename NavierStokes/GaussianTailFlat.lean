@@ -1,8 +1,13 @@
-import NavierStokes.GaussianEnvelope
-import NavierStokes.SmoothCutoffs
-import NavierStokes.WeightedRadialPrimitive
-import NavierStokes.WeightedClasses
-import NavierStokes.PhysicalGraphBounds
+module
+public import NavierStokes.GaussianEnvelope
+public import NavierStokes.SmoothCutoffs
+public import NavierStokes.WeightedRadialPrimitive
+public import NavierStokes.PhysicalGraphBounds
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual Gaussian slot-cutoff errors

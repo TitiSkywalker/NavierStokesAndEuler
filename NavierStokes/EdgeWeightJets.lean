@@ -1,5 +1,11 @@
-import NavierStokes.WeightedQuotients
-import NavierStokes.ParametricFlatFactor
+module
+public import NavierStokes.WeightedQuotients
+public import NavierStokes.ParametricFlatFactor
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Genuine derivative bounds for polynomially weighted Gaussian edges

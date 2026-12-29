@@ -1,6 +1,11 @@
-import Euler.PacketSourceProfiles
-import Euler.TransversePacketJets
-import Euler.MeanPacketJets
+module
+public import Euler.PacketSourceProfiles
+public import Euler.TransversePacketJets
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual defining equations of the generated mean and high profiles. -/
 

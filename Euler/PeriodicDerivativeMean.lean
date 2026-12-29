@@ -1,4 +1,10 @@
-import Euler.AngleMeanZeroPrimitive
+module
+public import Euler.AngleMeanZeroPrimitive
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The mean of a genuine derivative of a periodic field is zero. -/
 

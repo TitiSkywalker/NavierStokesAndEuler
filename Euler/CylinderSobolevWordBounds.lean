@@ -1,5 +1,11 @@
-import Euler.CylinderSobolevOrbit
-import Euler.ParameterNestedWordSum
+module
+public import Euler.CylinderSobolevOrbit
+public import Euler.ParameterNestedWordSum
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Fixed Sobolev path norms and actual external word sums

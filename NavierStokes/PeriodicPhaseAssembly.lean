@@ -1,6 +1,11 @@
-import NavierStokes.PeriodizedWaveBounds
-import NavierStokes.PhysicalParticularWave
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+module
+public import NavierStokes.PeriodizedWaveBounds
+public import NavierStokes.PhysicalParticularWave
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A periodic phase with the actual native clock germs

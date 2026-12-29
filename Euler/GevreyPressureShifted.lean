@@ -1,4 +1,10 @@
-import Euler.GevreyPressureTransport
+module
+public import Euler.GevreyPressureTransport
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Cutoff-independent nonlinear pressure bounds for actual finite-Sobolev transport sources. -/
 

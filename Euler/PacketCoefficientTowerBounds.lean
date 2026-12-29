@@ -1,5 +1,11 @@
-import Euler.PacketCoefficientTower
-import Euler.CoefficientPathPressureBounds
+module
+public import Euler.PacketCoefficientTower
+public import Euler.CoefficientPathPressureBounds
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Quantitative bounds for the actual packet coefficient towers. -/
 

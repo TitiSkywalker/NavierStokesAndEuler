@@ -1,4 +1,10 @@
-import NavierStokes.ComparatorBridge
+module
+public import NavierStokes.ComparatorBridge
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Viscosity normalization for the whole-space comparator

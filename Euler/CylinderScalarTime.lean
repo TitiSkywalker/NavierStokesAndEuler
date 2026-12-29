@@ -1,5 +1,11 @@
-import Euler.CylinderScalarPrimitive
-import Euler.CylinderTimeRegularity
+module
+public import Euler.CylinderScalarPrimitive
+public import Euler.CylinderTimeRegularity
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Jointly continuous scalar representatives of actual smooth cylinder L² paths. -/
 

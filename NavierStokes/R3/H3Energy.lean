@@ -1,5 +1,11 @@
-import NavierStokes.R3.H3Transport
-import NavierStokes.R3.ComparisonGronwall
+module
+public import NavierStokes.R3.H3Transport
+public import NavierStokes.R3.ComparisonGronwall
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Difference energy for ordinary H³ fields
 

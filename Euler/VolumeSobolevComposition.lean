@@ -1,5 +1,10 @@
-import Euler.FlowL2Transport
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
+module
+public import Euler.FlowL2Transport
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual Sobolev integrability under a smooth volume-preserving change
 of variables, with an explicit finite-order composition constant. -/

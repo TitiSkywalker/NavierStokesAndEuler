@@ -1,5 +1,11 @@
-import Euler.SourceForwardCoefficient
-import Euler.LpCylinderRectangularRegularity
+module
+public import Euler.SourceForwardCoefficient
+public import Euler.LpCylinderRectangularRegularity
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual source forcing and physical velocity on cylinder L²

@@ -1,5 +1,11 @@
-import Euler.PacketParentTransverseCosts
-import Euler.TransversePacketForwardBudget
+module
+public import Euler.PacketParentTransverseCosts
+public import Euler.TransversePacketForwardBudget
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The zero-history forward budget has an explicit polynomial source
 radius.  Cofactor bounds discharge the Gram inverse cost.  The sole growth

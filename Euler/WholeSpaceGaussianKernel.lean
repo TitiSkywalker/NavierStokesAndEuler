@@ -1,5 +1,10 @@
-import Euler.WholeSpaceGaussian
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+module
+public import Euler.WholeSpaceGaussian
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual first and second Gaussian kernels and their integrable bounds. -/
 

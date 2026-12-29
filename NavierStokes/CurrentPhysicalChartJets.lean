@@ -1,7 +1,10 @@
-import NavierStokes.ActualSignedPhysicalData
-import NavierStokes.PhysicalParticularWave
-import NavierStokes.CartesianCopySource
-import NavierStokes.WaveEnvelopeTransport
+module
+public import NavierStokes.ActualSignedPhysicalData
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform jets of the actual current physical chart

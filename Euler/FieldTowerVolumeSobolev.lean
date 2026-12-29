@@ -1,4 +1,10 @@
-import Euler.VolumeSobolevPath
+module
+public import Euler.VolumeSobolevPath
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual all-order field towers retain their spatial Sobolev regularity
 after a smooth volume-preserving change of coordinates. -/

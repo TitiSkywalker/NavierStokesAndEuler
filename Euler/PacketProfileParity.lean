@@ -1,5 +1,11 @@
-import Euler.PacketCylinderHighParity
-import Euler.PacketProfileRegularity
+module
+public import Euler.PacketCylinderHighParity
+public import Euler.PacketProfileRegularity
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Joint parity carried by the actual profile fields and their true time derivatives. -/
 

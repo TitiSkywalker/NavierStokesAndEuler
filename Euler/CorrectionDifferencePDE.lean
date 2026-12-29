@@ -1,5 +1,11 @@
-import Euler.CorrectionDifference
-import Euler.CorrectionMildEquation
+module
+public import Euler.CorrectionDifference
+public import Euler.CorrectionMildEquation
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The exact viscosity-difference equation of two genuine nonlinear mild corrections. -/
 

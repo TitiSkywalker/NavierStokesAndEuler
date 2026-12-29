@@ -1,4 +1,10 @@
-import Euler.TransversePacketCorrectorOperator
+module
+public import Euler.TransversePacketCorrectorOperator
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual cylinder witnesses for the total high-solve operator and its literal corrector. -/
 

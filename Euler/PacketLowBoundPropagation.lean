@@ -1,4 +1,10 @@
-import Euler.PacketBaseGuardScales
+module
+public import Euler.PacketBaseGuardScales
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Numerical absorption in the sharp gradient and Hessian bounds,
 and the common localized coercivity guard for all nested horizons. -/

@@ -1,5 +1,11 @@
-import Euler.PacketPotentialRegularity
-import Euler.LpCylinderRectangularRegularity
+module
+public import Euler.PacketPotentialRegularity
+public import Euler.LpCylinderRectangularRegularity
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Coordinate realization of the actual slow curl and its bounded coefficients. -/
 

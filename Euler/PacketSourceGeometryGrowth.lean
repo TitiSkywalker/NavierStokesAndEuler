@@ -1,5 +1,11 @@
-import Euler.PacketSourceGeometryAssembly
-import Euler.PacketGeometrySourceGrowth
+module
+public import Euler.PacketSourceGeometryAssembly
+public import Euler.PacketGeometrySourceGrowth
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual constructed geometric stage supplies the physical H3
 profile on the forward part of the source interval.  The same scalar

@@ -1,4 +1,10 @@
-import Euler.QuadraticCauchy
+module
+public import Euler.QuadraticCauchy
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Strong Cauchy convergence controlled by finitely many genuine norm observations. -/
 

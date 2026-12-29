@@ -1,5 +1,11 @@
-import Euler.PacketCorrectionSourceData
-import Euler.PacketCorrectionMetricTime
+module
+public import Euler.PacketCorrectionSourceData
+public import Euler.PacketCorrectionMetricTime
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine inverse-metric budget for the source correction data.
 Its time derivative, symmetry, coercivity and inverse identity are proved

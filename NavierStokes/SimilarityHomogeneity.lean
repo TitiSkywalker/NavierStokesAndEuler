@@ -1,5 +1,11 @@
-import NavierStokes.SimilarityProfile
-import NavierStokes.Scaling
+module
+public import NavierStokes.SimilarityProfile
+public import NavierStokes.Scaling
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Homogeneity of the actual similarity coordinates

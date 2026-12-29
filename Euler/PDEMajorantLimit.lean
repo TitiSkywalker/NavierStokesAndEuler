@@ -1,5 +1,11 @@
-import Euler.PDESubintervalEnergyLimit
-import Euler.WeightedSobolevMajorant
+module
+public import Euler.PDESubintervalEnergyLimit
+public import Euler.WeightedSobolevMajorant
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual PDE energy passage with continuous scalar majorants on every time subinterval. -/
 

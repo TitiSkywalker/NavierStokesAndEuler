@@ -1,5 +1,11 @@
-import Euler.LpCylinderRectangular
-import Euler.LpCylinderCoefficients
+module
+public import Euler.LpCylinderRectangular
+public import Euler.LpCylinderCoefficients
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual coefficient time derivatives on the cylinder

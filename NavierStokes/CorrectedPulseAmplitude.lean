@@ -1,5 +1,11 @@
-import NavierStokes.PulseAmplitude
-import NavierStokes.ResetEnergyBounds
+module
+public import NavierStokes.PulseAmplitude
+public import NavierStokes.ResetEnergyBounds
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Pulse amplitude after the actual angular-moment reset

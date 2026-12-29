@@ -1,5 +1,11 @@
-import Euler.MeanOperatorTranslation
-import Euler.MeanFixedSpaceInverse
+module
+public import Euler.MeanOperatorTranslation
+public import Euler.MeanFixedSpaceInverse
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Spatial translation covariance of the actual fixed mean form

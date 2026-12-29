@@ -1,5 +1,10 @@
-import Euler.BoundedFieldCalculus
-import Euler.HilbertCoerciveParameter
+module
+public import Euler.BoundedFieldCalculus
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The constructed inverse Gram field in the uniform space-time norm

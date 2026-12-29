@@ -1,5 +1,10 @@
-import NavierStokes.CorrectionInitialization
-import NavierStokes.BaseStressClasses
+module
+public import NavierStokes.CorrectionInitialization
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Covariance of the fixed physical primary family

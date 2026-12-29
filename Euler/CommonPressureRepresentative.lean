@@ -1,5 +1,11 @@
-import Euler.AllOrderSmoothPressure
-import Euler.SobolevJointEvaluation
+module
+public import Euler.AllOrderSmoothPressure
+public import Euler.SobolevJointEvaluation
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A canonical, jointly continuous representative of the constructed common signed pressure. -/
 

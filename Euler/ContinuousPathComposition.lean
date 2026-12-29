@@ -1,5 +1,10 @@
-import Euler.ContinuousPathCalculus
-import Euler.TransverseGramInverse
+module
+public import Euler.ContinuousPathCalculus
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual composition and adjoint calculus on continuous paths

@@ -1,5 +1,10 @@
-import Euler.LpCompactTranslation
-import Euler.LpDominatedConvergence
+module
+public import Euler.LpCompactTranslation
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Expanding ordinary-space cutoffs and their actual first derivative controls. -/
 

@@ -1,5 +1,11 @@
-import Euler.LinearDuhamelFrozenGevrey
-import Euler.ParameterSobolevGevreyAt
+module
+public import Euler.LinearDuhamelFrozenGevrey
+public import Euler.ParameterSobolevGevreyAt
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The forward estimate in actual fixed-Sobolev external-word blocks

@@ -1,5 +1,11 @@
-import Euler.TransversePacketHistoryPressure
-import Euler.TransversePacketPressureParity
+module
+public import Euler.TransversePacketHistoryPressure
+public import Euler.TransversePacketPressureParity
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Joint parity of the actual source history inverse and its normalized pressure. -/
 

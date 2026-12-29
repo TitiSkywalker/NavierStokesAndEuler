@@ -1,5 +1,11 @@
-import NavierStokes.NaturalEntrance
-import NavierStokes.ReferencePath
+module
+public import NavierStokes.NaturalEntrance
+public import NavierStokes.ReferencePath
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Ordered jet bounds for the actual reference path

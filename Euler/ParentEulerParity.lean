@@ -1,5 +1,11 @@
-import Euler.ParentEulerState
-import Euler.ParentPacketParity
+module
+public import Euler.ParentEulerState
+public import Euler.ParentPacketParity
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The physical velocity and pressure force inherit the genuine
 particle symmetry, so their values vanish at the fixed origin. -/

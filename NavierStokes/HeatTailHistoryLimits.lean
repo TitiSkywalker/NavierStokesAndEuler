@@ -1,6 +1,11 @@
-import NavierStokes.RenormalizedHeatMoment
-import NavierStokes.ExtendedHeatDebts
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+module
+public import NavierStokes.RenormalizedHeatMoment
+public import NavierStokes.ExtendedHeatDebts
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual history limits on the pure heat tail

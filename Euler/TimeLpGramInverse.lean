@@ -1,5 +1,11 @@
-import Euler.TransverseGramPath
-import Euler.TimeLpCoefficientGevrey
+module
+public import Euler.TransverseGramPath
+public import Euler.TimeLpCoefficientGevrey
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual Gram inverse on Bochner L²

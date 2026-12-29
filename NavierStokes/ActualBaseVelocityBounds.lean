@@ -1,7 +1,11 @@
-import NavierStokes.AllBandBaseJets
-import NavierStokes.AnnularEndpoint
-import NavierStokes.PhysicalClassBounds
-import NavierStokes.WeightedQuotients
+module
+public import NavierStokes.AllBandBaseJets
+public import NavierStokes.AnnularEndpoint
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Fixed losses for the actual physical slow velocity

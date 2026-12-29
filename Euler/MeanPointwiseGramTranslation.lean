@@ -1,4 +1,10 @@
-import Euler.MeanGramTranslation
+module
+public import Euler.MeanGramTranslation
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Ordinary spatial covariance of the mean Gram inverse

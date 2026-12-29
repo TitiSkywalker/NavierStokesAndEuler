@@ -1,5 +1,10 @@
-import Euler.EulerProof
-import Mathlib.Data.Nat.Choose.Bounds
+module
+public import Euler.EulerProof
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact shift gains and the final coarse factorial splitting for finite packets. -/
 

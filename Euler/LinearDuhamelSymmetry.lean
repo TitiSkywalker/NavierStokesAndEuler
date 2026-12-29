@@ -1,4 +1,10 @@
-import Euler.LinearDuhamelWeighted
+module
+public import Euler.LinearDuhamelWeighted
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Independence and symmetries of the actual forward solve

@@ -1,4 +1,10 @@
-import NavierStokes.MeanStateRegularity
+module
+public import NavierStokes.MeanStateRegularity
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Primitive regularity under the actual mean stages

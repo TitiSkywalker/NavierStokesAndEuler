@@ -1,4 +1,10 @@
-import NavierStokes.MixedCandidateWitness
+module
+public import NavierStokes.MixedCandidateWitness
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Mixed candidate assembly from primitive axis zero germs

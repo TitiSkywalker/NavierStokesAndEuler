@@ -1,4 +1,10 @@
-import NavierStokes.PhysicalStageBounds
+module
+public import NavierStokes.PhysicalStageBounds
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 

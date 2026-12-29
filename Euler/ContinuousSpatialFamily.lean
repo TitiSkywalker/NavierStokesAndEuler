@@ -1,5 +1,11 @@
-import Euler.MeanCutoffTaylor
-import Euler.ContinuousPathComposition
+module
+public import Euler.MeanCutoffTaylor
+public import Euler.ContinuousPathComposition
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual spatial derivatives in the uniform norm on continuous paths

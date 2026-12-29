@@ -1,5 +1,11 @@
-import Euler.OrdinarySmoothWords
-import Euler.OrdinaryPressureCancellation
+module
+public import Euler.OrdinarySmoothWords
+public import Euler.OrdinaryPressureCancellation
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Every genuine derivative word preserves the ordinary Helmholtz
 constraint, and consequently the pressure pairing vanishes at every order. -/

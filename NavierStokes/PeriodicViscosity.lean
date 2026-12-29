@@ -1,5 +1,11 @@
-import NavierStokes.PeriodicViscosityUniqueness
-import NavierStokes.MaximalLifespan
+module
+public import NavierStokes.PeriodicViscosityUniqueness
+public import NavierStokes.MaximalLifespan
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Global exclusion for positive-viscosity periodic solutions

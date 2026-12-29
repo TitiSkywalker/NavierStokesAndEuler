@@ -1,4 +1,10 @@
-import NavierStokes.R3.H3Curve
+module
+public import NavierStokes.R3.H3Curve
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # The classical H³ solution class on a finite Euclidean slab
 

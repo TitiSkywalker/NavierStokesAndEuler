@@ -1,5 +1,11 @@
-import Euler.PacketInitializedCorrectionEstimateChoice
-import Euler.AllOrderDriftPointwiseBounds
+module
+public import Euler.PacketInitializedCorrectionEstimateChoice
+public import Euler.AllOrderDriftPointwiseBounds
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Source-only pointwise mixed-derivative Gevrey estimates for the
 actual initialized correction and its pressure and time derivative. -/

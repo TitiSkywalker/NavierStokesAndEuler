@@ -1,4 +1,10 @@
-import NavierStokes.GaugeDebtIncrement
+module
+public import NavierStokes.GaugeDebtIncrement
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Regularity of the actual mean equations on a moving annulus

@@ -1,6 +1,11 @@
-import Euler.PacketPrimaryFullShear
-import Euler.TransversePacketPrimaryHomogeneity
-import Euler.PacketCylinderFieldAlgebra
+module
+public import Euler.PacketPrimaryFullShear
+public import Euler.TransversePacketPrimaryHomogeneity
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The amplitude in the literal terminal datum gives exactly the
 amplitude multiplying the physical primary wave. -/

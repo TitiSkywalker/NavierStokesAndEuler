@@ -1,5 +1,11 @@
-import Euler.GlobalInviscidGevrey
-import Euler.InviscidCorrectionCompatibility
+module
+public import Euler.GlobalInviscidGevrey
+public import Euler.InviscidCorrectionCompatibility
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Coherent prescribed cylinder data at every finite Sobolev order. -/
 

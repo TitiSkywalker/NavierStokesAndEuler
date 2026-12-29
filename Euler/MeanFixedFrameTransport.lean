@@ -1,5 +1,11 @@
-import Euler.MeanFrameCoefficients
-import Euler.TimeH1FrameTransport
+module
+public import Euler.MeanFrameCoefficients
+public import Euler.TimeH1FrameTransport
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A fixed Hilbert derivative space for the actual mean inverse

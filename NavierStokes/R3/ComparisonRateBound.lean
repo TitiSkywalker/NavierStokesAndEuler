@@ -1,4 +1,10 @@
-import NavierStokes.R3.ComparisonYoung
+module
+public import NavierStokes.R3.ComparisonYoung
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A uniform rate bound from the localized energy estimate

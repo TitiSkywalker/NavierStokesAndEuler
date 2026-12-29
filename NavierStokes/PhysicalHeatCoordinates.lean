@@ -1,5 +1,11 @@
-import NavierStokes.ParametricHeatTail
-import NavierStokes.TerminalStress
+module
+public import NavierStokes.ParametricHeatTail
+public import NavierStokes.TerminalStress
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The heat edit in the actual implicit physical coordinates

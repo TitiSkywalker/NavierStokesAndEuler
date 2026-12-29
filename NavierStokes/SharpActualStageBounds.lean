@@ -1,5 +1,11 @@
-import NavierStokes.SharpGluedStageBounds
-import NavierStokes.ActualCandidateAssembly
+module
+public import NavierStokes.SharpGluedStageBounds
+public import NavierStokes.ActualCandidateAssembly
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 

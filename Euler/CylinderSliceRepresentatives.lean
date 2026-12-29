@@ -1,4 +1,10 @@
-import Euler.CylinderScalarTime
+module
+public import Euler.CylinderScalarTime
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Equality of actual cylinder L² slices identifies their continuous representatives everywhere. -/
 

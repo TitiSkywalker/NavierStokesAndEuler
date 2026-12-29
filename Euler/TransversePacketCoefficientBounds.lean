@@ -1,5 +1,10 @@
-import Euler.TransversePacketCorrector
-import Euler.MeanCoefficientPathJets
+module
+public import Euler.TransversePacketCorrector
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Explicit polynomial coefficient budgets for the actual transverse potential and slow curl. -/
 

@@ -1,4 +1,10 @@
-import Euler.CylinderHeatEquation
+module
+public import Euler.CylinderHeatEquation
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact identification of the Gaussian cylinder generator with the actual strong-jet Laplacian. -/
 

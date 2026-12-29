@@ -1,5 +1,11 @@
-import Euler.GevreyOrderZero
-import Euler.EulerCorrectionEquation
+module
+public import Euler.GevreyOrderZero
+public import Euler.EulerCorrectionEquation
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact transport/order-zero splitting of the constructed correction source and its actual pressure. -/
 

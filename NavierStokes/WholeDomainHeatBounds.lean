@@ -1,5 +1,11 @@
-import NavierStokes.WholeDomainHeatScaling
-import NavierStokes.WholeDomainHeatCompact
+module
+public import NavierStokes.WholeDomainHeatScaling
+public import NavierStokes.WholeDomainHeatCompact
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Whole-domain jet bounds for the actual exterior heat fields
 

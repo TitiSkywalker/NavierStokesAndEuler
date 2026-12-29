@@ -1,6 +1,10 @@
-import Euler.WholeSpaceGaussianKernel
-import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
-import Mathlib.Analysis.Calculus.ParametricIntegral
+module
+public import Euler.WholeSpaceGaussianKernel
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Integration by parts for the literal whole-space Gaussian average. -/
 

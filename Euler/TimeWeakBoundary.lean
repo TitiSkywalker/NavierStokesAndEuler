@@ -1,4 +1,10 @@
-import Euler.TimeWeakDerivative
+module
+public import Euler.TimeWeakDerivative
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Recovering the actual initial trace from a full time weak identity

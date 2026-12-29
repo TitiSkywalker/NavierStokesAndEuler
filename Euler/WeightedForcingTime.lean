@@ -1,6 +1,12 @@
-import Euler.FamilyNormTime
-import Euler.TimeLpMultiplier
-import Euler.MetricPathConvergence
+module
+public import Euler.FamilyNormTime
+public import Euler.TimeLpMultiplier
+public import Euler.MetricPathConvergence
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual finite weighted forcing norms in the Bochner time space. -/
 

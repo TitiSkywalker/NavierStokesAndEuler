@@ -1,6 +1,11 @@
-import Euler.SmoothTimeFieldLinear
-import Euler.BoundedFieldCalculus
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
+module
+public import Euler.SmoothTimeFieldLinear
+public import Euler.BoundedFieldCalculus
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Constants and bounded bilinear operations on actual smooth bounded
 coefficient paths, with the spatial product rule at every order. -/

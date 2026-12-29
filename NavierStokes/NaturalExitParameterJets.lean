@@ -1,5 +1,11 @@
-import NavierStokes.TransitionRamp
-import NavierStokes.SharpPhaseJetAlgebra
+module
+public import NavierStokes.TransitionRamp
+public import NavierStokes.SharpPhaseJetAlgebra
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 

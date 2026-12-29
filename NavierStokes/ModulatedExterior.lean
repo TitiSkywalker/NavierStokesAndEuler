@@ -1,5 +1,11 @@
-import NavierStokes.BaseExterior
-import NavierStokes.ConstructedSlowBase
+module
+public import NavierStokes.BaseExterior
+public import NavierStokes.ConstructedSlowBase
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Exact exterior of the repaired modulated slow base

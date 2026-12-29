@@ -1,7 +1,13 @@
-import Euler.ElapsedTimePathNaturality
-import Euler.CylinderTimePrecomposition
-import Euler.SmoothCoefficientTimeRestriction
-import Euler.LpCylinderTimeWeight
+module
+public import Euler.ElapsedTimePathNaturality
+public import Euler.CylinderTimePrecomposition
+public import Euler.SmoothCoefficientTimeRestriction
+public import Euler.LpCylinderTimeWeight
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Profile normalization across the history/forward junction

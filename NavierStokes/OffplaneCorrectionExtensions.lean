@@ -1,6 +1,12 @@
-import NavierStokes.AnnularEndpoint
-import NavierStokes.VariableGaugeMean
-import NavierStokes.PeriodicPhaseAssembly
+module
+public import NavierStokes.AnnularEndpoint
+public import NavierStokes.VariableGaugeMean
+public import NavierStokes.PeriodicPhaseAssembly
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Primitive correction formulas at a nonzero axial endpoint

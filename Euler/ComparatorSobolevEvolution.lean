@@ -1,5 +1,11 @@
-import Euler.SolutionDefinitions
-import Euler.EulerSingularity
+module
+public import Euler.SolutionDefinitions
+public import Euler.EulerSingularity
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Repackaging the reference's ordinary functions as the development's smooth
 L² fields. The scalar Euler equations and time-regularity hypotheses coincide. -/

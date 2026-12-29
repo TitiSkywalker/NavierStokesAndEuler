@@ -1,5 +1,10 @@
-import NavierStokes.BaseExterior
-import Mathlib.MeasureTheory.Function.JacobianOneDim
+module
+public import NavierStokes.BaseExterior
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Canonical heat pressure in the radius coordinate

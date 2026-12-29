@@ -1,5 +1,11 @@
-import NavierStokes.HeatedOutgoing
-import NavierStokes.ExtendedHeatDebts
+module
+public import NavierStokes.HeatedOutgoing
+public import NavierStokes.ExtendedHeatDebts
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # An actual compensated outgoing profile on an open parameter neighborhood

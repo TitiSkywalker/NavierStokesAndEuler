@@ -1,5 +1,11 @@
-import NavierStokes.ActualSignedUnmaskedBounds
-import NavierStokes.ActualSignedExterior
+module
+public import NavierStokes.ActualSignedUnmaskedBounds
+public import NavierStokes.ActualSignedExterior
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Exact native-source factorization for the actual signed family

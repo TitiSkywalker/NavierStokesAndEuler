@@ -1,6 +1,11 @@
-import NavierStokes.AxisEvaluation
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.Complex.RealDeriv
+module
+public import NavierStokes.AxisEvaluation
+public import Mathlib.Analysis.Complex.CauchyIntegral
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Holomorphic parameter extension of the evaluated axis space

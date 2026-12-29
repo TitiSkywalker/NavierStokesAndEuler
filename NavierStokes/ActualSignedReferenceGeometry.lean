@@ -1,4 +1,10 @@
-import NavierStokes.ActualSignedExterior
+module
+public import NavierStokes.ActualSignedExterior
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Reference geometry of the actual signed family

@@ -1,7 +1,13 @@
-import Euler.ParentPacketHistoryPolynomial
-import Euler.PacketGeometryLowBounds
-import Euler.PacketForwardGeometryLowBounds
-import Euler.PacketGeometryProfileEnvelope
+module
+public import Euler.ParentPacketHistoryPolynomial
+public import Euler.PacketGeometryLowBounds
+public import Euler.PacketForwardGeometryLowBounds
+public import Euler.PacketGeometryProfileEnvelope
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual history contribution to the early-time size ratio is
 polynomial in the parent labels and reciprocal history length. The good

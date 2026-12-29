@@ -1,5 +1,11 @@
-import Euler.TimeEndpointEnergyUniqueness
-import Euler.TransverseGramInverse
+module
+public import Euler.TimeEndpointEnergyUniqueness
+public import Euler.TransverseGramInverse
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Boundary uniqueness for the literal moving-frame coordinate equation.

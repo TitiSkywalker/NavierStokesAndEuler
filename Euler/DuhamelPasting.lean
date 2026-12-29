@@ -1,5 +1,11 @@
-import Euler.TimePathGluing
-import Euler.HeatRestart
+module
+public import Euler.TimePathGluing
+public import Euler.HeatRestart
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact pasting of genuine heat-Duhamel solutions on adjacent time intervals. -/
 

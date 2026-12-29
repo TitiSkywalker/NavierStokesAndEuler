@@ -1,5 +1,10 @@
-import Euler.InitialTimePrimitive
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+public import Euler.InitialTimePrimitive
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 An explicit smooth terminal-layer trial profile.  Its endpoint values are

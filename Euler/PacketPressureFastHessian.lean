@@ -1,5 +1,11 @@
-import Euler.PacketGraphHessian
-import Euler.PacketFieldTensorBounds
+module
+public import Euler.PacketGraphHessian
+public import Euler.PacketFieldTensorBounds
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The leading angular pressure force gives its actual rank-one Hessian.
 Only first slow derivatives occur in the remainder. -/

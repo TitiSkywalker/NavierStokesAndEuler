@@ -1,5 +1,11 @@
-import Euler.HeatMaximalEstimate
-import Euler.QuadraticCauchy
+module
+public import Euler.HeatMaximalEstimate
+public import Euler.QuadraticCauchy
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Strong L²-time H² Cauchy convergence from genuine heat energy, avoiding weak compactness. -/
 

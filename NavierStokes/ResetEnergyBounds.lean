@@ -1,5 +1,11 @@
-import NavierStokes.UniformAngularReset
-import NavierStokes.TailEnergyBounds
+module
+public import NavierStokes.UniformAngularReset
+public import NavierStokes.TailEnergyBounds
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual energy cost of the scheduled angular reset

@@ -1,5 +1,11 @@
-import Euler.PacketTimeProfileArithmetic
-import Euler.PacketCylinderProfileChange
+module
+public import Euler.PacketTimeProfileArithmetic
+public import Euler.PacketCylinderProfileChange
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual continuous time weights for the high and mean packet grades. -/
 

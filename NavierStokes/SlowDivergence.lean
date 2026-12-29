@@ -1,5 +1,11 @@
-import NavierStokes.ProfileHistories
-import NavierStokes.SimilarityProfile
+module
+public import NavierStokes.ProfileHistories
+public import NavierStokes.SimilarityProfile
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual positive-order divergence primitive

@@ -1,6 +1,11 @@
-import NavierStokes.HeatTailEdit
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+module
+public import NavierStokes.HeatTailEdit
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The physical heat edit: diffusion is `1 - eta^2`

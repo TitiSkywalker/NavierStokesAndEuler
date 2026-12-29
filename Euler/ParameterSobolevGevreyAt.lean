@@ -1,4 +1,10 @@
-import Euler.ParameterSobolevGevrey
+module
+public import Euler.ParameterSobolevGevrey
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The fixed-Sobolev inverse estimate needs bounds only at its base point

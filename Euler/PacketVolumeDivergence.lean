@@ -1,5 +1,11 @@
-import Euler.PacketPiolaAlgebra
-import Euler.PacketParentFlowDifferentiation
+module
+public import Euler.PacketPiolaAlgebra
+public import Euler.PacketParentFlowDifferentiation
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Divergence under the actual determinant-one pushforward. Jacobi's
 formula controls the derivative of the Jacobian, and symmetry of the

@@ -1,5 +1,11 @@
-import Euler.ParentNormalizedGeometry
-import Euler.EulerSpatialRescaling
+module
+public import Euler.ParentNormalizedGeometry
+public import Euler.EulerSpatialRescaling
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Normalizing the actual parent Euler velocity and pressure preserves
 Euler and supplies the true time law of the normalized particle map. -/

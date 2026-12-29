@@ -1,6 +1,12 @@
-import NavierStokes.SharpParticularGluing
-import NavierStokes.SharpCurrentParticularBounds
-import NavierStokes.SharpActualStageBounds
+module
+public import NavierStokes.SharpParticularGluing
+public import NavierStokes.SharpCurrentParticularBounds
+public import NavierStokes.SharpActualStageBounds
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 

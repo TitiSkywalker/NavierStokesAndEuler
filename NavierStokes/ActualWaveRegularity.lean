@@ -1,5 +1,11 @@
-import NavierStokes.CorrectionStep
-import NavierStokes.WaveEdgeExtension
+module
+public import NavierStokes.CorrectionStep
+public import NavierStokes.WaveEdgeExtension
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Qualitative regularity of the actual finite wave updates

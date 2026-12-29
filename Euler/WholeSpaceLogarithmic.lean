@@ -1,5 +1,11 @@
-import Euler.WholeSpaceGaussianElliptic
-import Euler.LogarithmicCutoffOptimization
+module
+public import Euler.WholeSpaceGaussianElliptic
+public import Euler.LogarithmicCutoffOptimization
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual whole-space logarithmic derivative estimate for a scalar
 elliptic equation whose right-hand side is the derivative of bounded fields. -/

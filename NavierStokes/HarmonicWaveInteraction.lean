@@ -1,4 +1,11 @@
-import NavierStokes.HarmonicMeanInteraction
+module
+public import NavierStokes.HarmonicMeanInteraction
+import all Mathlib.Algebra.Polynomial.Laurent
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual harmonic wave-update interactions

@@ -1,5 +1,10 @@
-import Euler.TimeLpBoundedMap
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+module
+public import Euler.TimeLpBoundedMap
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Strong continuity of isometric spatial actions on time L²

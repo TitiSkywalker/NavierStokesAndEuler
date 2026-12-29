@@ -1,5 +1,11 @@
-import NavierStokes.GenericTupleRealization
-import NavierStokes.GenericFactorSupport
+module
+public import NavierStokes.GenericTupleRealization
+public import NavierStokes.GenericFactorSupport
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 

@@ -1,5 +1,11 @@
-import NavierStokes.ActualSlowAxis
-import NavierStokes.SlowResidualMatching
+module
+public import NavierStokes.ActualSlowAxis
+public import NavierStokes.SlowResidualMatching
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The natural core solves the actual order-zero residual equations

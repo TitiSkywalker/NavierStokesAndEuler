@@ -1,5 +1,11 @@
-import NavierStokes.UniformPrimaryWeights
-import NavierStokes.LocalizedMeanInteraction
+module
+public import NavierStokes.UniformPrimaryWeights
+public import NavierStokes.LocalizedMeanInteraction
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform estimates for the actual harmonic interaction

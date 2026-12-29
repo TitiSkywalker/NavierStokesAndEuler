@@ -1,5 +1,11 @@
-import Euler.QuadraticHeatLocal
-import Euler.DivergenceFreeHeat
+module
+public import Euler.QuadraticHeatLocal
+public import Euler.DivergenceFreeHeat
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The local quadratic heat construction preserves the actual lifted divergence constraint. -/
 

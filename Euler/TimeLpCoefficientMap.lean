@@ -1,5 +1,11 @@
-import Euler.TransverseVariationalOperator
-import Euler.TimeH1OperatorProduct
+module
+public import Euler.TransverseVariationalOperator
+public import Euler.TimeH1OperatorProduct
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Dependence of the actual Bochner multiplier on its coefficient

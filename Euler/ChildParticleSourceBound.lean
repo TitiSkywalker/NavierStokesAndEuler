@@ -1,5 +1,11 @@
-import Euler.ChildParticleFieldBounds
-import Euler.SobolevSourceExponent
+module
+public import Euler.ChildParticleFieldBounds
+public import Euler.SobolevSourceExponent
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The explicit polynomial losses of child composition fit the
 manuscript's C*=10(s+2). This includes the sum of the three actual

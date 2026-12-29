@@ -1,5 +1,11 @@
-import NavierStokes.R3.H3Products
-import NavierStokes.R3.H3UniformApproximation
+module
+public import NavierStokes.R3.H3Products
+public import NavierStokes.R3.H3UniformApproximation
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Divergence-free transport for weak H³ limits
 

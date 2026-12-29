@@ -1,6 +1,11 @@
-import NavierStokes.ActiveAnnulusWeight
-import NavierStokes.ModulatedProfileAssembly
-import NavierStokes.LeadingStress
+module
+public import NavierStokes.ActiveAnnulusWeight
+public import NavierStokes.ModulatedProfileAssembly
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Weighted bounds for the actual leading stress

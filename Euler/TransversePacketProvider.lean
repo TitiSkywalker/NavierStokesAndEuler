@@ -1,5 +1,11 @@
-import Euler.TransversePacketForcing
-import Euler.CylinderAngleAverageTime
+module
+public import Euler.TransversePacketForcing
+public import Euler.CylinderAngleAverageTime
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual transverse forward operator on raw packet fields

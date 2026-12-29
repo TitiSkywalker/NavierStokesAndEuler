@@ -1,5 +1,10 @@
-import Euler.ParameterWordGevrey
-import Mathlib.Analysis.Calculus.FDeriv.Bilinear
+module
+public import Euler.ParameterWordGevrey
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual directional word calculus without changing radius

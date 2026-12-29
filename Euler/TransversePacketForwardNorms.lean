@@ -1,5 +1,11 @@
-import Euler.TransversePacketForwardBudget
-import Euler.TransversePacketPairAmplitude
+module
+public import Euler.TransversePacketForwardBudget
+public import Euler.TransversePacketPairAmplitude
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The genuine direct-forward solution has amplitude-linear estimates at
 one source-dependent radius, for arbitrary admissible initial data and forcing. -/

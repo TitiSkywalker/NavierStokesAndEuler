@@ -1,5 +1,11 @@
-import Euler.WholeSpaceLogarithmic
-import Euler.OrdinaryVorticityCoordinates
+module
+public import Euler.WholeSpaceLogarithmic
+public import Euler.OrdinaryVorticityCoordinates
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The whole-space logarithmic gradient estimate.  Every input norm belongs

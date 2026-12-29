@@ -1,6 +1,12 @@
-import Euler.PacketNeighborControlled
-import Euler.PacketReferenceRatio
-import Euler.PacketVelocityPropagator
+module
+public import Euler.PacketNeighborControlled
+public import Euler.PacketReferenceRatio
+public import Euler.PacketVelocityPropagator
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual controlled velocity system has polynomial relative propagation. -/
 

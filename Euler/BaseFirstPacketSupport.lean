@@ -1,5 +1,11 @@
-import Euler.ParentChoiceInitialSupport
-import Euler.BaseInductionStage
+module
+public import Euler.ParentChoiceInitialSupport
+public import Euler.BaseInductionStage
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual finite initial base of the induction is compactly
 supported: it is the compact smooth datum plus its first packet's

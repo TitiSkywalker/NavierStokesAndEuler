@@ -1,5 +1,11 @@
-import Euler.HeatRestart
-import Euler.SobolevSmoothApproximation
+module
+public import Euler.HeatRestart
+public import Euler.SobolevSmoothApproximation
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine heat regularization of continuous Sobolev paths, uniformly in time. -/
 

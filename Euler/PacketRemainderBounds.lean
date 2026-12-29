@@ -1,5 +1,11 @@
-import Euler.PacketApproximationBounds
-import Euler.PacketFiniteRemainderBounds
+module
+public import Euler.PacketApproximationBounds
+public import Euler.PacketFiniteRemainderBounds
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal packet differs from its primary wave by a quadratic-frequency remainder. -/
 

@@ -1,5 +1,11 @@
-import Euler.SobolevReflection
-import Euler.CorrectionOperators
+module
+public import Euler.SobolevReflection
+public import Euler.CorrectionOperators
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Reflection covariance of the literal Sobolev product, transport and pressure operators. -/
 

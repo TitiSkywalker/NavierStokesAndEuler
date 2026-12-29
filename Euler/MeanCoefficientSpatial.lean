@@ -1,6 +1,12 @@
-import Euler.MeanCoefficientMultipliers
-import Euler.MeanSolenoidalTranslation
-import Euler.MeanCutoffTaylor
+module
+public import Euler.MeanCoefficientMultipliers
+public import Euler.MeanSolenoidalTranslation
+public import Euler.MeanCutoffTaylor
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Spatial translations and their genuine uniform-norm derivatives for matrix coefficients. -/
 

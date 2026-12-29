@@ -1,5 +1,11 @@
-import NavierStokes.ActualCarrierTransportBase
-import NavierStokes.ActualCycleParameters
+module
+public import NavierStokes.ActualCarrierTransportBase
+public import NavierStokes.ActualCycleParameters
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Binding the primitive carrier transport to the actual cycle parameters

@@ -1,5 +1,11 @@
-import Euler.TransversePacketJoinedUnitBounds
-import Euler.TransversePacketAmplitude
+module
+public import Euler.TransversePacketJoinedUnitBounds
+public import Euler.TransversePacketAmplitude
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The actual complete transverse inverse has one source-only radius budget.

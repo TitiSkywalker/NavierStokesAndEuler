@@ -1,4 +1,10 @@
-import Euler.PacketSlicedJets
+module
+public import Euler.PacketSlicedJets
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The pressure entry contains only actual space/angle derivatives used by the PDE. -/
 

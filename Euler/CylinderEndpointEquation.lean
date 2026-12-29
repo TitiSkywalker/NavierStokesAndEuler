@@ -1,5 +1,11 @@
-import Euler.CylinderEndpointData
-import Euler.CylinderDirichletEquation
+module
+public import Euler.CylinderEndpointData
+public import Euler.CylinderDirichletEquation
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 The literal homogeneous physical equation for the constructed nonzero-

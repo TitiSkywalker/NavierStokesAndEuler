@@ -1,5 +1,11 @@
-import Euler.CylinderForwardParity
-import Euler.SourceCylinderEquation
+module
+public import Euler.CylinderForwardParity
+public import Euler.SourceCylinderEquation
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Reflection parity of the actual Gram-projected source evolution and its physical velocity. -/
 

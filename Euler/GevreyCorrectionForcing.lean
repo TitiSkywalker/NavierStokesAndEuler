@@ -1,5 +1,11 @@
-import Euler.GevreyForcingComponents
-import Euler.GevreyPressureComplete
+module
+public import Euler.GevreyForcingComponents
+public import Euler.GevreyPressureComplete
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual differentiated correction forcing and its cutoff-independent nonlinear bound. -/
 

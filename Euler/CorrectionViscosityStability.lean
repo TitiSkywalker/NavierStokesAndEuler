@@ -1,4 +1,10 @@
-import Euler.CorrectionStabilityBudget
+module
+public import Euler.CorrectionStabilityBudget
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine finite-interval Lipschitz comparison of actual correction solutions at different viscosities. -/
 

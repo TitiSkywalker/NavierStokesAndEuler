@@ -1,6 +1,11 @@
-import Euler.ParentNormalizedGeometry
-import Euler.ParentPacketRestriction
-import Euler.FlowL2Transport
+module
+public import Euler.ParentNormalizedGeometry
+public import Euler.ParentPacketRestriction
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The inverse carried by the physical particle map. Preservation of
 volume follows from the actual determinant, and both time restriction

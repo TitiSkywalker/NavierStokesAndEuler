@@ -1,5 +1,11 @@
-import Euler.CylinderPotentialTime
-import Euler.CylinderPotentialWeight
+module
+public import Euler.CylinderPotentialTime
+public import Euler.CylinderPotentialWeight
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Same-radius bounds and literal profile normalization for the constructed potential time derivative. -/
 

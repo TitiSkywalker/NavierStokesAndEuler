@@ -1,6 +1,12 @@
-import Euler.PacketResidualTailFields
-import Euler.PacketProfileParity
-import Euler.PacketFiniteProfileFields
+module
+public import Euler.PacketResidualTailFields
+public import Euler.PacketProfileParity
+public import Euler.PacketFiniteProfileFields
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual finite packet velocities and residual tails preserve the joint
 odd parity of the constructed profiles. -/

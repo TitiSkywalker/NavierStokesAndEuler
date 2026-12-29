@@ -1,4 +1,10 @@
-import Euler.CylinderSmoothOrbit
+module
+public import Euler.CylinderSmoothOrbit
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual cylinder Sobolev arrays of smooth mixed translation orbits

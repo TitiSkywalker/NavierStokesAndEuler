@@ -1,5 +1,11 @@
-import Euler.PacketGeometryAssembly
-import Euler.PacketSourcePropagator
+module
+public import Euler.PacketGeometryAssembly
+public import Euler.PacketSourcePropagator
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The physical geometry theorem supplies the actual weighted-growth
 input used by the source packet budgets.  The only bridge hypotheses are

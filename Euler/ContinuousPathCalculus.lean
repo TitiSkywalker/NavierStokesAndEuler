@@ -1,5 +1,11 @@
-import Euler.ContinuousTimeIntegral
-import Euler.OperatorGevreyCalculus
+module
+public import Euler.ContinuousTimeIntegral
+public import Euler.OperatorGevreyCalculus
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Genuine coefficient calculus on continuous path spaces

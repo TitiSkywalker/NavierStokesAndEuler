@@ -1,4 +1,10 @@
-import Euler.OrdinaryHelmholtzField
+module
+public import Euler.OrdinaryHelmholtzField
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Pairing the projected Euler right-hand side

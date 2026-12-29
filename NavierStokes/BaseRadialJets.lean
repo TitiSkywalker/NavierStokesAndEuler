@@ -1,6 +1,12 @@
-import NavierStokes.BaseChartJets
-import NavierStokes.UniformPrimaryWeights
-import NavierStokes.FinalSlowBase
+module
+public import NavierStokes.BaseChartJets
+public import NavierStokes.UniformPrimaryWeights
+public import NavierStokes.FinalSlowBase
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual normalized radial base component

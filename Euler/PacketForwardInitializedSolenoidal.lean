@@ -1,4 +1,10 @@
-import Euler.PacketForwardInitializedCorrectionData
+module
+public import Euler.PacketForwardInitializedCorrectionData
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The zero-history initialized approximation satisfies the lifted divergence
 constraint for an actual volume-preserving source deformation. -/

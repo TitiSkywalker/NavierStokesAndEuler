@@ -1,5 +1,11 @@
-import Euler.InverseMapJetContinuity
-import Euler.PacketInverseFlowGevrey
+module
+public import Euler.InverseMapJetContinuity
+public import Euler.PacketInverseFlowGevrey
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Joint spatial-jet continuity for the prescribed inverse parent flow

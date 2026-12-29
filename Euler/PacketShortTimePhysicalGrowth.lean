@@ -1,4 +1,10 @@
-import Euler.PacketShortTimePropagator
+module
+public import Euler.PacketShortTimePropagator
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The source tangent equation is a reflection of the strain applied to
 the velocity. Its actual norm is therefore unchanged by the normal factor.

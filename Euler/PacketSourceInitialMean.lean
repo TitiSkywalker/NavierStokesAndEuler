@@ -1,6 +1,12 @@
-import Euler.PacketJoinedSourceProfiles
-import Euler.PacketSourceProfiles
-import Euler.MeanPacketInitialZero
+module
+public import Euler.PacketJoinedSourceProfiles
+public import Euler.PacketSourceProfiles
+public import Euler.MeanPacketInitialZero
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! All actual source mean profiles have the same localized initial
 support. When L=0 every mean profile starts from zero. -/

@@ -1,5 +1,11 @@
-import NavierStokes.GenericDifferentialPolynomial
-import NavierStokes.GenericRealizationBounds
+module
+public import NavierStokes.GenericDifferentialPolynomial
+public import NavierStokes.GenericRealizationBounds
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 noncomputable section
 

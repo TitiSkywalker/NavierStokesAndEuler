@@ -1,6 +1,12 @@
-import NavierStokes.WholeDomainHeatBounds
-import NavierStokes.ActualBaseVelocityBounds
-import NavierStokes.ActualBasePressureBounds
+module
+public import NavierStokes.WholeDomainHeatBounds
+public import NavierStokes.ActualBaseVelocityBounds
+public import NavierStokes.ActualBasePressureBounds
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Whole-domain bounds for the uncut, actual slow base -/
 

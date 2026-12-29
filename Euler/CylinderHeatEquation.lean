@@ -1,5 +1,11 @@
-import Euler.StrongOperatorDerivative
-import Euler.MetricHeatEnergy
+module
+public import Euler.StrongOperatorDerivative
+public import Euler.MetricHeatEnergy
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The genuine cylinder heat semigroup solves the Laplacian evolution equation. -/
 

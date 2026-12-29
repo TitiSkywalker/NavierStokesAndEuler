@@ -1,5 +1,13 @@
-import NavierStokes.R3.CompactSchwartz
-import NavierStokes.R3.ComparisonCutoffs
+module
+public import NavierStokes.R3.CompactSchwartz
+public import NavierStokes.R3.ComparisonCutoffs
+import all Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Compact support approximation in Schwartz space

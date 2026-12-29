@@ -1,5 +1,11 @@
-import Euler.ClassicalDivergence
-import Euler.GraphPressurePotential
+module
+public import Euler.ClassicalDivergence
+public import Euler.GraphPressurePotential
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine lifted divergence-free fields remain divergence-free on the oscillating graph. -/
 

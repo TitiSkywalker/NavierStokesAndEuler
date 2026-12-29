@@ -1,6 +1,12 @@
-import Euler.PacketCylinderFieldSupport
-import Euler.PacketCylinderHighMean
-import Euler.TransversePacketForcing
+module
+public import Euler.PacketCylinderFieldSupport
+public import Euler.PacketCylinderHighMean
+public import Euler.TransversePacketForcing
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Supported, zero-mean raw cylinder witnesses feed the actual high-mode solver. -/
 

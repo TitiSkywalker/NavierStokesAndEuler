@@ -1,6 +1,11 @@
-import NavierStokes.UniformAngularReset
-import NavierStokes.HeatTailEdit
-import Mathlib.Tactic.FinCases
+module
+public import NavierStokes.UniformAngularReset
+public import NavierStokes.HeatTailEdit
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Three exact terminal compensation moments

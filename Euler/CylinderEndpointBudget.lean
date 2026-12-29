@@ -1,5 +1,11 @@
-import Euler.CylinderEndpointRegularity
-import Euler.CylinderDirichletPhysicalBounds
+module
+public import Euler.CylinderEndpointRegularity
+public import Euler.CylinderDirichletPhysicalBounds
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Source-only guards for the affine-terminal cylinder inverse. The affine

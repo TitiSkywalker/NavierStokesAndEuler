@@ -1,9 +1,11 @@
-import Euler.MeanStrongSobolev
-import Euler.MeanContinuousPressure
-import Euler.MeanTimeSobolev
-import Euler.MeanAccelerationSobolev
-import Euler.MeanClassicalSpatialTime
-import Euler.MeanStrongContinuousGevrey
+module
+public import Euler.MeanStrongSobolev
+public import Euler.MeanContinuousPressure
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Fixed-Hq bounds for the actual physical mean pressure force

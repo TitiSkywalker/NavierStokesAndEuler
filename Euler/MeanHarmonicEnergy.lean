@@ -1,5 +1,11 @@
-import Euler.MeanSolenoidalSpace
-import Mathlib.Analysis.InnerProductSpace.Harmonic.Basic
+module
+public import Euler.MeanSolenoidalSpace
+public import Mathlib.Analysis.InnerProductSpace.Harmonic.Basic
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Local energy identities for the harmonic part of the mean inverse

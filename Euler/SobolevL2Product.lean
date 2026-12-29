@@ -1,5 +1,11 @@
-import Euler.CylinderSobolevEmbedding
-import Euler.SobolevTranslationDifferentiation
+module
+public import Euler.CylinderSobolevEmbedding
+public import Euler.SobolevTranslationDifferentiation
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual pointwise multiplication as a bounded bilinear map Hq × L² → L². -/
 

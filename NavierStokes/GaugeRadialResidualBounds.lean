@@ -1,5 +1,11 @@
-import NavierStokes.MeanStateRegularity
-import NavierStokes.RankStateBounds
+module
+public import NavierStokes.MeanStateRegularity
+public import NavierStokes.RankStateBounds
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The radial residual of the actual moving pressure gauge

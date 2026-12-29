@@ -1,6 +1,12 @@
-import Euler.CylinderEndpointForcing
-import Euler.CylinderDirichletSupport
-import Euler.CylinderDirichletMean
+module
+public import Euler.CylinderEndpointForcing
+public import Euler.CylinderDirichletSupport
+public import Euler.CylinderDirichletMean
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 Spatial support and zero angular mean of the actual affine-terminal

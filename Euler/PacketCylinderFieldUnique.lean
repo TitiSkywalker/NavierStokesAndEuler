@@ -1,4 +1,10 @@
-import Euler.PacketCylinderFieldAlgebra
+module
+public import Euler.PacketCylinderFieldAlgebra
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A raw cylinder field determines its actual continuous L² path uniquely. -/
 

@@ -1,5 +1,11 @@
-import Euler.TransversePacketBudget
-import Euler.TransversePacketCoefficientBounds
+module
+public import Euler.TransversePacketBudget
+public import Euler.TransversePacketCoefficientBounds
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Source-only coefficient budgets for the joined pressure, potential and corrector. -/
 

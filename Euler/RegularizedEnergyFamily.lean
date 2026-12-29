@@ -1,6 +1,12 @@
-import Euler.RegularizedForcingWord
-import Euler.TimeFamily
-import Euler.SobolevEnergyPaths
+module
+public import Euler.RegularizedForcingWord
+public import Euler.TimeFamily
+public import Euler.SobolevEnergyPaths
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual finite energy families of all required derivative words and their strong weighted limits. -/
 

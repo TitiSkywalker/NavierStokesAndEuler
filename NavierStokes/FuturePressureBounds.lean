@@ -1,6 +1,11 @@
-import NavierStokes.SchedulePressure
-import NavierStokes.UniformAngularReset
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
+module
+public import NavierStokes.SchedulePressure
+public import NavierStokes.UniformAngularReset
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Uniform future-pressure bounds for the actual outgoing schedule

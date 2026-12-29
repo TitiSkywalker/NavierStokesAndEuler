@@ -1,5 +1,11 @@
-import NavierStokes.GaugeStateCoherence
-import NavierStokes.CommonBaseContext
+module
+public import NavierStokes.GaugeStateCoherence
+public import NavierStokes.CommonBaseContext
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Naturality of the actual common-index temporal state update

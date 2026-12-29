@@ -1,6 +1,10 @@
-import Euler.GaussianHeatTotal
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.Calculus.FDeriv.Extend
+module
+public import Euler.GaussianHeatTotal
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The Gaussian variance generator is one half of the genuine squared translation derivative. -/
 

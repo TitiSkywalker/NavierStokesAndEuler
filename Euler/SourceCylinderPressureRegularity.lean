@@ -1,5 +1,11 @@
-import Euler.SourceCylinderPressureField
-import Euler.CylinderScalarTime
+module
+public import Euler.SourceCylinderPressureField
+public import Euler.CylinderScalarTime
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The literal pressure integral is the genuine jointly continuous scalar path representative. -/
 

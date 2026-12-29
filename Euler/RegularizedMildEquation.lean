@@ -1,5 +1,11 @@
-import Euler.HeatRegularizedPaths
-import Euler.SobolevHeatDerivativeCommutation
+module
+public import Euler.HeatRegularizedPaths
+public import Euler.SobolevHeatDerivativeCommutation
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine heat regularizations of the constructed mild solution satisfy the differentiated heat equation. -/
 

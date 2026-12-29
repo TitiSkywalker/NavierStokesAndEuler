@@ -1,5 +1,11 @@
-import NavierStokes.ActualSignedStageControls
-import NavierStokes.ActualWaveRegularityData
+module
+public import NavierStokes.ActualSignedStageControls
+public import NavierStokes.ActualWaveRegularityData
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual signed outputs from native support estimates

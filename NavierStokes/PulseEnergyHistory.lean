@@ -1,5 +1,11 @@
-import NavierStokes.OutgoingHistories
-import NavierStokes.PulseLag
+module
+public import NavierStokes.OutgoingHistories
+public import NavierStokes.PulseLag
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual outgoing energy histories during the pulse

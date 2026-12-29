@@ -1,4 +1,10 @@
-import NavierStokes.GenericSupportedPolynomial
+module
+public import NavierStokes.GenericSupportedPolynomial
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! # Differential polynomials with coefficients smooth only on factor supports
 

@@ -1,5 +1,11 @@
-import NavierStokes.PhysicalParticularWave
-import NavierStokes.HarmonicSourceSupport
+module
+public import NavierStokes.PhysicalParticularWave
+public import NavierStokes.HarmonicSourceSupport
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Naturality of the actual lifted residual coefficients

@@ -1,5 +1,11 @@
-import Euler.PacketCylinderRecursiveAdmissibility
-import Euler.PacketSlicedAssembly
+module
+public import Euler.PacketCylinderRecursiveAdmissibility
+public import Euler.PacketSlicedAssembly
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Genuine regularity and locality data carried by each recursively constructed profile. -/
 

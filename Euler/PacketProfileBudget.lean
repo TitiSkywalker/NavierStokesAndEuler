@@ -1,6 +1,12 @@
-import Euler.PacketProfileRegularity
-import Euler.PacketKnownPieceBounds
-import Euler.PacketCylinderTimeUnique
+module
+public import Euler.PacketProfileRegularity
+public import Euler.PacketKnownPieceBounds
+public import Euler.PacketCylinderTimeUnique
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual field estimates needed to close the recursive packet construction. -/
 

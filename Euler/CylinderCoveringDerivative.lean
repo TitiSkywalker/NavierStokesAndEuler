@@ -1,4 +1,10 @@
-import Euler.CylinderTimeRegularity
+module
+public import Euler.CylinderTimeRegularity
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exact ordinary derivatives of the raw covering field of a smooth cylinder representative. -/
 

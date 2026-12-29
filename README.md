@@ -1,30 +1,9 @@
-# Stage 3 — speedup_trials
+# Treant performance — 04-modularize
 
-This branch is stage 3 of Treant's performance run on this project: drops `simp` arguments that do not change the goal, `simpa` → term, `nlinarith` → `linarith`, kept only if the file gets measurably cheaper. It is built on `02-dead_theorems`; the whole run is [the default branch's README](https://github.com/TitiSkywalker/NavierStokesAndEuler/blob/main/README.md).
+This run uses modularization with `proofs_in_public = "all"`. Each row covers all measured modules after the stage passed its Lake build.
 
-## What changed
+| Stage | Modules | User instructions | Mean peak RSS (GiB) | p99 peak RSS (GiB) | Build (GiB) |
+|---|---:|---:|---:|---:|---:|
+| 04-modularize | 2,585 | 50,782,024,824,264 | 2.054 | 3.782 | 7.20 |
 
-2,202 edits in 752 files.
-
-## Effect
-
-Whole tree, one thread per module, `perf stat -e instructions:u`.
-
-| tree | instructions | vs previous stage | cumulative |
-|---|---|---|---|
-| `02-dead_theorems` | 55.31T | — | — |
-| stage 3 (`treant/03-speedup_trials`) | 53.60T | **−3.09%** | **−20.13%** |
-
-Peak RSS mean / p99 / max: 3.70 / 6.86 / 6.91 GiB. Build disk: 9.28 GB.
-
-## Verification
-
-The build gate is green. The statement guard of the four kept theorems is byte-identical to base and the axioms are unchanged.
-
-## Where this sits
-
-Previous stage: `02-dead_theorems`. Next stage: `04-modularize`. Whole run: [the default branch's README](https://github.com/TitiSkywalker/NavierStokesAndEuler/blob/main/README.md).
-
-## The project's README
-
-[The project's own README](https://github.com/anthropics/NavierStokesAndEuler/blob/main/README.md).
+Measurements use `det_cost --async`, one Lean thread per module, and `perf instructions:u`. RSS is the peak for each module. Disk includes the allocated Lean library and IR build directories, including linked artifacts.

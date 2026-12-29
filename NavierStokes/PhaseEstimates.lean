@@ -1,7 +1,11 @@
-import NavierStokes.MovingFrameODE
-import NavierStokes.ChartScales
-import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Analysis.Calculus.MeanValue
+module
+public import NavierStokes.MovingFrameODE
+public import NavierStokes.ChartScales
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Quantitative estimates for the actual pulse normal

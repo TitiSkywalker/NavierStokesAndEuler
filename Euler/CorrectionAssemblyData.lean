@@ -1,5 +1,10 @@
-import Euler.AllOrderCorrectionData
-import Euler.GevreyStabilityBudget
+module
+public import Euler.AllOrderCorrectionData
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual finite correction families and input comparison bounds, independent of any Gevrey radius-loss budget. -/
 

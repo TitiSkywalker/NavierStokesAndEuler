@@ -1,7 +1,10 @@
-import Euler.CylinderSobolevSpace
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Topology.Order.ProjIcc
-import Mathlib.Topology.ContinuousMap.Compact
+module
+public import Euler.CylinderSobolevSpace
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! A genuine singular-kernel Volterra convolution on continuous Banach-valued paths. -/
 

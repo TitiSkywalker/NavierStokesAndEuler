@@ -1,5 +1,11 @@
-import Euler.ParentEulerState
-import Euler.ParentPacketHessianSymmetry
+module
+public import Euler.ParentEulerState
+public import Euler.ParentPacketHessianSymmetry
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The scalar pressure of a finite packet evolution is spatially smooth
 because its actual gradient is smooth. Its curvature operator is therefore

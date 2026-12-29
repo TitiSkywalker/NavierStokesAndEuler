@@ -1,5 +1,11 @@
-import NavierStokes.CorrectionStep
-import NavierStokes.ActualInitialMeanEquation
+module
+public import NavierStokes.CorrectionStep
+public import NavierStokes.ActualInitialMeanEquation
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual angular mean equation along the correction cycle

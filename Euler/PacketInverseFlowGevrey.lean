@@ -1,5 +1,11 @@
-import Euler.GevreyInverseMap
-import Euler.PacketParentCoefficientBounds
+module
+public import Euler.GevreyInverseMap
+public import Euler.PacketParentCoefficientBounds
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The actual inverse parent flow preserves source Gevrey regularity

@@ -1,5 +1,10 @@
-import Euler.TerminalTimePrimitive
-import Mathlib.Analysis.InnerProductSpace.Calculus
+module
+public import Euler.TerminalTimePrimitive
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Recovering actual time derivatives from the zero-endpoint weak identity

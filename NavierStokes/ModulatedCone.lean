@@ -1,8 +1,13 @@
-import NavierStokes.ParametricModulation
-import NavierStokes.StressActivation
-import NavierStokes.UniformCone
-import NavierStokes.ModulatedStockBounds
-import NavierStokes.ModulatedHistories
+module
+public import NavierStokes.ParametricModulation
+public import NavierStokes.StressActivation
+public import NavierStokes.ModulatedStockBounds
+public import NavierStokes.ModulatedHistories
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The true cone after radial modulation

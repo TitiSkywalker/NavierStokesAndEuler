@@ -1,5 +1,10 @@
-import Euler.PacketPrimaryCommonRadius
-import Euler.PacketCommonRadius
+module
+public import Euler.PacketPrimaryCommonRadius
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! One source-dependent radius accommodates the literal terminal wave, the
 primary endpoint solve, all later linear solves, and every recursive grade. -/

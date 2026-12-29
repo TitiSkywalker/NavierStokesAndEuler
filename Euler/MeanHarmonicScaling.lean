@@ -1,5 +1,10 @@
-import Euler.MeanHarmonicSmallBall
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+module
+public import Euler.MeanHarmonicSmallBall
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Scaling the actual Laplacian and harmonic interior estimates on R³. -/
 

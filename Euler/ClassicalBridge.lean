@@ -1,5 +1,10 @@
-import Euler.SolutionDefinitions
-import Mathlib.Analysis.Calculus.ContDiff.Operations
+module
+public import Euler.SolutionDefinitions
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Ordinary spatial smoothness, finite energy, and the pointwise time equation
 follow from the independent Comparator solution class. -/

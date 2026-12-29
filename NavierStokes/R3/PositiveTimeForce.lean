@@ -1,5 +1,11 @@
-import NavierStokes.R3.ProblemStatement
-import NavierStokes.SmoothCutoffs
+module
+public import NavierStokes.R3.ProblemStatement
+public import NavierStokes.SmoothCutoffs
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # A smooth force cutoff separated from initial time

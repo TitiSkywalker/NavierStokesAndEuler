@@ -1,4 +1,10 @@
-import Euler.LpSmoothCoefficientProduct
+module
+public import Euler.LpSmoothCoefficientProduct
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Continuity of actual L² product jets

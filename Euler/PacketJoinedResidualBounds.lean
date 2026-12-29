@@ -1,6 +1,12 @@
-import Euler.PacketJoinedUniformProfiles
-import Euler.PacketJoinedResidualFields
-import Euler.PacketProfileTailEstimates
+module
+public import Euler.PacketJoinedUniformProfiles
+public import Euler.PacketJoinedResidualFields
+public import Euler.PacketProfileTailEstimates
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Exponential residual bounds for the actual recursively solved joined packet. -/
 

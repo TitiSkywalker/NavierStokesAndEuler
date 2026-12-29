@@ -1,4 +1,10 @@
-import Euler.TimeLpPairing
+module
+public import Euler.TimeLpPairing
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Strong Bochner energy passage on every genuine subinterval of the original time interval. -/
 

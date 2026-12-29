@@ -1,4 +1,10 @@
-import Euler.TransverseBoundedFrame
+module
+public import Euler.TransverseBoundedFrame
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Source geometry for the bounded frame and normal

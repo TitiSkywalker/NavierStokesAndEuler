@@ -1,4 +1,10 @@
-import Euler.H6Pressure
+module
+public import Euler.H6Pressure
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Positive external-order commutators in actual fixed-order Sobolev blocks. -/
 

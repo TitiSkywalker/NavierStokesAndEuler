@@ -1,5 +1,10 @@
-import Euler.PacketCrossProduct
-import Mathlib.Analysis.Calculus.ContDiff.Operations
+module
+public import Euler.PacketCrossProduct
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Smoothness and actual time differentiation of the normalized cross multiplier. -/
 

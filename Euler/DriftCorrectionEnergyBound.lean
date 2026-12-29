@@ -1,5 +1,11 @@
-import Euler.DriftMetricForcing
-import Euler.DriftEnergyMajorants
+module
+public import Euler.DriftMetricForcing
+public import Euler.DriftEnergyMajorants
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The actual time-dependent correction forcing obeys the sharp drift majorant. -/
 

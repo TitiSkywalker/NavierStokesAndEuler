@@ -1,4 +1,10 @@
-import Euler.InviscidSobolevEvolution
+module
+public import Euler.InviscidSobolevEvolution
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Adding the actual correction removes a genuine approximate-solution residual. -/
 

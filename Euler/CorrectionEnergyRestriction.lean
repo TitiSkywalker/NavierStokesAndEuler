@@ -1,4 +1,10 @@
-import Euler.CorrectionLowerData
+module
+public import Euler.CorrectionLowerData
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! The constructed higher nonlinear source and pressure restrict exactly to the actual lower mild equation. -/
 

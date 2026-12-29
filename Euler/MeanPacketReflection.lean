@@ -1,6 +1,12 @@
-import Euler.MeanPacketConstraints
-import Euler.MeanFixedReflection
-import Euler.MeanBoundaryReflection
+module
+public import Euler.MeanPacketConstraints
+public import Euler.MeanFixedReflection
+public import Euler.MeanBoundaryReflection
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Actual reflection symmetry of the mean packet solve

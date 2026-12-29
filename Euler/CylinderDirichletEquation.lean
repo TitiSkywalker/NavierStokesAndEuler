@@ -1,5 +1,11 @@
-import Euler.CylinderDirichletMean
-import Euler.TransverseNormalResidual
+module
+public import Euler.CylinderDirichletMean
+public import Euler.TransverseNormalResidual
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # The literal spatial equation of the actual cylinder history

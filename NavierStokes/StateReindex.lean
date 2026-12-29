@@ -1,6 +1,14 @@
-import NavierStokes.ParticularWaveBounds
-import NavierStokes.HarmonicResidual
-import NavierStokes.LiftedMeanResidual
+module
+public import NavierStokes.ParticularWaveBounds
+public import NavierStokes.HarmonicResidual
+public import NavierStokes.LiftedMeanResidual
+import all Mathlib.Data.Finsupp.Defs
+
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-!
 # Isometric reindexing of the actual correction state

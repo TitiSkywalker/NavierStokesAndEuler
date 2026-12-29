@@ -1,4 +1,10 @@
-import Euler.MeanHarmonicCutoffEnergy
+module
+public import Euler.MeanHarmonicCutoffEnergy
+set_option backward.proofsInPublic true
+set_option Elab.async true
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+@[expose] public section
 
 /-! Actual nested smooth cutoffs, with finite derivative bounds independent of the field. -/
 
