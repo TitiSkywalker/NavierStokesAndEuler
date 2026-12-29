@@ -1,5 +1,5 @@
 module
-public import NavierStokes.GaussianEnvelope
+public import NavierStokes.PulseGrowth
 public import NavierStokes.SmoothCutoffs
 public import NavierStokes.WeightedRadialPrimitive
 public import NavierStokes.PhysicalGraphBounds

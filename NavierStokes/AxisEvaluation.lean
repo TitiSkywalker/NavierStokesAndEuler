@@ -1,5 +1,5 @@
 module
-public import NavierStokes.AxisCoefficientSpace
+public import NavierStokes.AxisWeightEstimates
 public import Mathlib.Analysis.Calculus.SmoothSeries
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.Deriv.Prod

@@ -1,5 +1,5 @@
 module
-public import NavierStokes.TransportPrimitive
+public import NavierStokes.RadialAlias
 public import NavierStokes.SmoothFourierData
 public import NavierStokes.ParametricTorusInverse
 public import NavierStokes.ChartScales

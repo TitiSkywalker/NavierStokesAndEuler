@@ -1,6 +1,6 @@
 module
 public import Euler.PacketCylinderTermBudget
-public import Euler.PacketTimeProfiles
+public import Euler.PacketTimeProfileArithmetic
 public import Euler.PacketCylinderBoundTransfer
 set_option backward.proofsInPublic true
 set_option Elab.async true

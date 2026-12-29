@@ -1,6 +1,6 @@
 module
 public import NavierStokes.TangentODE
-public import NavierStokes.GaussianEnvelope
+public import NavierStokes.PulseGrowth
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

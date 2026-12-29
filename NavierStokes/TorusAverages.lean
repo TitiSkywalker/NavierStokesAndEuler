@@ -1,6 +1,6 @@
 module
 public import NavierStokes.SmoothFourierData
-public import NavierStokes.SmoothLoop
+public import NavierStokes.LoopMoments
 public import NavierStokes.PulseCovariance
 set_option backward.proofsInPublic true
 set_option Elab.async true
