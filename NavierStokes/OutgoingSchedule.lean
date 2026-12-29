@@ -3,6 +3,7 @@ public import NavierStokes.FlatPrimitive
 public import NavierStokes.LocalizedMomentRepair
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

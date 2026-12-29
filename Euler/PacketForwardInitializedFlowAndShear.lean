@@ -2,6 +2,7 @@ module
 public import Euler.PacketForwardInitializedFlowBounds
 public import Euler.PacketForwardGlobalShear
 public import Euler.PacketForwardExactPressureError
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

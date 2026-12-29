@@ -3,6 +3,7 @@ public import NavierStokes.AxisHolomorphicJoint
 public import NavierStokes.ReferenceJetBounds
 public import NavierStokes.StressActivation
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

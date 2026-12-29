@@ -4,6 +4,7 @@ public import NavierStokes.R3.HeatKernelFourier
 public import NavierStokes.R3.FourierConvolution
 public import NavierStokes.R3.HeatKernelFubini
 public import NavierStokes.R3.HeatKernelPairedBound
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

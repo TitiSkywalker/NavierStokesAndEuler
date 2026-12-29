@@ -2,6 +2,7 @@ module
 public import Euler.LpSupportedMultiplier
 public import Euler.LpTranslation
 public import Euler.MeanCoefficientPath
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

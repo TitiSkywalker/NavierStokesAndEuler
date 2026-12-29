@@ -1,6 +1,7 @@
 module
 public import Euler.PacketLiftedPiola
 public import Euler.PacketAngularPotential
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

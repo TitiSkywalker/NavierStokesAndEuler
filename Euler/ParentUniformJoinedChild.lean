@@ -2,6 +2,7 @@ module
 public import Euler.ParentPacketChildChoice
 public import Euler.PacketInitializedUniformChild
 public import Euler.PacketUniversalFrequency
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

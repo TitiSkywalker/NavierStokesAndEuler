@@ -3,6 +3,7 @@ public import Euler.CylinderAngleEvolution
 public import Euler.LpCylinderRectangularRegularity
 public import Euler.PacketPeriodicPotential
 public import Euler.AnglePrimitiveMap
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

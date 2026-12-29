@@ -14,6 +14,7 @@ public import NavierStokes.ActualSignedWaveData
 public import NavierStokes.CurrentSignedCurl
 public import NavierStokes.ActualSignedPhysicalCoherence
 public import NavierStokes.GermEndpointInputs
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

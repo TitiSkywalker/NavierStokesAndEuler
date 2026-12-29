@@ -5,6 +5,7 @@ public import Euler.PacketWeightedPhysicalErrors
 public import Euler.PacketExactGlobalShear
 public import Euler.PacketInitializedHessianError
 public import Euler.PacketLiftedFlowData
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

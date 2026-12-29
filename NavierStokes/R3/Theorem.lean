@@ -3,6 +3,7 @@ public import NavierStokes.R3.ActualCandidate
 public import NavierStokes.R3.CandidateBreakdown
 public import NavierStokes.R3.ViscosityScaling
 public import NavierStokes.R3.IntegratedDissipation
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

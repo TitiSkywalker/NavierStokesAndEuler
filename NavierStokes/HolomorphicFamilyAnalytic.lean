@@ -1,6 +1,7 @@
 module
 public import NavierStokes.HolomorphicFamily
 public import Mathlib.Topology.ContinuousMap.Units
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

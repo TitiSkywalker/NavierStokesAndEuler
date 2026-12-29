@@ -3,6 +3,7 @@ public import NavierStokes.ActualSignedPhysicalData
 public import NavierStokes.PositiveTimeCopyFamily
 public import NavierStokes.PositiveTimeSignedLocalization
 public import NavierStokes.ActualSignedNativeProfiles
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

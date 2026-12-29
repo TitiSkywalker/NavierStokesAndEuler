@@ -3,6 +3,7 @@ public import NavierStokes.TorusInverse
 public import Mathlib.Analysis.Fourier.AddCircleMulti
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.PSeries
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

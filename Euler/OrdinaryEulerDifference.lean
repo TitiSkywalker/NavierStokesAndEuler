@@ -2,6 +2,7 @@ module
 public import Euler.OrdinaryH3Energy
 public import Euler.OrdinaryWordTime
 public import Euler.SmoothEulerEvolution
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

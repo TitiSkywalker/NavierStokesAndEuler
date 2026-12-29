@@ -2,6 +2,7 @@ module
 public import NavierStokes.SmoothLoop
 public import Mathlib.Probability.Moments.MGFAnalytic
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

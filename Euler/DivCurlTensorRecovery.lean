@@ -5,6 +5,7 @@ public import Euler.LpSmoothField
 public import Mathlib.MeasureTheory.SpecificCodomains.WithLp
 public import Euler.TensorCoordinateEnergyBound
 public import Euler.LpBochnerRealization
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -3,6 +3,7 @@ public import Euler.PacketCylinderKnownJets
 public import Euler.PacketCylinderJetOperations
 public import Euler.PacketCylinderConvolution
 public import Euler.PacketCylinderFieldAverage
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

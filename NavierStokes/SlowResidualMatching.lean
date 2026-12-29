@@ -5,6 +5,7 @@ public import NavierStokes.LeadingStress
 public import NavierStokes.SlowStressSupport
 public import NavierStokes.SlowBorelBase
 public import NavierStokes.RenormalizedHeatMoment
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

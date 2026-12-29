@@ -2,6 +2,7 @@ module
 public import Euler.BaseFirstPacketChoice
 public import Euler.BasePacketFrameValues
 public import Euler.ParentPacketStateGeometry
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

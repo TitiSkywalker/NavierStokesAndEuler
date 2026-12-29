@@ -5,6 +5,7 @@ public import NavierStokes.R3.RieszTestOperators
 public import NavierStokes.R3.LocalizedTensorBounds
 public import NavierStokes.R3.ActualPressureFlux
 public import NavierStokes.R3.HeatKernelCommutator
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

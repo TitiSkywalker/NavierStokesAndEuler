@@ -2,6 +2,7 @@ module
 public import NavierStokes.R3.ParabolicCalculus
 public import NavierStokes.R3.ParabolicEnergy
 public import NavierStokes.R3.ParabolicSupport
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

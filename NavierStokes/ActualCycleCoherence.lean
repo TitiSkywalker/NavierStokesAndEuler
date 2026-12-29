@@ -8,6 +8,7 @@ public import NavierStokes.ActualWaveRegularityData
 public import NavierStokes.ActualSignedCoherence
 public import NavierStokes.ActualSignedGaussianCoherence
 public import NavierStokes.ActualParticularCoherence
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

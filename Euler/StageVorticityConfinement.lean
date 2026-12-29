@@ -3,6 +3,7 @@ public import Euler.StageDisplacementBound
 public import Euler.StageDisplacementConfinement
 public import Euler.StageInitialSupport
 public import Euler.PacketCurlTransport
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

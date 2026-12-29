@@ -3,6 +3,7 @@ public import NavierStokes.R3.ViscousEnergyBalance
 public import NavierStokes.R3.SpatialCauchySchwarz
 public import NavierStokes.R3.SharpEnergyBound
 public import NavierStokes.R3.ForceL2Norm
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

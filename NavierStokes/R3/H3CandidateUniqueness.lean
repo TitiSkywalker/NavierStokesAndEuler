@@ -3,6 +3,7 @@ public import NavierStokes.R3.H3WeakStrong
 public import NavierStokes.R3.H3CandidateStrong
 public import NavierStokes.R3.H3PressureOrthogonality
 public import NavierStokes.R3.CompactComparisonBounds
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

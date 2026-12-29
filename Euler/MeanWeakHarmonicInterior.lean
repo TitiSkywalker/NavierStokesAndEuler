@@ -3,6 +3,7 @@ public import Euler.MeanHarmonicDecomposition
 public import Euler.MeanMollificationHarmonic
 public import Euler.MeanHarmonicComponents
 public import Euler.MeanLocalL2Energy
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

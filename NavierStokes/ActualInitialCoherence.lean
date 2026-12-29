@@ -3,6 +3,7 @@ public import NavierStokes.ActualPrimaryCoherence
 public import NavierStokes.ActualPrimaryCovariance
 public import NavierStokes.ActualBaseResidual
 public import NavierStokes.RankStateCoherence
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

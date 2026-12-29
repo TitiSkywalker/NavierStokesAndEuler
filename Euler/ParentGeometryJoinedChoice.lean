@@ -3,6 +3,7 @@ public import Euler.ParentUniformJoinedChild
 public import Euler.ParentInitializedState
 public import Euler.PacketChildLowBounds
 public import Euler.PacketInitialExactLimit
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

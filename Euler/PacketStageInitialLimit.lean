@@ -3,6 +3,7 @@ public import Euler.PacketStageInputs
 public import Euler.PacketSourceScaleShift
 public import Euler.PacketInitialSmoothLimit
 public import Euler.PacketStageContradiction
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

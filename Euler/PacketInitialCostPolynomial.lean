@@ -2,6 +2,7 @@ module
 public import Euler.PacketInitializedInitial
 public import Euler.PacketInitializedParameterBounds
 public import Euler.PacketSourceUniformEnvelope
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

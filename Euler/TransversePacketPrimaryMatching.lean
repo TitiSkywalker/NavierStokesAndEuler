@@ -3,6 +3,7 @@ public import Euler.TransversePacketEndpoint
 public import Euler.TransversePacketTraceMatching
 public import Euler.TransversePacketInitial
 public import Euler.TransversePacketCylinderFields
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

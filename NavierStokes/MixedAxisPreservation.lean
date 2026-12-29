@@ -2,6 +2,7 @@ module
 public import NavierStokes.LocalPhysicalCopyBounds
 public import NavierStokes.DirectAngularDiagonal
 public import NavierStokes.AxisPreservation
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -4,6 +4,7 @@ public import NavierStokes.SpatialBorelExtension
 public import NavierStokes.SlowExpansionResidual
 public import NavierStokes.PhysicalCoordinateBounds
 public import NavierStokes.ProfileHistories
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -3,6 +3,7 @@ public import Euler.PacketInitializedHessianError
 public import Euler.AllOrderDriftFieldDecomposition
 public import Euler.ExactLiftedGraphPressure
 public import Euler.PacketPhysicalCorrectionPotential
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

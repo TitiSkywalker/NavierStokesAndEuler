@@ -2,6 +2,7 @@ module
 public import Mathlib.Algebra.Polynomial.Eval.Degree
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Tactic
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

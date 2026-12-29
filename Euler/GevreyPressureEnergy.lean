@@ -3,6 +3,7 @@ public import Euler.GevreyPressureShifted
 public import Euler.GevreyLowNorms
 public import Euler.BasePressureCommutator
 public import Euler.PressureCommutatorWeights
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

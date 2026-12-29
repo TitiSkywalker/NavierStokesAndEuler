@@ -5,6 +5,7 @@ public import NavierStokes.UniformCone
 public import NavierStokes.NaturalEntrance
 public import NavierStokes.ActivationBounds
 public import NavierStokes.ActivationStocks
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

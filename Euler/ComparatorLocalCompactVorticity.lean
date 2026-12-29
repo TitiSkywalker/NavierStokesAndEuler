@@ -6,6 +6,7 @@ public import Euler.TruncationFamily
 public import Euler.TruncatedBackwardFlow
 public import Euler.LocalFlowTrap
 public import Euler.ComparatorTruncationFamily
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

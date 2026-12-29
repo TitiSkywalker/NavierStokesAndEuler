@@ -2,6 +2,7 @@ module
 public import Euler.RegularizedWordTime
 public import Euler.TimePathApply
 public import Euler.TransportL2Time
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

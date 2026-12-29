@@ -3,6 +3,7 @@ public import NavierStokes.BasePhaseGeometry
 public import NavierStokes.SlowBorelBase
 public import NavierStokes.ConstructedSlowBase
 public import NavierStokes.PositiveRepresentatives
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

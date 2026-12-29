@@ -3,6 +3,7 @@ public import NavierStokes.ActualSignedExterior
 public import NavierStokes.ActualSignedOutputBounds
 public import NavierStokes.ActualSignedUnmaskedBounds
 public import NavierStokes.InitialPhysicalData
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

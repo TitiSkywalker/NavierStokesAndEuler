@@ -6,6 +6,7 @@ public import Euler.PacketGraphFlowSupBounds
 public import Euler.PacketForwardInitializedCorrectionEstimates
 public import Euler.PacketForwardInitializedTimeBounds
 public import Euler.PacketLiftedSmallness
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -3,6 +3,7 @@ public import NavierStokes.SmoothParameterIntegral
 public import NavierStokes.SmoothCutoffs
 public import Mathlib.Analysis.Calculus.FDeriv.Extend
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -8,6 +8,7 @@ public import NavierStokes.ParametricRadialExtension
 public import NavierStokes.ActiveAnnulusWeight
 public import NavierStokes.AxisTailRegularity
 public import NavierStokes.SlowFirstOrderEdge
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

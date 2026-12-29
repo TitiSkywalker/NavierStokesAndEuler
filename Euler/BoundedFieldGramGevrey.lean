@@ -3,6 +3,7 @@ public import Euler.BoundedFieldGramInverse
 public import Euler.BoundedInverseGevrey
 public import Euler.TimeLpGramGevrey
 public import Euler.GevreyFixedShift
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -3,6 +3,7 @@ public import NavierStokes.BasePhaseGeometry
 public import NavierStokes.AlignedProfileSpectralCone
 public import NavierStokes.PrimaryGeometryAssembly
 public import NavierStokes.LocalSignedRequest
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

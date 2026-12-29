@@ -3,6 +3,7 @@ public import Euler.PacketInductionStage
 public import Euler.ParentOrdinaryEvolution
 public import Euler.OrdinaryEulerLocalCauchy
 public import Euler.SmoothL2Series
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

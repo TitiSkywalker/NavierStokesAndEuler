@@ -4,6 +4,7 @@ public import Euler.PacketForcingBounds
 public import Euler.PacketForwardForcedBounds
 public import Euler.PacketMeanGradeBounds
 public import Euler.TransverseHighSolveFields
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

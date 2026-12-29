@@ -5,6 +5,7 @@ public import NavierStokes.HeatProfileExtension
 public import NavierStokes.EdgeWeightJets
 public import NavierStokes.PhysicalHeatCoordinates
 public import NavierStokes.TerminalPressure
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

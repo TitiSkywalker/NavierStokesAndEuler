@@ -4,6 +4,7 @@ public import NavierStokes.ActualSignedGeometry
 public import NavierStokes.PhysicalStageBounds
 public import NavierStokes.MixedAxisPreservation
 public import NavierStokes.CartesianCopySource
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

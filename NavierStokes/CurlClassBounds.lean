@@ -3,6 +3,7 @@ public import NavierStokes.OscillatoryCurl
 public import NavierStokes.HarmonicCalculus
 public import NavierStokes.WeightedClasses
 public import NavierStokes.PhaseJetBounds
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

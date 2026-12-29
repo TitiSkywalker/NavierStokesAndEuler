@@ -3,6 +3,7 @@ public import NavierStokes.ClosedIntervalCkOperators
 public import NavierStokes.MomentRepairPicard
 public import NavierStokes.QuadraticLinearization
 public import NavierStokes.SmoothQuadraticBranch
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -4,6 +4,7 @@ public import Euler.ConstantEulerGraph
 public import Euler.PacketLiftedCoefficient
 public import Euler.SmoothTimeFieldPrecomp
 public import Euler.SmoothTimeAmplitudeScaling
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

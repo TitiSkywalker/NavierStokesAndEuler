@@ -4,6 +4,7 @@ public import Euler.SobolevMaximalRegularity
 public import Euler.TimeLpStrongOperators
 public import Euler.TimeLpLinearity
 public import Euler.TimeLpObservation
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -2,6 +2,7 @@ module
 public import Euler.PacketForwardFactorization
 public import Euler.PacketPrimaryGlobalShear
 public import Euler.PacketPrimaryPressureShear
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

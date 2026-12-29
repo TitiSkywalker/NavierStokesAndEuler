@@ -4,6 +4,7 @@ public import NavierStokes.ResidualStability
 public import NavierStokes.CurlGeometry
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

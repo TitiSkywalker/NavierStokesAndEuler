@@ -4,6 +4,7 @@ public import NavierStokes.ActualInitialization
 public import NavierStokes.ActualIterationLedger
 public import NavierStokes.ActualCarrierGeometry
 public import NavierStokes.ActualPolarCoverage
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

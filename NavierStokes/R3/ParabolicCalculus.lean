@@ -3,6 +3,7 @@ public import NavierStokes.R3.ParabolicDefinitions
 public import NavierStokes.ResidualRegularity
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Add
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

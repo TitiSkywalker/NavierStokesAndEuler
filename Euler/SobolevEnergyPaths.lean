@@ -3,6 +3,7 @@ public import Euler.MetricPathConvergence
 public import Euler.WeightedForcingTime
 public import Euler.TimeLpPairing
 public import Euler.SobolevViscousEnergy
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

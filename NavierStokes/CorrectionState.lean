@@ -3,6 +3,7 @@ public import NavierStokes.MeanIncrementBounds
 public import NavierStokes.HarmonicFields
 public import NavierStokes.TemporalMeanUpdate
 public import NavierStokes.MeanRankUpdate
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

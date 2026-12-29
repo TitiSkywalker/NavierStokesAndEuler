@@ -2,6 +2,7 @@ module
 public import Euler.PacketCofactorGevrey
 public import Euler.MeanCoefficientPathJets
 public import Euler.TransversePacketData
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -3,6 +3,7 @@ public import NavierStokes.R3.HeatKernelCancellation
 public import NavierStokes.R3.HeatKernelTimeBound
 public import NavierStokes.R3.RadialKernelBounds
 public import NavierStokes.R3.PairedKernelBound
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

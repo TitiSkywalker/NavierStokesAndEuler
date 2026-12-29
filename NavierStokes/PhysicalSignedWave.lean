@@ -4,6 +4,7 @@ public import NavierStokes.PhysicalParticularWave
 public import NavierStokes.PrimaryFieldAssembly
 public import NavierStokes.PhysicalResidualNaturality
 public import NavierStokes.PeriodicPhaseAssembly
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

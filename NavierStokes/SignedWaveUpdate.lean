@@ -4,6 +4,7 @@ public import NavierStokes.SignedStressPrimitive
 public import NavierStokes.PrimaryPulseBounds
 public import NavierStokes.ParticularWaveBounds
 public import NavierStokes.ErrorHarmonics
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

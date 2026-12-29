@@ -1,6 +1,7 @@
 module
 public import NavierStokes.CommonCoverSolve
 public import NavierStokes.TorusCoverLattice
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -2,6 +2,7 @@ module
 public import NavierStokes.ActualCycleResidualBounds
 public import NavierStokes.ActualMeanPotentialRealization
 public import NavierStokes.ActualExteriorPrefix
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

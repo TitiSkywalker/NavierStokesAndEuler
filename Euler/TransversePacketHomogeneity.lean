@@ -2,6 +2,7 @@ module
 public import Euler.TransverseSolutionHomogeneity
 public import Euler.TransversePacketJoinedPaths
 public import Euler.PacketCylinderFieldAlgebra
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

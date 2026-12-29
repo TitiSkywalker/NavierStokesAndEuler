@@ -5,6 +5,7 @@ public import NavierStokes.CommonCoverClass
 public import NavierStokes.CopySolveCompatibility
 public import NavierStokes.CopyAngularInvariance
 public import NavierStokes.PrimaryCopyBridge
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

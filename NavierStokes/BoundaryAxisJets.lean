@@ -3,6 +3,7 @@ public import NavierStokes.EvenSmoothDescent
 public import NavierStokes.ParametricEvenDescent
 public import NavierStokes.HolomorphicFamily
 public import NavierStokes.VolterraRegularity
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

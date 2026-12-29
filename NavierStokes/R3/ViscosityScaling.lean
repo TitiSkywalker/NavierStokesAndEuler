@@ -3,6 +3,7 @@ public import NavierStokes.R3.ProblemStatement
 public import NavierStokes.R3.SpatialEnergyScaling
 public import NavierStokes.R3.SpatialSupportScaling
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

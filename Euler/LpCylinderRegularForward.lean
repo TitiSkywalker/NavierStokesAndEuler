@@ -3,6 +3,7 @@ public import Euler.LpCylinderSolutionTranslation
 public import Euler.LpCylinderRegularCoefficient
 public import Euler.LpCylinderOrbit
 public import Euler.LinearDuhamelGevrey
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

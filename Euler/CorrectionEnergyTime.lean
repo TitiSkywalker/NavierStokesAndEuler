@@ -3,6 +3,7 @@ public import Euler.ProjectedForcingFields
 public import Euler.RegularizedForcingRepresentative
 public import Euler.TimeCorrectionStrongIdentity
 public import Euler.RegularizedMetricPaths
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -2,6 +2,7 @@ module
 public import NavierStokes.OutgoingDilation
 public import NavierStokes.ParametricTerminalCompensation
 public import NavierStokes.HeatProfileExtension
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

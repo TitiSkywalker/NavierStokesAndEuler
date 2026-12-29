@@ -2,6 +2,7 @@ module
 public import Euler.MeanCoefficientMultipliers
 public import Euler.MeanSolenoidalTranslation
 public import Euler.MeanCutoffTaylor
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

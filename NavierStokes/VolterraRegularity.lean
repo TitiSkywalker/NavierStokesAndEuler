@@ -3,6 +3,7 @@ public import NavierStokes.NilpotentVolterra
 public import NavierStokes.VolterraParity
 public import NavierStokes.CauchyRestriction
 public import NavierStokes.CompactSmoothFamily
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -3,6 +3,7 @@ public import NavierStokes.LinearWaveResidual
 public import NavierStokes.PhysicalGraphBounds
 public import NavierStokes.LiftedMeanResidual
 public import NavierStokes.MeanChartCompatibility
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

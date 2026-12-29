@@ -3,6 +3,7 @@ public import NavierStokes.AnalyticCoefficientBounds
 public import NavierStokes.AnalyticPrimitive
 public import NavierStokes.NaturalAxisRange
 public import NavierStokes.NaturalAxisBridge
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -3,6 +3,7 @@ public import Euler.PacketInitializedExactLifted
 public import Euler.PacketForwardInitializedResidualEquation
 public import Euler.PacketForwardInitializedCorrectionChoice
 public import Euler.PacketForwardInitializedCorrectionParity
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

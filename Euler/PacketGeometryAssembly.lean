@@ -5,6 +5,7 @@ public import Euler.PacketPhysicalCompression
 public import Euler.PacketEarlyPhysical
 public import Euler.PacketPhysicalPropagator
 public import Euler.PacketPropagationTime
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

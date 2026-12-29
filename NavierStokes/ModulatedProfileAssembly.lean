@@ -5,6 +5,7 @@ public import NavierStokes.NominalProfile
 public import NavierStokes.ReservedPatches
 public import NavierStokes.NominalConeAssembly
 public import NavierStokes.AssembledSlowBase
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

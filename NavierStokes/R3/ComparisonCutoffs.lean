@@ -1,6 +1,7 @@
 module
 public import NavierStokes.R3.ComparisonSetup
 public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

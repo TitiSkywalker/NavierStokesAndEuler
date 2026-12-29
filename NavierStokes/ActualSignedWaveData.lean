@@ -8,6 +8,7 @@ public import NavierStokes.ActualSignedFamilySupport
 public import NavierStokes.ActualSignedNativeRegularity
 public import NavierStokes.ActualSignedNativeBounds
 public import NavierStokes.GluedStageEstimates
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

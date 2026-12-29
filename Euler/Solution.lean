@@ -6,6 +6,7 @@ public import Euler.CanonicalVorticityConfinement
 public import Euler.CompactVorticityContradiction
 public import Euler.EulerFiniteLifespan
 public import Euler.ComparatorMaximalSolution
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

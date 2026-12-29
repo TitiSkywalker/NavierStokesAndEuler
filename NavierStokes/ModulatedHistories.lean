@@ -3,6 +3,7 @@ public import NavierStokes.ParametricModulation
 public import NavierStokes.ShapeTransition
 public import NavierStokes.FiveProfileMoments
 public import NavierStokes.ActivationStocks
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

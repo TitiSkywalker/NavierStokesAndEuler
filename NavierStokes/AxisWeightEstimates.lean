@@ -3,6 +3,7 @@ public import Mathlib.Data.Nat.Choose.Vandermonde
 public import Mathlib.Data.Nat.Choose.Cast
 public import Mathlib.Data.Real.Basic
 public import Mathlib.Tactic.FieldSimp
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

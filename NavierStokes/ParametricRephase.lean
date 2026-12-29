@@ -2,6 +2,7 @@ module
 public import NavierStokes.SmoothLoop
 public import NavierStokes.SmoothParameterIntegral
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

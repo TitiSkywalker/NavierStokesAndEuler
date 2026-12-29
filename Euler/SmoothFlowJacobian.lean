@@ -1,6 +1,7 @@
 module
 public import Euler.SmoothBanachFlow
 public import Euler.ContinuousInverseDerivative
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

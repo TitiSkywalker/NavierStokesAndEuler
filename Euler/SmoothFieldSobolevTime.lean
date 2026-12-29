@@ -2,6 +2,7 @@ module
 public import Euler.SmoothL2CoefficientPath
 public import Euler.SeparatingTimeDerivative
 public import Euler.SobolevRestriction
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

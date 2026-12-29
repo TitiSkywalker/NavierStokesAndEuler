@@ -4,6 +4,7 @@ public import Euler.CylinderCoverTensor
 public import Euler.BoundedTensorCoordinates
 public import Euler.FieldTowerPointwiseGevrey
 public import Euler.SmoothTimeFieldJoint
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

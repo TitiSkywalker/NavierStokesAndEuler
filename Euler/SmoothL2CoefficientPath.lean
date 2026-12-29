@@ -3,6 +3,7 @@ public import Euler.MeanSobolevBoundedField
 public import Euler.LpSmoothJetField
 public import Euler.SmoothCoefficientPathMap
 public import Mathlib.LinearAlgebra.Multilinear.FiniteDimensional
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

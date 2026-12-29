@@ -2,6 +2,7 @@ module
 public import Euler.ParentState
 public import Euler.ParentPacketChildChoice
 public import Euler.ParentPacketForwardChildChoice
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

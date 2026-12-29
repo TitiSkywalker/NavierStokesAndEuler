@@ -29,6 +29,7 @@ public import NavierStokes.ModulatedProfileJetRates
 public import NavierStokes.TrueConeLoopPaper
 public import NavierStokes.WholeDomainPhysicalStageTheorem
 public import NavierStokes.ParticularOneSided
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

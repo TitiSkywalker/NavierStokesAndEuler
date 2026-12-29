@@ -2,6 +2,7 @@ module
 public import Euler.MeanWeakCurl
 public import Euler.CanonicalGraphPotential
 public import Euler.MeanCoefficientMultipliers
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

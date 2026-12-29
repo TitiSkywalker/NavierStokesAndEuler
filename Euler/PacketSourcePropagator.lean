@@ -2,6 +2,7 @@ module
 public import Euler.PacketParentCoefficientBounds
 public import Euler.SourceForwardCoefficient
 public import Euler.LpSupportedConstructedEvolution
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

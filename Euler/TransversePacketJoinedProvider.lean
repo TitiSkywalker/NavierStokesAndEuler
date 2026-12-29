@@ -4,6 +4,7 @@ public import Euler.TransversePacketJoinedEquation
 public import Euler.TransversePacketJoinedPressure
 public import Euler.TransversePacketHomogeneity
 public import Euler.PacketCylinderFieldUnique
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

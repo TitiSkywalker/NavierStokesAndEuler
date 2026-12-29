@@ -2,6 +2,7 @@ module
 public import Euler.EulerProof
 public import Mathlib.Analysis.FunctionalSpaces.SobolevInequality
 public import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

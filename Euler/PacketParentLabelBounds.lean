@@ -3,6 +3,7 @@ public import Euler.MeanClassicalWordBounds
 public import Euler.LpSmoothField
 public import Euler.GevreyFixedShift
 public import Euler.ParameterSobolevCoefficient
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

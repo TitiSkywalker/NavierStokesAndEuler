@@ -4,6 +4,7 @@ public import NavierStokes.NaturalProfile
 public import NavierStokes.NaturalEntrance
 public import NavierStokes.ReferencePath
 public import NavierStokes.ReferenceJetBounds
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

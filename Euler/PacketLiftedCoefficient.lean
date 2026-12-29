@@ -3,6 +3,7 @@ public import Euler.PacketFieldSmoothTimeField
 public import Euler.CorrectionSmoothTimeField
 public import Euler.AllOrderDriftFieldDecomposition
 public import Euler.CylinderJetLp
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -3,6 +3,7 @@ public import NavierStokes.ActualSignedPotentialCoherence
 public import NavierStokes.ActualSignedOutputBounds
 public import NavierStokes.ActualSignedCommonDynamics
 public import NavierStokes.ActualPhysicalPrefixFields
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

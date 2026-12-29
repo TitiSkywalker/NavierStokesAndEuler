@@ -2,6 +2,7 @@ module
 public import Euler.DriftPartialCorrectionBootstrap
 public import Euler.GevreyPathNorm
 public import Euler.CorrectionMildEquation
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

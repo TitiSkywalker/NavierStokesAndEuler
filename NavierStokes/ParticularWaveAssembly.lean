@@ -3,6 +3,7 @@ public import NavierStokes.HarmonicResidual
 public import NavierStokes.ErrorHarmonics
 public import NavierStokes.ParticularWaveBounds
 public import NavierStokes.SignedWaveUpdate
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

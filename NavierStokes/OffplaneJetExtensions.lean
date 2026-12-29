@@ -3,6 +3,7 @@ public import NavierStokes.GenericEndpointExtension
 public import NavierStokes.MixedDiagonalExtensions
 public import NavierStokes.CutStageEstimates
 public import NavierStokes.ActualPhysicalStageBounds
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

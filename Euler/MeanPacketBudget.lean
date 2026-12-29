@@ -4,6 +4,7 @@ public import Euler.MeanPacketPathEnvelope
 public import Euler.MeanPacketPressureForcing
 public import Euler.MeanPacketJets
 public import Euler.PacketCylinderCoefficientBounds
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

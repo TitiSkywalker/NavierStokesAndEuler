@@ -4,6 +4,7 @@ public import Euler.MeanCoefficientPathJets
 public import Euler.MeanBoundaryFrechet
 public import Euler.MeanFixedCoefficientRegularity
 public import Euler.MeanTranslatedInverse
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

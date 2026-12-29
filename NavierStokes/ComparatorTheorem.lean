@@ -2,6 +2,7 @@ module
 public import NavierStokes.ComparatorBridge
 public import NavierStokes.ActualCandidateAssembly
 public import NavierStokes.PeriodicPaperComparator
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

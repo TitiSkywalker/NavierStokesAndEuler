@@ -3,6 +3,7 @@ public import Euler.IsometricActionWords
 public import Euler.LpCylinderOrbit
 public import Euler.CylinderTranslationAdjoint
 public import Euler.MeanPathLpBlocks
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

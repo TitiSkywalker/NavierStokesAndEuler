@@ -2,6 +2,7 @@ module
 public import Euler.ParentPacketScaledBounds
 public import Euler.ParentPacketRestriction
 public import Euler.PacketFirstPressureSign
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

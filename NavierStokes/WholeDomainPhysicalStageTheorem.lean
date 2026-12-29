@@ -3,6 +3,7 @@ public import NavierStokes.WholeDomainBaseBounds
 public import NavierStokes.WholeDomainInitializationBounds
 public import NavierStokes.WholeDomainPrefixBounds
 public import NavierStokes.SharpParticularStageBounds
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

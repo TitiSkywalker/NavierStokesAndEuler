@@ -3,6 +3,7 @@ public import Euler.BasePacketFrequencyCost
 public import Euler.PacketUniversalFrequency
 public import Euler.PacketLowConstants
 public import Euler.PacketLowBoundPropagation
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

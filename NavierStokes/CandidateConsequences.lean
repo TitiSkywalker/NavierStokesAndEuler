@@ -4,6 +4,7 @@ public import NavierStokes.PeriodicSobolev
 public import NavierStokes.CompactForceDecay
 public import NavierStokes.CandidateFromLimits
 public import NavierStokes.MixedPeriodicAssembly
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

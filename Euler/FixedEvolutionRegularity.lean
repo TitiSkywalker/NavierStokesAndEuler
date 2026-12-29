@@ -3,6 +3,7 @@ public import Euler.TransverseFixedClassical
 public import Euler.TransverseParameterRegularity
 public import Euler.TimeLpAccelerationForcing
 public import Euler.ContinuousAccelerationGevrey
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

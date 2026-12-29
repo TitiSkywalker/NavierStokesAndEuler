@@ -4,6 +4,7 @@ public import NavierStokes.SmoothFamilyTorusInverse
 public import NavierStokes.PressureStream
 public import NavierStokes.TorusAverages
 public import NavierStokes.UniformFourierAlias
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

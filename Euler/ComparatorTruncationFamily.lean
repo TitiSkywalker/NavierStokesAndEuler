@@ -3,6 +3,7 @@ public import Euler.ClassicalBridge
 public import Euler.TruncationFamily
 public import Euler.TruncationFamilySmooth
 public import Euler.CompactSmoothTimeField
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

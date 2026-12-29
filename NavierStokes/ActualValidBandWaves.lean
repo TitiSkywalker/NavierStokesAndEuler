@@ -5,6 +5,7 @@ public import NavierStokes.ActualCyclePreservation
 public import NavierStokes.ActualCurrentWaveSupport
 public import NavierStokes.ActualParticularPotentialCoherence
 public import NavierStokes.CurrentParticularPhysicalCoherence
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

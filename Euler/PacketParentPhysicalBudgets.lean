@@ -3,6 +3,7 @@ public import Euler.PacketParentLabelBudgets
 public import Euler.PacketParentJoinedBudget
 public import Euler.PacketParentForwardBudget
 public import Euler.PacketSourcePropagator
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

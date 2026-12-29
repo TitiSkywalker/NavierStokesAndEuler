@@ -3,6 +3,7 @@ public import NavierStokes.ActualCycleParameters
 public import NavierStokes.ActualCarrierTransport
 public import NavierStokes.ActualCoreSupport
 public import NavierStokes.ActualWaveRegularityData
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

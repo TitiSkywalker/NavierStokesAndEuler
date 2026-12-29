@@ -5,6 +5,7 @@ public import Euler.ComparatorUniformSpatialJets
 public import Euler.DivCurlTensorRecovery
 public import Euler.CompactVorticityTimeUpgrade
 public import Euler.CompactProjectedEulerLaw
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

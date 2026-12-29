@@ -4,6 +4,7 @@ public import Euler.SmoothTimeFieldLinear
 public import Euler.SmoothFlowTimeGevrey
 public import Euler.SmoothFlowVolume
 public import Euler.SmoothFlowAcceleration
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

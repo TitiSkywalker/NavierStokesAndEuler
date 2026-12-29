@@ -2,6 +2,7 @@ module
 public import Euler.TransverseEndpointCoordinates
 public import Euler.TransverseGeneratorDifference
 public import Euler.TimeH1GeneratorBounds
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

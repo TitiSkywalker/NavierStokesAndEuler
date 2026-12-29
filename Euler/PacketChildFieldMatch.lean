@@ -5,6 +5,7 @@ public import Euler.ParentParticleInverse
 public import Euler.ParentPacketHistoryLowBounds
 public import Euler.PacketExactShearError
 public import Euler.PacketExactPressureError
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

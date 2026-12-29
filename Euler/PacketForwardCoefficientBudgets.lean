@@ -3,6 +3,7 @@ public import Euler.PacketCorrectionCoefficientBudget
 public import Euler.PacketSourceCoefficientBudget
 public import Euler.TransversePacketForwardBudget
 public import Euler.TransversePacketNormalBudget
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

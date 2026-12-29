@@ -1,6 +1,7 @@
 module
 public import Euler.SourceCylinderRegularity
 public import Euler.SourceNormalCoefficient
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -3,6 +3,7 @@ public import NavierStokes.FourierAlias
 public import NavierStokes.WeightedRadialPrimitive
 public import NavierStokes.RadialPullback
 public import NavierStokes.SmoothFamilyTorusInverse
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -3,6 +3,7 @@ public import NavierStokes.ActualInitialization
 public import NavierStokes.ActualParticularStageControls
 public import NavierStokes.ActualSignedStageControls
 public import NavierStokes.ActualCycleGeometry
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

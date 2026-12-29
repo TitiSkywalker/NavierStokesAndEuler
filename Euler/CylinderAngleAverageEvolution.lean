@@ -3,6 +3,7 @@ public import Euler.CylinderAngleAverage
 public import Euler.LpCylinderCoefficientTime
 public import Euler.LinearDuhamelNaturality
 public import Euler.LinearDuhamelOperator
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

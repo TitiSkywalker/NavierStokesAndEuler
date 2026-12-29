@@ -3,6 +3,7 @@ public import NavierStokes.EndpointCoordinates
 public import NavierStokes.ModulatedExterior
 public import NavierStokes.FinalSlowBase
 public import NavierStokes.JointResidualLimits
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

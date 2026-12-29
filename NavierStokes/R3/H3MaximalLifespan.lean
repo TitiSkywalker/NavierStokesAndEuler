@@ -3,6 +3,7 @@ public import NavierStokes.R3.H3CandidateStrong
 public import NavierStokes.R3.H3CandidateUniqueness
 public import NavierStokes.R3.H3Blowup
 public import NavierStokes.R3.Theorem
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

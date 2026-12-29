@@ -6,6 +6,7 @@ public import NavierStokes.R3.WeakTimeContinuity
 public import NavierStokes.R3.TemporalTestUniqueness
 public import NavierStokes.R3.HarmonicTestFunctionals
 public import NavierStokes.R3.RieszTestOperators
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

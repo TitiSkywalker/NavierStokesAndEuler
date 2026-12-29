@@ -3,6 +3,7 @@ public import Euler.TransversePacketPrimaryEquation
 public import Euler.TransversePacketPrimaryParity
 public import Euler.PacketCylinderFieldSupport
 public import Euler.PacketCylinderTimeParity
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -3,6 +3,7 @@ public import Euler.PacketInfiniteConstruction
 public import Euler.PacketStageInitialLimit
 public import Euler.PacketStageLocalExistence
 public import Euler.OrdinaryEulerLifespan
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

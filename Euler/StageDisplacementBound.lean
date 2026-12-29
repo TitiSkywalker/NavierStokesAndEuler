@@ -1,6 +1,7 @@
 module
 public import Mathlib.Analysis.Normed.Group.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Order
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

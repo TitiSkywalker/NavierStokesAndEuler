@@ -67,6 +67,7 @@ import all Mathlib.Data.Num.Bitwise
 import all Mathlib.Data.PFun
 import all Mathlib.Data.PNat.Prime
 import all Mathlib.Data.Semiquot
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

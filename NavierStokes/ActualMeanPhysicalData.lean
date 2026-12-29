@@ -5,6 +5,7 @@ public import NavierStokes.CycleStateCoherence
 public import NavierStokes.ActualMeanPotentialRealization
 public import NavierStokes.PhysicalStageBounds
 public import NavierStokes.LocalMeanPhysicalBounds
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

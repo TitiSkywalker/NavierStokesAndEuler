@@ -4,6 +4,7 @@ public import NavierStokes.ParametricRephase
 public import NavierStokes.SimilarityProfile
 public import NavierStokes.OutgoingDilation
 public import NavierStokes.HeatedOutgoing
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

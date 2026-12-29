@@ -2,6 +2,7 @@ module
 public import Euler.TimeH1Reconstruction
 public import Euler.ParameterSobolevProductGevrey
 public import Euler.ParameterSobolevPair
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

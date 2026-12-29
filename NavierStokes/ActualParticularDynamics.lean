@@ -3,6 +3,7 @@ public import NavierStokes.ActualParticularStageControls
 public import NavierStokes.ActualSignedDynamics
 public import NavierStokes.ClosedNativeWaveIdentities
 public import NavierStokes.ModeSolenoidalReindex
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

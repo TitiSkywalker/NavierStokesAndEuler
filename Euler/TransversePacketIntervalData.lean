@@ -1,6 +1,7 @@
 module
 public import Euler.TransversePacketHistoryData
 public import Euler.SmoothCoefficientTimeRestriction
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

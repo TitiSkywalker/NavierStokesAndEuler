@@ -3,6 +3,7 @@ public import Euler.MeanCylinderSolenoidal
 public import Euler.MeanPacketCylinderFields
 public import Euler.CylinderTerminalAmplitude
 public import Euler.SmoothL2Gevrey
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

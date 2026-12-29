@@ -3,6 +3,7 @@ public import Euler.PacketForwardInitializedPressure
 public import Euler.PacketForwardInitializedCorrectionData
 public import Euler.PacketCoordinateSobolev
 public import Euler.AllOrderDriftEquation
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

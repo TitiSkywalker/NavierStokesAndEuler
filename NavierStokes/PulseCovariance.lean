@@ -3,6 +3,7 @@ public import NavierStokes.SmoothCovariance
 public import NavierStokes.FlatCovariance
 public import NavierStokes.GaussianEnvelope
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

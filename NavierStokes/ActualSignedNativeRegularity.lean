@@ -4,6 +4,7 @@ public import NavierStokes.ActualSignedPhysicalBinding
 public import NavierStokes.FlatDyadicExtension
 public import NavierStokes.ActualSignedUnmaskedBounds
 public import NavierStokes.ActualSignedUnmaskedBinding
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

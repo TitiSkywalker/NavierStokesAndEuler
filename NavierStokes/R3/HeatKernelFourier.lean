@@ -3,6 +3,7 @@ public import NavierStokes.R3.HeatKernel
 public import NavierStokes.R3.GaussianMoments
 public import NavierStokes.R3.RieszTestOperators
 public import NavierStokes.R3.RieszHeatRepresentation
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -3,6 +3,7 @@ public import Euler.TransversePacketHistory
 public import Euler.CylinderEndpointEquation
 public import Euler.CylinderEndpointRegularity
 public import Euler.CylinderEndpointSupport
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -3,6 +3,7 @@ public import Euler.PacketInitializedRemainder
 public import Euler.PacketInitialPhysical
 public import Euler.PacketInitialSupport
 public import Euler.PacketSourceInitialMean
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

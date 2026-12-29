@@ -2,6 +2,7 @@ module
 public import Euler.MeanSolenoidalReflection
 public import Euler.MeanTimeTranslation
 public import Euler.TimeH1ReconstructionNaturality
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

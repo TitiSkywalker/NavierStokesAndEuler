@@ -2,6 +2,7 @@ module
 public import Euler.ParentParticleInverse
 public import Euler.ParentPacketJoinedInput
 public import Euler.PacketInitializedChildBounds
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

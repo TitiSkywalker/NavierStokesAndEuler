@@ -3,6 +3,7 @@ public import Euler.WeakTimeContinuity
 public import Euler.CurlTimeDerivative
 public import Euler.CompactPressurePairing
 public import Euler.LpSmoothField
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -3,6 +3,7 @@ public import NavierStokes.ActualPhaseJetBounds
 public import NavierStokes.ParticularPaddedBackground
 public import NavierStokes.LocalPhysicalCopyBounds
 public import NavierStokes.ActualParticularStageControls
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

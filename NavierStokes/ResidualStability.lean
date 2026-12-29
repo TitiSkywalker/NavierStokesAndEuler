@@ -4,6 +4,7 @@ public import NavierStokes.ResidualRegularity
 public import NavierStokes.SpatialCurl
 public import NavierStokes.JetBounds
 public import NavierStokes.Flatness
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

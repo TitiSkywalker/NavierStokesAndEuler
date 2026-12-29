@@ -2,6 +2,7 @@ module
 public import Euler.InitialH1OperatorProduct
 public import Euler.TransverseEndpointUniqueness
 public import Euler.TransverseFixedSpaceInverse
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -2,6 +2,7 @@ module
 public import NavierStokes.EntranceAlignedBase
 public import NavierStokes.ModulatedExterior
 public import NavierStokes.AlignedProfileSpectralCone
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

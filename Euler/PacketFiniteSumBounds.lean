@@ -3,6 +3,7 @@ public import Euler.PacketFiniteFieldAlgebra
 public import Euler.PacketCylinderBoundTransfer
 public import Euler.PacketCylinderHighPartBounds
 public import Euler.PacketTailBound
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

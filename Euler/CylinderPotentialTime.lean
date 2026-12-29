@@ -2,6 +2,7 @@ module
 public import Euler.CylinderPotentialPath
 public import Euler.LpCylinderFullTime
 public import Euler.PacketCurlTime
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

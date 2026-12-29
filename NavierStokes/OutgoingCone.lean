@@ -4,6 +4,7 @@ public import NavierStokes.ShapedWaitBounds
 public import NavierStokes.PulseCone
 public import NavierStokes.TailCone
 public import NavierStokes.OutgoingProfile
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

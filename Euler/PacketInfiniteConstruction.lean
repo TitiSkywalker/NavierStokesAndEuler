@@ -3,6 +3,7 @@ public import Euler.BaseInductionStage
 public import Euler.PacketForwardSuccessor
 public import Euler.PacketJoinedSuccessor
 public import Euler.PacketStageGrowth
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

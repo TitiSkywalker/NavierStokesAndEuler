@@ -2,6 +2,7 @@ module
 public import Euler.PacketPressureRemainder
 public import Euler.PacketInitializedRemainder
 public import Euler.PacketPressureFastHessian
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

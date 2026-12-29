@@ -3,6 +3,7 @@ public import Euler.TransversePacketForwardNorms
 public import Euler.TransversePacketNormalBudget
 public import Euler.TransversePacketCorrectorBounds
 public import Euler.TransversePacketPressureGradientBounds
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

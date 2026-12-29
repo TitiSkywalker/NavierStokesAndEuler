@@ -2,6 +2,7 @@ module
 public import Euler.PacketSourceScaleFromCosts
 public import Euler.PacketPressureSeries
 public import Euler.PacketUniformFrequencyScales
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

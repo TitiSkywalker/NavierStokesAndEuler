@@ -66,6 +66,7 @@ import all Aesop.Saturate
 import all Aesop.Script.StructureDynamic
 import all Aesop.Script.StructureStatic
 import all Aesop.Search.ExpandSafePrefix
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

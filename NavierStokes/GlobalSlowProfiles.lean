@@ -4,6 +4,7 @@ public import NavierStokes.PositiveOrderMoments
 public import NavierStokes.TransportPrimitive
 public import NavierStokes.SlowStressSupport
 public import NavierStokes.SlowResidualMatching
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

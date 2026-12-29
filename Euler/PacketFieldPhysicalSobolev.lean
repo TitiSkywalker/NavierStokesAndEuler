@@ -2,6 +2,7 @@ module
 public import Euler.PacketFieldGraphBounds
 public import Euler.FieldTowerPhysicalL2
 public import Euler.PhysicalL2Scaling
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

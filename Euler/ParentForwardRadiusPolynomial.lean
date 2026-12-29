@@ -3,6 +3,7 @@ public import Euler.ParentInitializedRadiusPolynomial
 public import Euler.PacketForwardRadiusPolynomial
 public import Euler.ParentForwardGeometryInput
 public import Euler.PacketForwardCoefficientBudgets
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

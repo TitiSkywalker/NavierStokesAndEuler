@@ -1,6 +1,7 @@
 module
 public import NavierStokes.R3.HeatKernel
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

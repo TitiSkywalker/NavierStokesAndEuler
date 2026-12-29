@@ -4,6 +4,7 @@ public import Euler.TimeLpAccelerationSobolev
 public import Euler.TimeH1SobolevReconstruction
 public import Euler.ContinuousAccelerationSobolev
 public import Euler.MeanPathLpBlocks
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -5,6 +5,7 @@ public import NavierStokes.WeightedODEJets
 public import NavierStokes.PulseCovariance
 public import NavierStokes.PhaseEstimates
 public import NavierStokes.JointODE
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

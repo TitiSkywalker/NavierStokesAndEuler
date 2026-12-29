@@ -2,6 +2,7 @@ module
 public import NavierStokes.R3.ComparisonSetup
 public import NavierStokes.R3.CompactEnergy
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

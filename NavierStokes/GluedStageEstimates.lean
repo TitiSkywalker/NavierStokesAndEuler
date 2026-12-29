@@ -4,6 +4,7 @@ public import NavierStokes.ActualValidBandWaves
 public import NavierStokes.InitialPhysicalData
 public import NavierStokes.CurrentParticularLabelBounds
 public import NavierStokes.ActualCurrentParticularBounds
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

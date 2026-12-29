@@ -4,6 +4,7 @@ public import NavierStokes.R3.FourierSobolevWeights
 public import NavierStokes.R3.HilbertFunctionalExtension
 public import NavierStokes.R3.WeakFourierUniqueness
 public import NavierStokes.R3.SchwartzCompactApproximation
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

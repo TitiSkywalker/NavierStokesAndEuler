@@ -4,6 +4,7 @@ public import Euler.CylinderAngleAverageRepresentative
 public import Euler.CylinderScalarPrimitive
 public import Euler.CylinderSmoothOrbit
 public import Euler.CylinderFieldReflection
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

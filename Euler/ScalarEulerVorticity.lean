@@ -3,6 +3,7 @@ public import Euler.ClassicalBridge
 public import Euler.CurlTimeDerivative
 public import Euler.CurlTransportAlgebra
 public import Euler.VorticityTransport
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

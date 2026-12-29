@@ -3,6 +3,7 @@ public import Euler.EulerC1Limsup
 public import Euler.OrdinaryEulerBKM
 public import Euler.OrdinaryEulerClassicalClass
 public import Euler.OrdinaryEulerNontriviality
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

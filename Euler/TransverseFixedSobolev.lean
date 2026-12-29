@@ -3,6 +3,7 @@ public import Euler.TransverseGevreyInverse
 public import Euler.FixedEvolutionRegularity
 public import Euler.ParameterSobolevTensorInverse
 public import Euler.ParameterSobolevProductGevrey
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -4,6 +4,7 @@ public import Euler.PacketStagePhysicalBounds
 public import Euler.ParentGeometryForwardChoice
 public import Euler.PacketInitialInput
 public import Euler.ParentForwardNormalParameters
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

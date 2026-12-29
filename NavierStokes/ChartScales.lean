@@ -2,6 +2,7 @@ module
 public import NavierStokes.SlotColoring
 public import NavierStokes.Scaling
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

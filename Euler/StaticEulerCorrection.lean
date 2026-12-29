@@ -2,6 +2,7 @@ module
 public import Euler.StaticCylinderField
 public import Euler.SmallCorrectionBudget
 public import Euler.SmallCorrectionResidual
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

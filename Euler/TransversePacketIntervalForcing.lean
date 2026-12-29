@@ -2,6 +2,7 @@ module
 public import Euler.TransversePacketIntervalData
 public import Euler.TransversePacketHistory
 public import Euler.CylinderTimePrecomposition
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

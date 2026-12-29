@@ -2,6 +2,7 @@ module
 public import Euler.InitialTimePrimitive
 public import Euler.TransverseGramPath
 public import Euler.TimeH1FieldProduct
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

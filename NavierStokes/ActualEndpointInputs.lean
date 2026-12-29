@@ -2,6 +2,7 @@ module
 public import NavierStokes.OffplaneJetExtensions
 public import NavierStokes.ActualMeanStageData
 public import NavierStokes.ActualStageEstimates
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

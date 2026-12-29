@@ -2,6 +2,7 @@ module
 public import Euler.ParentInitializedUniformCosts
 public import Euler.PacketGeometryInitialAmplitude
 public import Euler.PacketInitialPolynomialBounds
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

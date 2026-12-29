@@ -2,6 +2,7 @@ module
 public import Euler.TransverseFixedSpaceInverse
 public import Euler.TimeLpCoefficientMap
 public import Euler.HilbertCoerciveParameter
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

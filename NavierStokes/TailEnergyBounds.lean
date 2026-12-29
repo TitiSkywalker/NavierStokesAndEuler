@@ -3,6 +3,7 @@ public import NavierStokes.OutgoingTail
 public import NavierStokes.ParametricRephase
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

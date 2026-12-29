@@ -2,6 +2,7 @@ module
 public import Euler.TimeH1PointwiseBounds
 public import Euler.TimeWeakDerivative
 public import Euler.TimeLpCoefficientGevrey
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

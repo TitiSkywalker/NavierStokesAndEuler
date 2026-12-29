@@ -4,6 +4,7 @@ public import NavierStokes.StateReindex
 public import NavierStokes.UniformPrimaryWeights
 public import NavierStokes.HarmonicWaveInteraction
 public import NavierStokes.PeriodizedWaveBounds
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

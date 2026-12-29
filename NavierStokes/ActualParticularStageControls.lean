@@ -6,6 +6,7 @@ public import NavierStokes.ActualCarrierTransportBase
 public import NavierStokes.ScalarParticularSupport
 public import NavierStokes.NativeCutoffJets
 public import NavierStokes.ParticularPaddedBackground
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

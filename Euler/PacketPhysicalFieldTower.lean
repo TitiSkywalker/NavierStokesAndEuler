@@ -2,6 +2,7 @@ module
 public import Euler.FieldTowerAlgebra
 public import Euler.FlowL2Transport
 public import Euler.PacketSourceCorrectionCoefficients
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

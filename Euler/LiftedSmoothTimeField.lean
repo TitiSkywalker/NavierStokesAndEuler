@@ -2,6 +2,7 @@ module
 public import Euler.SmoothTimeFieldLinear
 public import Euler.LiftedTransportTrace
 public import Euler.PacketNormalDriftBounds
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

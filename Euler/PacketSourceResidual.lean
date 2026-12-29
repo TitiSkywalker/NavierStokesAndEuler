@@ -2,6 +2,7 @@ module
 public import Euler.PacketSourceRegularity
 public import Euler.PacketSourceEquations
 public import Euler.PacketRecursiveResidual
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

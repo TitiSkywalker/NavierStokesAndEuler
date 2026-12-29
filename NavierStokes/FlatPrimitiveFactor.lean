@@ -5,6 +5,7 @@ public import NavierStokes.SmoothParameterIntegral
 public import Mathlib.MeasureTheory.Function.Jacobian
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.MeasureTheory.Integral.ExpDecay
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -2,6 +2,7 @@ module
 public import Euler.CylinderGraphGevrey
 public import Euler.PhysicalL2Scaling
 public import Euler.SmoothL2Gevrey
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

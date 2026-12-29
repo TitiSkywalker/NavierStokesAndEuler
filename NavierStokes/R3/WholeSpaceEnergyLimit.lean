@@ -3,6 +3,7 @@ public import NavierStokes.R3.ComparisonCutoffs
 public import NavierStokes.R3.ComparisonFiniteEnergy
 public import NavierStokes.R3.ComparisonGronwall
 public import NavierStokes.R3.LocalizedDifferenceEnergy
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

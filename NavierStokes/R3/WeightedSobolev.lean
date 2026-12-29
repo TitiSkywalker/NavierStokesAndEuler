@@ -4,6 +4,7 @@ public import NavierStokes.R3.LpNormTools
 public import NavierStokes.R3.GradientOperator
 public import NavierStokes.R3.WeightedInterpolation
 public import Mathlib.Analysis.FunctionalSpaces.SobolevInequality
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

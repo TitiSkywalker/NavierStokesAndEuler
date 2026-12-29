@@ -3,6 +3,7 @@ public import Euler.EnergyWordCoordinates
 public import Euler.GevreyMetricEstimate
 public import Euler.RegularizedMetricPaths
 public import Euler.SobolevWordValueIdentity
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -3,6 +3,7 @@ public import NavierStokes.ProfileHistories
 public import NavierStokes.SimilarityProfile
 public import NavierStokes.SlowDivergence
 public import NavierStokes.SlowExpansionResidual
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

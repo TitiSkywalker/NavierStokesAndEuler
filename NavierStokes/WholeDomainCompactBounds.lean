@@ -2,6 +2,7 @@ module
 public import NavierStokes.JointResidualLimits
 public import NavierStokes.DiagonalResidual
 public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

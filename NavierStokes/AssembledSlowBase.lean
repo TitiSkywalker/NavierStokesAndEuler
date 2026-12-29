@@ -7,6 +7,7 @@ public import NavierStokes.ReservedPatches
 public import NavierStokes.NominalProfile
 public import NavierStokes.ActualSlowAxis
 public import NavierStokes.NaturalCoefficientBridge
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

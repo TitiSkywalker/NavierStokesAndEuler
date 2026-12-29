@@ -2,6 +2,7 @@ module
 public import Euler.TerminalLayerRamp
 public import Euler.TimeH1PointwiseBounds
 public import Euler.TimeH1OperatorProduct
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

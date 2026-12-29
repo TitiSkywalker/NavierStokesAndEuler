@@ -3,6 +3,7 @@ public import Euler.PacketInductionScaleBounds
 public import Euler.ParentStageHorizon
 public import Euler.ParentStageDirection
 public import Euler.BaseFirstPacketFrame
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

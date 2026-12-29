@@ -2,6 +2,7 @@ module
 public import NavierStokes.ActualCurrentParticularPhysical
 public import NavierStokes.ResidualPolarGraph
 public import NavierStokes.CurrentPhysicalChartJets
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

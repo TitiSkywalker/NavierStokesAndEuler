@@ -2,6 +2,7 @@ module
 public import Euler.PacketInitializedAllOrderBudget
 public import Euler.PacketInitializedRadius
 public import Euler.PacketJoinedCoefficientBudgets
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

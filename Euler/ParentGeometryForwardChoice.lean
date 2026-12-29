@@ -3,6 +3,7 @@ public import Euler.ParentUniformForwardChild
 public import Euler.ParentInitializedState
 public import Euler.PacketForwardChildLowBounds
 public import Euler.ParentForwardUniformCosts
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

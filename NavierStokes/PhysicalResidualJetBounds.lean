@@ -4,6 +4,7 @@ public import NavierStokes.PhysicalResidualTZ
 public import NavierStokes.UniformHarmonicInteraction
 public import NavierStokes.AnnularEndpoint
 public import NavierStokes.ResidualPolarGraph
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

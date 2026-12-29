@@ -3,6 +3,7 @@ public import Euler.ParentEulerSobolevChild
 public import Euler.ParentEulerParity
 public import Euler.ParentEulerEndpoints
 public import Euler.ParentPacketCorrectionParity
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

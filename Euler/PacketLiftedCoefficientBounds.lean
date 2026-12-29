@@ -3,6 +3,7 @@ public import Euler.PacketLiftedCoefficient
 public import Euler.LiftedSmoothTimeFieldBounds
 public import Euler.PacketFieldJetLp
 public import Euler.CylinderJetLpAlgebra
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

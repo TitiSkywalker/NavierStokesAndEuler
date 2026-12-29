@@ -2,6 +2,7 @@ module
 public import Euler.PacketPotentialMultiplier
 public import Euler.PacketPiolaPair
 public import Euler.AnglePrimitiveSpatialRegularity
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

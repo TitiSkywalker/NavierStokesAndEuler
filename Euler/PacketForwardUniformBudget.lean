@@ -2,6 +2,7 @@ module
 public import Euler.PacketForwardUniformCosts
 public import Euler.PacketForwardInitializedAllOrderBudget
 public import Euler.PacketInitializedUniformBounds
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

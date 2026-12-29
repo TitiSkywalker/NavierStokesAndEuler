@@ -9,6 +9,7 @@ public import NavierStokes.TransitionRamp
 public import NavierStokes.HeatedOutgoing
 public import NavierStokes.ActivationContinuation
 public import NavierStokes.ExtendedHeatedOutgoing
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -4,6 +4,7 @@ public import NavierStokes.ActualSignedStageControls
 public import NavierStokes.ActualReferenceRebase
 public import NavierStokes.TorusMeanRequestRebase
 public import NavierStokes.ActualCycleParameters
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

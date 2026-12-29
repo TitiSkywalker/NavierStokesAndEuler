@@ -2,6 +2,7 @@ module
 public import NavierStokes.CorrectionState
 public import NavierStokes.WaveInteractionBounds
 public import NavierStokes.HarmonicResidual
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

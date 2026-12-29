@@ -3,6 +3,7 @@ public import NavierStokes.OutgoingTail
 public import NavierStokes.TailEnergyBounds
 public import NavierStokes.PressureDatum
 public import NavierStokes.NaturalProfile
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

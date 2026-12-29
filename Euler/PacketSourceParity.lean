@@ -2,6 +2,7 @@ module
 public import Euler.PacketSourceProfiles
 public import Euler.PacketProfilesParity
 public import Euler.PacketPrimaryParity
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -2,6 +2,7 @@ module
 public import Euler.PacketSourceUniformEnvelope
 public import Euler.ParentPacketGeometryInput
 public import Euler.ParentForwardRadiusPolynomial
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false

@@ -3,6 +3,7 @@ public import Euler.ParentPacketHistoryPolynomial
 public import Euler.PacketGeometryLowBounds
 public import Euler.PacketForwardGeometryLowBounds
 public import Euler.PacketGeometryProfileEnvelope
+set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false
