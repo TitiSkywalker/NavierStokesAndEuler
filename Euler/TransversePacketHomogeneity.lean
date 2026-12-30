@@ -6,6 +6,31 @@ set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false
+
+noncomputable local instance _root_.EulerLiftedGradientSpace.instShortcutSMulLiftL2_Euler_TransversePacketHomogeneity (period : ℝ) [Fact (0 < period)] : SMul ℝ ↥(EulerLiftedGradientSpace.LiftL2 period) := inferInstance
+
+
+noncomputable local instance _root_.EulerLpCylinderPaths.instShortcutSMulSupported_Euler_TransversePacketHomogeneity (period : ℝ) [Fact (0 < period)] (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V] (S : Set EulerSmoothLimit.Space) (hS : MeasurableSet S) : SMul ℝ ↥(EulerLpCylinderPaths.Supported period V S hS) := inferInstance
+
+
+noncomputable local instance _root_.instShortcutHSMulContinuousMapClosedd4103e_Euler_TransversePacketHomogeneity {P : ℝ} [Fact (0 < P)] (U : Type*) [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U] {D : EulerTransversePacketProvider.Data U} : HSMul ℝ C(↑(Set.Icc 0 D.T), ↥(EulerLpCylinderTranslation.CylinderL2 P EulerSmoothLimit.Space))
+  C(↑(Set.Icc 0 D.T), ↥(EulerLpCylinderTranslation.CylinderL2 P EulerSmoothLimit.Space)) := inferInstance
+
+
+noncomputable local instance _root_.instShortcutSMulContinuousMapClosed7fc834_Euler_TransversePacketHomogeneity {P : ℝ} [Fact (0 < P)] (U : Type*) [NormedAddCommGroup U] [InnerProductSpace ℝ U] {D : EulerTransversePacketProvider.Data U} : SMul ℝ C(↑(Set.Icc 0 D.T), ↥(EulerLpCylinderTranslation.CylinderL2 P EulerSmoothLimit.Space)) := inferInstance
+
+
+noncomputable local instance _root_.instShortcutSMulCylinderL2Closed3a594a_Euler_TransversePacketHomogeneity {P : ℝ} [Fact (0 < P)] : SMul ℝ ↥(EulerLpCylinderTranslation.CylinderL2 P EulerSmoothLimit.Space) := inferInstance
+
+
+noncomputable local instance _root_.instShortcutHSMulCylinderL2Closed752b1d_Euler_TransversePacketHomogeneity {P : ℝ} [Fact (0 < P)] (U : Type*) [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U] : HSMul ℝ ↥(EulerLpCylinderTranslation.CylinderL2 P U) ↥(EulerLpCylinderTranslation.CylinderL2 P U) := inferInstance
+
+
+noncomputable local instance _root_.instShortcutDistribSMulContinuousMapClosedb97485_Euler_TransversePacketHomogeneity {P : ℝ} [Fact (0 < P)] (U : Type*) [NormedAddCommGroup U] [InnerProductSpace ℝ U] {D : EulerTransversePacketProvider.Data U} : DistribSMul ℝ C(↑(Set.Icc 0 D.T), ↥(EulerLpCylinderTranslation.CylinderL2 P EulerSmoothLimit.Space)) := inferInstance
+
+
+noncomputable local instance _root_.instShortcutSMulTimeLpClosede15d95_Euler_TransversePacketHomogeneity {P : ℝ} [Fact (0 < P)] (U : Type*) [NormedAddCommGroup U] [InnerProductSpace ℝ U] [CompleteSpace U] {D : EulerTransversePacketProvider.Data U} : SMul ℝ ↥(EulerTimeLp.TimeLp D.T ↥(EulerLpCylinderTranslation.CylinderL2 P EulerSmoothLimit.Space)) := inferInstance
+
 @[expose] public section
 
 /-!

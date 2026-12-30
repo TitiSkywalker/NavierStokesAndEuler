@@ -6,6 +6,27 @@ set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false
+
+noncomputable local instance _root_.instShortcutSeminormedAddCommGroupContinuousLinearMapClosedd04b4_Euler_MeanFixedCoefficientRegularity : SeminormedAddCommGroup (↥EulerMeanSolenoidal.solenoidalSpace →L[ℝ] ↥EulerMeanSolenoidal.L2) := inferInstance
+
+
+noncomputable local instance _root_.EulerMeanSolenoidal.instShortcutNormedSpaceSolenoidalSpace_Euler_MeanFixedCoefficientRegularity : NormedSpace ℝ ↥EulerMeanSolenoidal.solenoidalSpace := inferInstance
+
+
+noncomputable local instance _root_.instShortcutModuleContinuousMapClosed821a94_Euler_MeanFixedCoefficientRegularity (T : ℝ) : Module ℝ C(↑(Set.Icc 0 T), ↥EulerMeanSolenoidal.L2 →L[ℝ] ↥EulerMeanSolenoidal.L2) := inferInstance
+
+
+noncomputable local instance _root_.instShortcutModuleContinuousLinearMapClosed656195_Euler_MeanFixedCoefficientRegularity : Module ℝ (↥EulerMeanSolenoidal.L2 →L[ℝ] ↥EulerMeanSolenoidal.L2) := inferInstance
+
+
+noncomputable local instance _root_.instShortcutHSMulContinuousLinearMapClosedf60b16_Euler_MeanFixedCoefficientRegularity : HSMul ℝ (↥EulerMeanSolenoidal.L2 →L[ℝ] ↥EulerMeanSolenoidal.L2) (↥EulerMeanSolenoidal.L2 →L[ℝ] ↥EulerMeanSolenoidal.L2) := inferInstance
+
+
+noncomputable local instance _root_.instShortcutAddCommMonoidContinuousMapClosed5e4f3f_Euler_MeanFixedCoefficientRegularity (T : ℝ) : AddCommMonoid C(↑(Set.Icc 0 T), ↥EulerMeanSolenoidal.L2 →L[ℝ] ↥EulerMeanSolenoidal.L2) := inferInstance
+
+
+noncomputable local instance _root_.instShortcutDistribSMulContinuousLinearMapCloseda7613f_Euler_MeanFixedCoefficientRegularity : DistribSMul ℝ (↥EulerMeanSolenoidal.L2 →L[ℝ] ↥EulerMeanSolenoidal.L2) := inferInstance
+
 @[expose] public section
 
 /-!
@@ -49,6 +70,9 @@ def framePathRestriction (T : ℝ) :
 @[simp] theorem framePathRestriction_apply (T : ℝ) (F : C(Icc (0 : ℝ) T, L2 →L[ℝ] L2)) :
     framePathRestriction T F = solenoidalFrame T F := rfl
 
+
+local instance _root_.instShortcutSeminormedAddCommGroupContinuousMapClosed518c7b_Euler_MeanFixedCoefficientRegularity (T : ℝ) : SeminormedAddCommGroup C(↑(Set.Icc 0 T), ↥EulerMeanSolenoidal.solenoidalSpace →L[ℝ] ↥EulerMeanSolenoidal.L2) := inferInstance
+
 /-- Solenoidal frame restriction is a norm contraction. -/
 theorem framePathRestriction_norm (T : ℝ) : ‖framePathRestriction T‖ ≤ 1 := by
   apply opNorm_le_bound _ zero_le_one
@@ -75,6 +99,9 @@ theorem contDiff_fixedMeanDerivative (hF : ContDiff ℝ n F) (hF₁ : ContDiff �
   contDiff_productDerivative T hT (fun p => solenoidalFrame T (F p))
     (fun p => solenoidalFrame T (F₁ p)) (contDiff_solenoidalFrame T F hF)
     (contDiff_solenoidalFrame T F₁ hF₁)
+
+
+local instance _root_.instShortcutNormedSpaceTimeLpClosed33180b_Euler_MeanFixedCoefficientRegularity (T : ℝ) : NormedSpace ℝ ↥(EulerTimeLp.TimeLp T ↥EulerMeanSolenoidal.solenoidalSpace) := inferInstance
 
 /-- The genuine displacement primitive map inherits parameter regularity. -/
 theorem contDiff_fixedMeanPrimitive (hF : ContDiff ℝ n F) (hF₁ : ContDiff ℝ n F₁) :

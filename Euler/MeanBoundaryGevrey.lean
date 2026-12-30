@@ -4,6 +4,12 @@ set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false
+
+noncomputable local instance _root_.instShortcutNormedSpaceContinuousLinearMapClosed65a756_Euler_MeanBoundaryGevrey : NormedSpace ℝ (↥EulerMeanGradientTest.homogeneousSpace →L[ℝ] ↥EulerMeanSolenoidal.L2) := inferInstance
+
+
+noncomputable local instance _root_.instShortcutNormedAddCommGroupContinuousLinearMapClosed93391b_Euler_MeanBoundaryGevrey : NormedAddCommGroup (↥EulerMeanGradientTest.homogeneousSpace →L[ℝ] ↥EulerMeanSolenoidal.L2) := inferInstance
+
 @[expose] public section
 
 /-! Factorial bounds for actual spatial derivatives of the localized Newtonian operator family. -/

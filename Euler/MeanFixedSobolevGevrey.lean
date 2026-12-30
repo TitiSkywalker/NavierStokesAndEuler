@@ -7,6 +7,9 @@ set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false
+
+noncomputable local instance _root_.instShortcutNormedSpaceContinuousMapClosede7f49a_Euler_MeanFixedSobolevGevrey (T : ℝ) : NormedSpace ℝ C(↑(Set.Icc 0 T), ↥EulerMeanSolenoidal.L2 →L[ℝ] ↥EulerMeanSolenoidal.L2) := inferInstance
+
 @[expose] public section
 
 /-!
@@ -47,6 +50,50 @@ def operatorBlockAmplitude (ι : Type*) [Fintype ι] (q : ℕ)
 def forcingBlockAmplitude (ι : Type*) [Fintype ι] (q : ℕ)
     (T Rc CF CF₁ Cf : ℝ) : ℝ :=
   3*sobolevCoefficientAmplitude ι q Rc (T*(T*CF₁+CF))*Cf
+
+
+local instance _root_.instShortcutNormedSpaceTimeLpClosed33180b_Euler_MeanFixedSobolevGevrey (T : Real) : NormedSpace Real
+  (Subtype
+    fun
+      (x :
+        MeasureTheory.AEEqFun Real
+          (Subtype
+            fun
+              (x :
+                Subtype
+                  fun
+                    (x :
+                      MeasureTheory.AEEqFun EulerSmoothLimit.Space EulerSmoothLimit.Space
+                        MeasureTheory.MeasureSpace.volume) =>
+                  Membership.mem EulerMeanSolenoidal.L2 x) =>
+            Membership.mem EulerMeanSolenoidal.solenoidalSpace x)
+          (EulerTimeLp.timeMeasure T)) =>
+    Membership.mem (γ :=
+      AddSubgroup
+        (MeasureTheory.AEEqFun Real
+          (Subtype
+            fun
+              (x :
+                Subtype
+                  fun
+                    (x :
+                      MeasureTheory.AEEqFun EulerSmoothLimit.Space EulerSmoothLimit.Space
+                        MeasureTheory.MeasureSpace.volume) =>
+                  Membership.mem EulerMeanSolenoidal.L2 x) =>
+            Membership.mem EulerMeanSolenoidal.solenoidalSpace x)
+          (EulerTimeLp.timeMeasure T)))
+      (EulerTimeLp.TimeLp T
+        (Subtype
+          fun
+            (x :
+              Subtype
+                fun
+                  (x :
+                    MeasureTheory.AEEqFun EulerSmoothLimit.Space EulerSmoothLimit.Space
+                      MeasureTheory.MeasureSpace.volume) =>
+                Membership.mem EulerMeanSolenoidal.L2 x) =>
+          Membership.mem EulerMeanSolenoidal.solenoidalSpace x))
+      x) := inferInstance
 
 /-- Actual derivatives of the force-pullback operator, before applying it to
 any forcing. No forcing derivative is converted to a tensor norm. -/

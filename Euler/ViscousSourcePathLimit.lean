@@ -6,6 +6,18 @@ set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false
+
+local instance _root_.EulerCylinderSobolevSpace.instShortcutContinuousAddSobolevSpace_Euler_ViscousSourcePathLimit (period : ℝ) [Fact (0 < period)] (q : ℕ) : ContinuousAdd ↥(EulerCylinderSobolevSpace.SobolevSpace period q) := inferInstance
+
+
+noncomputable local instance _root_.EulerCylinderSobolevSpace.instShortcutAddCommMonoidSobolevSpace_Euler_ViscousSourcePathLimit (period : ℝ) [Fact (0 < period)] (q : ℕ) : AddCommMonoid ↥(EulerCylinderSobolevSpace.SobolevSpace period q) := inferInstance
+
+
+noncomputable local instance _root_.instShortcutAddCommMonoidContinuousMapClosedebe6a8_Euler_ViscousSourcePathLimit (period : ℝ) [Fact (0 < period)] {q : ℕ} (T : ℝ) : AddCommMonoid C(↑(Set.Icc 0 T), ↥(EulerCylinderSobolevSpace.SobolevSpace period q)) := inferInstance
+
+
+local instance _root_.EulerCylinderSobolevSpace.instShortcutContinuousConstSMulSobolevSpace_Euler_ViscousSourcePathLimit (period : ℝ) [Fact (0 < period)] (q : ℕ) : ContinuousConstSMul ℝ ↥(EulerCylinderSobolevSpace.SobolevSpace period q) := inferInstance
+
 @[expose] public section
 
 /-! Strong convergence of the actual nonlinear and viscous right-hand sides. -/

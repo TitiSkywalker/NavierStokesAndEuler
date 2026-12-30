@@ -5,6 +5,17 @@ set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false
+
+local instance _root_.EulerSmoothLimit.instShortcutContinuousAddSpace_Euler_SourcePotentialCoefficient : ContinuousAdd EulerSmoothLimit.Space := inferInstance
+
+
+local instance _root_.EulerSmoothLimit.instShortcutAddCommMonoidSpace_Euler_SourcePotentialCoefficient : AddCommMonoid EulerSmoothLimit.Space := inferInstance
+
+
+noncomputable local instance _root_.instShortcutAddCommMonoidBoundedContinuousFunctionClosed28adfb_Euler_SourcePotentialCoefficient : AddCommMonoid.{0}
+  (BoundedContinuousFunction.{0, 0} EulerSmoothLimit.Space
+    (ContinuousLinearMap.{0, 0, 0, 0} (RingHom.id.{0} ℝ) EulerSmoothLimit.Space EulerSmoothLimit.Space)) := inferInstance
+
 @[expose] public section
 
 /-! The literal vector-potential multiplier inherits the source normal coefficient bounds. -/
@@ -29,7 +40,19 @@ private local instance : NormedSpace ℝ PotentialField := inferInstance
 private local instance : NormedAddCommGroup C(K,NormalField) := inferInstance
 private local instance : NormedSpace ℝ C(K,NormalField) := inferInstance
 private local instance : NormedAddCommGroup C(K,PotentialField) := inferInstance
+
+local instance _root_.instShortcutNormedSpaceContinuousMapClosed7b2aa9_Euler_SourcePotentialCoefficient (K : Type*) [TopologicalSpace K] [CompactSpace K] : NormedSpace ℝ C(K, EulerSourcePotentialCoefficient.PotentialField) := inferInstance
+
 private local instance : NormedSpace ℝ C(K,PotentialField) := inferInstance
+
+
+local instance _root_.instShortcutAddCommMonoidContinuousMapClosed92d1ed_Euler_SourcePotentialCoefficient (K : Type*) [TopologicalSpace K] : AddCommMonoid C(K, EulerSourcePotentialCoefficient.PotentialField) := inferInstance
+
+
+local instance _root_.instShortcutContinuousAddBoundedContinuousFunctionClosed46cd8d_Euler_SourcePotentialCoefficient : ContinuousAdd (EulerSmoothLimit.Space →ᵇ EulerSmoothLimit.Space →L[ℝ] EulerSmoothLimit.Space) := inferInstance
+
+
+local instance _root_.instShortcutModuleContinuousMapClosed4b9819_Euler_SourcePotentialCoefficient (K : Type*) [TopologicalSpace K] : Module ℝ C(K, EulerSourcePotentialCoefficient.PotentialField) := inferInstance
 
 def potentialPathMap : C(K,NormalField) →L[ℝ] C(K,PotentialField) :=
   (normalPotentialMap.compLeftContinuousBounded Space).compLeftContinuous ℝ K
@@ -37,6 +60,21 @@ def potentialPathMap : C(K,NormalField) →L[ℝ] C(K,PotentialField) :=
 omit [CompactSpace K] in
 @[simp] theorem potentialPathMap_apply (N : C(K,NormalField)) (t : K) (x : Space) :
     potentialPathMap N t x = normalPotentialMap (N t x) := rfl
+
+
+local instance _root_.instShortcutSeminormedAddCommGroupContinuousMapClosede77b95_Euler_SourcePotentialCoefficient (K : Type*) [TopologicalSpace K] [CompactSpace K] : SeminormedAddCommGroup C(K, EulerSourcePotentialCoefficient.NormalField) := inferInstance
+
+
+local instance _root_.EulerSourcePotentialCoefficient.instShortcutSeminormedAddCommGroupNormalField_Euler_SourcePotentialCoefficient : SeminormedAddCommGroup EulerSourcePotentialCoefficient.NormalField := inferInstance
+
+
+local instance _root_.EulerSourcePotentialCoefficient.instShortcutSeminormedAddCommGroupPotentialField_Euler_SourcePotentialCoefficient : SeminormedAddCommGroup EulerSourcePotentialCoefficient.PotentialField := inferInstance
+
+
+local instance _root_.instShortcutNormContinuousMapClosedf2cc76_Euler_SourcePotentialCoefficient (K : Type*) [TopologicalSpace K] [CompactSpace K] : Norm C(K, EulerSourcePotentialCoefficient.NormalField) := inferInstance
+
+
+local instance _root_.instShortcutSeminormedAddGroupContinuousMapClosedeb7d39_Euler_SourcePotentialCoefficient (K : Type*) [TopologicalSpace K] [CompactSpace K] : SeminormedAddGroup C(K, EulerSourcePotentialCoefficient.NormalField) := inferInstance
 
 theorem potentialPathMap_norm : ‖potentialPathMap (K := K)‖ ≤ 1 := by
   apply opNorm_le_bound _ zero_le_one
@@ -77,6 +115,9 @@ theorem potentialCoefficient_translation_contDiff :
     funext (potentialCoefficient_translated m c hc hm)
   rw [he]
   exact potentialPathMap.contDiff.comp (normalFunctional_translation_contDiff m c hc hm)
+
+
+local instance _root_.instShortcutSeminormedAddGroupContinuousMultilinearMapClosedeed0e3_Euler_SourcePotentialCoefficient (K : Type*) [TopologicalSpace K] [CompactSpace K] (n : ℕ) : SeminormedAddGroup (EulerSmoothLimit.Space [×n]→L[ℝ] C(K, EulerSourcePotentialCoefficient.NormalField)) := inferInstance
 
 /-- The source coefficient passes through a linear contraction, with no radius or shift change. -/
 theorem potentialCoefficient_translation_bound (Rc C Ri : ℝ) (hRc : 0 ≤ Rc) (hC : 0 ≤ C)

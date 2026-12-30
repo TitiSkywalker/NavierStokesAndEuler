@@ -5,6 +5,27 @@ set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
 set_option backward.privateInPublic.warn false
+
+noncomputable local instance _root_.instShortcutHSubContinuousMapClosedc3d5de_Euler_HeatMaximalCauchy (period : ℝ) [Fact (0 < period)] (T : ℝ) : HSub C(↑(Set.Icc 0 T), ↥(EulerCylinderSobolevSpace.SobolevSpace period 3))
+  C(↑(Set.Icc 0 T), ↥(EulerCylinderSobolevSpace.SobolevSpace period 3))
+  C(↑(Set.Icc 0 T), ↥(EulerCylinderSobolevSpace.SobolevSpace period 3)) := inferInstance
+
+
+local instance _root_.EulerCylinderSobolevSpace.instShortcutContinuousAddSobolevSpace_Euler_HeatMaximalCauchy (period : ℝ) [Fact (0 < period)] (q : ℕ) : ContinuousAdd ↥(EulerCylinderSobolevSpace.SobolevSpace period q) := inferInstance
+
+
+noncomputable local instance _root_.EulerCylinderSobolevSpace.instShortcutAddCommMonoidSobolevSpace_Euler_HeatMaximalCauchy (period : ℝ) [Fact (0 < period)] (q : ℕ) : AddCommMonoid ↥(EulerCylinderSobolevSpace.SobolevSpace period q) := inferInstance
+
+
+noncomputable local instance _root_.EulerCylinderSobolevSpace.instShortcutHSMulSobolevSpace_Euler_HeatMaximalCauchy (period : ℝ) [Fact (0 < period)] (q : ℕ) : HSMul ℝ ↥(EulerCylinderSobolevSpace.SobolevSpace period q) ↥(EulerCylinderSobolevSpace.SobolevSpace period q) := inferInstance
+
+
+noncomputable local instance _root_.EulerCylinderSobolevSpace.instShortcutHAddSobolevSpace_Euler_HeatMaximalCauchy (period : ℝ) [Fact (0 < period)] (q : ℕ) : HAdd ↥(EulerCylinderSobolevSpace.SobolevSpace period q) ↥(EulerCylinderSobolevSpace.SobolevSpace period q)
+  ↥(EulerCylinderSobolevSpace.SobolevSpace period q) := inferInstance
+
+
+noncomputable local instance _root_.instShortcutAddGroupContinuousMapClosed4c19a9_Euler_HeatMaximalCauchy (period : ℝ) [Fact (0 < period)] (T : ℝ) : AddGroup C(↑(Set.Icc 0 T), ↥(EulerCylinderSobolevSpace.SobolevSpace period 3)) := inferInstance
+
 @[expose] public section
 
 /-! Strong L²-time H² Cauchy convergence from genuine heat energy, avoiding weak compactness. -/
