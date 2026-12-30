@@ -1,6 +1,13 @@
 module
 public import NavierStokes.PositiveRepresentatives
 public import NavierStokes.SlowBorelBase
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import Mathlib.Analysis.Calculus.LHopital
+public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+public import Mathlib.Analysis.Normed.Operator.Prod
+public import NavierStokes.LocalAxisymmetricResidual
+public import NavierStokes.ParametricKernelBounds
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

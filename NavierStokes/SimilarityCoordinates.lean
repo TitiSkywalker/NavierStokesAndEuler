@@ -1,6 +1,7 @@
 module
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

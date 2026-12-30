@@ -1,6 +1,29 @@
 module
 public import Euler.GevreyCompositionPartitions
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.Echelon.Zsqrtd
+import Mathlib.Tactic.ITauto
+import Mathlib.Tactic.Linarith.NNRealPreprocessor
+import Mathlib.Tactic.Measurability.Init
+import Mathlib.Tactic.Monotonicity.Lemmas
+import Mathlib.Tactic.NormNum.Irrational
+import Mathlib.Tactic.NormNum.IsCoprime
+import Mathlib.Tactic.NormNum.IsSquare
+import Mathlib.Tactic.NormNum.LegendreSymbol
+import Mathlib.Tactic.NormNum.ModEq
+import Mathlib.Tactic.NormNum.NatFib
+import Mathlib.Tactic.NormNum.NatLog
+import Mathlib.Tactic.NormNum.NatSqrt
+import Mathlib.Tactic.NormNum.Ordinal
+import Mathlib.Tactic.NormNum.Parity
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.NormNum.RealSqrt
+import Mathlib.Topology.ContinuousMap.Compact
 public import Mathlib.Analysis.Calculus.ContDiff.Comp
+import Aesop.Tree.Data
+import Mathlib.NumberTheory.Zsqrtd.Basic
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

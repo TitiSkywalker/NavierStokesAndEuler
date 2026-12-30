@@ -1,6 +1,29 @@
 module
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Tactic
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Tactic.Echelon.Zsqrtd
+import Mathlib.Tactic.Linarith.NNRealPreprocessor
+import Mathlib.Tactic.Measurability.Init
+import Mathlib.Tactic.Monotonicity.Lemmas
+public import Mathlib.Tactic.NormNum.Irrational
+import Mathlib.Tactic.NormNum.IsCoprime
+import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+import Mathlib.Tactic.NormNum.ModEq
+import Mathlib.Tactic.NormNum.NatFib
+import Mathlib.Tactic.NormNum.NatLog
+import Mathlib.Tactic.NormNum.NatSqrt
+import Mathlib.Tactic.NormNum.Ordinal
+import Mathlib.Tactic.NormNum.Parity
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.NormNum.RealSqrt
+import Batteries.Data.MLList.Basic
+import Batteries.Lean.Expr
+import Mathlib.Data.Nat.Fib.Basic
+import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Tactic.Echelon.Core
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

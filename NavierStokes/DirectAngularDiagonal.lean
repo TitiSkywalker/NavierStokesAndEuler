@@ -4,6 +4,7 @@ public import NavierStokes.AxisymmetricResidual
 public import NavierStokes.PhysicalWaveSum
 public import NavierStokes.VariableGaugeMean
 public import NavierStokes.SpatialLocalization
+public import NavierStokes.TimeLocalization
 public import NavierStokes.OffplaneCorrectionExtensions
 public import NavierStokes.LocalRankDefect
 set_option backward.proofsInPublic true

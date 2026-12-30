@@ -1,6 +1,12 @@
 module
 public import NavierStokes.UniformAngularReset
-public import NavierStokes.HeatTailEdit
+import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Aesop.Tree.Data
+import Batteries.Tactic.OpenPrivate
+import Lean.Elab.PreDefinition.WF.GuessLex
+import Lean.Meta.Tactic.NormCast
+import Std.Time.DateTime
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

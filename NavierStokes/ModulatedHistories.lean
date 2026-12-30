@@ -1,8 +1,20 @@
 module
 public import NavierStokes.ParametricModulation
-public import NavierStokes.ShapeTransition
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import NavierStokes.ShapeTransition
 public import NavierStokes.FiveProfileMoments
-public import NavierStokes.ActivationStocks
+import NavierStokes.NaturalAxisCoefficients
+public import NavierStokes.ProfileHistories
+import NavierStokes.AnalyticCoefficientBounds
+import NavierStokes.AnalyticPrimitive
+import NavierStokes.NaturalAxisBridge
+import NavierStokes.NaturalAxisRange
+import NavierStokes.StressAlgebra
+import Aesop.Tree.Data
+import Batteries.Tactic.OpenPrivate
+import Lean.Elab.PreDefinition.WF.GuessLex
+import Lean.Meta.Tactic.NormCast
+import Std.Time.DateTime
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

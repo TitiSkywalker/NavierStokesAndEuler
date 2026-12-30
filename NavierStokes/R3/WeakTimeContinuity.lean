@@ -1,7 +1,9 @@
 module
-public import NavierStokes.R3.CompactTimeIntegral
+import NavierStokes.R3.CompactTimeIntegral
 public import NavierStokes.R3.ComparisonCutoffs
-public import Mathlib.Analysis.Normed.Group.ZeroAtInfty
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
+import Mathlib.Analysis.Normed.Group.ZeroAtInfty
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

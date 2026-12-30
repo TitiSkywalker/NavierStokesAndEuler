@@ -1,5 +1,6 @@
 module
 public import NavierStokes.MixedPeriodicAssembly
+public import NavierStokes.DirectAngularDiagonal
 public import NavierStokes.MixedDiagonalSchedule
 set_option backward.proofsInPublic true
 set_option Elab.async true

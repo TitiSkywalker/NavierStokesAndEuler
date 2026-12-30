@@ -1,6 +1,13 @@
 module
 public import NavierStokes.BaseResidual
+import Mathlib.Analysis.Complex.Circle
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.LinearAlgebra.QuadraticForm.Basic
+import Mathlib.Topology.Algebra.Module.Spaces.WeakBilin
+public import NavierStokes.PhysicalHeatCoordinates
+import NavierStokes.ResidualRegularity
 public import NavierStokes.AssembledSlowBase
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

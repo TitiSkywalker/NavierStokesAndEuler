@@ -1,6 +1,9 @@
 module
 public import Euler.SmoothFlowJets
 public import Euler.GevreyFlowFinite
+public import Mathlib.Algebra.Order.Field.GeomSum
+public import Mathlib.Analysis.Calculus.ContDiff.Polynomial
+public import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

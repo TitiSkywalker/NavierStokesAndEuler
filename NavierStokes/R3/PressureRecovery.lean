@@ -2,10 +2,11 @@ module
 public import NavierStokes.R3.PressureRecoveryHelpers
 public import NavierStokes.R3.PressureFunctionals
 public import NavierStokes.R3.ComparisonTimeAverages
-public import NavierStokes.R3.WeakTimeContinuity
-public import NavierStokes.R3.TemporalTestUniqueness
-public import NavierStokes.R3.HarmonicTestFunctionals
-public import NavierStokes.R3.RieszTestOperators
+import NavierStokes.R3.WeakTimeContinuity
+import NavierStokes.R3.TemporalTestUniqueness
+import NavierStokes.R3.HarmonicTestFunctionals
+import NavierStokes.R3.RieszTestOperators
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

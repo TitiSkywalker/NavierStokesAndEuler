@@ -1,5 +1,8 @@
 module
 public import NavierStokes.R3.ComparisonFourierSetup
+import Std.Time.DateTime.Timestamp
+import NavierStokes.PeriodicUniqueness
+public import NavierStokes.R3.ComparisonSetup
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

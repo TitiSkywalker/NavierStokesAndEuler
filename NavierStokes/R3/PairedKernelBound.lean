@@ -1,7 +1,10 @@
 module
 public import NavierStokes.R3.ComparisonSetup
-public import Mathlib.MeasureTheory.Group.Integral
-public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.LinearAlgebra.QuadraticForm.Basic
+import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

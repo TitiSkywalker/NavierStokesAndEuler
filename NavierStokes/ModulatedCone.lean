@@ -1,8 +1,11 @@
 module
-public import NavierStokes.ParametricModulation
-public import NavierStokes.StressActivation
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import NavierStokes.ParametricModulation
+import NavierStokes.StressActivation
 public import NavierStokes.ModulatedStockBounds
 public import NavierStokes.ModulatedHistories
+import Lean.Meta.Tactic.NormCast
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

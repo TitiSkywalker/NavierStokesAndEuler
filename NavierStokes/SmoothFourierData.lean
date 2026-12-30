@@ -1,8 +1,10 @@
 module
 public import NavierStokes.DiophantineGraph
+import Mathlib.RingTheory.UniqueFactorizationDomain.FactorSet
 public import Mathlib.Analysis.Fourier.AddCircleMulti
-public import Mathlib.Analysis.Calculus.Deriv.Prod
-public import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.PSeries
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

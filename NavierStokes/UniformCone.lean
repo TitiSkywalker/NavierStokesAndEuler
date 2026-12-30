@@ -1,6 +1,17 @@
 module
 public import NavierStokes.ConeAlgebra
-public import Mathlib.Topology.MetricSpace.Thickening
+import Mathlib.Algebra.Order.Kleene
+import Mathlib.Data.EReal.Inv
+import Mathlib.Tactic.Bound
+import Mathlib.Topology.Algebra.Module.Basic
+import Mathlib.Data.Nat.Cast.Order.Field
+import Mathlib.Data.Sign.Basic
+import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+import Mathlib.LinearAlgebra.Pi
+import Mathlib.LinearAlgebra.Quotient.Defs
+import Mathlib.Topology.Algebra.Group.Quotient
+import Aesop.Tree.Data
+import Std.Time.DateTime
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

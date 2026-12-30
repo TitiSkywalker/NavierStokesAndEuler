@@ -1,6 +1,7 @@
 module
 public import NavierStokes.BaseChartJets
 public import NavierStokes.FinalSlowBase
+public import NavierStokes.AlignedProfileSpectralCone
 public import NavierStokes.MeanRankUpdate
 public import NavierStokes.VariableGaugeMean
 set_option backward.proofsInPublic true

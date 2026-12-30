@@ -1,6 +1,11 @@
 module
 public import NavierStokes.FlatPrimitiveFactor
+public import Mathlib.Analysis.Calculus.LHopital
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.MeasureTheory.Integral.ExpDecay
 public import NavierStokes.ParametricFlatFactor
+public import Mathlib.Analysis.Normed.Operator.Prod
+public import NavierStokes.ParametricKernelBounds
 public import NavierStokes.UniformCone
 public import NavierStokes.RadialAlias
 public import NavierStokes.WeightedClasses

@@ -1,7 +1,8 @@
 module
-public import NavierStokes.R3.CompactSchwartz
+import NavierStokes.R3.CompactSchwartz
 public import NavierStokes.R3.ComparisonFourierSetup
-public import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

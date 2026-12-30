@@ -1,5 +1,7 @@
 module
 public import NavierStokes.SlowResidualMatching
+import Std.Time.DateTime.Timestamp
+import Mathlib.Data.Nat.Choose.Multinomial
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

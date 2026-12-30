@@ -1,8 +1,21 @@
 module
 public import NavierStokes.WeightedClasses
 public import NavierStokes.LinearWaveResidual
-public import NavierStokes.PartitionedCovariance
-public import NavierStokes.CurlClassBounds
+import Mathlib.Analysis.Normed.Field.UnitBall
+import Mathlib.Analysis.Normed.Lp.lpSpace
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.Algebra.Order.Group.Pointwise.Bounds
+import Mathlib.Analysis.Normed.Group.BallSphere
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Data.Nat.Prime.Int
+import Mathlib.Data.Rat.Sqrt
+import Mathlib.MeasureTheory.Integral.ExpDecay
+import Mathlib.RingTheory.Algebraic.Basic
+import Mathlib.RingTheory.Polynomial.Bernstein
+import Mathlib.Topology.ContinuousMap.Polynomial
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

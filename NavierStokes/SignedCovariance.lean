@@ -1,6 +1,7 @@
 module
 public import NavierStokes.PartitionedCovariance
 public import NavierStokes.WeightedQuotients
+public import NavierStokes.FlatZeroExtension
 public import NavierStokes.WeightedClasses
 set_option backward.proofsInPublic true
 set_option Elab.async true

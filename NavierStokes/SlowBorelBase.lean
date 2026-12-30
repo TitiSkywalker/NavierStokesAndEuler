@@ -3,7 +3,13 @@ public import NavierStokes.DiagonalJetBounds
 public import NavierStokes.SpatialBorelExtension
 public import NavierStokes.SlowExpansionResidual
 public import NavierStokes.PhysicalCoordinateBounds
+import Mathlib.Analysis.Calculus.ContDiff.Bounds
 public import NavierStokes.ProfileHistories
+import Aesop.Tree.Data
+import Lean.Meta.Tactic.NormCast
+import Std.Time.DateTime
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.MeasureTheory.Covering.Besicovitch
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

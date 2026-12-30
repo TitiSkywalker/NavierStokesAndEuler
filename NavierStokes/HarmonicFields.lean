@@ -1,7 +1,16 @@
 module
 public import NavierStokes.HarmonicCalculus
-public import NavierStokes.MeanResidual
+import Mathlib.Analysis.Calculus.DSlope
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Data.Nat.Choose.Multinomial
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Aesop.Tree.Data
+import Batteries.Tactic.OpenPrivate
+import Lean.Elab.PreDefinition.WF.GuessLex
+import Lean.Meta.Tactic.NormCast
+import Std.Data.HashMap.DecidableEquiv
+import Std.Time.DateTime.PlainDateTime
+import Std.Time.Zoned.TimeZone
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

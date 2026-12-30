@@ -1,5 +1,10 @@
 module
 public import NavierStokes.TerminalEdgeFactor
+import Lean.Meta.Tactic.NormCast
+import Std.Time.DateTime
+import Mathlib.Analysis.Calculus.ContDiff.Bounds
+import NavierStokes.EdgeWeightJets
+import NavierStokes.PhysicalHeatCoordinates
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

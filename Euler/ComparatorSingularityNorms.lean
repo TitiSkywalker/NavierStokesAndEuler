@@ -1,5 +1,6 @@
 module
 public import Euler.SolutionDefinitions
+public import Mathlib
 public import Euler.EulerSingularity
 set_option backward.proofsInPublic true
 set_option Elab.async true

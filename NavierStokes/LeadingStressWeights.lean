@@ -1,6 +1,8 @@
 module
 public import NavierStokes.ActiveAnnulusWeight
 public import NavierStokes.ModulatedProfileAssembly
+import Std.Time.DateTime.Timestamp
+public import NavierStokes.TerminalHistoryBridge
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

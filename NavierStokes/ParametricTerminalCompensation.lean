@@ -1,6 +1,8 @@
 module
 public import NavierStokes.TerminalCompensation
+import Mathlib.Data.Nat.Choose.Multinomial
 public import NavierStokes.ParametricHeatTail
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

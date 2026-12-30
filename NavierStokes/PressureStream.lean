@@ -1,6 +1,12 @@
 module
 public import NavierStokes.RadialAlias
 public import NavierStokes.FourierAlias
+public import Mathlib.Analysis.Calculus.SmoothSeries
+public import Mathlib.Analysis.PSeries
+public import Mathlib.NumberTheory.Real.Irrational
+public import NavierStokes.ChartScales
+public import NavierStokes.Flatness
+public import NavierStokes.SlotGeometry
 public import NavierStokes.RadialPullback
 public import Mathlib.Analysis.Calculus.BumpFunction.Normed
 public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct

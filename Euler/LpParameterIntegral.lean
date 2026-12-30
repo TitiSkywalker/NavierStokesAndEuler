@@ -1,5 +1,8 @@
 module
-public import Euler.LpBochnerRealization
+import Euler.LpBochnerRealization
+import Std.Time.DateTime.Timestamp
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.MeasureTheory.Integral.Prod
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

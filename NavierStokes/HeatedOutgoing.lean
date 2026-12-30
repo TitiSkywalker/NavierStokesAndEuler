@@ -1,7 +1,13 @@
 module
 public import NavierStokes.OutgoingDilation
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.Analysis.BoxIntegral.Partition.Filter
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+import NavierStokes.ParametricRephase
 public import NavierStokes.ParametricTerminalCompensation
 public import NavierStokes.HeatProfileExtension
+import Std.Time.DateTime
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

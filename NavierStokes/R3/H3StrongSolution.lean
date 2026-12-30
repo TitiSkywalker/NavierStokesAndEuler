@@ -1,5 +1,11 @@
 module
 public import NavierStokes.R3.H3Curve
+import Std.Time.DateTime.Timestamp
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
+import Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno
+import Mathlib.LinearAlgebra.QuadraticForm.Basic
+import Mathlib.MeasureTheory.Covering.Besicovitch
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

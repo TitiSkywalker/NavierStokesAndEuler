@@ -1,9 +1,18 @@
 module
-public import NavierStokes.SlowRecursion
-public import NavierStokes.PositiveOrderMoments
+import Mathlib.Data.Nat.Choose.Multinomial
+public import NavierStokes.ParametricRephase
+import NavierStokes.SlowRecursion
+import NavierStokes.PositiveOrderMoments
 public import NavierStokes.RadialAlias
-public import NavierStokes.SlowStressSupport
+import NavierStokes.SlowStressSupport
 public import NavierStokes.SlowResidualMatching
+import Aesop.Tree.Data
+import Batteries.Tactic.OpenPrivate
+import Lean.Elab.PreDefinition.WF.GuessLex
+import Lean.Meta.Tactic.NormCast
+import Std.Time.DateTime.PlainDateTime
+import Std.Time.Zoned.TimeZone
+import NavierStokes.NaturalAxisCoefficients
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

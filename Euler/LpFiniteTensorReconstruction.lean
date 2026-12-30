@@ -1,5 +1,7 @@
 module
 public import Euler.LpMultilinearBundling
+public import Euler.LpDerivativeBundling
+public import Euler.MeanSolenoidalSpace
 public import Mathlib.MeasureTheory.SpecificCodomains.Pi
 set_option backward.proofsInPublic true
 set_option Elab.async true

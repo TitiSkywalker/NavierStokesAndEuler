@@ -1,5 +1,6 @@
 module
 public import Euler.ClassicalBridge
+public import Mathlib
 public import Euler.TruncationFamily
 public import Euler.TruncationFamilySmooth
 public import Euler.CompactSmoothTimeField

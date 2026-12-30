@@ -1,5 +1,7 @@
 module
 public import NavierStokes.AssembledSlowBase
+import Std.Time.DateTime.Timestamp
+import Mathlib.Analysis.SpecialFunctions.Bernstein
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

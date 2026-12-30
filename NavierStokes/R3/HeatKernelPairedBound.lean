@@ -1,8 +1,11 @@
 module
 public import NavierStokes.R3.HeatKernelCancellation
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
+import NavierStokes.PeriodicUniqueness
 public import NavierStokes.R3.HeatKernelTimeBound
 public import NavierStokes.R3.RadialKernelBounds
-public import NavierStokes.R3.PairedKernelBound
+import NavierStokes.R3.PairedKernelBound
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

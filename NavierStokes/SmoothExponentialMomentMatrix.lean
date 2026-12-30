@@ -1,6 +1,14 @@
 module
-public import NavierStokes.SmoothPowerMomentMatrix
-public import NavierStokes.ExponentialMomentMatrix
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Matrix.Normed
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.MeasureTheory.Covering.Besicovitch
+import Mathlib.Analysis.Calculus.FDeriv.Analytic
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
+import Mathlib.MeasureTheory.Covering.Differentiation
+import Aesop.Tree.Data
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

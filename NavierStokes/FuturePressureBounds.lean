@@ -1,6 +1,10 @@
 module
 public import NavierStokes.SchedulePressure
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 public import NavierStokes.UniformAngularReset
+import Std.Time.DateTime
+import Mathlib.Data.Nat.Choose.Multinomial
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

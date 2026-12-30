@@ -2,6 +2,7 @@ module
 public import NavierStokes.GaugeExcludedBounds
 public import NavierStokes.ActualBaseResidual
 public import NavierStokes.GlobalBaseError
+public import NavierStokes.SimilarityApproach
 public import NavierStokes.SlowBaseEndpoint
 public import NavierStokes.ActualPrimaryBounds
 public import NavierStokes.ActualPrimaryDynamics

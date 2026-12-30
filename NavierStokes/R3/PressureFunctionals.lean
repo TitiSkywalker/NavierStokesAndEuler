@@ -1,7 +1,8 @@
 module
 public import NavierStokes.R3.PressureTestBounds
-public import NavierStokes.R3.RieszPairing
+import NavierStokes.R3.RieszPairing
 public import NavierStokes.R3.RieszLinearityDecay
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

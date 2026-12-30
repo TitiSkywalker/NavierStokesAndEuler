@@ -1,8 +1,12 @@
 module
 public import NavierStokes.LoopVariance
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Data.Nat.Factorial.DoubleFactorial
 public import NavierStokes.UniformCone
-public import NavierStokes.ParametricRephase
+import NavierStokes.ParametricRephase
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+import Aesop.Tree.Data
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

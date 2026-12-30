@@ -1,5 +1,6 @@
 module
 public import Euler.ClassicalBridge
+public import Mathlib
 public import Euler.CurlTimeDerivative
 public import Euler.CurlTransportAlgebra
 public import Euler.VorticityTransport

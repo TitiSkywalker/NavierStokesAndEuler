@@ -1,6 +1,11 @@
 module
 public import NavierStokes.NaturalProfile
-public import NavierStokes.ProfileHistories
+public import NavierStokes.AxisReference
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.Data.List.ToFinsupp
+import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import Aesop.Tree.Data
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

@@ -1,5 +1,9 @@
 module
-public import NavierStokes.FinalSlowBase
+public import NavierStokes.ModulatedProfileAssembly
+import NavierStokes.AnnularAuxiliary
+import NavierStokes.AssembledSlowBase
+import NavierStokes.NominalConeAssembly
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

@@ -1,8 +1,9 @@
 module
-public import NavierStokes.TangentProjection
-public import NavierStokes.PhaseCalculus
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import NavierStokes.TangentProjection
 public import NavierStokes.GrowingMode
 public import NavierStokes.ViscousPropagator
+import Std.Time.DateTime
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

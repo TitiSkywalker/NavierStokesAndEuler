@@ -1,5 +1,6 @@
 module
 public import NavierStokes.SquaredPartition
+public import NavierStokes.SlotGeometry
 public import NavierStokes.TorusAverages
 public import NavierStokes.PhaseCalculus
 public import NavierStokes.ParametricODE

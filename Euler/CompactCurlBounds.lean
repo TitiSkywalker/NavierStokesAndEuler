@@ -1,5 +1,7 @@
 module
 public import Euler.CompactSmoothBounds
+public import Euler.ClassicalBridge
+public import Mathlib
 public import Euler.CurlTimeDerivative
 set_option backward.proofsInPublic true
 set_option Elab.async true

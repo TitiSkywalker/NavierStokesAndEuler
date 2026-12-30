@@ -1,9 +1,16 @@
 module
 public import NavierStokes.PhaseJetBounds
+public import NavierStokes.JointODE
+public import NavierStokes.WeightedODEJets
 public import NavierStokes.WeightedClasses
 public import NavierStokes.WeightedQuotients
 public import NavierStokes.PartitionedCovariance
 public import NavierStokes.CurlClassBounds
+public import NavierStokes.CurlGeometry
+public import NavierStokes.Flatness
+public import NavierStokes.ResidualCalculus
+public import NavierStokes.ResidualRegularity
+public import NavierStokes.ResidualStability
 public import NavierStokes.SignedCovariance
 public import NavierStokes.GaussianTailFlat
 set_option backward.proofsInPublic true

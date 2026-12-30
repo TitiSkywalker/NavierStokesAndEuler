@@ -2,6 +2,7 @@ module
 public import NavierStokes.EndpointCoordinates
 public import NavierStokes.ModulatedExterior
 public import NavierStokes.FinalSlowBase
+public import NavierStokes.AlignedProfileSpectralCone
 public import NavierStokes.JointResidualLimits
 set_option backward.proofsInPublic true
 set_option Elab.async true

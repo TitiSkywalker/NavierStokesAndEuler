@@ -1,6 +1,10 @@
 module
 public import NavierStokes.R3.DelayedExtension
-public import NavierStokes.R3.ViscosityScaling
+public import NavierStokes.R3.ProblemStatement
+import Mathlib.Topology.ContinuousMap.Bounded.Basic
+import Mathlib.Topology.Algebra.Indicator
+import Mathlib.Topology.Bornology.BoundedOperation
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

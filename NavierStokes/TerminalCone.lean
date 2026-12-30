@@ -1,6 +1,10 @@
 module
 public import NavierStokes.HeatedOutgoing
+import Mathlib.Data.Nat.Choose.Multinomial
 public import NavierStokes.TerminalEdgeFactor
+import Aesop.Tree.Data
+import Std.Time.DateTime.Timestamp
+import NavierStokes.PhysicalHeatCoordinates
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

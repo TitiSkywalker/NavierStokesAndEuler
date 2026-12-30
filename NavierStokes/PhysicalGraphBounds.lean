@@ -1,6 +1,8 @@
 module
 public import NavierStokes.ChartScales
+public import NavierStokes.SlotGeometry
 public import NavierStokes.GraphCalculus
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import NavierStokes.AxisymmetricFields
 public import NavierStokes.JetBounds
 public import NavierStokes.PhaseCalculus

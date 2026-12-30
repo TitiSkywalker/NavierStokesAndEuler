@@ -1,7 +1,13 @@
 module
 public import NavierStokes.JointResidualLimits
 public import NavierStokes.SpatialLocalization
-public import NavierStokes.CandidateFromLimits
+import NavierStokes.ResidualRegularity
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Topology.ContinuousMap.ContinuousMapZero
+public import NavierStokes.CompactForceDecay
+import Mathlib.MeasureTheory.Integral.Bochner.L1
+import Mathlib.Topology.ContinuousMap.Compact
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

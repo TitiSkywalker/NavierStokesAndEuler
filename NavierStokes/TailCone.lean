@@ -1,12 +1,16 @@
 module
 public import NavierStokes.ReleaseMoments
-public import NavierStokes.CorrectedPulseAmplitude
-public import NavierStokes.FuturePressureBounds
-public import NavierStokes.UniformCone
+import NavierStokes.CorrectedPulseAmplitude
+import Mathlib.Data.Nat.Choose.Multinomial
+import NavierStokes.FuturePressureBounds
+public import NavierStokes.ConeAlgebra
+import NavierStokes.UniformCone
 public import NavierStokes.CoordinateAlgebra
-public import NavierStokes.OutgoingHistories
+import NavierStokes.OutgoingHistories
 public import NavierStokes.CorrectedPressureBounds
 public import NavierStokes.PulseCone
+import Aesop.Tree.Data
+import Std.Time.DateTime
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

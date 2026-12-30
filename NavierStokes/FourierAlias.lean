@@ -1,9 +1,10 @@
 module
-public import NavierStokes.RadialAlias
-public import NavierStokes.SmoothFourierData
+import Mathlib.Data.Nat.Choose.Multinomial
+import NavierStokes.RadialAlias
+import NavierStokes.SmoothFourierData
 public import NavierStokes.ParametricTorusInverse
-public import NavierStokes.ChartScales
-public import NavierStokes.Flatness
+import Std.Time.Date.Unit.Week
+import Std.Time.Date.Unit.Year
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

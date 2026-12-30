@@ -1,7 +1,9 @@
 module
-public import NavierStokes.AxisymmetricResidual
+import NavierStokes.AxisymmetricResidual
 public import NavierStokes.SimilarityProfile
 public import NavierStokes.RadialFluxResidual
+import Std.Time.DateTime.Timestamp
+import NavierStokes.LocalAxisymmetricResidual
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

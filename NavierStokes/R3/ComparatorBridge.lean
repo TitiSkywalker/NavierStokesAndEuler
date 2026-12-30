@@ -1,6 +1,7 @@
 module
 public import NavierStokes.R3.ProblemStatement
 public import NavierStokes.ComparatorR3Bridge
+public import Mathlib
 public import NavierStokes.CompactSpatialForceDecay
 set_option backward.proofsInPublic true
 set_option Elab.async true

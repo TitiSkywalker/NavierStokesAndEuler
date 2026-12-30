@@ -1,6 +1,9 @@
 module
 public import NavierStokes.AxisContraction
-public import NavierStokes.AxisEvaluationAlgebra
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import NavierStokes.AxisEvaluationAlgebra
+import Aesop.Tree.Data
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

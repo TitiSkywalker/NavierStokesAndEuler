@@ -1,8 +1,9 @@
 module
 public import NavierStokes.FlatPrimitive
 public import NavierStokes.LocalizedMomentRepair
-public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

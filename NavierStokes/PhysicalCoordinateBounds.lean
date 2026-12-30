@@ -1,6 +1,12 @@
 module
 public import NavierStokes.SimilarityCoordinates
-public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+import Mathlib.Topology.Metrizable.CompletelyMetrizable
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.Algebra.Order.Antidiag.Pi
+import Mathlib.Data.List.ToFinsupp
+import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import Aesop.Tree.Data
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

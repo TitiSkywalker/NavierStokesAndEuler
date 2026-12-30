@@ -1,5 +1,8 @@
 module
 public import NavierStokes.AxisWeightEstimates
+import Aesop.Tree.Data
+import Lean.Meta.Tactic.NormCast
+import Std.Time.DateTime
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

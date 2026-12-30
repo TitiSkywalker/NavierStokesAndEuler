@@ -1,9 +1,14 @@
 module
-public import NavierStokes.NaturalProfile
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
+import Mathlib.MeasureTheory.Covering.Differentiation
 public import NavierStokes.SimilarityCoordinates
 public import NavierStokes.AxisymmetricFields
-public import NavierStokes.SmoothParameterIntegral
-public import NavierStokes.BlowupImplication
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

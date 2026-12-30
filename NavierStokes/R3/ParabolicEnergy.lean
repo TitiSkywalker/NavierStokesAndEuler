@@ -1,5 +1,7 @@
 module
 public import NavierStokes.R3.ParabolicDefinitions
+import Std.Time.DateTime.Timestamp
+import NavierStokes.R3.SpatialEnergyScaling
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

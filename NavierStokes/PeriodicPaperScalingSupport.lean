@@ -1,7 +1,9 @@
 module
 public import NavierStokes.PeriodicPaperSupport
 public import NavierStokes.R3.ParabolicDefinitions
-public import NavierStokes.R3.ParabolicSupport
+import Mathlib.Topology.ContinuousMap.Compact
+import NavierStokes.R3.ParabolicSupport
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

@@ -1,7 +1,11 @@
 module
 public import NavierStokes.R3.RieszPairing
-public import NavierStokes.R3.CompactSchwartz
-public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import NavierStokes.R3.ComparisonSetup
+import NavierStokes.R3.SchwartzParseval
+import NavierStokes.R3.CompactSchwartz
+import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import Lean.Meta.Tactic.NormCast
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

@@ -3,6 +3,7 @@ public import NavierStokes.PhysicalGraphBounds
 public import NavierStokes.CommonCoverSolve
 public import NavierStokes.SquaredPartition
 public import NavierStokes.SimilarityProfile
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

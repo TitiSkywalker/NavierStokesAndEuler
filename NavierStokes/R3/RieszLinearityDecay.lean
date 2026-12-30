@@ -1,6 +1,8 @@
 module
 public import NavierStokes.R3.RieszSymbolRegularity
-public import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
+import NavierStokes.R3.ComparisonSetup
+import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

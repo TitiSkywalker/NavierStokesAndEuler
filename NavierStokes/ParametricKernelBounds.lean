@@ -1,7 +1,10 @@
 module
-public import Mathlib.Analysis.Normed.Operator.Prod
+import Mathlib.Analysis.Normed.Operator.Prod
 public import NavierStokes.FlatKernelBounds
-public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+import Mathlib.Analysis.Calculus.ContDiff.Bounds
+import Aesop.Tree.Data
+import Lean.Meta.Tactic.NormCast
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

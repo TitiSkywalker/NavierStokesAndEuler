@@ -1,5 +1,8 @@
 module
 public import NavierStokes.SolenoidalDiagonal
+import Aesop.Tree.Data
+import Std.Time.DateTime
+import NavierStokes.DiagonalScale
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

@@ -1,5 +1,6 @@
 module
 public import NavierStokes.FinalSlowBase
+public import NavierStokes.AlignedProfileSpectralCone
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

@@ -1,5 +1,10 @@
 module
-public import NavierStokes.NaturalExitParameterJets
+import Mathlib.Data.Nat.Choose.Multinomial
+public import NavierStokes.NaturalEntrance
+import NavierStokes.NaturalProfile
+import NavierStokes.ProfileHistories
+import Aesop.Tree.Data
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

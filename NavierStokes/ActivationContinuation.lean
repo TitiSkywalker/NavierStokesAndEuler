@@ -1,7 +1,10 @@
 module
 public import NavierStokes.ReferenceBounds
+import Mathlib.Data.Nat.Choose.Multinomial
 public import NavierStokes.ActivationCone
 public import NavierStokes.TransitionRamp
+import Aesop.Tree.Data
+import Std.Time.DateTime
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

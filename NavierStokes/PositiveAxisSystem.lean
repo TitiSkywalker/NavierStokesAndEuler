@@ -1,8 +1,12 @@
 module
-public import NavierStokes.SimilarityProfile
+import NavierStokes.SimilarityProfile
 public import NavierStokes.SlowDivergence
-public import NavierStokes.VolterraAnalyticBounds
+import NavierStokes.VolterraAnalyticBounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.MeasureTheory.Covering.Besicovitch
 public import NavierStokes.VolterraParity
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

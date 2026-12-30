@@ -1,7 +1,9 @@
 module
 public import NavierStokes.HarmonicCalculus
+import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Data.Nat.Choose.Multinomial
 public import NavierStokes.CylindricalResidual
-public import NavierStokes.TangentProjection
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

@@ -1,7 +1,10 @@
 module
 public import NavierStokes.PhaseCalculus
-public import NavierStokes.GraphCalculus
-public import NavierStokes.JetBounds
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.Data.List.ToFinsupp
+import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import Std.Time.DateTime
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

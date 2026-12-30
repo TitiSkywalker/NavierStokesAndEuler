@@ -2,6 +2,7 @@ module
 public import NavierStokes.BaseChartJets
 public import NavierStokes.UniformPrimaryWeights
 public import NavierStokes.FinalSlowBase
+public import NavierStokes.AlignedProfileSpectralCone
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

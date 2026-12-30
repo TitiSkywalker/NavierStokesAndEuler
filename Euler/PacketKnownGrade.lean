@@ -1,6 +1,7 @@
 module
 public import Euler.PacketTriangular
 public import Euler.PeriodicDerivativeMean
+public import Euler.AngleMeanZeroPrimitive
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

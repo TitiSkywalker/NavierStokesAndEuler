@@ -1,6 +1,5 @@
 module
 public import NavierStokes.ProblemStatement
-public import Mathlib.Analysis.Calculus.FDeriv.Mul
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

@@ -1,9 +1,8 @@
 module
 public import NavierStokes.PeriodicLocalization
 public import NavierStokes.SolenoidalDiagonal
-public import NavierStokes.CylindricalResidual
-public import NavierStokes.ResidualRegularity
-public import NavierStokes.TimeLocalization
+import NavierStokes.AxisymmetricFields
+import Std.Time.DateTime
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

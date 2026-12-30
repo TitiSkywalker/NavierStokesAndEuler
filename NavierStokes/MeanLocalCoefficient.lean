@@ -1,5 +1,8 @@
 module
 public import NavierStokes.WeightedClasses
+import Std.Time.DateTime.Timestamp
+import Mathlib.Algebra.Field.Subfield.Basic
+import Mathlib.Topology.Sets.Closeds
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

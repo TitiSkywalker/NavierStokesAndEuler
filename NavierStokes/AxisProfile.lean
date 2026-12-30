@@ -1,8 +1,10 @@
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Pow
-public import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.SmoothSeries
+import Lean.Meta.Tactic.NormCast
+import Std.Time.DateTime
 
 set_option backward.proofsInPublic true
 set_option Elab.async true

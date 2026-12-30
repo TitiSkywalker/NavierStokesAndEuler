@@ -1,5 +1,8 @@
 module
 public import NavierStokes.OutgoingEntranceCone
+import Std.Time.DateTime.Timestamp
+import Mathlib.Data.Nat.Choose.Multinomial
+import NavierStokes.OutgoingPulseBounds
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

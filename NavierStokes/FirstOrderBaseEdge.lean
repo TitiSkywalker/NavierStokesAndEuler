@@ -1,9 +1,11 @@
 module
 public import NavierStokes.GlobalStressSupport
-public import NavierStokes.SlowFirstOrderEdge
+import NavierStokes.SlowFirstOrderEdge
+import NavierStokes.ModulatedHistories
 public import NavierStokes.TerminalHistoryBridge
 public import NavierStokes.BaseResidual
-public import NavierStokes.ModulatedProfileAssembly
+import Aesop.Tree.Data
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

@@ -3,6 +3,7 @@ public import Euler.EulerProof
 public import Euler.CompactParameterIntegral
 public import Euler.MeanCutoffCurlBound
 public import Euler.RadialPotentialL2
+public import Euler.FlowEscapeBound
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

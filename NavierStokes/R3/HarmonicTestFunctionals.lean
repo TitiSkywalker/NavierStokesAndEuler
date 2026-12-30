@@ -1,9 +1,12 @@
 module
 public import NavierStokes.R3.FourierTestDerivatives
 public import NavierStokes.R3.FourierSobolevWeights
-public import NavierStokes.R3.HilbertFunctionalExtension
-public import NavierStokes.R3.WeakFourierUniqueness
-public import NavierStokes.R3.SchwartzCompactApproximation
+import NavierStokes.R3.HilbertFunctionalExtension
+import Mathlib.Topology.Algebra.Module.Spaces.WeakBilin
+import NavierStokes.R3.WeakFourierUniqueness
+import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
+import NavierStokes.R3.SchwartzCompactApproximation
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

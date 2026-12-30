@@ -1,5 +1,6 @@
 module
 public import Euler.LpDerivativeMap
+public import Euler.MeanSolenoidalSpace
 public import Euler.IsometricActionCalculus
 set_option backward.proofsInPublic true
 set_option Elab.async true

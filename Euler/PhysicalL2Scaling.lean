@@ -1,6 +1,7 @@
 module
 public import Euler.MeanL2Scaling
 public import Euler.LpDominatedConvergence
+public import Euler.LpDerivativeMap
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

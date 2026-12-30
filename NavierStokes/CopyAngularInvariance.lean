@@ -1,7 +1,15 @@
 module
 public import NavierStokes.CopySolveCompatibility
 public import NavierStokes.LinearWaveBounds
+public import NavierStokes.CurlGeometry
+public import NavierStokes.Flatness
+public import NavierStokes.GaussianTailFlat
+public import NavierStokes.LocalAxisymmetricResidual
+public import NavierStokes.ResidualCalculus
+public import NavierStokes.ResidualRegularity
+public import NavierStokes.ResidualStability
 public import NavierStokes.HarmonicFields
+public import NavierStokes.MeanResidual
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

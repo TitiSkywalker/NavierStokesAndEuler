@@ -1,7 +1,12 @@
 module
 public import NavierStokes.SmoothFourierData
+public import Mathlib.Analysis.Calculus.SmoothSeries
+public import Mathlib.Analysis.PSeries
+public import Mathlib.NumberTheory.Real.Irrational
 public import NavierStokes.LoopMoments
 public import NavierStokes.PulseCovariance
+public import NavierStokes.FlatCovariance
+public import NavierStokes.PulseGrowth
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

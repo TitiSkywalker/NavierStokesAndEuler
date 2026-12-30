@@ -1,5 +1,6 @@
 module
 public import Euler.ClassicalBridge
+public import Mathlib
 public import Euler.InitialDataBridge
 public import Euler.LpSmoothField
 set_option backward.proofsInPublic true

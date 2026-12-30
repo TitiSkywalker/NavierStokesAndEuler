@@ -1,7 +1,11 @@
 module
 public import NavierStokes.R3.ComparisonSetup
-public import NavierStokes.R3.CompactEnergy
-public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
+import Mathlib.LinearAlgebra.QuadraticForm.Basic
+import NavierStokes.R3.CompactEnergy
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

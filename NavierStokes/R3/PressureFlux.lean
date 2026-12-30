@@ -1,10 +1,16 @@
 module
 public import NavierStokes.R3.PressureFluxTest
-public import NavierStokes.R3.PressureRecoveryHelpers
+import NavierStokes.R3.PressureRecoveryHelpers
 public import NavierStokes.R3.RieszTestOperators
-public import NavierStokes.R3.LocalizedTensorBounds
+import NavierStokes.R3.RieszPairing
+import NavierStokes.R3.LocalizedTensorBounds
 public import NavierStokes.R3.ActualPressureFlux
+import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
+import Mathlib.Topology.Algebra.Module.Spaces.WeakBilin
+import Mathlib.Topology.ShrinkingLemma
 public import NavierStokes.R3.HeatKernelCommutator
+import Aesop.Tree.Data
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

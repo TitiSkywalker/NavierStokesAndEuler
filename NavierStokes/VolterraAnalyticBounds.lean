@@ -1,7 +1,8 @@
 module
 public import Mathlib.Analysis.Complex.CauchyIntegral
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-public import NavierStokes.AnalyticCoefficientBounds
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Lean.Elab.PreDefinition.WF.Preprocess
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

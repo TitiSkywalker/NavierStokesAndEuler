@@ -1,6 +1,8 @@
 module
 public import NavierStokes.HeatedOutgoing
+import Mathlib.Data.Nat.Choose.Multinomial
 public import NavierStokes.OutgoingCone
+import Std.Time.DateTime
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

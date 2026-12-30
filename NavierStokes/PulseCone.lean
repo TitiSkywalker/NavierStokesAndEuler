@@ -1,9 +1,13 @@
 module
-public import NavierStokes.PulseLag
-public import NavierStokes.OutgoingHistories
-public import NavierStokes.OutgoingEntranceCone
+import Mathlib.Data.Nat.Choose.Multinomial
+public import NavierStokes.CorrectedPulseAmplitude
+import NavierStokes.PulseLag
+import NavierStokes.OutgoingHistories
+import NavierStokes.OutgoingEntranceCone
 public import NavierStokes.PulseEnergyHistory
 public import NavierStokes.ShapedWaitBounds
+import Aesop.Tree.Data
+import Std.Time.DateTime
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

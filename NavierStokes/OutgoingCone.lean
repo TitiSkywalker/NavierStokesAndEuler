@@ -1,9 +1,13 @@
 module
-public import NavierStokes.OutgoingEntranceCone
-public import NavierStokes.ShapedWaitBounds
-public import NavierStokes.PulseCone
+import Mathlib.Data.Nat.Choose.Multinomial
+import NavierStokes.UniformCone
+import NavierStokes.OutgoingEntranceCone
+import NavierStokes.ShapedWaitBounds
+import NavierStokes.PulseCone
 public import NavierStokes.TailCone
 public import NavierStokes.OutgoingProfile
+import Aesop.Tree.Data
+import Std.Time.DateTime
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

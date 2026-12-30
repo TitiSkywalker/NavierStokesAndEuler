@@ -1,6 +1,8 @@
 module
 public import Euler.LpCylinderTranslation
 public import Euler.LpDominatedDerivative
+public import Euler.LpDerivativeBundling
+public import Euler.LpDominatedConvergence
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

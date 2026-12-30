@@ -1,6 +1,8 @@
 module
 public import NavierStokes.SimilarityCoordinates
+import Mathlib.Topology.Metrizable.CompletelyMetrizable
 public import NavierStokes.CoordinateAlgebra
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

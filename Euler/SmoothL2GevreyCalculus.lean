@@ -3,6 +3,9 @@ public import Euler.SmoothL2Gevrey
 public import Euler.GevreyCompositionLp
 public import Euler.GevreyProductLp
 public import Euler.GevreyGeneratingDerivatives
+public import Mathlib.Algebra.Order.Field.GeomSum
+public import Mathlib.Analysis.Calculus.ContDiff.Polynomial
+public import Mathlib.Analysis.Calculus.IteratedDeriv.FaaDiBruno
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

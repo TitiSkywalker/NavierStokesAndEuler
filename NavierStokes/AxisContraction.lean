@@ -1,9 +1,11 @@
 module
-public import NavierStokes.AxisWeightEstimates
+import NavierStokes.AxisWeightEstimates
 public import NavierStokes.AxisEvaluation
-public import NavierStokes.AxisOperators
+import NavierStokes.AxisOperators
 public import NavierStokes.AxisResolvent
-public import Mathlib.Topology.MetricSpace.Contracting
+import Mathlib.Topology.MetricSpace.Contracting
+import Aesop.Tree.Data
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

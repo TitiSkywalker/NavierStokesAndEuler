@@ -1,7 +1,10 @@
 module
 public import NavierStokes.FinalSlowBase
-public import NavierStokes.SimilarityApproach
-public import NavierStokes.JointResidualLimits
+import Mathlib.Analysis.Normed.Lp.lpSpace
+import Mathlib.Topology.FiberBundle.Basic
+import NavierStokes.SimilarityApproach
+import Aesop.Tree.Data
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

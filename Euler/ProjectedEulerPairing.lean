@@ -1,5 +1,6 @@
 module
 public import Euler.WeakTimeContinuity
+public import Mathlib
 public import Euler.CurlTimeDerivative
 public import Euler.CompactPressurePairing
 public import Euler.LpSmoothField

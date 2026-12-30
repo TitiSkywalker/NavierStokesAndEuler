@@ -1,6 +1,8 @@
 module
-public import NavierStokes.LocalAxisymmetricResidual
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import NavierStokes.AxisymmetricResidual
+import NavierStokes.AxisymmetricFields
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

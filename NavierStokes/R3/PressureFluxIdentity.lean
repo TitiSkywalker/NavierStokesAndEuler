@@ -1,7 +1,8 @@
 module
 public import NavierStokes.R3.PressureRecoveryHelpers
-public import NavierStokes.R3.LocalizedTransport
+import NavierStokes.R3.LocalizedTransport
 public import NavierStokes.R3.PressureFunctionals
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

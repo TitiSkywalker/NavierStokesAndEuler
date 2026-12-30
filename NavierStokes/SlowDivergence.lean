@@ -1,6 +1,10 @@
 module
 public import NavierStokes.ProfileHistories
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.MeasureTheory.Covering.Besicovitch
 public import NavierStokes.SimilarityProfile
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

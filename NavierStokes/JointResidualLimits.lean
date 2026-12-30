@@ -1,5 +1,7 @@
 module
 public import NavierStokes.SpacetimeEndpoint
+import Std.Time.DateTime.Timestamp
+import Mathlib.Analysis.Calculus.ContDiff.Comp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

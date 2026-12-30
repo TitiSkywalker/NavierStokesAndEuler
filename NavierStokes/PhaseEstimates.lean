@@ -1,6 +1,9 @@
 module
 public import NavierStokes.MovingFrameODE
+import Mathlib.Analysis.InnerProductSpace.Calculus
+public import NavierStokes.PhaseCalculus
 public import NavierStokes.ChartScales
+import Std.Time.DateTime
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

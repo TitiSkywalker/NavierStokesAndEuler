@@ -1,6 +1,7 @@
 module
 public import NavierStokes.ActivationStocks
-public import NavierStokes.JetBounds
+import Mathlib.Data.Nat.Choose.Multinomial
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

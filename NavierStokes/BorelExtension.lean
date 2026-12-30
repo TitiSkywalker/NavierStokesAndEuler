@@ -1,7 +1,8 @@
 module
 public import NavierStokes.SmoothCutoffs
 public import NavierStokes.DiagonalScale
-public import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.Analysis.Calculus.SmoothSeries
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

@@ -1,8 +1,9 @@
 module
-public import NavierStokes.PeriodicLocalization
+import NavierStokes.PeriodicLocalization
 public import NavierStokes.PeriodizeLatticeCover
-public import NavierStokes.ResidualRegularity
+import NavierStokes.ResidualRegularity
 public import NavierStokes.R3.ProblemStatement
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

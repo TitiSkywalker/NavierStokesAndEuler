@@ -1,6 +1,7 @@
 module
 public import Euler.LpSmoothField
 public import Euler.LpParameterIntegral
+public import Euler.LpBochnerRealization
 public import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
 set_option backward.proofsInPublic true
 set_option Elab.async true

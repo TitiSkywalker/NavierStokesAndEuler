@@ -2,8 +2,10 @@ module
 public import NavierStokes.TorusAverages
 public import NavierStokes.SlotGeometry
 public import NavierStokes.SmoothPathFamily
+public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import NavierStokes.JointODE
 public import NavierStokes.WeightedODEJets
+public import NavierStokes.ViscousPropagator
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

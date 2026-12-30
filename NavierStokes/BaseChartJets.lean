@@ -2,6 +2,17 @@ module
 public import NavierStokes.BasePhaseGeometry
 public import NavierStokes.SlowBorelBase
 public import NavierStokes.ConstructedSlowBase
+public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+public import Mathlib.Analysis.Complex.Liouville
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import NavierStokes.AxisEvaluationAlgebra
+public import NavierStokes.BlowupImplication
+public import NavierStokes.EdgeWeightJets
+public import NavierStokes.FirstOrderBaseEdge
+public import NavierStokes.HeatTailHistoryLimits
+public import NavierStokes.MomentRepair
+public import NavierStokes.NaturalCore
+public import NavierStokes.SmoothMomentRepair
 public import NavierStokes.PositiveRepresentatives
 set_option backward.proofsInPublic true
 set_option Elab.async true

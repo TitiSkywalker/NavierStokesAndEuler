@@ -1,6 +1,13 @@
 module
 public import NavierStokes.PulseGrowth
-public import NavierStokes.TangentODE
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.ODE.PicardLindelof
+import Mathlib.Analysis.Calculus.ContDiff.WithLp
+import Mathlib.Analysis.Calculus.FDeriv.WithLp
+import Mathlib.Analysis.Normed.Module.Ball.Homeomorph
+import Mathlib.Topology.Algebra.Order.Floor
+import Mathlib.Topology.MetricSpace.Contracting
+import Std.Time.DateTime
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

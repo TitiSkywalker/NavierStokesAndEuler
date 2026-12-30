@@ -1,5 +1,8 @@
 module
 public import NavierStokes.R3.CompactEnergy
+import Std.Time.DateTime.Timestamp
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.Analysis.InnerProductSpace.Calculus
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

@@ -1,6 +1,12 @@
 module
 public import NavierStokes.OutgoingHistories
+import Mathlib.Analysis.BoxIntegral.Partition.Additive
+import Mathlib.Analysis.BoxIntegral.Partition.Tagged
+import Mathlib.Data.Nat.Choose.Multinomial
+public import NavierStokes.PulseAmplitude
 public import NavierStokes.PulseLag
+import Aesop.Tree.Data
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true

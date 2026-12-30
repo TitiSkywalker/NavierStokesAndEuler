@@ -1,5 +1,6 @@
 module
 public import NavierStokes.DiagonalJetBounds
+public import NavierStokes.DiagonalScale
 public import NavierStokes.PhysicalCoordinateBounds
 public import NavierStokes.PhysicalWaveSum
 set_option backward.proofsInPublic true

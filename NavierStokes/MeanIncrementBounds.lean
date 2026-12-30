@@ -1,5 +1,7 @@
 module
 public import NavierStokes.MeanResidual
+public import NavierStokes.CylindricalResidual
+public import NavierStokes.LocalAxisymmetricResidual
 public import NavierStokes.WeightedClasses
 public import NavierStokes.PressureStream
 public import NavierStokes.MeanMomentBounds

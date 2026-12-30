@@ -1,10 +1,15 @@
 module
-public import NavierStokes.HeatedOutgoing
-public import NavierStokes.TerminalEdgeFactor
-public import NavierStokes.HeatSwitchCone
+import Mathlib.Data.Nat.Choose.Multinomial
+import NavierStokes.HeatedOutgoing
+import NavierStokes.LeadingStress
+import NavierStokes.PhysicalHeatCoordinates
+import NavierStokes.SlowExpansionResidual
+import NavierStokes.TerminalEdgeFactor
+import NavierStokes.HeatSwitchCone
 public import NavierStokes.TerminalCone
 public import NavierStokes.HeatSwitchHistoryDerivatives
-public import NavierStokes.HeatTailHistoryLimits
+import NavierStokes.HeatTailHistoryLimits
+import Std.Time.DateTime.Timestamp
 set_option backward.proofsInPublic true
 set_option Elab.async true
 set_option backward.privateInPublic true
